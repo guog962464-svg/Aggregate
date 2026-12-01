@@ -846,5 +846,5 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 ## 2026-12-02 A8 当前提交输入连续性核验
 
-- 将当前 HEAD `669f6fd` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。
-- 这只是提交输入身份核验，不是新构建或新实机运行。工作区未提交的测试、设计稿和 lockfile 改动被排除；未触碰手机、钥匙串或无障碍测试。正式签名与 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-02-current-head-669f6fd-a8-committed-input-continuity-check)。
+- 将当前 HEAD `4852ed9` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异；中间提交 `669f6fd` 与 `4852ed9` 均只改文档。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。
+- 这只是提交输入身份核验，不是新构建或新实机运行。工作区未提交的测试、设计稿和 lockfile 改动被排除；未触碰手机、钥匙串或无障碍测试。正式签名与 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-02-current-head-4852ed9-a8-committed-input-continuity-check)。
