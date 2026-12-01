@@ -482,11 +482,50 @@
         "hostZlibArchiveMemberCount": 17,
         "hostZlibMemberPayloadMatchesCandidate": 17
       }
+    },
+    {
+      "name": "node_base node_js2c generated-source action",
+      "exitCode": 0,
+      "command": "nice -n 19 make -C /private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0/out -j1 AR.target=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar AR.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-ar-wrapper.sh LINK.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-linker-wrapper.sh /private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0/out/Release/obj/gen/node_javascript.cc",
+      "log": {
+        "path": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-node-base-action-2026-12-02.log",
+        "sizeBytes": 237720,
+        "lineCount": 1364,
+        "sha256": "d1d37d7592308a5c6bef0922f089672d7b1f1ec748d7ff1b4b2960ba7d752574",
+        "errorMarkerCount": 0
+      },
+      "observedActionCounts": {
+        "ccTarget": 1272,
+        "cxxTarget": 0,
+        "ccHost": 36,
+        "cxxHost": 3,
+        "actions": 3,
+        "linkTarget": 1,
+        "linkHost": 1,
+        "warningMarkers": 4
+      },
+      "nodeJs2cTool": {
+        "path": "out/Release/node_js2c",
+        "candidateSizeBytes": 551880,
+        "candidateSha256": "593f58e7934b4d7a68d35ea6f66614310b0a5e779d879a77da9348f465a0469e",
+        "replaySizeBytes": 552712,
+        "replaySha256": "287c4270752321192501d3a91a147297672224dfb4e79e745285a61ad4538a88",
+        "wholeFileHashEqual": false
+      },
+      "generatedOutput": {
+        "path": "out/Release/obj/gen/node_javascript.cc",
+        "sizeBytes": 35440318,
+        "candidateSha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+        "replaySha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+        "fullBuildManifestSha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+        "candidateReplayFullBuildAllEqual": true
+      },
+      "scope": "Executed the direct generated-output target from node_base.target.mk together with its declared prerequisites. It built the node_js2c host tool and OpenSSL CLI dependencies; the complete libnode_base.a target was not built."
     }
   ],
   "limits": [
     "The earlier configure-target-build-evidence.json records a different default executable configure profile; this report replays the candidate Android shared-library profile and supersedes that file only for candidate-config parity claims.",
-    "The normalized node_base.target.mk still has a line-order difference and was not built in this replay. The v8_snapshot rule-order variant and its generated snapshot artifacts were exercised.",
+    "The node_base.target.mk ordering variant was exercised through its node_js2c generated-output rule and declared prerequisites; the full libnode_base.a target was not built. The v8_snapshot target-order variant was built successfully.",
     "This is a selected-target replay, not a full clean Node build, original Linux host-toolchain reproduction, signed build attestation, or proof of runtime/semantic equivalence.",
     "Original Node/NDK build provenance, complete license/SPDX/NOTICE and legal review, production integration/signing, this DSO hash 4 KB execution, and a physical 16 KB device run remain open. Product npm/CLI remains gated."
   ]

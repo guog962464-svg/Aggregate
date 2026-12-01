@@ -852,5 +852,5 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 Node 26.14.0 候选配置回放
 
 - 在隔离临时源树重新执行候选 `android-configure` wrapper（NDK r30、API 24、arm64）。候选与回放 `config.gypi` SHA-256 完全一致；九个 makefile 的路径归一化分类为 6 个相同、2 个仅规则顺序不同、1 个 Torque action 仅 `mkdir -p` 参数顺序不同。详见 [候选配置回放证据](android-a3-node26.14.0-configure-candidate-replay-evidence.json)。
-- `libffi`、host/target `v8_zlib`、Inspector headers、Torque 和 `v8_snapshot` 定向构建均成功；Torque 的 1,245 项输出及 `snapshot.cc`/`embedded.S` 的实际内容哈希与候选匹配。首次 host 链接遇到临时空 `libv8_zlib.a` 后，使用既有 host ar wrapper 重建该归档并成功重跑。
-- 当前用户要求至 2026-12-03 10:00（Asia/Shanghai）只进行不访问钥匙串、不要求输入密码且不打断操作的工作；本次只在隔离临时树做离线构建和哈希核验，没有访问手机、Host、LAN 或 UI。`node_base.target.mk` 的规则顺序差异仍未在回放树构建；原始 Linux 构建证明、完整法务/NOTICE、产品集成/签名及设备运行门槛仍开放。A3.6/A4.7 不关闭，产品 npm/CLI 继续受限。
+- `libffi`、host/target `v8_zlib`、Inspector headers、Torque 和 `v8_snapshot` 定向构建均成功；Torque 的 1,245 项输出、`snapshot.cc`/`embedded.S` 及 `node_base` 中 `node_js2c` 规则生成的 `node_javascript.cc` 实际内容哈希与候选/full-build manifest 匹配。首次 host 链接遇到临时空 `libv8_zlib.a` 后，使用既有 host ar wrapper 重建该归档并成功重跑。
+- 当前用户要求至 2026-12-03 10:00（Asia/Shanghai）只进行不访问钥匙串、不要求输入密码且不打断操作的工作；本次只在隔离临时树做离线构建和哈希核验，没有访问手机、Host、LAN 或 UI。`libnode_base.a` 整体 target 未构建；原始 Linux 构建证明、完整法务/NOTICE、产品集成/签名及设备运行门槛仍开放。A3.6/A4.7 不关闭，产品 npm/CLI 继续受限。
