@@ -609,7 +609,70 @@
       "makeLogLineMatchingRandomGetentropy": 5112,
       "makeLogPath": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
       "hostCompileLineObserved": false,
-      "interpretation": "The extra host member is consistent with the documented uv.gyp host-source split selecting uv_sources_apple, which includes random-getentropy.c. The make log line observed for the same source is the Android target object; no direct host compile line was located, so exact host compile-command provenance remains unknown."
+      "interpretation": "The fresh-only archive member is explained by the local GYP adaptation that explicitly splits Android target and macOS host libuv sources. The generated Android target makefile is byte-identical between candidate and fresh trees; only the fresh macOS host makefile adds random-getentropy.o. The matching log line is target-side, so the expanded executed host compile command remains unobserved. This classifies the member as fresh host-tool configuration evidence, not a change to the Android target archive.",
+      "hostBuildRuleFollowUp": {
+        "candidateUvGypSha256": "1c52c81383181a9117042ca12c3fca3ade148e44c537a3f7c172364d4f2d9d00",
+        "freshUvGypSha256": "f66b3cea8f939c7a0c59b360538c763f0cbcc4fabbc798b55648dc4874bc4c02",
+        "freshUvGypAdaptationComment": "Aggregate Android target and macOS host libuv sources are split.",
+        "conditionSplit": {
+          "candidateAndroidCondition": "OS==\"android\"",
+          "candidateHostOverride": "_toolset==\"host\" and host_os==\"mac\" and OS==\"android\"",
+          "freshAndroidCondition": "_toolset==\"target\" and OS==\"android\"",
+          "freshHostCondition": "_toolset==\"host\" and host_os==\"mac\"",
+          "freshHostSources": [
+            "uv_sources_apple",
+            "uv_sources_bsd_common"
+          ]
+        },
+        "generatedMakefiles": {
+          "candidateHost": {
+            "path": "out/deps/uv/libuv.host.mk",
+            "sha256": "7eb0abf29d1d33a3644ffc380ee2c4daba3b87d325a4353aacfc82b76d5349ad",
+            "randomGetentropyObjectListed": false
+          },
+          "freshHost": {
+            "path": "out/deps/uv/libuv.host.mk",
+            "sha256": "220e5fa9ea5a9f9f8b9c12c08e6e6ca0d89753c785e2bb83d1b10065b5f1b498",
+            "randomGetentropyObjectListed": true,
+            "objectListEntry": "$(obj).host/$(TARGET)/deps/uv/src/unix/random-getentropy.o"
+          },
+          "candidateTarget": {
+            "path": "out/deps/uv/libuv.target.mk",
+            "sha256": "d50b8efedf2ebde3fa94793d6858171c2ae1b2f89d3227e00429569e453f524d"
+          },
+          "freshTarget": {
+            "path": "out/deps/uv/libuv.target.mk",
+            "sha256": "d50b8efedf2ebde3fa94793d6858171c2ae1b2f89d3227e00429569e453f524d"
+          },
+          "targetMakefileByteIdentical": true
+        },
+        "hostCompileRule": {
+          "sourcePath": "deps/uv/src/unix/random-getentropy.c",
+          "sourceSha256": "9bf7967967b6609810f42c72229edd086890864d4b78ed8c3269064a72769fe3",
+          "objectPath": "out/Release/obj.host/libuv/deps/uv/src/unix/random-getentropy.o",
+          "objectSha256": "5ca6249f314a792a3bb6d9a990aaa51fe78b45ec7b44c03599779d8720b382b1",
+          "objectFormat": "Mach-O arm64",
+          "archivePath": "out/Release/obj.host/deps/uv/libuv.a",
+          "archiveMemberPayloadMatchesObject": true,
+          "candidateArchiveMemberPresent": false,
+          "recipe": "@$(call do_cmd,cc,1)",
+          "patternRule": "$(obj).$(TOOLSET)/$(TARGET)/%.o: $(srcdir)/%.c FORCE_DO_CMD",
+          "toolset": "host",
+          "ccHostDefault": "/usr/bin/gcc",
+          "globalCommandTemplate": "cmd_cc = $(CC.$(TOOLSET)) -o $@ $< $(GYP_CFLAGS) $(DEPFLAGS) $(CFLAGS.$(TOOLSET)) -c",
+          "expandedHostCommandTranscriptObserved": false
+        },
+        "targetCompileCrossCheck": {
+          "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/random-getentropy.o",
+          "objectSha256": "62d7fff42c0891f432f5132274f0f85a7f6cf30c40399ca597fe4a5f86a38536",
+          "objectFormat": "ELF aarch64",
+          "buildLogPath": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
+          "buildLogLineNumber": 5112,
+          "buildLogLine": "CC(target) /private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-v26.14.0/out/Release/obj.target/libuv/deps/uv/src/unix/random-getentropy.o",
+          "isHostObject": false
+        },
+        "interpretation": "The fresh-only archive member is explained by the local GYP adaptation that explicitly splits Android target and macOS host libuv sources. The generated Android target makefile is byte-identical between candidate and fresh trees; only the fresh macOS host makefile adds random-getentropy.o. The matching log line is target-side, so the expanded executed host compile command remains unobserved. This classifies the member as fresh host-tool configuration evidence, not a change to the Android target archive."
+      }
     },
     "perArchiveManifest": {
       "path": "docs/android-a3-node26.14.0-full-build-host-archive-comparison.jsonl",
