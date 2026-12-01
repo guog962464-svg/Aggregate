@@ -848,3 +848,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 将当前 HEAD `4852ed9` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异；中间提交 `669f6fd` 与 `4852ed9` 均只改文档。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。
 - 这只是提交输入身份核验，不是新构建或新实机运行。工作区未提交的测试、设计稿和 lockfile 改动被排除；未触碰手机、钥匙串或无障碍测试。正式签名与 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-02-current-head-4852ed9-a8-committed-input-continuity-check)。
+
+## 2026-12-02 A3.6 Node 26.14.0 候选配置回放
+
+- 在隔离临时源树重新执行候选 `android-configure` wrapper（NDK r30、API 24、arm64）。候选与回放 `config.gypi` SHA-256 完全一致；九个 makefile 的路径归一化分类为 6 个相同、2 个仅规则顺序不同、1 个 Torque action 仅 `mkdir -p` 参数顺序不同。详见 [候选配置回放证据](android-a3-node26.14.0-configure-candidate-replay-evidence.json)。
+- `libffi`、host/target `v8_zlib`、Inspector headers、Torque 和 `v8_snapshot` 定向构建均成功；Torque 的 1,245 项输出及 `snapshot.cc`/`embedded.S` 的实际内容哈希与候选匹配。首次 host 链接遇到临时空 `libv8_zlib.a` 后，使用既有 host ar wrapper 重建该归档并成功重跑。
+- 当前用户要求至 2026-12-03 10:00（Asia/Shanghai）只进行不访问钥匙串、不要求输入密码且不打断操作的工作；本次只在隔离临时树做离线构建和哈希核验，没有访问手机、Host、LAN 或 UI。`node_base.target.mk` 的规则顺序差异仍未在回放树构建；原始 Linux 构建证明、完整法务/NOTICE、产品集成/签名及设备运行门槛仍开放。A3.6/A4.7 不关闭，产品 npm/CLI 继续受限。

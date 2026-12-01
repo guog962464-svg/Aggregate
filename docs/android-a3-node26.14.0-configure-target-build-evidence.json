@@ -1,0 +1,172 @@
+{
+  "format": "aggregate-node-26.14.0-configure-target-build-evidence/v1",
+  "observedAt": "2026-12-02T06:07:20.455699+08:00",
+  "scope": "Offline, low-priority, serial target build in the existing fresh-configure Node source tree; no device, Keychain, Host, LAN or UI interaction.",
+  "source": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "ndkRevision": "30.0.16248370",
+    "candidateTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "freshConfigureTree": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0",
+    "priorConfigureMakefileAnalysis": "android-a3-node26.14.0-configure-makefile-difference-analysis.json",
+    "priorGeneratedMakefileRawHashesCurrentMatchCount": 3,
+    "priorGeneratedMakefileRawHashesCurrentDifferCount": 6,
+    "generatedMakefiles": [
+      {
+        "path": "out/deps/libffi/libffi.target.mk",
+        "candidateSha256": "a550adec69892e27e035e47a78868429a7fb21487f8ea2557ce7624199958d6a",
+        "recordedFreshSha256": "e560f2b430e76d447d01492e1de1d8f19c89e155361d0c242267962cfe905a1f",
+        "currentFreshSha256": "0bf1a94bf2c10eaed850c9be0cc4b9d468c3afcb1cd859fb994fe20536ff8bed",
+        "currentMatchesRecordedFresh": false
+      },
+      {
+        "path": "out/node_base.target.mk",
+        "candidateSha256": "76c8dc4d5f1603120b9821bc4e5b2de7cd0c8c214be6894042df0780abd79343",
+        "recordedFreshSha256": "2a18bbfad109df7c4614382ded34a05ebc11ee8be84e5fc46fceac72699f6a6f",
+        "currentFreshSha256": "f7f521695809c0bbacd0af2999ae4b4da6e8f37c3a63b1c9cf408c2fe0627ea2",
+        "currentMatchesRecordedFresh": false
+      },
+      {
+        "path": "out/tools/icu/genccode.host.mk",
+        "candidateSha256": "8875d77312efc8eb40e9cbf73d6739f20700ef182b872f76e2be5f26836d2ff2",
+        "recordedFreshSha256": "d7ec23a514f4b730078cfca5166b403072eb45c08fe617cf382b00b3714546ff",
+        "currentFreshSha256": "d7ec23a514f4b730078cfca5166b403072eb45c08fe617cf382b00b3714546ff",
+        "currentMatchesRecordedFresh": true
+      },
+      {
+        "path": "out/tools/icu/genrb.host.mk",
+        "candidateSha256": "50e25d4c786bff95d7e96f44bae9f20d10e19219d7c61569660e56f107d13ed6",
+        "recordedFreshSha256": "bef68da14f8b54668b5dc0fed5d1f1008645e2410d327d1d00388446a6373c6f",
+        "currentFreshSha256": "bef68da14f8b54668b5dc0fed5d1f1008645e2410d327d1d00388446a6373c6f",
+        "currentMatchesRecordedFresh": true
+      },
+      {
+        "path": "out/tools/v8_gypfiles/run_torque.target.mk",
+        "candidateSha256": "519c54fff76ca9a8095478151e5f2e9343ce4dd94be5adbc28bc7fa2260e3124",
+        "recordedFreshSha256": "313226143d324e0e18116d48cf875e3f1b3177376fed4862090bf35bfb8e8b62",
+        "currentFreshSha256": "f77169141b67a68686bb16d33ce5429d67e335ac9300f2d877653210721a6c0f",
+        "currentMatchesRecordedFresh": false
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+        "candidateSha256": "7365b8c2b8dd0ded63d072bb853c6e4c877c46c0aa5e898f35038c805408615c",
+        "recordedFreshSha256": "f98a52a4d905eb33407f12563d8938ec87ba3f93cdd8a126493de6a8beb31f5e",
+        "currentFreshSha256": "391bd7dc11f8b2bbc37d7ca1a32d8057ae326edeffeeba9b0aa848d280b7aec6",
+        "currentMatchesRecordedFresh": false
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+        "candidateSha256": "a75847dde39c92104d44d506c86990a0f5106dfc40c1d4bb5a61faaf9d0855e5",
+        "recordedFreshSha256": "68872a88b12c88ce09102f377bfdf1830c808013a092ebc73c74fcd19178a7a6",
+        "currentFreshSha256": "07ae3f917f5a32617213d2e0af3276ce0df80f78d542a6b15d8d4c3049732751",
+        "currentMatchesRecordedFresh": false
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.host.mk",
+        "candidateSha256": "1351490c82d74765b1a5c6f42fb0f397e9aedcf5fcd58ca5d24f9a41e43bf920",
+        "recordedFreshSha256": "4d0faf891bd5ebb7cd586677d0d0a356ca4f5bcadea1e59a8d4c1fff088ea757",
+        "currentFreshSha256": "4d0faf891bd5ebb7cd586677d0d0a356ca4f5bcadea1e59a8d4c1fff088ea757",
+        "currentMatchesRecordedFresh": true
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.target.mk",
+        "candidateSha256": "4599c899fa5bd0347a4f43fb425910d3be8d4cb199992682bb3e65a5b815fa2e",
+        "recordedFreshSha256": "bddf754706dde54becf902e482e9cf983ae149310d5d3f40f3657c34b4f72548",
+        "currentFreshSha256": "f0382abbd8560f212cb5ed92ef100759306a23639fe258d0541858ca43eb92d3",
+        "currentMatchesRecordedFresh": false
+      }
+    ],
+    "candidateConfigGypiSha256": "020c3e7d3365842f0e1ff043f25fc608df8f7e2d07c36aad9771b815fd15ae47",
+    "freshConfigGypiSha256": "820fa7dbbff052ce7edeee37df6340f415a3df6ea6361c1bdcf2c13254813025",
+    "configGypiDifferentVariableCount": 15,
+    "configGypiDifferentVariableNames": [
+      "OS",
+      "force_dynamic_crt",
+      "icu_default_data",
+      "icu_locales",
+      "icu_small",
+      "node_shared",
+      "node_target_type",
+      "node_use_lief",
+      "node_use_node_code_cache",
+      "node_use_node_snapshot",
+      "node_write_snapshot_as_array_literals",
+      "openssl_no_asm",
+      "shlib_suffix",
+      "want_separate_host_toolset",
+      "xcode_version"
+    ],
+    "selectedConfigGypiDifferences": {
+      "node_shared": {
+        "candidate": "true",
+        "freshConfigure": "false"
+      },
+      "node_target_type": {
+        "candidate": "shared_library",
+        "freshConfigure": "executable"
+      },
+      "OS": {
+        "candidate": "android",
+        "freshConfigure": null
+      },
+      "want_separate_host_toolset": {
+        "candidate": 1,
+        "freshConfigure": 0
+      },
+      "openssl_no_asm": {
+        "candidate": 1,
+        "freshConfigure": null
+      }
+    },
+    "interpretation": "The fresh-configure tree was not configured like the candidate shared-library build. This target build does not establish candidate libnode.so configuration parity."
+  },
+  "build": {
+    "command": "nice -n 19 make -C /private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out -j1 libffi v8_zlib v8_inspector_headers",
+    "exitCode": 0,
+    "logPath": "/private/tmp/aggregate-node26.14.0-configure-target-build-2026-12-02.log",
+    "logSizeBytes": 6765,
+    "logSha256": "a213c7ebc3456b76980166c93736ddc515215bade75511ca875f9fe3e6ecbe5f",
+    "preexistingOutReleaseObjectAndArchiveFilesAtStart": 42,
+    "targetObjectsAlreadyPresentBeforeBuild": {
+      "libffi": 0,
+      "v8_zlib": 0
+    },
+    "observedOperationCounts": {
+      "ccTarget": 25,
+      "cxxTarget": 1,
+      "staticArchives": 2,
+      "actions": 3,
+      "touches": 3
+    },
+    "inspectorStampFilesExist": {
+      "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out/Release/obj.target/tools/v8_gypfiles/v8_inspector_headers.stamp": true,
+      "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out/Release/obj/gen/inspector-generated-output-root/src/js_protocol.stamp": true
+    },
+    "makefileHashesObservedAfterBuild": {
+      "out/deps/libffi/libffi.target.mk": "0bf1a94bf2c10eaed850c9be0cc4b9d468c3afcb1cd859fb994fe20536ff8bed",
+      "out/tools/v8_gypfiles/v8_zlib.target.mk": "f0382abbd8560f212cb5ed92ef100759306a23639fe258d0541858ca43eb92d3",
+      "out/tools/v8_gypfiles/v8_inspector_headers.target.mk": "391bd7dc11f8b2bbc37d7ca1a32d8057ae326edeffeeba9b0aa848d280b7aec6"
+    },
+    "artifacts": [
+      {
+        "path": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out/Release/libffi.a",
+        "sizeBytes": 56680,
+        "sha256": "7940eab4c344b68ced556528bc7c3b8bfe6bec3b272e20565cfd8e787ff751df",
+        "archiveMemberCount": 10
+      },
+      {
+        "path": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out/Release/libv8_zlib.a",
+        "sizeBytes": 362720,
+        "sha256": "d53e535daa6a8ca6fbdd2f8c9e3e99bda2b1c6f96d61072b81ff750473ab1fbf",
+        "archiveMemberCount": 18
+      }
+    ]
+  },
+  "limits": [
+    "This is a targeted build, not a clean full Node build; the source tree already contained other build outputs.",
+    "The selected fresh-configure tree config.gypi differs from the candidate in 15 variables, including node_shared=true vs false, node_target_type=shared_library vs executable, OS=android vs unset, want_separate_host_toolset=1 vs 0, and openssl_no_asm=1 vs unset.",
+    "Only libffi.target.mk, v8_zlib.target.mk and v8_inspector_headers.target.mk were exercised; genccode, genrb and run_torque targets were not built.",
+    "The previous nine-file comparison is a historical snapshot. Only 3 of its recorded fresh raw makefile hashes match the current files; changed files were not reclassified in this evidence.",
+    "This does not provide original NDK Linux per-object commands, formal build attestation, legal approval, production signing, or 16 KB device evidence."
+  ]
+}

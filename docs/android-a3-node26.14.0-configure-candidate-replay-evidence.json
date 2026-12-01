@@ -1,0 +1,493 @@
+{
+  "format": "aggregate-node-26.14.0-candidate-config-replay-evidence/v1",
+  "observedAt": "2026-12-02T07:37:08+08:00",
+  "scope": "Offline replay of the exact Android shared-library candidate configure profile on the existing Node 26.14.0 source tree; builds are serial and nice -n 19. No Keychain, Android device, production Host, LAN service, UI, or software tests were used.",
+  "source": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "ndkRevision": "30.0.16248370",
+    "ndkPath": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+    "androidApi": 24,
+    "targetArch": "arm64",
+    "candidateTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "replayTree": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0",
+    "androidConfigureCommand": "nice -n 19 ./android-configure /Users/guo/Library/Android/sdk/ndk/30.0.16248370 24 arm64",
+    "androidConfigureScriptSha256": "783f5d3b975e0cb139627a10467200d54a1742e7d1bae53deba9945a894f0928",
+    "androidConfigurePythonSha256": "73665363df44a2adf81b6924b283cbbb69861c5ba38e12d783394c50cd9d2641",
+    "configureLogSha256": "9edf58d75862e844c1114692c6eb4ade4c44e5d3016bd55822c298de0c520975",
+    "candidateAndReplayConfigGypiSha256": {
+      "candidate": "020c3e7d3365842f0e1ff043f25fc608df8f7e2d07c36aad9771b815fd15ae47",
+      "replay": "020c3e7d3365842f0e1ff043f25fc608df8f7e2d07c36aad9771b815fd15ae47"
+    },
+    "configGypiByteIdentical": true
+  },
+  "makefileParity": {
+    "normalizations": [
+      "Replace candidate/replay absolute Node roots with <NODE_SOURCE>.",
+      "Replace each GYP sanitized source-root prefix with <NODE_SOURCE_GYP>.",
+      "Replace 64-hex GYP action intermediate IDs with <GYP_ACTION_HASH>.intermediate.",
+      "For run_torque only, sort arguments to the single mkdir -p list."
+    ],
+    "classificationCounts": {
+      "exactAfterPathAndIntermediateNormalization": 6,
+      "sameNormalizedLinesRuleOrderDiffers": 2,
+      "onlyMkdirArgumentOrderDiffers": 1,
+      "otherDifference": 0
+    },
+    "files": [
+      {
+        "path": "out/deps/libffi/libffi.target.mk",
+        "candidateSha256": "a550adec69892e27e035e47a78868429a7fb21487f8ea2557ce7624199958d6a",
+        "replaySha256": "f811929109d9d7f0dfdb252308665192d2e8e77c7443861225b11e422c017711",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      },
+      {
+        "path": "out/node_base.target.mk",
+        "candidateSha256": "76c8dc4d5f1603120b9821bc4e5b2de7cd0c8c214be6894042df0780abd79343",
+        "replaySha256": "371874740b36b9d877d787512f52b0f7387fb5ed8475e2581453a08f9aac883f",
+        "classification": "same_normalized_lines_rule_order_differs"
+      },
+      {
+        "path": "out/tools/icu/genccode.host.mk",
+        "candidateSha256": "8875d77312efc8eb40e9cbf73d6739f20700ef182b872f76e2be5f26836d2ff2",
+        "replaySha256": "8875d77312efc8eb40e9cbf73d6739f20700ef182b872f76e2be5f26836d2ff2",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      },
+      {
+        "path": "out/tools/icu/genrb.host.mk",
+        "candidateSha256": "50e25d4c786bff95d7e96f44bae9f20d10e19219d7c61569660e56f107d13ed6",
+        "replaySha256": "50e25d4c786bff95d7e96f44bae9f20d10e19219d7c61569660e56f107d13ed6",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/run_torque.target.mk",
+        "candidateSha256": "519c54fff76ca9a8095478151e5f2e9343ce4dd94be5adbc28bc7fa2260e3124",
+        "replaySha256": "35eb31ba4d25a1f902bfe04bd670406550845bfce5dc86cfcf52834fbb6ad49f",
+        "classification": "only_mkdir_argument_order_differs"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+        "candidateSha256": "7365b8c2b8dd0ded63d072bb853c6e4c877c46c0aa5e898f35038c805408615c",
+        "replaySha256": "4645c2b3dd6be1d2c1aa6ab0e38282ead8e2a4ba6e4b3e8269a9bfe43eb2cd3e",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+        "candidateSha256": "a75847dde39c92104d44d506c86990a0f5106dfc40c1d4bb5a61faaf9d0855e5",
+        "replaySha256": "16f2168eb67b14e4482fff29f27dbb3612e2095c5e09a4f1b0209c0bc3d989ec",
+        "classification": "same_normalized_lines_rule_order_differs"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.host.mk",
+        "candidateSha256": "1351490c82d74765b1a5c6f42fb0f397e9aedcf5fcd58ca5d24f9a41e43bf920",
+        "replaySha256": "1351490c82d74765b1a5c6f42fb0f397e9aedcf5fcd58ca5d24f9a41e43bf920",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.target.mk",
+        "candidateSha256": "4599c899fa5bd0347a4f43fb425910d3be8d4cb199992682bb3e65a5b815fa2e",
+        "replaySha256": "4599c899fa5bd0347a4f43fb425910d3be8d4cb199992682bb3e65a5b815fa2e",
+        "classification": "exact_after_path_and_intermediate_normalization"
+      }
+    ]
+  },
+  "builds": [
+    {
+      "name": "candidate-profile target libraries and inspector headers",
+      "exitCode": 0,
+      "command": "nice -n 19 make -C /private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0/out -j1 AR.target=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar AR.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-ar-wrapper.sh LINK.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-linker-wrapper.sh libffi v8_zlib v8_inspector_headers",
+      "log": {
+        "path": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-target-build-2026-12-02.log",
+        "sizeBytes": 7847,
+        "lineCount": 50,
+        "sha256": "449d673e19f1699cc805e35150ec1b06451706e9eefaf8f7beb24d34e972dd3c",
+        "errorMarkerCount": 0
+      },
+      "artifacts": [
+        {
+          "candidate": {
+            "path": "out/Release/obj.target/deps/libffi/libffi.a",
+            "sizeBytes": 3240,
+            "sha256": "2133bd98e9997fd1bb3255b59f7f8f00d4b89537283c4f5160a0b27b8d2fcb46",
+            "memberCount": 9,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/libffi/deps/libffi/src/closures.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/debug.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/java_raw_api.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/prep_cif.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/raw_api.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/tramp.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/types.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/aarch64/ffi.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/aarch64/sysv.o"
+            ],
+            "memberPayloadSha256": [
+              "8cbfc56ed2dbc398f6ecda9aee9d8359c4c915686f559b6b57e7789c861f344b",
+              "37fe1ee65de59beec96138a6a41b8796d915f93b5cc4a84cc0f4a19e6e7102db",
+              "30a32810af0d6f023d200855faf48e603ef73b554e8569506c6102dc6867e5d7",
+              "4ab0d68b1cf0eee94ad1c4724f9380b9750ab4baf96dcc8c8d9a76908315a04a",
+              "b237d4fbd0240587430f56c86f51ff891516a051ab0071c50c2e58ee3a8db0ec",
+              "4579988665ffdd93c3b3ffc17086b7246ee0cbaff1c4e4ca04976deb3445aa16",
+              "6496e714ab74b2c37b0c6f62aa64e33603f0f9ebfa2aaf741db9a906dc27ccae",
+              "191d7869e587bd13fd22dd675b1d3200101a3367cb38f97813519f4ba5067d80",
+              "834dec118f706713d46ddcdb061281d94e17889745c4740f277cb8b6cbdaddb6"
+            ]
+          },
+          "replay": {
+            "path": "out/Release/obj.target/deps/libffi/libffi.a",
+            "sizeBytes": 3384,
+            "sha256": "ca33e067005abd699017cba89f5a04cdac21126c9239c47f49a2e8b69b73c706",
+            "memberCount": 9,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/libffi/deps/libffi/src/closures.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/debug.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/java_raw_api.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/prep_cif.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/raw_api.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/tramp.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/types.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/aarch64/ffi.o",
+              "out/Release/obj.target/libffi/deps/libffi/src/aarch64/sysv.o"
+            ],
+            "memberPayloadSha256": [
+              "8cbfc56ed2dbc398f6ecda9aee9d8359c4c915686f559b6b57e7789c861f344b",
+              "37fe1ee65de59beec96138a6a41b8796d915f93b5cc4a84cc0f4a19e6e7102db",
+              "30a32810af0d6f023d200855faf48e603ef73b554e8569506c6102dc6867e5d7",
+              "4ab0d68b1cf0eee94ad1c4724f9380b9750ab4baf96dcc8c8d9a76908315a04a",
+              "b237d4fbd0240587430f56c86f51ff891516a051ab0071c50c2e58ee3a8db0ec",
+              "4579988665ffdd93c3b3ffc17086b7246ee0cbaff1c4e4ca04976deb3445aa16",
+              "6496e714ab74b2c37b0c6f62aa64e33603f0f9ebfa2aaf741db9a906dc27ccae",
+              "191d7869e587bd13fd22dd675b1d3200101a3367cb38f97813519f4ba5067d80",
+              "834dec118f706713d46ddcdb061281d94e17889745c4740f277cb8b6cbdaddb6"
+            ]
+          },
+          "relativeMemberOrderEqual": true,
+          "payloadMatchCount": 9,
+          "payloadMemberCount": 9
+        },
+        {
+          "candidate": {
+            "path": "out/Release/obj.target/tools/v8_gypfiles/libv8_zlib.a",
+            "sizeBytes": 6354,
+            "sha256": "544d5eb6984bf52f8aa1d479fa9d2c2e53288e724dbb553135ec004600966ebd",
+            "memberCount": 17,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/adler32.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/compress.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/cpu_features.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/crc32.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/deflate.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzclose.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzlib.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzread.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzwrite.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/infback.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inffast.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inflate.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inftrees.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/trees.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/uncompr.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/zutil.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/google/compression_utils_portable.o"
+            ],
+            "memberPayloadSha256": [
+              "c451834bd3761d7fa9470418324ff838bb640ebfcde268ab34bd7da2be569502",
+              "35bbbe239720482f206e877f794d4f09a3cd57a39db8f9c85ef56a88c48f9d27",
+              "fd14b4e5de5f58675c97cd02c4039bc42ac5f7cef66e30c6b0d5e68743f6f699",
+              "efb1acc348d08e8fcad22e722444bc66e19c2cce4288afc82a5eeab5ba9f6429",
+              "df9204346e1b12ba36d033037aec3a601da0eed9190f24b88b5306b1b2373b16",
+              "a52a5a2b9c55196d7e0f9d7ff15cd600e4cf12cf0a4cde1bae975ed06d3a521b",
+              "b982f0a7121e0db3de258542aa7713cc2ad2f08a344398190bc2a69d94ada82e",
+              "3521e0277598ef81a3155f13322a14904a9affbcf979751054dfeb69edfe8421",
+              "c0916f2b30ac8181602e6fdf1321b72a42d7c51e8608f091d5491622cd8fce4a",
+              "919288b789be5bba475aa1ac913c254c06db186d51e9325b48f686c10afc60c6",
+              "c90cc925dbf2fb1f4c184bfbce23c7abfdfea807062b30abe4aff65712b75b9a",
+              "1d74b75a36528c392a4d60fd87aa07c297bb64f96a2191f180513ddf8841b4ca",
+              "3b46db15df0c2abc36e69b56279a8c8d67097356a0ffde8ded81e3513073b4f3",
+              "123bf517942d6ec8528dcf248f8d304f48db7b9ed33a1bfaff65474cec5a309d",
+              "0015ae5a48d7752a8089797f49f4830e47f0d8b28ffd5fb47c1c4259a890cee4",
+              "6083da25b98c379cdfea6788a98b09bb8a88f82442c493b998692a4907c75bae",
+              "7ced7000a41f6ef8ca718e12a2b2c279088f794c98f208af711b736bfc96c696"
+            ]
+          },
+          "replay": {
+            "path": "out/Release/obj.target/tools/v8_gypfiles/libv8_zlib.a",
+            "sizeBytes": 6626,
+            "sha256": "691b197bc38eb8509ed1ed34e21b1d1f97002dc92b8287c978b9322689371494",
+            "memberCount": 17,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/adler32.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/compress.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/cpu_features.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/crc32.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/deflate.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzclose.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzlib.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzread.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/gzwrite.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/infback.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inffast.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inflate.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/inftrees.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/trees.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/uncompr.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/zutil.o",
+              "out/Release/obj.target/v8_zlib/deps/v8/third_party/zlib/google/compression_utils_portable.o"
+            ],
+            "memberPayloadSha256": [
+              "c451834bd3761d7fa9470418324ff838bb640ebfcde268ab34bd7da2be569502",
+              "35bbbe239720482f206e877f794d4f09a3cd57a39db8f9c85ef56a88c48f9d27",
+              "fd14b4e5de5f58675c97cd02c4039bc42ac5f7cef66e30c6b0d5e68743f6f699",
+              "efb1acc348d08e8fcad22e722444bc66e19c2cce4288afc82a5eeab5ba9f6429",
+              "df9204346e1b12ba36d033037aec3a601da0eed9190f24b88b5306b1b2373b16",
+              "a52a5a2b9c55196d7e0f9d7ff15cd600e4cf12cf0a4cde1bae975ed06d3a521b",
+              "b982f0a7121e0db3de258542aa7713cc2ad2f08a344398190bc2a69d94ada82e",
+              "3521e0277598ef81a3155f13322a14904a9affbcf979751054dfeb69edfe8421",
+              "c0916f2b30ac8181602e6fdf1321b72a42d7c51e8608f091d5491622cd8fce4a",
+              "919288b789be5bba475aa1ac913c254c06db186d51e9325b48f686c10afc60c6",
+              "c90cc925dbf2fb1f4c184bfbce23c7abfdfea807062b30abe4aff65712b75b9a",
+              "1d74b75a36528c392a4d60fd87aa07c297bb64f96a2191f180513ddf8841b4ca",
+              "3b46db15df0c2abc36e69b56279a8c8d67097356a0ffde8ded81e3513073b4f3",
+              "123bf517942d6ec8528dcf248f8d304f48db7b9ed33a1bfaff65474cec5a309d",
+              "0015ae5a48d7752a8089797f49f4830e47f0d8b28ffd5fb47c1c4259a890cee4",
+              "6083da25b98c379cdfea6788a98b09bb8a88f82442c493b998692a4907c75bae",
+              "7ced7000a41f6ef8ca718e12a2b2c279088f794c98f208af711b736bfc96c696"
+            ]
+          },
+          "relativeMemberOrderEqual": true,
+          "payloadMatchCount": 17,
+          "payloadMemberCount": 17
+        },
+        {
+          "candidate": {
+            "path": "out/Release/obj.host/tools/v8_gypfiles/libv8_zlib.a",
+            "sizeBytes": 117824,
+            "sha256": "e02dd569afe397c84f9cab679828431816ca9856ef2c83eac64628f039ca8844",
+            "memberCount": 17,
+            "membersRelativeToTree": [
+              "adler32.o",
+              "compress.o",
+              "cpu_features.o",
+              "crc32.o",
+              "deflate.o",
+              "gzclose.o",
+              "gzlib.o",
+              "gzread.o",
+              "gzwrite.o",
+              "infback.o",
+              "inffast.o",
+              "inflate.o",
+              "inftrees.o",
+              "trees.o",
+              "uncompr.o",
+              "zutil.o",
+              "compression_utils_portable.o"
+            ],
+            "memberPayloadSha256": [
+              "3009a65f81a85245b3df162e078bc50e0edaf07f03fd72bde0ba51e9f0e40d3e",
+              "fa4c58a5b053fb3888d6edebfd08b837a37ea11cda5fc7b0670113f76c673ae3",
+              "8271dd48a56639c60ecb2c74a9fc6a4f69fecee08f8115c4687c199af85ea15f",
+              "ff34abd46063dc1c685991f24a1b5f188e67b35886a96f1d746eeacd7ba05f7c",
+              "49db0aa6dc5ad7e7532bf70844140250a430da77951f89cdf6ea755f21205bb8",
+              "12eb4085f99eac649187d5a33bf817d6ffdbdd866452478a63553ad92956092e",
+              "af87884cb31981b6d288daf44ab706516d40523327e0aa337db503d1317a785a",
+              "3e57ab6ef3a54b7bddb9f1b751cf7fa4300ff4f2f64214ef11bedebae4e0aea6",
+              "58787358b70417b8bb4ef634a5e621cd1c2cf98618a71d4aa846359dd6ad70bd",
+              "a703d81ce69545e959f148e2bcfb0aa6fbb67b0c3c195732935dcfd69db89d92",
+              "2a95f1e9cf24954e389051296cebd544ac7856781b32566e7e1d0d4820c8918b",
+              "527f650a92c5f20f2d919b26d212fe43afe018dca57d9c4aad9611030ae2d3db",
+              "5fe4f7c197794e86887df53a4d202ce2a9135565dbe2ad8721064dc65c57bc97",
+              "db50bcf2c0e5d9d4b62548e109d5980d4d0ac9ba1ea8b46b845dbb26a6a2a157",
+              "6c7bb6b1c3ff8bd81b5ec11be7744a8417384f33bb05682a05fbd78b9c350229",
+              "d4ad0369424a7c792c2eec3f9594249118c5c62657f733f8f3d74e0c19b40d8b",
+              "4c53f9b0298fa30667720a4079c2c41f4e8abc41db07523fbaed0b8700a3d767"
+            ]
+          },
+          "replay": {
+            "path": "out/Release/obj.host/tools/v8_gypfiles/libv8_zlib.a",
+            "sizeBytes": 117824,
+            "sha256": "0ea57952b1bb0e6156a28ec736c233ec3265acc88e8a45644121c8ade613a436",
+            "memberCount": 17,
+            "membersRelativeToTree": [
+              "adler32.o",
+              "compress.o",
+              "cpu_features.o",
+              "crc32.o",
+              "deflate.o",
+              "gzclose.o",
+              "gzlib.o",
+              "gzread.o",
+              "gzwrite.o",
+              "infback.o",
+              "inffast.o",
+              "inflate.o",
+              "inftrees.o",
+              "trees.o",
+              "uncompr.o",
+              "zutil.o",
+              "compression_utils_portable.o"
+            ],
+            "memberPayloadSha256": [
+              "3009a65f81a85245b3df162e078bc50e0edaf07f03fd72bde0ba51e9f0e40d3e",
+              "fa4c58a5b053fb3888d6edebfd08b837a37ea11cda5fc7b0670113f76c673ae3",
+              "8271dd48a56639c60ecb2c74a9fc6a4f69fecee08f8115c4687c199af85ea15f",
+              "ff34abd46063dc1c685991f24a1b5f188e67b35886a96f1d746eeacd7ba05f7c",
+              "49db0aa6dc5ad7e7532bf70844140250a430da77951f89cdf6ea755f21205bb8",
+              "12eb4085f99eac649187d5a33bf817d6ffdbdd866452478a63553ad92956092e",
+              "af87884cb31981b6d288daf44ab706516d40523327e0aa337db503d1317a785a",
+              "3e57ab6ef3a54b7bddb9f1b751cf7fa4300ff4f2f64214ef11bedebae4e0aea6",
+              "58787358b70417b8bb4ef634a5e621cd1c2cf98618a71d4aa846359dd6ad70bd",
+              "a703d81ce69545e959f148e2bcfb0aa6fbb67b0c3c195732935dcfd69db89d92",
+              "2a95f1e9cf24954e389051296cebd544ac7856781b32566e7e1d0d4820c8918b",
+              "527f650a92c5f20f2d919b26d212fe43afe018dca57d9c4aad9611030ae2d3db",
+              "5fe4f7c197794e86887df53a4d202ce2a9135565dbe2ad8721064dc65c57bc97",
+              "db50bcf2c0e5d9d4b62548e109d5980d4d0ac9ba1ea8b46b845dbb26a6a2a157",
+              "6c7bb6b1c3ff8bd81b5ec11be7744a8417384f33bb05682a05fbd78b9c350229",
+              "d4ad0369424a7c792c2eec3f9594249118c5c62657f733f8f3d74e0c19b40d8b",
+              "4c53f9b0298fa30667720a4079c2c41f4e8abc41db07523fbaed0b8700a3d767"
+            ]
+          },
+          "relativeMemberOrderEqual": true,
+          "payloadMatchCount": 17,
+          "payloadMemberCount": 17
+        }
+      ],
+      "inspectorStampsExist": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "run_torque action",
+      "exitCode": 0,
+      "command": "nice -n 19 make -C /private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0/out -j1 AR.target=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar AR.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-ar-wrapper.sh LINK.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-linker-wrapper.sh run_torque",
+      "log": {
+        "path": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-torque-build-2026-12-02.log",
+        "sizeBytes": 35727,
+        "lineCount": 199,
+        "sha256": "64debc46d30ad8369176c1e34b18b64a7ad5d29167d2e9a3cc310c871b3cad8f",
+        "errorMarkerCount": 0
+      },
+      "manifestPath": "docs/android-a3-node26.14.0-torque-output-replay.jsonl",
+      "manifestSha256": "c2264d21df3b44603117c7d2d37b169635066e433bd0fb5bdff9beeee6416216",
+      "outputCount": 1245,
+      "manifestMatchCount": 1245,
+      "actualMissingFileCount": 0,
+      "actualHashMismatchCount": 0
+    },
+    {
+      "name": "v8_snapshot target",
+      "exitCode": 0,
+      "command": "nice -n 19 make -C /private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0/out -j1 AR.target=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar AR.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-ar-wrapper.sh LINK.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-linker-wrapper.sh v8_snapshot",
+      "log": {
+        "path": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-v8-snapshot-retry-2026-12-02.log",
+        "sizeBytes": 174627,
+        "lineCount": 1133,
+        "sha256": "3c4a985880ae74975b0a22808b0344a84664f43a6c868bac0617388a5471528e",
+        "errorMarkerCount": 0,
+        "observedActionCounts": {
+          "CCTarget": 2,
+          "CXXTarget": 800,
+          "CCHost": 6,
+          "CXXHost": 45,
+          "ACTION": 6,
+          "TOUCH": 21,
+          "LINKHost": 5,
+          "llvmThinArchive": 9
+        }
+      },
+      "snapshotGeneratedOutputs": [
+        {
+          "path": "out/Release/obj.target/v8_snapshot/geni/snapshot.cc",
+          "sizeBytes": 1187622,
+          "candidateSha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "replaySha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "match": true
+        },
+        {
+          "path": "out/Release/obj.target/v8_snapshot/geni/embedded.S",
+          "sizeBytes": 5596109,
+          "candidateSha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "replaySha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "match": true
+        }
+      ],
+      "artifacts": [
+        {
+          "candidate": {
+            "path": "out/Release/obj.target/tools/v8_gypfiles/libv8_snapshot.a",
+            "sizeBytes": 1254,
+            "sha256": "4e76fdb46b8ca729b6bdec24b17d6e5eeeebf139682213608425050c91693df5",
+            "memberCount": 3,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/v8_snapshot/deps/v8/src/init/setup-isolate-deserialize.o",
+              "out/Release/obj.target/v8_snapshot/geni/snapshot.o",
+              "out/Release/obj.target/v8_snapshot/geni/embedded.o"
+            ],
+            "memberPayloadSha256": [
+              "7141c89598a9e9ff650ef6239bb34b68afb1d0224ce047885450932da1259965",
+              "e3860e965307c77b4e9e910035468526ca575991c0cb2d620d3184a5bdf0d27b",
+              "2a6c88b1b7a2d5bf4881ca279b4c7eb18d36b25021c8810e79a4cdf0a8a42f61"
+            ]
+          },
+          "replay": {
+            "path": "out/Release/obj.target/tools/v8_gypfiles/libv8_snapshot.a",
+            "sizeBytes": 1302,
+            "sha256": "af560852df79960eeb4c141d553b51e8e6b22f001b09ac27131ac56d61617c7e",
+            "memberCount": 3,
+            "membersRelativeToTree": [
+              "out/Release/obj.target/v8_snapshot/deps/v8/src/init/setup-isolate-deserialize.o",
+              "out/Release/obj.target/v8_snapshot/geni/snapshot.o",
+              "out/Release/obj.target/v8_snapshot/geni/embedded.o"
+            ],
+            "memberPayloadSha256": [
+              "7141c89598a9e9ff650ef6239bb34b68afb1d0224ce047885450932da1259965",
+              "e3860e965307c77b4e9e910035468526ca575991c0cb2d620d3184a5bdf0d27b",
+              "2a6c88b1b7a2d5bf4881ca279b4c7eb18d36b25021c8810e79a4cdf0a8a42f61"
+            ]
+          },
+          "relativeMemberOrderEqual": true,
+          "payloadMatchCount": 3,
+          "payloadMemberCount": 3
+        }
+      ],
+      "hostMksnapshot": {
+        "candidateSha256": "5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90",
+        "replaySha256": "2544241b23b335e32aedca6bedbea6715926769a63ee09ecf5c8adabf4b9a07d",
+        "candidateSizeBytes": 64383624,
+        "replaySizeBytes": 64383624,
+        "wholeFileHashEqual": false
+      },
+      "initialAttempt": {
+        "exitCode": 2,
+        "log": {
+          "path": "/private/tmp/aggregate-node26.14.0-candidate-config-replay-v8-snapshot-build-2026-12-02.log",
+          "sizeBytes": 373659,
+          "lineCount": 2220,
+          "sha256": "2b50d024c62e0743bc8ad6ece932e87dce30137a4cebce1e1fa74df1a21f10b0",
+          "errorMarkerCount": 2
+        },
+        "observedUndefinedSymbols": [
+          "Cr_z_adler32",
+          "Cr_z_compressBound",
+          "zlib_internal::CompressHelper",
+          "zlib_internal::UncompressHelper"
+        ],
+        "replayHostZlibArchiveBeforeRecoveryBytes": 8
+      },
+      "recovery": {
+        "action": "Recreated the confirmed empty temporary host libv8_zlib.a using the repository macOS host ar wrapper, then reran v8_snapshot.",
+        "hostZlibArchiveSizeBytes": 117824,
+        "hostZlibArchiveSha256": "0ea57952b1bb0e6156a28ec736c233ec3265acc88e8a45644121c8ade613a436",
+        "hostZlibArchiveMemberCount": 17,
+        "hostZlibMemberPayloadMatchesCandidate": 17
+      }
+    }
+  ],
+  "limits": [
+    "The earlier configure-target-build-evidence.json records a different default executable configure profile; this report replays the candidate Android shared-library profile and supersedes that file only for candidate-config parity claims.",
+    "The normalized node_base.target.mk still has a line-order difference and was not built in this replay. The v8_snapshot rule-order variant and its generated snapshot artifacts were exercised.",
+    "This is a selected-target replay, not a full clean Node build, original Linux host-toolchain reproduction, signed build attestation, or proof of runtime/semantic equivalence.",
+    "Original Node/NDK build provenance, complete license/SPDX/NOTICE and legal review, production integration/signing, this DSO hash 4 KB execution, and a physical 16 KB device run remain open. Product npm/CLI remains gated."
+  ]
+}
