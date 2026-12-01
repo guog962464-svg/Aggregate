@@ -1,0 +1,137 @@
+{
+  "format": "aggregate-node26-host-generator-rebuild-evidence-v1",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b",
+    "generatorToolSourceMapSha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e",
+    "compileInputInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+  },
+  "freshBuild": {
+    "sourceRoot": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "hostExecutableFormat": "Mach-O arm64",
+    "compiler": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "make": "GNU Make 3.81",
+    "priority": "nice -n 19",
+    "parallelJobs": 1,
+    "configureCommand": "nice -n 19 ./android-configure /Users/guo/Library/Android/sdk/ndk/30.0.16248370 24 arm64",
+    "configureExitCode": 0,
+    "buildCommand": "nice -n 19 make -C out -j1 AR.host=<node26-macos-host-ar-wrapper.sh> LINK.host=<node26-macos-host-linker-wrapper.sh> gen-regexp-special-case genccode mksnapshot torque",
+    "buildExitCode": 0,
+    "buildLog": {
+      "path": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/generator-build-patched.log",
+      "sha256": "f827bff8cf4d655b56f6a1b9afcc59227d118a62d3fdd516c6bd341fd0667d3b",
+      "sizeBytes": 300083,
+      "lineCount": 1881
+    },
+    "hostBuildAdapters": [
+      {
+        "path": "tool/android/node26-macos-host-ar-wrapper.sh",
+        "sha256": "f46d3c0608e762359d6ad2476dde2ff70416b88535fcddd06e65b88d843b075d"
+      },
+      {
+        "path": "tool/android/node26-macos-host-linker-wrapper.sh",
+        "sha256": "fcd57a3f2bb9b31a6b1f968d527e70ad9561798b25fd9fd736da2b5312d008ad"
+      }
+    ],
+    "sourceAdaptation": {
+      "helperPath": "tool/android/prepare_node26_android_source.py",
+      "helperSha256": "364801f72c4c6f7bfca06a38cde2309a7bae0d5fdc46bfe634cab538751605f9",
+      "adaptedFile": "tools/v8_gypfiles/v8.gyp",
+      "adaptedFileSha256": "a046c6bb753c7db112968c1ad80916e3146f68c2c26feb03ff96e212342cc3f5",
+      "effect": "For an Android cross build on macOS, select platform-darwin.cc for host V8 tools and retain platform-linux.cc for the Android target.",
+      "makefileEvidence": {
+        "host": "out/tools/v8_gypfiles/v8_libbase.host.mk contains platform-darwin.o and not platform-linux.o",
+        "target": "out/tools/v8_gypfiles/v8_libbase.target.mk contains platform-linux.o"
+      }
+    },
+    "patchTests": {
+      "command": "python3 -m unittest test_prepare_node26_android_source.py",
+      "passed": 3,
+      "failed": 0,
+      "pythonCompile": "passed",
+      "gitDiffCheck": "passed"
+    }
+  },
+  "tools": [
+    {
+      "name": "gen-regexp-special-case",
+      "sizeBytes": 1722088,
+      "baselineSha256": "90b5c8bf8ce28fed185e385d8b78c66fb8d9c4866a1e8643a5d45ae999dff900",
+      "freshSha256": "90b5c8bf8ce28fed185e385d8b78c66fb8d9c4866a1e8643a5d45ae999dff900",
+      "binaryMatch": true
+    },
+    {
+      "name": "genccode",
+      "sizeBytes": 138824,
+      "baselineSha256": "604ff6dc427c81d3051bca7eca56dbde99eec09c2d464e60589b5f5b5171a7bb",
+      "freshSha256": "604ff6dc427c81d3051bca7eca56dbde99eec09c2d464e60589b5f5b5171a7bb",
+      "binaryMatch": true
+    },
+    {
+      "name": "mksnapshot",
+      "sizeBytes": 64383624,
+      "baselineSha256": "5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90",
+      "freshSha256": "69a047e82213376e7de719252190f03b9e5a623a069c7bfa09095d6be8903f4e",
+      "binaryMatch": false,
+      "replayResults": [
+        {
+          "path": "out/Release/obj.target/v8_snapshot/replay-2026-12-01/snapshot.cc",
+          "baselineSha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "freshSha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "sizeBytes": 1187622,
+          "match": true
+        },
+        {
+          "path": "out/Release/obj.target/v8_snapshot/replay-2026-12-01/embedded.S",
+          "baselineSha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "freshSha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "sizeBytes": 5596109,
+          "match": true
+        }
+      ]
+    },
+    {
+      "name": "torque",
+      "sizeBytes": 2208776,
+      "baselineSha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417",
+      "freshSha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417",
+      "binaryMatch": true
+    }
+  ],
+  "generatorOutputs": [
+    {
+      "action": "run_torque_action",
+      "declaredOutputCount": 1245,
+      "outputsBoundToCompileInputHashes": 897,
+      "presentAndHashMatched": 897,
+      "otherDeclaredOutputs": 348,
+      "otherOutputStatus": "not compared in this pass"
+    },
+    {
+      "action": "run_gen-regexp-special-case_action",
+      "output": "out/Release/obj/gen/src/regexp/special-case.cc",
+      "expectedSha256": "9f0e337ef9f77a9836a1db18b65542ce8c0713d35917322bb491df5e55d0dd8f",
+      "freshSha256": "9f0e337ef9f77a9836a1db18b65542ce8c0713d35917322bb491df5e55d0dd8f",
+      "match": true
+    },
+    {
+      "action": "genccode",
+      "status": "tool rebuilt and binary matched; its generated ICU C output was not replayed in this pass"
+    },
+    {
+      "action": "node_js2c",
+      "status": "not part of this four-tool rebuild; see android-a3-node26.14.0-node-js2c-build-evidence.json for the earlier clean-configure build and generated-source comparison"
+    }
+  ],
+  "limits": [
+    "These are macOS host-generator builds using local Darwin archive and linker adapters, not an unmodified Linux/ELF host build.",
+    "The mksnapshot executable hash differs from the existing candidate executable, although both configured Android arm64 replay outputs match the recorded baseline hashes exactly.",
+    "The separate make node_js2c invocation selected node_js2c.target.mk and is excluded; node_js2c host-generator evidence remains in its prior build evidence file.",
+    "This does not rebuild or attest the complete libnode.so, establish a formal build attestation, finish the SPDX/license/NOTICE review, or provide 4 KB/16 KB device runtime evidence."
+  ],
+  "scope": "offline source and host-tool build only; no Keychain, phone, production Host, LAN WSS, Bonjour, or interactive UI access"
+}

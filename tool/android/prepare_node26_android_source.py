@@ -178,6 +178,57 @@ def patch_trap_handler(root: Path) -> None:
     print("  patched: trap-handler.h (V8_TRAP_HANDLER_SUPPORTED=false, host+target)")
 
 
+def patch_v8_android_host_platform(root: Path) -> None:
+    """Keep the Android target's Linux sources out of macOS host tools."""
+    gyp = root / "tools" / "v8_gypfiles" / "v8.gyp"
+    if not gyp.exists():
+        raise PatchError(f"{gyp} not found")
+
+    text = gyp.read_text(encoding="utf-8")
+    marker = "# Aggregate macOS host and Android target platform sources are split."
+    if marker in text:
+        print("  already patched: v8.gyp host/target platform sources")
+        return
+
+    old = """          'target_conditions': [
+            ['_toolset==\"host\"', {
+              'sources': [
+                '<(V8_ROOT)/src/base/debug/stack_trace_posix.cc',
+                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+              ],
+            }, {
+              'sources': [
+                '<(V8_ROOT)/src/base/debug/stack_trace_android.cc',
+                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+              ],
+            }],
+          ],
+"""
+    new = """          # Aggregate macOS host and Android target platform sources are split.
+          'target_conditions': [
+            ['_toolset==\"host\" and host_os==\"linux\"', {
+              'sources': [
+                '<(V8_ROOT)/src/base/debug/stack_trace_posix.cc',
+                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+              ],
+            }],
+            ['_toolset==\"target\"', {
+              'sources': [
+                '<(V8_ROOT)/src/base/debug/stack_trace_android.cc',
+                '<(V8_ROOT)/src/base/platform/platform-linux.cc',
+              ],
+            }],
+          ],
+"""
+    if text.count(old) != 1:
+        raise PatchError(
+            "Expected one V8 Android host/target platform source block, "
+            f"found {text.count(old)}"
+        )
+    gyp.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print("  patched: v8.gyp (separate macOS host and Android target sources)")
+
+
 def patch_node_gyp_cctest(root: Path) -> None:
     gyp = root / "node.gyp"
     if not gyp.exists():
@@ -282,6 +333,7 @@ def main() -> int:
     print(f"Patching Node.js {major}.x source for Android shared-library build...")
     patch_configure(source)
     patch_trap_handler(source)
+    patch_v8_android_host_platform(source)
     patch_node_gyp_cctest(source)
     patch_cpu_features(source, ndk)
     print("Done.")
