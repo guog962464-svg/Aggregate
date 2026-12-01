@@ -858,3 +858,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 在 `app/` 合并运行 12 个定向 test 文件，`flutter test --no-pub` 结果为 **99/99 passed**。除上节 6 个文件外，新增 `android_host_pairing_client_test.dart`、`android_host_discovery_test.dart`、`android_host_socket_connector_test.dart`、`host_tls_identity_test.dart`、`host_wss_transport_test.dart`、`mac_host_wss_transport_factory_test.dart`；本次完整命令覆盖配对客户端重连/拒绝、mock MethodChannel 发现、loopback socket、fixture TLS 身份、WSS 传输及惰性 factory。
 - TLS/WSS 与 socket 测试只绑定本机 `loopbackIPv4` 并使用 fixture 证书/假身份；Android discovery 使用 mock channel。名为“ignores a late Keychain result”的用例只完成 fake `Completer`，未调用系统 Keychain API。测试没有连接 LAN、Bonjour 服务或 production Host，也没有操作手机。
 - 这扩大的是本地协议/传输夹具的回归范围，不证明生产身份读取、系统钥匙串授权、真机 Android NSD、真实配对或 Host RPC。A5.4/A5.5 保持开放。
+
+## 2026-12-01 A5/A7 Android 本地端到端与 widget 回归
+
+- `nice -n 19 flutter analyze --no-pub lib` 通过，`No issues found`。另外 9 个本地 Android host/runtime/widget test 文件共 **36/36 passed**；Android 主题切换变体单独 **1/1 passed**。文件为 `android_host_settings_panel_test.dart`、`android_host_setup_wss_e2e_test.dart`、`android_http_runtime_test.dart`、`android_mcp_http_client_test.dart`、`android_mcp_session_limits_test.dart`、`android_runtime_port_test.dart`、`android_shell_test.dart`、`android_application_directory_test.dart`、`android_mobile_navigation_test.dart`、`android_theme_transition_test.dart`（仅 Android variant）。
+- 本地 WSS E2E 使用 loopback listener、fixture TLS 证书/假身份、假发现服务和临时目录，覆盖 Android 配对、setup save、断线重连、RuntimePort 路由与 `host.hello`；HTTP/MCP 用例只访问 loopback 或 mock，非 loopback URL 用于校验拒绝策略。widget/channel 测试使用 fake manager 或 mock MethodChannel。
+- 一次未过滤平台变体的组合试跑为 37 pass、1 fail；失败项是该文件 macOS 变体在 `test/android_theme_transition_test.dart:96` 的 `same(ThemeSwitchCalibration.reference)` 对象身份断言。Android 变体随后单独通过。该失败属于 macOS 测试路径，尚未进一步修改或归因。
+- 所有本轮用例均未访问系统 Keychain；测试在 macOS Flutter host runner 中运行，没有真机或 Android 原生 KeyStore 操作，也没有生产 Host、网络外连、Bonjour 广播或手机前台操作。离线回归不关闭 A5.4/A5.5，也不代替设备验收；无障碍测试按用户决定排除。

@@ -766,3 +766,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 当前 `app/` 工作树中 12 个 A5 定向文件合并回归 **99/99 passed**，涵盖协议、配对/撤销、setup/runtime dispatch、Host 生命周期、Android 配对客户端、mock discovery、loopback socket、fixture TLS/WSS 与 factory。
 - 只使用 Dart fake/in-memory 数据、mock MethodChannel、本机 loopback 和 fixture 证书/身份；未调用 Keychain API，未启动 production Host，未访问 LAN/Bonjour，也未操作手机。有关用例中的“late Keychain result”是 fake `Completer`。
 - 这补充离线逻辑和本机传输夹具证据，不关闭 A5.4/A5.5：真实 Keychain 身份、生产 Host/WSS/Bonjour、真机 Android NSD、真实配对与只读 RPC 仍未由本次回归验证。
+
+## 2026-12-01 Android 侧 no-Keychain 本地回归扩展
+
+- `flutter analyze --no-pub lib` 无问题；额外 Android 侧配对/WSS、HTTP/MCP/runtime 与 widget 测试 **37 项通过**（36 项组合回归 + Android 主题变体 1 项）。WSS 流程只使用 loopback 与 fixture 身份/证书，mock discovery 和临时目录，没有真实设备或外部网络。
+- 同一宽范围命令包含一条 macOS 主题测试变体，因 `same(ThemeSwitchCalibration.reference)` 身份断言失败（见 `android-a5-android-client.md`），所以不计入 Android 结果；Android 变体已独立通过。该离线证据不改变 A5.4/A5.5 未验收状态；A7 无障碍仍依用户决定排除。
