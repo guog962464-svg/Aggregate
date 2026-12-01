@@ -741,3 +741,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - Against the newly clean-built guarded `libnode.so` hash `3256bd18b633d48f9d0417553141cae0dc56f2a05caa4b6d891149fafb433a49`, NDK `30.0.16248370` API 24 arm64 stubs report no missing names or symbol-version mismatches among 571 strong undefined DSO imports. The matching NDK `libc++_shared.so` has 163 strong undefined imports, also with no missing names or version mismatches against API 24 `libc.so`, `libdl.so`, and `libm.so`; 8 weak undefined `libnode.so` names were excluded.
 - This is a static NDK symbol-interface check, not an Android 24 device run or guarantee of runtime namespace behavior. The new DSO has not been run on the existing 4 KB phone because its hash differs from the previously tested binary. A3.6/A4.7 remain open; see [A3.6 fresh-source build and API 24 symbol review](android-a3-node26.13.1-v8-trap-handler-review.md#2026-11-27-fresh-guarded-node-26131-api-24-ndk-stub-symbol-audit).
+
+## 2026-12-01 A5 当前网络回落复核
+
+- 短暂读数中 Mac `192.168.31.217/24` 与 LGE AN10 `192.168.31.136/24` 双向 ping 各 2/2；随后 Mac 切回 `192.168.8.4/24`、手机变为 `192.168.31.137/24`，跨网段 TCP 探针超时、双向 ping 各 0/1。说明当前同网段路径不稳定，不满足 production Host/WSS 实机验收前置。
+- 本轮没有 production Host listener、Keychain 新结果、邀请/配对或 RPC；临时 `.integration` 包已卸载，普通 Aggregate 与新闻 App 包保留。详情见 [A5 网络瞬时同网段后回落与清理](android-a5-android-client.md#2026-12-01-a5-网络瞬时同网段后回落与清理-1710-asiashanghai)。A5.4/A5.5 仍开放。

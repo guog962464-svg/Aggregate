@@ -831,3 +831,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - Mac `en0` 当前为 `192.168.8.4`；macOS 的 AirPort 状态为“not associated with an AirPort network”。LGE AN10 的 `wlan0` 为 `192.168.31.136/24`，手机默认路由经 `192.168.31.1`；Mac 到手机地址的路由经 `192.168.8.1`。从手机到 `192.168.8.4` 的 ICMP 探测为 `0/1`，本轮读取仍显示两端没有可达的同网段路径。
 - Mac `47321–47323` 无 TCP listener。没有启动 Host、读取 Keychain identity、尝试配对/RPC 或切换手机前台。随后 ADB 设备连接消失，因此没有继续做手机侧操作。
 - 这次状态回读不推翻 08:06 已通过的隔离 LAN fixture；它只说明该历史通过不能外推为当前网络连通。生产 Host 与 A5.4/A5.5 验收仍开放。
+
+## 2026-12-01 A5 网络瞬时同网段后回落与清理（17:10 Asia/Shanghai）
+
+- **瞬时同网段读数：**Mac `en0=192.168.31.217/24`、LGE AN10 `wlan0=192.168.31.136/24`；Mac→手机与手机→Mac ping 各 2/2。设备 `PAGE_SIZE=4096`，当时 `topResumedActivity` 为 HONOR Launcher。
+- **TCP 与状态变化：**绑定刚读到的 Mac 地址失败，错误为 `EADDRNOTAVAIL`；刷新后 Mac 已变成 `192.168.8.4`。随后只在 Mac 临时监听随机端口 `57116`，Android 从 `192.168.31.136` 向 `192.168.8.4` 发送一次性 TCP 探针并超时，服务端没有收到数据，之后按 12 秒接收超时退出。最终重读为 Mac `192.168.8.4/24`、手机 `192.168.31.137/24`，Mac 路由经 `192.168.8.1`、手机路由经 `192.168.31.1`；双向 ping 各 0/1。临时 TCP listener 已退出。
+- **Host 与清理：**生产 Host `47321` 无 listener，ADB reverse 为空；旧 Release 进程在清理复核前已退出。只卸载本轮安装的 `io.github.guog962464.aggregate.integration`；普通 `io.github.guog962464.aggregate` 与 `com.cbdn.news` 包仍存在。卸载后观察到新闻 App 的 `NewsDetailH5Activity` 位于前台；没有继续操作该 App。未启动生产 Host、读取/更改 Keychain、生成邀请、配对或调用 RPC。
+- **结论：**同网段和双向 ping 只在一次短暂读数中成立，随即回到不同网段；直接 TCP 未通过。当前环境不满足 production WSS/Bonjour/NSD 验收前置，A5.4/A5.5 仍开放。08:06 的隔离 LAN fixture 通过范围保持不变，不能替代生产 Host 验收。
