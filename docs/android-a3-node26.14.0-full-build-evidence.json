@@ -684,11 +684,11 @@
   },
   "generatorBinarySectionComparison": {
     "manifestPath": "docs/android-a3-node26.14.0-generator-binary-section-comparison.jsonl",
-    "manifestSha256": "f4204fd95425ef595f2bc938e47bbe7d02bc3533f6aa0459ad1763252ebd31af",
+    "manifestSha256": "c0491be68b146d0de8343ceb76bcad912aa41b561c691061aaa7aff426688944",
     "toolCount": 2,
-    "scope": "Static Mach-O section, load-command, dependency, and symbol comparison of the host mksnapshot and node_js2c binaries in the existing candidate and fresh full-build trees. Generated action outputs are cross-referenced to the existing output manifest.",
+    "scope": "Static Mach-O section, load-command, dependency, symbol, and decoded build-root relocation comparison of the host mksnapshot and node_js2c binaries in the existing candidate and fresh full-build trees. Generated action outputs are cross-referenced to the existing output manifest.",
     "summary": {
-      "mksnapshot": "Same arm64 file size, dependencies, and normalized full nm symbol addresses/names; 152 cstrings differ only by the two absolute build roots after ordered normalization (+1672 bytes). __text differs in 3899 bytes/2245 runs, __DATA_CONST,__const in 88 bytes, and __eh_frame in 6 bytes; linked code bytes are not fully decoded.",
+      "mksnapshot": "Same arm64 file size, dependencies, and normalized full nm symbol addresses/names. The ordered __TEXT,__cstring entries match after build-root normalization; 152 raw path entries account for +1672 bytes. All 2109 changed __text words are 451 ADRP and 1658 ADD/SUB-immediate instructions with identical non-immediate bits; all 1658 changed address references resolve to 1267 matching normalized cstrings and 391 matching __ustring section offsets. All 44 changed __DATA_CONST,__const relative pointers resolve to 16 cstrings and 28 ustrings. Three changed __eh_frame signed words each decrease by 1672 bytes as the section moves +1672. Binary hashes still differ, and static relocation attribution does not establish semantic or runtime equivalence.",
       "node_js2c": "All 9 file-backed Mach-O sections and normal symbol rows are byte/address identical; file size and __LINKEDIT grow by 576 bytes, symbol string table by 568, and code-signature data offset by 576. Debug OSO paths reflect build roots; 26 OSO entries have different archive-member offsets."
     },
     "generatedOutputs": {
@@ -715,7 +715,10 @@
     "limitations": [
       "The candidate and fresh binaries are macOS arm64 host generators, not Android runtime binaries.",
       "Matching generator outputs and static symbol/section evidence do not prove semantic equivalence or reproduce the original Linux host toolchain.",
-      "mksnapshot linked __text differences remain unexplained at the instruction/reference level; recursive generator executable closure and formal build attestation remain incomplete."
-    ]
+      "The detailed build-root relocation analysis resolves all changed __text address references, 44 changed __DATA_CONST,__const relative pointers, and three __eh_frame fields. The binary hashes remain different; this is not a semantic/runtime equivalence claim, recreation of the original Linux host toolchain, recursive generator executable closure, or formal build attestation."
+    ],
+    "relocationAttributionManifestPath": "docs/android-a3-node26.14.0-mksnapshot-relocation-attribution.jsonl",
+    "relocationAttributionManifestSha256": "f99a745c690dbce002481d05fd15ecb587da0a720f3133d0ca70917ffdce7005",
+    "relocationAttributionRecordCount": 2157
   }
 }
