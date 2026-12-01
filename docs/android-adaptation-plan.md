@@ -781,4 +781,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-01 A3.6 NDK 隐式运行库配置来源补核
 
 - 绑定 NDK r30 的两个隐式归档（compiler-rt builtins 287 成员、libunwind 9 成员）与固定的 Android LLVM/llvm_android 源码提交，恢复其 arm64 API 21 / aarch64-linux-android21 Release/PIC 构建配置及主要 CMake 选项。
-- 原始 per-object compile_commands.json、动态构建路径、归档字节重建与目标对象比对仍缺失，因此只关闭了“上游配置规则来源”子项，没有关闭 NDK 隐式归档编译命令闭包或 A3.6。详见 [NDK 归档构建配置分析](android-a3-runtime-research.md#2026-12-01-node-26140-ndk-implicit-archive-build-configuration)。
+- NDK 两个隐式归档原始 per-object compile_commands.json、动态构建路径、归档字节重建与目标对象比对仍缺失；Node 显式链接对象的命令已在下方单独导出。因此只关闭了“上游配置规则来源”子项，没有关闭 NDK 隐式归档编译命令闭包或 A3.6。详见 [NDK 归档构建配置分析](android-a3-runtime-research.md#2026-12-01-node-26140-ndk-implicit-archive-build-configuration)。
+
+## 2026-12-01 A3.6 Node 26.14.0 编译命令与 host generator 补验
+
+- 从既有候选 GYP depfile 侧车导出并逐项重核 3,654 个 Android 对象的实际编译命令：depfile hash、命令 hash、目标对象和编译器路径全部匹配原编译输入清单；详情见 [编译命令 JSONL](android-a3-node26.14.0-compile-commands.jsonl) 与[验证摘要](android-a3-node26.14.0-compile-commands.json)。导出器 [capture_node_compile_commands.py](../tool/android/capture_node_compile_commands.py) 的定向单测 3/3 通过。
+- 从 fresh configure 树单线程构建 `node_js2c` 并重放生成 action；35,440,318 字节 `node_javascript.cc` 与候选及 generated-source map 完全一致。此 host 构建用了临时 Darwin archive/link 参数适配，不能替代未修改的 Linux/ELF host 构建证明；完整证据见 [node_js2c build evidence](android-a3-node26.14.0-node-js2c-build-evidence.json)。
+- 剩余 NDK 隐式归档实际逐对象命令、其他 Node/V8/ICU host generator 干净构建、正式 build attestation、法务/NOTICE 审查、产品签名以及此 DSO 的 4 KB/16 KB 真机执行均未完成；A3.6/A4.7 保持开放。本轮没有访问 Keychain、手机或 production Host。

@@ -1,0 +1,88 @@
+{
+  "format": "aggregate-node26-node-js2c-host-build-evidence/v1",
+  "analysisDate": "2026-12-01",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "abi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370"
+  },
+  "freshConfigureTree": {
+    "sourceRootAtObservation": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0",
+    "makefileSha256": "3527c600421f47fbd602d572028ed5e7a5700ab62f16f9287adcda5e1c6cdfb1",
+    "nodeBaseTargetMakefileSha256": "f7f521695809c0bbacd0af2999ae4b4da6e8f37c3a63b1c9cf408c2fe0627ea2",
+    "nodeJs2cTarget": "node_js2c",
+    "fullGeneratedSourceTargetDryRunLines": 30237,
+    "fullGeneratedSourceTargetBuilt": false
+  },
+  "hostBuild": {
+    "status": "node_js2c built from the fresh configure tree with temporary Darwin archive/link adapters",
+    "makeVersion": "GNU Make 3.81",
+    "parallelJobs": 1,
+    "priority": "nice -n 19",
+    "objectCompileCounts": {
+      "C": 36,
+      "C++": 4
+    },
+    "linkCount": 1,
+    "exitCode": 0,
+    "hostLinkerAdapters": [
+      {
+        "variable": "AR.host",
+        "wrapperSha256": "ddf1120e3f15df75719a5943d27e0105a28715c500f7b49018a2a66b09042176",
+        "behavior": "uses the pinned NDK llvm-ar and changes crsT thin-archive mode to crs regular Mach-O archive mode"
+      },
+      {
+        "variable": "LINK.host",
+        "wrapperSha256": "c772c38ab63fd2dd88077d865f5317918c8bcef5b76310178a0769c9915a3db3",
+        "behavior": "removes only -Wl,--start-group and -Wl,--end-group before invoking /usr/bin/g++"
+      }
+    ],
+    "environmentFindings": [
+      {
+        "attempt": "default Apple ar",
+        "exitCode": 2,
+        "logSha256": "023d426998f110f535a7cd74066023b37488b2e717ee6c395c31bd35f67f0163",
+        "failure": "Apple ar did not treat the @archive-member response list as a file list"
+      },
+      {
+        "attempt": "NDK llvm-ar with thin archive and Darwin linker",
+        "exitCode": 2,
+        "logSha256": "af62d503a791fbcfe0c60caabf7f38ad4dff557a3fc50feb4e308d9408889dcb",
+        "failure": "Darwin ld rejected GNU --start-group/--end-group flags"
+      },
+      {
+        "attempt": "NDK llvm-ar thin archive with group-flag adapter",
+        "exitCode": 2,
+        "logSha256": "8011442da246c552412a1a4a2919102e20f8bbfdd6f7624d02230cdf00de29a6",
+        "failure": "Darwin ld reported unknown file type for the thin archive"
+      },
+      {
+        "attempt": "NDK llvm-ar regular archive with group-flag adapter",
+        "exitCode": 0,
+        "logSha256": "d783135d4e16dba89291057e3a19c5b0099a0d5963b53914e7b039c2ad02dda4",
+        "result": "node_js2c linked successfully"
+      }
+    ]
+  },
+  "outputs": {
+    "freshNodeJs2cSha256": "83127088aa84d499a47dc542786674a01fcfb9ff8ec8d0ac2fdeab147fedc9cf",
+    "baselineNodeJs2cSha256": "593f58e7934b4d7a68d35ea6f66614310b0a5e779d879a77da9348f465a0469e",
+    "freshGeneratedSource": {
+      "path": "out/Release/obj/gen/node_javascript.cc",
+      "sha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+      "sizeBytes": 35440318
+    },
+    "baselineGeneratedSourceSha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+    "generatedSourceMapExpectedSha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+    "generatedSourceMatchesBaselineAndMap": true
+  },
+  "limits": [
+    "This is a targeted host-generator build with explicit Darwin compatibility adapters, not an unmodified upstream Linux/ELF host-link reproduction.",
+    "Only node_js2c was built and replayed; the full generated-source target and other Node/V8/ICU host generators were not rebuilt.",
+    "The existing API 24 Android object command inventory and the NDK implicit archive command closure are separate evidence scopes.",
+    "This does not establish a formal build attestation or legal approval."
+  ],
+  "scope": "isolated temporary source/build trees only; no Keychain, phone, production Host, LAN WSS, or Bonjour access"
+}
