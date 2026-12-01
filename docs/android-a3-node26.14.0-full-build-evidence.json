@@ -432,6 +432,104 @@
       "sha256": "595f167795a0b5afaec3ec5bee70b54ea3a0594ac93872de284320c57ddb5bb5"
     },
     "result": "All 1,291 outputs declared by the 11 configured generator actions are present in both trees and match byte-for-byte; all 517 mapped generated-source compile inputs (70,357,822 bytes) also match the source-map hashes.",
-    "limit": "This closes declared output byte comparison against the candidate tree for the mapped GYP generator actions. It does not establish recursive generator executable/runtime closure, formal build attestation, unmodified Linux-host reproduction, or device/runtime behavior."
+    "limit": "This closes declared output byte comparison against the candidate tree for the mapped GYP generator actions. It does not establish recursive generator executable/runtime closure, formal build attestation, unmodified Linux-host reproduction, or device/runtime behavior. The fresh build uses different mksnapshot and node_js2c host-tool bytes from the candidate; see generatorInputComparison and its per-file input manifest."
+  },
+  "generatorInputComparison": {
+    "method": "Normalize declared input paths by stripping the synthetic build/ or source/ prefix, then hash raw files from the fresh full-build tree and existing candidate tree against each generated-source-map SHA-256.",
+    "sourceMap": {
+      "path": "docs/android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e",
+      "declaredInputFileCount": 1343
+    },
+    "freshBuildTree": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-v26.14.0",
+    "candidateTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "freshBuildLog": {
+      "path": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
+      "sha256": "d95eaf2fb6faeecad17b3e278fb0509e9f95b996c3cc41fc4c6d5ee116c6c961",
+      "sizeBytes": 1093154,
+      "lineCount": 6483
+    },
+    "declaredInputCount": 1343,
+    "comparedCount": 1343,
+    "missingCount": 0,
+    "freshMatchesMapCount": 1341,
+    "candidateMatchesMapCount": 1343,
+    "freshEqualsCandidateCount": 1341,
+    "inputBytesHashedFresh": 194216863,
+    "kindBreakdown": {
+      "generated-build": {
+        "count": 525,
+        "matchesMap": 523,
+        "matchesCandidate": 525,
+        "freshEqualsCandidate": 523,
+        "bytes": 147224851
+      },
+      "source-tree": {
+        "count": 818,
+        "matchesMap": 818,
+        "matchesCandidate": 818,
+        "freshEqualsCandidate": 818,
+        "bytes": 46992012
+      }
+    },
+    "differences": [
+      {
+        "path": "build/out/Release/mksnapshot",
+        "kind": "generated-build",
+        "sizeFreshBytes": 64383624,
+        "sizeCandidateBytes": 64383624,
+        "mapSha256": "5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90",
+        "freshSha256": "b381a13dfad5056a4ac1fe63399c827af2cbadfea231ace5b795c568a604db50",
+        "candidateSha256": "5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90",
+        "matchesMap": false,
+        "freshEqualsCandidate": false
+      },
+      {
+        "path": "build/out/Release/node_js2c",
+        "kind": "generated-build",
+        "sizeFreshBytes": 552456,
+        "sizeCandidateBytes": 551880,
+        "mapSha256": "593f58e7934b4d7a68d35ea6f66614310b0a5e779d879a77da9348f465a0469e",
+        "freshSha256": "50248b20cbfe07db75c11c0a42376ad920db16b952d22523021112341b645ee1",
+        "candidateSha256": "593f58e7934b4d7a68d35ea6f66614310b0a5e779d879a77da9348f465a0469e",
+        "matchesMap": false,
+        "freshEqualsCandidate": false
+      }
+    ],
+    "downstreamOutputCrossChecks": {
+      "node_js2c": {
+        "generatedSourceActionLogLine": 2084,
+        "outputs": [
+          {
+            "path": "out/Release/obj/gen/node_javascript.cc",
+            "sha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+            "matchesCandidate": true
+          }
+        ]
+      },
+      "mksnapshot": {
+        "independentFreshToolReplayEvidence": "docs/android-a3-node26.14.0-host-generator-rebuild-evidence.json",
+        "outputs": [
+          {
+            "path": "out/Release/obj.target/v8_snapshot/geni/snapshot.cc",
+            "sha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+            "matchesCandidate": true
+          },
+          {
+            "path": "out/Release/obj.target/v8_snapshot/geni/embedded.S",
+            "sha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+            "matchesCandidate": true
+          }
+        ]
+      }
+    },
+    "perFileManifest": {
+      "path": "docs/android-a3-node26.14.0-full-build-generator-input-comparison.jsonl",
+      "lineCount": 1343,
+      "sizeBytes": 574911,
+      "sha256": "1dc8c27cc2737802b0ed815a3d7984947fce6c0f93092f4c56c4d2019d506c6a"
+    },
+    "result": "All 818 source-tree inputs and 523 of 525 generated-build inputs match the candidate/source-map hashes. The only fresh-build input hash differences are the mksnapshot and node_js2c host generator binaries; all mapped outputs from their actions still match the candidate.",
+    "limit": "The two generated host-tool binary differences are recorded, not attributed. Matching action outputs does not establish byte-identical generator binaries, recursive generator runtime closure, or formal build attestation."
   }
 }

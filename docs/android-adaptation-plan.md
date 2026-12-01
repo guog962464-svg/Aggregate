@@ -815,6 +815,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 构建日志记录了十项 action 的执行位置；`run_mksnapshot` 的两个映射输出另有 fresh host tool 定向复放结果，见 [host-generator evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json)。所有 action 输出的 full-build-tree 文件也在逐文件清单中匹配候选。
 - 这关闭的是当前映射范围内 configured generator actions 的声明输出字节对比，不构成递归 generator 输入闭包、unmodified Linux host 重建或 formal build attestation。设备运行、签名、法律审查和 NDK 隐式归档原命令来源仍未闭环；本次只做离线证据核验。
 
+
+## 2026-12-02 A3.6 generator declared input comparison
+
+- 对 generated-source map 列出的 1,343 个 declared inputs 逐项比对 source-map 哈希、候选树与 fresh 全量构建树：818 个 source-tree 输入全部匹配；525 个 generated-build 输入中 523 个匹配。仅 `mksnapshot` 与 `node_js2c` 两个 host 工具二进制与候选 hash 不同，精确值及全量逐项记录见 [generator input comparison JSONL](android-a3-node26.14.0-full-build-generator-input-comparison.jsonl) 与 [full-build evidence](android-a3-node26.14.0-full-build-evidence.json)。候选树的 1,343 项全部匹配 generated-source map。
+- 尽管上述两个 host binary 不同，`mksnapshot` 映射输出与 `node_js2c` 生成的 `node_javascript.cc` 均与候选逐字节一致；对比证据不推断二进制差异的成因，也不视为二进制可复现性通过。递归 generator runtime/source closure 和 formal build attestation 仍未关闭。
+
 ## 2026-12-02 A3.6 NDK 隐式运行时归档独立重建对比
 
 - 固定 LLVM 源码提交中的 503 个映射文件均通过 SHA-256 校验。`libclang_rt.builtins-aarch64-android.a` 的 287 个成员名/顺序一致，其中 126 个成员字节完全相同、159 个除 `.comment` 外 ELF sections 相同、2 个对象有剩余代码节差异；`libunwind.a` 的 9 个成员名/顺序一致，其中 2 个字节完全相同、7 个除 `.comment` 外各节相同。
