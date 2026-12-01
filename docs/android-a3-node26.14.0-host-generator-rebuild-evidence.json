@@ -195,7 +195,7 @@
     "These are macOS host-generator builds using local Darwin archive and linker adapters, not an unmodified Linux/ELF host build.",
     "The mksnapshot executable hash differs from the existing candidate executable, although both configured Android arm64 replay outputs match the recorded baseline hashes exactly.",
     "The separate make node_js2c invocation selected node_js2c.target.mk and is excluded; node_js2c host-generator evidence remains in its prior build evidence file.",
-    "This host-generator evidence alone is not a complete-build or formal build attestation. The separate android-a3-node26.14.0-full-build-evidence.json records the full fresh Node Android arm64/API 24 static build. Generated-output closure for other actions, NDK implicit archive command provenance, SPDX/license/NOTICE review, product signing, and 4 KB/16 KB device runtime evidence remain open."
+    "The separate full-build comparison now covers all 1,291 declared outputs from the 11 configured generator actions against the candidate tree; see android-a3-node26.14.0-full-build-generated-output-comparison.jsonl and the generatedOutputComparison summary in android-a3-node26.14.0-full-build-evidence.json. Recursive generator executable/runtime closure, NDK implicit archive command provenance, SPDX/license/NOTICE review, product signing, and 4 KB/16 KB device runtime evidence remain open."
   ],
   "scope": "offline source and host-tool build only; no Keychain, phone, production Host, LAN WSS, Bonjour, or interactive UI access",
   "icuSmallDataChainReplay": {

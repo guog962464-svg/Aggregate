@@ -307,5 +307,131 @@
     "License/SPDX/NOTICE closure or legal approval.",
     "A formal, independently verifiable build attestation or an unmodified Linux host build."
   ],
-  "safetyBoundary": "No Keychain, phone, production Host, LAN WSS/Bonjour, or frontmost UI was accessed."
+  "safetyBoundary": "No Keychain, phone, production Host, LAN WSS/Bonjour, or frontmost UI was accessed.",
+  "generatedOutputComparison": {
+    "method": "For each output declared by the pinned candidate generated-source map, strip the synthetic build/ path prefix and compare raw bytes in the fresh full-build source tree against the existing candidate tree.",
+    "sourceMap": {
+      "path": "docs/android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e",
+      "generatorActionCount": 11
+    },
+    "freshBuildTree": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-v26.14.0",
+    "candidateTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "fullBuildLog": {
+      "path": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
+      "sizeBytes": 1093154,
+      "sha256": "d95eaf2fb6faeecad17b3e278fb0509e9f95b996c3cc41fc4c6d5ee116c6c961",
+      "lineCount": 6483
+    },
+    "declaredOutputCount": 1291,
+    "uniqueOutputPathCount": 1291,
+    "comparedCount": 1291,
+    "matchedCount": 1291,
+    "missingCount": 0,
+    "mismatchCount": 0,
+    "comparedFreshOutputBytes": 83425403,
+    "generatedSourceCompileInputCount": 517,
+    "generatedSourceCompileInputBytes": 70357822,
+    "generatedSourceCompileInputMissingOrMismatch": 0,
+    "actionBreakdown": {
+      "run_torque_action": {
+        "declared": 1245,
+        "matched": 1245,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 20818981
+      },
+      "icutrim": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 3906288
+      },
+      "node_js2c": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 35440318
+      },
+      "genccode": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 11855094
+      },
+      "run_gen-regexp-special-case_action": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 1980
+      },
+      "convert_node_protocol_to_json": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 42396
+      },
+      "protocol_generated_sources": {
+        "declared": 18,
+        "matched": 18,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 450948
+      },
+      "node_protocol_generated_sources": {
+        "declared": 19,
+        "matched": 19,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 177030
+      },
+      "gen-postmortem-metadata": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 42349
+      },
+      "run_mksnapshot": {
+        "declared": 2,
+        "matched": 2,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 6783731
+      },
+      "rename": {
+        "declared": 1,
+        "matched": 1,
+        "missing": 0,
+        "mismatch": 0,
+        "bytes": 3906288
+      }
+    },
+    "freshBuildLogActionLineNumbers": {
+      "run_torque_action": 2621,
+      "icutrim": 761,
+      "rename": 786,
+      "genccode": 787,
+      "node_js2c": 2084,
+      "convert_node_protocol_to_json": 2085,
+      "protocol_generated_sources": 29,
+      "node_protocol_generated_sources": 2087,
+      "run_gen-regexp-special-case_action": 2646,
+      "gen-postmortem-metadata": 2648
+    },
+    "mksnapshotNote": "The full build log records mksnapshot-generated V8 outputs for v8_zlib at line 4960, not the mapped v8_snapshot output path. The fresh mksnapshot tool replay separately recorded in host-generator-rebuild-evidence.json matches both mapped snapshot.cc and embedded.S outputs; their full-build-tree copies also match the candidate in the per-file manifest.",
+    "perFileManifest": {
+      "path": "docs/android-a3-node26.14.0-full-build-generated-output-comparison.jsonl",
+      "lineCount": 1291,
+      "sizeBytes": 446694,
+      "sha256": "595f167795a0b5afaec3ec5bee70b54ea3a0594ac93872de284320c57ddb5bb5"
+    },
+    "result": "All 1,291 outputs declared by the 11 configured generator actions are present in both trees and match byte-for-byte; all 517 mapped generated-source compile inputs (70,357,822 bytes) also match the source-map hashes.",
+    "limit": "This closes declared output byte comparison against the candidate tree for the mapped GYP generator actions. It does not establish recursive generator executable/runtime closure, formal build attestation, unmodified Linux-host reproduction, or device/runtime behavior."
+  }
 }

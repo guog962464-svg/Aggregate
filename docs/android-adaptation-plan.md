@@ -806,7 +806,14 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 从 fresh Node 26.14.0 源树读取完整 ICU 数据输入（33,107,952 字节，SHA-256 `f294f567…0499`），使用 `arm64`、`icu_small=true`、`en,root`、ICU 78 配置，在独立临时输出目录成功完成 `icutrim → rename/copy → genccode`。
 - 精简 DAT 与配置名称 DAT 均为 3,906,288 字节、SHA-256 `bf06ea3e…8d42d`；`icusmdt78_dat.c` 为 11,855,094 字节、SHA-256 `139a2223…fd9da`。三个结果逐一与候选构建树匹配。工具摘要、命令参数、源输入与配置、输出 hash、manifest 和日志 hash 见 [host generator rebuild evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json) 的 `icuSmallDataChainReplay`；全量 fresh `make node` 对 fresh `icupkg`/`iculslocs`/`genccode` 的复核见 [full-build evidence](android-a3-node26.14.0-full-build-evidence.json)。早先单独尝试失败的日志保留为历史，不再代表当前链条状态。
-- 这关闭的是 ICU small-data 链本身的生成/候选对比缺口；不关闭其他生成 action 输出闭包、NDK 隐式归档原命令来源、正式 build attestation、SPDX/license/NOTICE 法务结论、产品签名或 4 KB/16 KB 真机运行。整个阶段未访问钥匙串、手机、production Host、LAN WSS、Bonjour 或前台 UI。
+- ICU small-data 结果与候选匹配；随后对 fresh 全量构建输出树按生成源映射逐项比对 11 个 configured generator actions 的全部 1,291 个声明输出，1,291/1,291 匹配；映射中的 517 个 generated-source 编译输入（70,357,822 字节）也全部匹配。逐文件清单见 [full-build generated output comparison JSONL](android-a3-node26.14.0-full-build-generated-output-comparison.jsonl)，汇总与日志锚点见 [full-build evidence](android-a3-node26.14.0-full-build-evidence.json)。这关闭候选配置生成 action 的声明输出字节对比；不关闭 generator executable/runtime 的递归输入闭包、NDK 隐式归档原命令来源、正式 build attestation、SPDX/license/NOTICE 法务结论、产品签名或 4 KB/16 KB 真机运行。整个阶段未访问钥匙串、手机、production Host、LAN WSS、Bonjour 或前台 UI。
+
+
+## 2026-12-02 A3.6 full-build generated output comparison
+
+- 使用 pinned candidate 的 [generated-source map](android-a3-node26.14.0-generated-source-map.json) 中 11 个 generator action 的 `outputPaths`，在 fresh Node 26.14.0 全量 arm64/API 24 构建树与候选树之间逐项比较原始文件 SHA-256。全部 1,291 个声明输出存在且匹配，按 action 的计数和逐文件 hash 见 [comparison JSONL](android-a3-node26.14.0-full-build-generated-output-comparison.jsonl)；517 个映射到编译对象的 generated-source 输入（70,357,822 字节）也逐个匹配映射 hash。
+- 构建日志记录了十项 action 的执行位置；`run_mksnapshot` 的两个映射输出另有 fresh host tool 定向复放结果，见 [host-generator evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json)。所有 action 输出的 full-build-tree 文件也在逐文件清单中匹配候选。
+- 这关闭的是当前映射范围内 configured generator actions 的声明输出字节对比，不构成递归 generator 输入闭包、unmodified Linux host 重建或 formal build attestation。设备运行、签名、法律审查和 NDK 隐式归档原命令来源仍未闭环；本次只做离线证据核验。
 
 ## 2026-12-02 A3.6 NDK 隐式运行时归档独立重建对比
 
