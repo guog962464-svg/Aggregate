@@ -777,3 +777,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - `flutter analyze --no-pub lib` 无问题；额外 Android 侧配对/WSS、HTTP/MCP/runtime 与 widget 测试 **37 项通过**（36 项组合回归 + Android 主题变体 1 项）。WSS 流程只使用 loopback 与 fixture 身份/证书，mock discovery 和临时目录，没有真实设备或外部网络。
 - 同一宽范围命令包含一条 macOS 主题测试变体，因 `same(ThemeSwitchCalibration.reference)` 身份断言失败（见 `android-a5-android-client.md`），所以不计入 Android 结果；Android 变体已独立通过。该离线证据不改变 A5.4/A5.5 未验收状态；A7 无障碍仍依用户决定排除。
+
+## 2026-12-01 A3.6 NDK 隐式运行库配置来源补核
+
+- 绑定 NDK r30 的两个隐式归档（compiler-rt builtins 287 成员、libunwind 9 成员）与固定的 Android LLVM/llvm_android 源码提交，恢复其 arm64 API 21 / aarch64-linux-android21 Release/PIC 构建配置及主要 CMake 选项。
+- 原始 per-object compile_commands.json、动态构建路径、归档字节重建与目标对象比对仍缺失，因此只关闭了“上游配置规则来源”子项，没有关闭 NDK 隐式归档编译命令闭包或 A3.6。详见 [NDK 归档构建配置分析](android-a3-runtime-research.md#2026-12-01-node-26140-ndk-implicit-archive-build-configuration)。

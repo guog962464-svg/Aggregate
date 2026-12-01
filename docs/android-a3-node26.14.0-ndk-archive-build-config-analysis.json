@@ -1,0 +1,149 @@
+{
+  "format": "aggregate-ndk-runtime-archive-build-config-analysis/v1",
+  "analysisDate": "2026-12-01",
+  "candidate": {
+    "ndkRevision": "30.0.16248370",
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "androidLlvmSourceCommit": "9f872551d3c681d06fd303b36f16ed5c274735eb",
+    "llvmAndroidBuildSourceRevision": "9e20ac0b949feedcfe3da791189310f6ebcbc7a8",
+    "abi": "arm64-v8a"
+  },
+  "officialBuildRuleInputs": [
+    {
+      "path": "src/llvm_android/builders.py",
+      "url": "https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/src/llvm_android/builders.py",
+      "sha256": "02aace2554a23ce46dc7efbbad5e4ac227739f94479343a3eeada522aff79640"
+    },
+    {
+      "path": "src/llvm_android/configs.py",
+      "url": "https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/src/llvm_android/configs.py",
+      "sha256": "554915f623bd9422d668bcf60e9e5bd53343eb6a1537585808d391db15bea1f5"
+    },
+    {
+      "path": "src/llvm_android/base_builders.py",
+      "url": "https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/src/llvm_android/base_builders.py",
+      "sha256": "718ba6ac67d451b3d89b6eed8efe567b4fbf9f117b9549d96ba6e80887fd21c6"
+    },
+    {
+      "path": "src/llvm_android/paths.py",
+      "url": "https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/src/llvm_android/paths.py",
+      "sha256": "700fa0ffea2f790482aa801f3fcdd00fc9d0b75dda8570c1876957be8f2c1aae"
+    },
+    {
+      "path": "do_build.py",
+      "url": "https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/do_build.py",
+      "sha256": "1aac51438a8d07e6029befae880d7c7f3beee5983df8ffa9854f4372ccfe8edf"
+    }
+  ],
+  "archives": [
+    {
+      "name": "libclang_rt.builtins-aarch64-android.a",
+      "sha256": "7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632",
+      "memberCount": 287,
+      "builderClass": "BuiltinsBuilder",
+      "sourceRoot": "compiler-rt/lib/builtins",
+      "configSelection": {
+        "platform": false,
+        "static": false,
+        "target": "AndroidAArch64Config",
+        "apiLevel": 21,
+        "triple": "aarch64-linux-android21"
+      },
+      "inferredCmakeCompileInputs": {
+        "cFlagsFromConfig": [
+          "-ffile-prefix-map=<ANDROID_DIR>/=",
+          "--target=aarch64-linux-android21",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-D__BIONIC_NO_PAGE_SIZE_MACRO",
+          "-mbranch-protection=standard"
+        ],
+        "additionalBuilderCFlags": [
+          "-D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1"
+        ],
+        "sysrootFlag": "--sysroot=<SYSROOTS>/ndk/arm64",
+        "cmakeGeneratedReleaseFlags": [
+          "-O3",
+          "-DNDEBUG"
+        ],
+        "cmakePositionIndependentCode": true,
+        "cmakeVariables": {
+          "ANDROID": "1",
+          "ANDROID_PLATFORM_LEVEL": "21",
+          "CMAKE_BUILD_TYPE": "Release",
+          "CMAKE_C_COMPILER_TARGET": "aarch64-linux-android21",
+          "CMAKE_CXX_COMPILER_TARGET": "aarch64-linux-android21",
+          "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+          "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
+          "COMPILER_RT_BUILTINS_HIDE_SYMBOLS": "TRUE",
+          "COMPILER_RT_DEFAULT_TARGET_ONLY": "TRUE",
+          "COMPILER_RT_EXCLUDE_ATOMIC_BUILTIN": "OFF",
+          "COMPILER_RT_OS_DIR": "linux",
+          "CMAKE_SYSTEM_VERSION": "1"
+        }
+      }
+    },
+    {
+      "name": "libunwind.a",
+      "sha256": "bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab",
+      "memberCount": 9,
+      "builderClass": "LibUnwindBuilder",
+      "sourceRoot": "runtimes",
+      "configSelection": {
+        "platform": false,
+        "static": false,
+        "target": "AndroidAArch64Config",
+        "apiLevel": 21,
+        "triple": "aarch64-linux-android21"
+      },
+      "inferredCmakeCompileInputs": {
+        "cFlagsFromConfig": [
+          "-ffile-prefix-map=<ANDROID_DIR>/=",
+          "--target=aarch64-linux-android21",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-D__BIONIC_NO_PAGE_SIZE_MACRO",
+          "-mbranch-protection=standard"
+        ],
+        "additionalBuilderCFlags": [
+          "-D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1",
+          "-D_LIBUNWIND_USE_DLADDR=0"
+        ],
+        "sysrootFlag": "--sysroot=<SYSROOTS>/ndk/arm64",
+        "cmakeGeneratedReleaseFlags": [
+          "-O3",
+          "-DNDEBUG"
+        ],
+        "cmakePositionIndependentCode": true,
+        "cmakeVariables": {
+          "ANDROID": "1",
+          "ANDROID_PLATFORM_LEVEL": "21",
+          "CMAKE_BUILD_TYPE": "Release",
+          "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+          "LIBUNWIND_ENABLE_ASSERTIONS": "FALSE",
+          "LIBUNWIND_ENABLE_SHARED": "FALSE",
+          "LIBUNWIND_HIDE_SYMBOLS": "TRUE",
+          "LIBUNWIND_TARGET_TRIPLE": "aarch64-linux-android21",
+          "LIBUNWIND_USE_FRAME_HEADER_CACHE": "FALSE",
+          "LLVM_ENABLE_RUNTIMES": "libunwind",
+          "CMAKE_SYSTEM_VERSION": "1"
+        },
+        "additionalLinkFlagsForConfigureChecks": [
+          "-unwindlib=none",
+          "-nostdlib++"
+        ]
+      }
+    }
+  ],
+  "interpretation": {
+    "status": "upstream build configuration reconstructed from pinned source",
+    "ndkClangBinarySha256": "c0e374575e7ae1172da8324a1e875fe72ca1fdcb3d57bd5f6211e1ab581a5c27",
+    "sourceMapPath": "android-a3-node26.14.0-ndk-runtime-source-map.json",
+    "sourceMapSha256": "bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b",
+    "limits": [
+      "These are configure flags inferred from the NDK build scripts and selected AndroidAArch64Config; no original per-object compile_commands.json or NDK builder log was available.",
+      "Build-system source-root, sysroot, toolchain-install paths and some generated CMake flags are represented as placeholders or derived defaults; exact invocation strings are not established.",
+      "No NDK archive was rebuilt and no object bytes were compared. This does not complete NDK implicit-archive compile-command closure or a formal build attestation."
+    ]
+  }
+}
