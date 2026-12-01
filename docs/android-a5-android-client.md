@@ -846,3 +846,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **production Host：**从当前 Release Aggregate 启动 Host，进程监听 `192.168.8.4:47321`；`47322/47323` 没有 listener。桌面曾短暂出现 SecurityAgent 活动，但没有可辨识、可确认结果的钥匙串对话框；没有输入密码，也没有证据证明访问控制列表已持久授权。停止 Host 后再次确认 `47321` 无 listener。
 - **Android UI：**手机原安装的 Debug `0.3.7`/versionCode 8 首次启动停留在 Flutter 启动页。以当前工作树 `flutter run --no-pub` 重新构建并覆盖安装同一包、保留应用数据后，Flutter VM 服务启动、首页首帧出现，Settings/Mac Host 面板可见。原因未定位；这不是 Release 冷启动或 16 KB 实机证据。未启动 NodeProbe/testnode，也未做无障碍测试。
 - **配对边界与清理：**生成的短时邀请于 17:57 到期，临时填入 Android 邀请输入框，但没有提交配对请求、Mac 批准、创建设备授权或执行 RPC；已有三台 Mac 配对记录未修改。用户要求暂停钥匙串相关工作后，未继续配对；Host 已停止，Aggregate 已强停，手机回到测试前的新闻页面，ADB reverse 为空。系统剪贴板未改动。A5.4/A5.5 仍开放，当前没有新的 production WSS、Bonjour/NSD、`host.hello` 或 `connection.list` 验收结果。
+
+## 2026-12-01 A5 no-Keychain 离线 fake 回归
+
+- **命令与范围：**在 `app/` 运行 `nice -n 19 flutter test --no-pub`，仅选择 `host_rpc_protocol_test.dart`、`host_pairing_authority_test.dart`、`host_setup_coordinator_test.dart`、`host_setup_rpc_dispatcher_test.dart`、`host_runtime_rpc_dispatcher_test.dart` 和 `mac_host_module_test.dart`。共 67 项，全部通过。
+- **覆盖：**RPC v1 schema 与操作幂等；一次性配对邀请、审批、最小 grant、会话/撤销；setup 草稿、设备绑定 opaque executable ref 与幂等保存；runtime 权限分派；MacHostModule 启停串行化、失败回滚和停止后的本机 Runtime 可用性。均用 Dart fake/in-memory 数据。
+- **边界：**没有调用 macOS Keychain API，没有启动 production Host/WSS、DNS-SD、手机或真实配对/RPC；没有验证系统钥匙串权限、真实私钥签名、网络发现、真实适配器业务或设备生命周期。该结果只扩展 A5 纯 Dart 逻辑回归证据，A5.4/A5.5 保持开放。
