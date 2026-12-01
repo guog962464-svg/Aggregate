@@ -1,0 +1,62 @@
+{
+  "format": "aggregate-node-release-signature-verification/v1",
+  "verificationDate": "2026-12-01",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchive": "node-v26.14.0.tar.xz",
+    "sourceArchiveUrl": "https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.xz",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "signedChecksums": {
+    "filename": "SHASUMS256.txt.asc",
+    "url": "https://nodejs.org/dist/v26.14.0/SHASUMS256.txt.asc",
+    "downloadedFileSha256": "48194048f71a75ba15426ae73aa9a59a62e9744525b686c14540828bdf365553",
+    "officialRedownloadByteMatch": true,
+    "cleartextManifestSha256": "f882e48803b3998d4719332e62cb744d16bed12ccafe58670c7a44942900ae47",
+    "cleartextManifestBytes": 3171
+  },
+  "signatureVerification": {
+    "result": "valid",
+    "messageType": "OpenPGP cleartext-signed message",
+    "signaturePacketTypeId": 1,
+    "hashAlgorithm": "SHA256",
+    "publicKeyAlgorithm": "EdDSA",
+    "signerKeyId": "20B1A390B168D356",
+    "primaryKeyFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "keyFileSha256": "5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a",
+    "fingerprintSources": [
+      {
+        "url": "https://github.com/nodejs/node/blob/main/README.md#release-keys",
+        "sha256": "08884b12cde6dfd5ca9ea53ff85913b310381298c267f84aa5d421c93fc61da1"
+      },
+      {
+        "url": "https://github.com/nodejs/release-keys/blob/main/README.md",
+        "sha256": "caee8c460eee4240f17e11290032b71ee1a5ba06fdbc106db4b77d097b5cca49"
+      }
+    ],
+    "signerFingerprintMatchedBothOfficialLists": true
+  },
+  "archiveChecksum": {
+    "manifestEntry": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622  node-v26.14.0.tar.xz",
+    "computedSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "match": true
+  },
+  "verifier": {
+    "library": "PGPy",
+    "version": "0.6.0",
+    "pythonVersion": "3.15.2",
+    "isolation": "/private/tmp/node-gpg-verify-venv-2026-12-01",
+    "systemPackagesChanged": false,
+    "keychainAccessed": false,
+    "dependencies": {
+      "cryptography": "50.0.2",
+      "pyasn1": "0.6.5",
+      "cffi": "2.1.1",
+      "standard-imghdr": "3.13.0"
+    }
+  },
+  "limitations": [
+    "PGPy reports that it does not validate key self-signatures, revocations, or disabled-key flags. The signer fingerprint was cross-checked against the Node.js README and the nodejs/release-keys README, which list the key as an active release key at verification time; this is not an independent revocation or trust-chain audit.",
+    "This verifies the upstream source-archive checksum signature. It does not attest the local Android build, APK/AAB, product integration, license review, or runtime behavior."
+  ]
+}

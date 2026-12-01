@@ -1,0 +1,87 @@
+{
+  "format": "aggregate-node-android-configure-makefile-difference-analysis/v1",
+  "analysisDate": "2026-12-01",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "configureLogSha256": "9edf58d75862e844c1114692c6eb4ade4c44e5d3016bd55822c298de0c520975",
+    "existingTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "freshConfigureTree": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0"
+  },
+  "comparison": {
+    "filesCompared": 141,
+    "exactRawHashMatches": 124,
+    "matchesAfterSourceRootNormalization": 132,
+    "remainingMakefiles": 9,
+    "normalizations": [
+      "Replace each absolute temporary Node source root with <NODE_SOURCE>.",
+      "Replace each GYP-sanitized source-root prefix with <NODE_SOURCE_GYP>.",
+      "Replace generated 64-hex GYP .intermediate identifiers with <GYP_ACTION_HASH>.intermediate."
+    ],
+    "classificationCounts": {
+      "identicalAfterNormalization": 2,
+      "sameLinesWithOnlyRuleOrderChanges": 5,
+      "singleActionLineWithOnlyMkdirArgumentOrderChanges": 2
+    },
+    "files": [
+      {
+        "path": "out/deps/libffi/libffi.target.mk",
+        "existingSha256": "a550adec69892e27e035e47a78868429a7fb21487f8ea2557ce7624199958d6a",
+        "freshSha256": "e560f2b430e76d447d01492e1de1d8f19c89e155361d0c242267962cfe905a1f",
+        "classification": "same line multiset; C, assembly, and generated-source suffix-rule blocks appear in a different order"
+      },
+      {
+        "path": "out/node_base.target.mk",
+        "existingSha256": "76c8dc4d5f1603120b9821bc4e5b2de7cd0c8c214be6894042df0780abd79343",
+        "freshSha256": "2a18bbfad109df7c4614382ded34a05ebc11ee8be84e5fc46fceac72699f6a6f",
+        "classification": "identical after source-root and generated intermediate identifier normalization"
+      },
+      {
+        "path": "out/tools/icu/genccode.host.mk",
+        "existingSha256": "8875d77312efc8eb40e9cbf73d6739f20700ef182b872f76e2be5f26836d2ff2",
+        "freshSha256": "d7ec23a514f4b730078cfca5166b403072eb45c08fe617cf382b00b3714546ff",
+        "classification": "same line multiset; C and C++ suffix-rule blocks appear in a different order"
+      },
+      {
+        "path": "out/tools/icu/genrb.host.mk",
+        "existingSha256": "50e25d4c786bff95d7e96f44bae9f20d10e19219d7c61569660e56f107d13ed6",
+        "freshSha256": "bef68da14f8b54668b5dc0fed5d1f1008645e2410d327d1d00388446a6373c6f",
+        "classification": "same line multiset; C and C++ suffix-rule blocks appear in a different order"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/run_torque.target.mk",
+        "existingSha256": "519c54fff76ca9a8095478151e5f2e9343ce4dd94be5adbc28bc7fa2260e3124",
+        "freshSha256": "313226143d324e0e18116d48cf875e3f1b3177376fed4862090bf35bfb8e8b62",
+        "classification": "one generated action command line differs only in the order of mkdir -p output-directory arguments; the shell-token multisets match"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+        "existingSha256": "7365b8c2b8dd0ded63d072bb853c6e4c877c46c0aa5e898f35038c805408615c",
+        "freshSha256": "f98a52a4d905eb33407f12563d8938ec87ba3f93cdd8a126493de6a8beb31f5e",
+        "classification": "one generated action command line differs only in the order of mkdir -p output-directory arguments; the shell-token multisets match"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+        "existingSha256": "a75847dde39c92104d44d506c86990a0f5106dfc40c1d4bb5a61faaf9d0855e5",
+        "freshSha256": "68872a88b12c88ce09102f377bfdf1830c808013a092ebc73c74fcd19178a7a6",
+        "classification": "identical after source-root and generated intermediate identifier normalization"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.host.mk",
+        "existingSha256": "1351490c82d74765b1a5c6f42fb0f397e9aedcf5fcd58ca5d24f9a41e43bf920",
+        "freshSha256": "4d0faf891bd5ebb7cd586677d0d0a356ca4f5bcadea1e59a8d4c1fff088ea757",
+        "classification": "same line multiset; C and C++ suffix-rule blocks appear in a different order"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.target.mk",
+        "existingSha256": "4599c899fa5bd0347a4f43fb425910d3be8d4cb199992682bb3e65a5b815fa2e",
+        "freshSha256": "bddf754706dde54becf902e482e9cf983ae149310d5d3f40f3657c34b4f72548",
+        "classification": "same line multiset; C and C++ suffix-rule blocks appear in a different order"
+      }
+    ]
+  },
+  "limits": [
+    "The five generated makefiles with reordered suffix rules were not used for a clean target build; possible effects on implicit-rule selection remain untested.",
+    "The fresh configure tree still contains no compiled Node objects or archives. This is a makefile-difference classification, not full configure byte parity or a build attestation."
+  ]
+}

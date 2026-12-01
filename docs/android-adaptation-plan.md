@@ -770,7 +770,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-01 A3.6 Node 26.14.0 Python configure/generator 闭包补验
 
 - 六个 Python 生成动作在独立输出目录重放成功，41/41 输出匹配现有构建树；189 个导入文件已哈希。重新解压源码并运行 configure 只生成配置，不编译对象：158 个 Python/Node 导入文件及 27 个 Python.framework native 文件闭包已记录。
-- 新旧 configure 输出在规范化源码路径后仍有 9 个 makefile 差异；因此尚无完整 configure parity、干净生成器重建或正式构建证明。NDK 隐式归档编译命令、签名/许可法务、产品集成与设备运行仍开放。详见 [Node 26.14.0 Python 闭包](android-a3-runtime-research.md#2026-12-01-node-26140-python-configure-and-generator-import-closure)。
+- 新旧 configure 输出的 9 个 makefile 差异已分类：2 个在路径/中间标识规范化后相同，5 个只有后缀规则顺序不同，2 个 action 只有 `mkdir -p` 参数顺序不同；没有用这 5 个规则顺序变体执行干净目标构建，因此完整 configure parity 仍开放。Node 源码归档签名已用隔离 PGPy 验证并与两个官方发布密钥列表交叉核对；验证器没有检查吊销状态、密钥自签名或禁用标记。
+- 干净原生生成器重建、NDK 隐式归档编译命令、完整 SPDX/NOTICE 与法务审查、正式构建证明、产品集成/签名、当前 DSO 的 4 KB 执行及 16 KB 真机仍开放。A3.6/A4.7 不关闭，产品 npm/CLI 仍 gated。详见 [Node 26.14.0 Python 闭包与签名验收](android-a3-runtime-research.md#2026-12-01-node-26140-release-signature-and-configure-makefile-analysis)。
 
 ## 2026-12-01 Android 侧 no-Keychain 本地回归扩展
 
