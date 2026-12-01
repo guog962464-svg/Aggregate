@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare Node.js v26.13.1 for the Aggregate Android arm64 shared-library build.
+"""Prepare Node.js 26 for the Aggregate Android arm64 shared-library build.
 
 These candidate-specific source adaptations are idempotent (safe to re-run).
 
@@ -31,6 +31,10 @@ Patches
      calls android_getCpuFeatures() on Android; common.gypi adds the NDK header
      path but never compiles the implementation, so the symbol would otherwise
      be undefined for every consumer of libzlib.a (libnode.so and openssl-cli).
+
+5. deps/uv/uv.gyp
+   - scope Android libuv sources to the target toolset and use macOS sources
+     for host tools in an Android cross-build.
 """
 
 from __future__ import annotations
@@ -229,6 +233,89 @@ def patch_v8_android_host_platform(root: Path) -> None:
     print("  patched: v8.gyp (separate macOS host and Android target sources)")
 
 
+def patch_libuv_android_host_platform(root: Path) -> None:
+    """Keep Linux-only libuv sources out of macOS host tools."""
+    gyp = root / "deps" / "uv" / "uv.gyp"
+    if not gyp.exists():
+        raise PatchError(f"{gyp} not found")
+
+    text = gyp.read_text(encoding="utf-8")
+    marker = "# Aggregate Android target and macOS host libuv sources are split."
+    old_host = """        [ '_toolset==\"host\" and host_os==\"mac\"', {
+          'sources': [
+            '<@(uv_sources_apple)',
+          ],
+          'defines': [
+            '_DARWIN_USE_64_BIT_INODE=1',
+            '_DARWIN_UNLIMITED_SELECT=1',
+          ],
+        }],
+"""
+    new_host = """        [ '_toolset==\"host\" and host_os==\"mac\"', {
+          'sources': [
+            '<@(uv_sources_apple)',
+            '<@(uv_sources_bsd_common)',
+          ],
+          'defines': [
+            '_DARWIN_USE_64_BIT_INODE=1',
+            '_DARWIN_UNLIMITED_SELECT=1',
+          ],
+        }],
+"""
+    if marker in text:
+        if text.count(new_host) == 1:
+            print("  already patched: uv.gyp host/target platform sources")
+            return
+        if text.count(old_host) == 1:
+            gyp.write_text(text.replace(old_host, new_host, 1), encoding="utf-8")
+            print("  updated: uv.gyp host sources include BSD kqueue support")
+            return
+        raise PatchError("Existing libuv host-source patch is not recognized")
+
+    old = """        [ 'OS==\"android\"', {
+          'defines': [
+            '_GNU_SOURCE',
+          ],
+          'sources': [
+            '<@(uv_sources_android)',
+          ],
+          'link_settings': {
+            'libraries': [ '-ldl' ],
+          },
+        }],
+"""
+    new = """        # Aggregate Android target and macOS host libuv sources are split.
+        [ '_toolset==\"target\" and OS==\"android\"', {
+          'defines': [
+            '_GNU_SOURCE',
+          ],
+          'sources': [
+            '<@(uv_sources_android)',
+          ],
+          'link_settings': {
+            'libraries': [ '-ldl' ],
+          },
+        }],
+        [ '_toolset==\"host\" and host_os==\"mac\"', {
+          'sources': [
+            '<@(uv_sources_apple)',
+            '<@(uv_sources_bsd_common)',
+          ],
+          'defines': [
+            '_DARWIN_USE_64_BIT_INODE=1',
+            '_DARWIN_UNLIMITED_SELECT=1',
+          ],
+        }],
+"""
+    if text.count(old) != 1:
+        raise PatchError(
+            "Expected one libuv Android source block, "
+            f"found {text.count(old)}"
+        )
+    gyp.write_text(text.replace(old, new, 1), encoding="utf-8")
+    print("  patched: uv.gyp (Android target and macOS host sources split)")
+
+
 def patch_node_gyp_cctest(root: Path) -> None:
     gyp = root / "node.gyp"
     if not gyp.exists():
@@ -334,6 +421,7 @@ def main() -> int:
     patch_configure(source)
     patch_trap_handler(source)
     patch_v8_android_host_platform(source)
+    patch_libuv_android_host_platform(source)
     patch_node_gyp_cctest(source)
     patch_cpu_features(source, ndk)
     print("Done.")

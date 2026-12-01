@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-02",
+  "scope": "Fresh Node 26.14.0 Android arm64/API 24 shared-runtime and node executable build using a macOS host with explicit host adapters. Static build evidence only; not a product APK or device run.",
+  "source": {
+    "version": "26.14.0",
+    "archiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "preparationHelper": {
+      "path": "tool/android/prepare_node26_android_source.py",
+      "sha256AtBuild": "96fc0e6a3d48586d819ee3ea3beda4a6584df5d766429dfe2f63dfc67f52d6b6",
+      "currentRepositorySha256": "4d362b0512a00c3e0015a95565835cc6bda6e9a6d31bcad195b9785b6f7a157e",
+      "postBuildChange": "Docstring version wording generalized; executable patch logic is unchanged."
+    },
+    "preparedSourceFiles": [
+      {
+        "path": "tools/v8_gypfiles/v8.gyp",
+        "sha256": "a046c6bb753c7db112968c1ad80916e3146f68c2c26feb03ff96e212342cc3f5",
+        "change": "Keep macOS host sources separate from Android target sources."
+      },
+      {
+        "path": "deps/uv/uv.gyp",
+        "sha256": "f66b3cea8f939c7a0c59b360538c763f0cbcc4fabbc798b55648dc4874bc4c02",
+        "change": "Use Apple and BSD-common sources for macOS host tools; keep Android Linux sources target-only."
+      }
+    ]
+  },
+  "target": {
+    "platform": "Android",
+    "abi": "arm64-v8a",
+    "apiLevel": 24,
+    "ndkVersion": "30.0.16248370",
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "targetCompiler": "aarch64-linux-android24-clang / aarch64-linux-android24-clang++",
+    "archiveTool": "NDK r30 llvm-ar"
+  },
+  "configure": {
+    "result": "success",
+    "log": {
+      "path": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/android-configure.log",
+      "sizeBytes": 511,
+      "sha256": "9edf58d75862e844c1114692c6eb4ade4c44e5d3016bd55822c298de0c520975"
+    },
+    "makefileHashes": [
+      {
+        "path": "config.gypi",
+        "sha256": "020c3e7d3365842f0e1ff043f25fc608df8f7e2d07c36aad9771b815fd15ae47"
+      },
+      {
+        "path": "out/Makefile",
+        "sha256": "21273e68641d4e2ef9792f40f088c71092dca68965f48153b4bc607f423fdfbe"
+      },
+      {
+        "path": "out/libnode.target.mk",
+        "sha256": "d95562547d803504224e8c2d5441a32109b0af4b849dcddc4bc706d4ddaed665"
+      },
+      {
+        "path": "out/node.target.mk",
+        "sha256": "52fd0af24ba81fbdc80f061d681e8c37804998b2b267698c98f4949e937d4019"
+      },
+      {
+        "path": "out/deps/uv/libuv.host.mk",
+        "sha256": "220e5fa9ea5a9f9f8b9c12c08e6e6ca0d89753c785e2bb83d1b10065b5f1b498"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base_without_compiler.host.mk",
+        "sha256": "5299d5f73751172e5bfa1dd66513b0030c3bd05c49997ffaa0a21619e12070f3"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler.host.mk",
+        "sha256": "ddc703b103b999d1ce4a740090a84b42b018c62351df7b231814fdc937d59574"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base_without_compiler.target.mk",
+        "sha256": "02ba56c967721d423c00297cb6398c8b374caaf99d9e801caef4269abb0a6fa6"
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler.target.mk",
+        "sha256": "d966369858c7c55d979a471d8ef55ab264e7dfe4ee70756d5e9c545611e680f7"
+      }
+    ]
+  },
+  "build": {
+    "command": [
+      "nice",
+      "-n",
+      "19",
+      "make",
+      "-C",
+      "out",
+      "-j1",
+      "AR.target=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar",
+      "AR.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-ar-wrapper.sh",
+      "LINK.host=/Users/guo/Projects/Aggregate/tool/android/node26-macos-host-linker-wrapper.sh",
+      "node"
+    ],
+    "exitCode": 0,
+    "log": {
+      "path": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
+      "sizeBytes": 1093154,
+      "lineCount": 6483,
+      "sha256": "d95eaf2fb6faeecad17b3e278fb0509e9f95b996c3cc41fc4c6d5ee116c6c961"
+    },
+    "actions": {
+      "androidTargetCompile": 3730,
+      "macOSHostCompile": 2151,
+      "linkAndSharedLink": 11,
+      "warningLines": 246,
+      "errorMarkerMatches": 0
+    },
+    "hostAdapters": [
+      {
+        "path": "tool/android/node26-macos-host-ar-wrapper.sh",
+        "sha256": "f46d3c0608e762359d6ad2476dde2ff70416b88535fcddd06e65b88d843b075d"
+      },
+      {
+        "path": "tool/android/node26-macos-host-linker-wrapper.sh",
+        "sha256": "fcd57a3f2bb9b31a6b1f968d527e70ad9561798b25fd9fd736da2b5312d008ad"
+      }
+    ],
+    "unitTests": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tool/android -p 'test_prepare_node26_android_source.py' -v",
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "artifacts": {
+    "libnode.so": {
+      "path": "out/Release/libnode.so",
+      "sizeBytes": 117368120,
+      "sha256": "910b74c1b483f705267afbf7364d9612c36bd48c99bd6cd3e6a5ea294b84d6ef",
+      "elfClass": "ELF64",
+      "machine": "AArch64",
+      "soname": "libnode.so",
+      "needed": [
+        "libm.so",
+        "libdl.so",
+        "liblog.so",
+        "libc++_shared.so",
+        "libc.so"
+      ],
+      "loadSegmentAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "debugInfoPresent": true,
+      "strippedObservation": {
+        "command": "NDK r30 llvm-strip --strip-unneeded on a temporary copy",
+        "path": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/libnode-full-build-stripped.so",
+        "sizeBytes": 87183792,
+        "sha256": "800a8ee3d1d7ae3d706f8a51c1183c38cd74352579e204601995ea2f221ca57f",
+        "loadSegmentAlignments": [
+          "0x4000",
+          "0x4000",
+          "0x4000"
+        ],
+        "dynamicSymbolSetSha256": "d7e29d84d78140231ccc45207fe533920ff078fd128096be7bcdb62a53bfef8f"
+      }
+    },
+    "node": {
+      "path": "out/Release/node",
+      "sizeBytes": 6632,
+      "sha256": "a8ec2f380e3de5103730b02cc1b64ded0cf59a2a34c7ca2b134ea48ac9d3553b",
+      "elfClass": "ELF64",
+      "machine": "AArch64",
+      "interpreter": "/system/bin/linker64",
+      "runpath": "$ORIGIN/",
+      "needed": [
+        "libnode.so",
+        "libm.so",
+        "libdl.so",
+        "liblog.so",
+        "libc++_shared.so",
+        "libc.so"
+      ],
+      "loadSegmentAlignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ]
+    },
+    "requiredPackagingNote": "The executable depends on libnode.so; both require the ABI-matched libc++_shared.so plus Android system libraries."
+  },
+  "api24StaticSymbolAudit": {
+    "method": "NDK r30 llvm-readelf -dW and --dyn-syms -W; compare strong undefined symbol names and requested @versions against the named direct dependency closure and API 24 arm64 system stubs.",
+    "results": {
+      "libnode.so": {
+        "strongUndefined": 571,
+        "weakUndefined": 8,
+        "missingStrong": 0
+      },
+      "node": {
+        "strongUndefined": 4,
+        "weakUndefined": 0,
+        "missingStrong": 0
+      },
+      "libc++_shared.so": {
+        "strongUndefined": 163,
+        "weakUndefined": 1,
+        "missingStrong": 0
+      }
+    },
+    "inputs": [
+      {
+        "name": "libc++_shared.so",
+        "sha256": "7466ed097631a564ed6bff0b47768caa76bf03270d2047b5a65c03f497b824df"
+      },
+      {
+        "name": "libc.so",
+        "sha256": "6d8cd8eb8ce43eb99d542399ceb51f0704de146b0d3e7e6ce163e9565858c878"
+      },
+      {
+        "name": "libdl.so",
+        "sha256": "66519076378f1867d0439937038c6b00e96a58b0365354e6079daaf284be97ea"
+      },
+      {
+        "name": "liblog.so",
+        "sha256": "de9a3533a2fa14ee1ba442dd24b111d5557affd6648ed853df9265b27e19ff07"
+      },
+      {
+        "name": "libm.so",
+        "sha256": "85c271d16a0efe0855442278b07c7ace3e1cfa902bf040800d4721216793b5e2"
+      }
+    ],
+    "unstrippedAndStrippedLibnodeDynamicSymbolSetSha256": "d7e29d84d78140231ccc45207fe533920ff078fd128096be7bcdb62a53bfef8f",
+    "limits": "Static name/version availability check only; it does not prove Android loader behavior, exact provider binding, or runtime compatibility on an Android 24 or 16 KB device."
+  },
+  "warnings": [
+    "Configure reported --openssl-no-asm, which can reduce crypto performance.",
+    "The full build emitted 246 warning lines; there were no error/FAILED/undefined-reference markers and make exited 0."
+  ],
+  "notEstablished": [
+    "Execution of either Android ELF on a device or emulator.",
+    "Runtime behavior on 4 KB or physical 16 KB Android devices.",
+    "A signed or packaged product APK/AAB and Flutter/JNI integration.",
+    "License/SPDX/NOTICE closure or legal approval.",
+    "A formal, independently verifiable build attestation or an unmodified Linux host build."
+  ],
+  "safetyBoundary": "No Keychain, phone, production Host, LAN WSS/Bonjour, or frontmost UI was accessed."
+}
