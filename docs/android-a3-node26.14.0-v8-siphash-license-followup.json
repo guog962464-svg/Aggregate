@@ -1,0 +1,43 @@
+{
+  "format": "aggregate-node26-v8-siphash-license-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    }
+  },
+  "linkedSource": {
+    "archive": "libv8_base_without_compiler.a",
+    "member": "halfsiphash.o",
+    "objectSha256": "cafe7cbcd1277e9f6caf022544fedbafc59aafffde13a412c3f59619cbbd6033",
+    "archiveMemberPayloadEqualsObjectBytes": true,
+    "sourcePath": "deps/v8/third_party/siphash/halfsiphash.cc",
+    "sourceSha256": "6bf060c9846f521a8f8098b3ae09b4bd6cb870387f1616510f18ab344d657e19",
+    "licensePath": "deps/v8/third_party/siphash/LICENSE",
+    "licenseSha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+    "licenseBytes": 6555,
+    "licenseOpeningText": "CC0 1.0 Universal",
+    "spdxIdentifierCandidate": "CC0-1.0",
+    "spdxReference": "https://spdx.org/licenses/CC0-1.0.html",
+    "upstreamFile": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/third_party/siphash/LICENSE"
+  },
+  "scopeAndLimitations": [
+    "The object map attributes this one halfsiphash.cc source to one member of libv8_base_without_compiler.a; the local license text is in the same vendored directory.",
+    "CC0-1.0 is a file-level candidate association only. The license applicability and any notices remain subject to legal review.",
+    "This evidence does not establish the license of the complete V8 archive, the libnode.so binary, or the APK.",
+    "The existing static-link inventory and its downstream compile, generator, and CycloneDX artifacts are intentionally unchanged; this is a separate follow-up evidence record."
+  ]
+}

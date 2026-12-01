@@ -841,7 +841,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 ## 2026-12-02 A3.6 Node 26.14.0 SPDX 表达式候选映射
 
-- 已覆盖当前静态链接清单的全部 28 个源码组件及 package-only APK 的 `libc++_shared.so`：登记的 38 条许可文件证据哈希 38/38 与本机 Node/NDK 文件匹配。19 个源码组件有明确标成“候选、待法务审核”的 SPDX 表达式；9 个源码组件及 `libc++_shared.so` 仍 unresolved，详见 [许可证据候选报告](android-a3-node26.14.0-license-research.md)。
+- 已覆盖当前静态链接清单的全部 28 个源码组件及 package-only APK 的 `libc++_shared.so`：登记的 38 条许可文件证据哈希 38/38 与本机 Node/NDK 文件匹配；另有一条 V8 内嵌 SipHash 文件级 CC0-1.0 候选补充证据。19 个源码组件有明确标成“候选、待法务审核”的 SPDX 表达式；9 个源码组件及 `libc++_shared.so` 仍 unresolved，详见 [许可证据候选报告](android-a3-node26.14.0-license-research.md)。
 - 未修改 CycloneDX：仍为 70 个组件、0 个 `licenses` 字段，`composition=incomplete`。临时 package-only APK 未发现命名为 license/notice/copyright 的条目，但该枚举不覆盖任意文件内容。源/归档许可范围、完整 NOTICE 交付和法律复核均未完成；不据此开放产品 npm/CLI。未运行测试、访问钥匙串/手机或启动 production Host；A3.6/A4.7 继续开放。
 
 ## 2026-12-02 A8 当前提交输入连续性核验
@@ -854,3 +854,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 在隔离临时源树重新执行候选 `android-configure` wrapper（NDK r30、API 24、arm64）。候选与回放 `config.gypi` SHA-256 完全一致；九个 makefile 的路径归一化分类为 6 个相同、2 个仅规则顺序不同、1 个 Torque action 仅 `mkdir -p` 参数顺序不同。详见 [候选配置回放证据](android-a3-node26.14.0-configure-candidate-replay-evidence.json)。
 - `libffi`、host/target `v8_zlib`、Inspector headers、Torque 和 `v8_snapshot` 定向构建均成功；Torque 的 1,245 项输出、`snapshot.cc`/`embedded.S` 及 `node_base` 中 `node_js2c` 规则生成的 `node_javascript.cc` 实际内容哈希与候选/full-build manifest 匹配。首次 host 链接遇到临时空 `libv8_zlib.a` 后，使用既有 host ar wrapper 重建该归档并成功重跑。
 - 当前用户要求至 2026-12-03 10:00（Asia/Shanghai）只进行不访问钥匙串、不要求输入密码且不打断操作的工作；本次只在隔离临时树做离线构建和哈希核验，没有访问手机、Host、LAN 或 UI。`libnode_base.a` 整体 target 未构建；原始 Linux 构建证明、完整法务/NOTICE、产品集成/签名及设备运行门槛仍开放。A3.6/A4.7 不关闭，产品 npm/CLI 继续受限。
+
+## 2026-12-02 A3.6 V8 内嵌 SipHash 许可范围补核
+
+- 从静态对象明细确认 V8 的 `libv8_base_without_compiler.a(halfsiphash.o)` 对应唯一源码 `deps/v8/third_party/siphash/halfsiphash.cc`；该源文件哈希为 `6bf060c9846f521a8f8098b3ae09b4bd6cb870387f1616510f18ab344d657e19`，同目录 `LICENSE` 哈希为 `36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673`，文本对应 SPDX `CC0-1.0`。
+- 已将这条证据写入[独立 JSON 补充记录](android-a3-node26.14.0-v8-siphash-license-followup.json)，并更新[许可研究报告](android-a3-node26.14.0-license-research.md)。为保留已有编译输入、生成器图和 CycloneDX 所绑定的基础清单哈希，本次没有改动静态链接清单；候选只对应该 SipHash 源文件，V8 归档整体仍 unresolved，未给 BOM 增加表达式，也未宣称 NOTICE 闭包或法律审查完成。A3.6/A4.7 保持开放、Node/npm/CLI 生产入口仍受限。本次仅进行本机文件读取与哈希核验，未访问钥匙串、手机、Host、LAN 或 UI。
