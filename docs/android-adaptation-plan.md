@@ -221,6 +221,8 @@ A3/A4 是手机本地 Node 路线，A5/A6 是通用 CLI 的 Host 路线；A5 可
 
   - 2026-11-23 扩展第三方 Android runtime 发行核查：`lakutata/libnode` 最新 `24.20.0` 虽声明 API 24+ 与 16 KB，但早于 Node `24.22.3` 安全发行；fogtape Node 24 最新为 `24.22.1-0` 预发布，capawesome 仍为 EOL Node 18，DSH-Android 仓库已归档且使用 Node `24.22.1`。本轮未发现满足当前安全版本且经过本项目溯源验收的可嵌入候选；供应范围仍是有限的公开仓库调查。详见 [第三方 Android 发行源复核](android-a3-upstream-android-runtime-status-2026-11-20.md#2026-11-23-扩展第三方-android-发行源复核)。
 
+  - 2026-12-01 Android runtime/npm/CLI 发行新鲜度复核：官方当前 LTS 已更新至 Node `24.23.0` 与 `26.14.0`；本次调查的 nodejs-mobile、fogtape、fellow99 runtime/CLI 与 Towartz 发行中，没有找到与当前 LTS 同版的 Android `libnode.so` 和 npm/CLI 配对工件。最近的已发布配对仍为 fellow99 `26.13.0`；Towartz `26.13.1` 是 standalone 且不带 npm 的预发布工件。此为有界来源核对，不推断未调查渠道，也不推断新 LTS 版本未包含安全修复。A3.6 维护方发行门槛保持开放。详见 [Android Node runtime 与 npm/CLI 发行复核](android-a3-upstream-android-runtime-status-2026-11-20.md#2026-12-01-android-node-runtime-与-npmcli-发行复核)。
+
 ### A4：npm 包与 CLI 兼容性实验及选型决定
 
 **依赖：**A3 固定探针已在现有 4 KB 真机运行，可先做隔离的 Debug 包兼容性实验；A3.6 的 16 KB 真机、稳定维护库与许可门槛必须在本地 Node 产品化或 A4 发布判断前通过。把“Node 能运行”与“npm/CLI 能运行”分开验收。当前进度见 [A4 实验记录](android-a4-progress.md)。
