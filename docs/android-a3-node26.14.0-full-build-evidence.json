@@ -618,5 +618,41 @@
       "sha256": "4619481139531e7089c978d068146c807b73c4c8a8ead32f37f31f7f9d81c79e"
     },
     "limit": "Host archives are not byte-identical to the candidate. This comparison proves member ordering/payload-to-object correspondence for the observed trees, not exact archive metadata reproducibility, a formal attestation, or original host compile commands."
+  },
+  "generatorBinarySectionComparison": {
+    "manifestPath": "docs/android-a3-node26.14.0-generator-binary-section-comparison.jsonl",
+    "manifestSha256": "f4204fd95425ef595f2bc938e47bbe7d02bc3533f6aa0459ad1763252ebd31af",
+    "toolCount": 2,
+    "scope": "Static Mach-O section, load-command, dependency, and symbol comparison of the host mksnapshot and node_js2c binaries in the existing candidate and fresh full-build trees. Generated action outputs are cross-referenced to the existing output manifest.",
+    "summary": {
+      "mksnapshot": "Same arm64 file size, dependencies, and normalized full nm symbol addresses/names; 152 cstrings differ only by the two absolute build roots after ordered normalization (+1672 bytes). __text differs in 3899 bytes/2245 runs, __DATA_CONST,__const in 88 bytes, and __eh_frame in 6 bytes; linked code bytes are not fully decoded.",
+      "node_js2c": "All 9 file-backed Mach-O sections and normal symbol rows are byte/address identical; file size and __LINKEDIT grow by 576 bytes, symbol string table by 568, and code-signature data offset by 576. Debug OSO paths reflect build roots; 26 OSO entries have different archive-member offsets."
+    },
+    "generatedOutputs": {
+      "node_js2c": [
+        {
+          "path": "out/Release/obj/gen/node_javascript.cc",
+          "sha256": "92338d8069566ca85594d620a9c81f66115e1c3bc3dc3f8c06bdf4bf19461aa1",
+          "matchesCandidate": true
+        }
+      ],
+      "run_mksnapshot": [
+        {
+          "path": "out/Release/obj.target/v8_snapshot/geni/snapshot.cc",
+          "sha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "matchesCandidate": true
+        },
+        {
+          "path": "out/Release/obj.target/v8_snapshot/geni/embedded.S",
+          "sha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "matchesCandidate": true
+        }
+      ]
+    },
+    "limitations": [
+      "The candidate and fresh binaries are macOS arm64 host generators, not Android runtime binaries.",
+      "Matching generator outputs and static symbol/section evidence do not prove semantic equivalence or reproduce the original Linux host toolchain.",
+      "mksnapshot linked __text differences remain unexplained at the instruction/reference level; recursive generator executable closure and formal build attestation remain incomplete."
+    ]
   }
 }
