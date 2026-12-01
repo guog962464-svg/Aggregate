@@ -1,0 +1,43 @@
+{
+  "format": "aggregate-node-spdx-header-observations-v1",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "unstrippedLibnodeSha256": "5400c783147db73b59a2ed392a82d472a8ae36cedaf8f5e3c5751c72d6b692f8",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "apkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7",
+    "linkMapSha256": "191743b8111c001610a8372356eaf82ddef1c2f9a529fdddd1cabcaeeef28722",
+    "linkMapSizeBytes": 169652414,
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
+  },
+  "sourceInventoryPath": "android-a3-node26.14.0-compile-input-inventory.json",
+  "sourceInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+  "buildRootAtObservation": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+  "ndkRootAtObservation": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+  "scan": {
+    "filesScanned": 8760,
+    "fileHashMatches": 8760,
+    "bytesScanned": 222114997,
+    "filesWithSpdxMarker": 1124,
+    "spdxMarkerLineCount": 1129,
+    "filesWithoutSpdxMarker": 7636,
+    "filesByInputKind": {
+      "generated-build-input": 946,
+      "ndk-package": 1195,
+      "source-or-generated": 6619
+    }
+  },
+  "observationsArtifact": {
+    "path": "android-a3-node26.14.0-spdx-header-observations.jsonl",
+    "sha256": "5959f3649d2a4605472737bdc8857ed4a739f8cf1f6a28d60994e89c72db3a07",
+    "sizeBytes": 354909
+  },
+  "limits": [
+    "The scan records only literal SPDX-License-Identifier marker lines in compiler input files; absence is not a license conclusion.",
+    "It does not resolve file-level terms into binary SPDX expressions or determine NOTICE delivery and legal compliance.",
+    "The source inputs are hash-bound to the recorded Node candidate; generator and licensing provenance outside those inputs remains separate."
+  ]
+}

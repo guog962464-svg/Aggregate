@@ -788,3 +788,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从既有候选 GYP depfile 侧车导出并逐项重核 3,654 个 Android 对象的实际编译命令：depfile hash、命令 hash、目标对象和编译器路径全部匹配原编译输入清单；详情见 [编译命令 JSONL](android-a3-node26.14.0-compile-commands.jsonl) 与[验证摘要](android-a3-node26.14.0-compile-commands.json)。导出器 [capture_node_compile_commands.py](../tool/android/capture_node_compile_commands.py) 的定向单测 3/3 通过。
 - 从 fresh configure 树单线程构建 `node_js2c` 并重放生成 action；35,440,318 字节 `node_javascript.cc` 与候选及 generated-source map 完全一致。此 host 构建用了临时 Darwin archive/link 参数适配，不能替代未修改的 Linux/ELF host 构建证明；完整证据见 [node_js2c build evidence](android-a3-node26.14.0-node-js2c-build-evidence.json)。
 - 剩余 NDK 隐式归档实际逐对象命令、其他 Node/V8/ICU host generator 干净构建、正式 build attestation、法务/NOTICE 审查、产品签名以及此 DSO 的 4 KB/16 KB 真机执行均未完成；A3.6/A4.7 保持开放。本轮没有访问 Keychain、手机或 production Host。
+
+## 2026-12-01 A3.6 Node 26.14.0 SPDX source-marker 盘点
+
+- 对 compile-input inventory 的 8,760 个源码、生成文件、NDK 与外部头文件输入重新验证 SHA-256 后，扫描完整文件的字面 SPDX 标记：1,124 个文件出现标记，1,129 行；其中 NDK 输入 966 个、Node source/generated 输入 158 个。逐文件证据见 [SPDX header JSONL](android-a3-node26.14.0-spdx-header-observations.jsonl) 与[summary](android-a3-node26.14.0-spdx-header-observations.json)，生成工具 [generate_node_spdx_header_observations.py](../tool/android/generate_node_spdx_header_observations.py) 的定向测试 3/3 通过。
+- 没有标记的 7,636 个文件保持未知；该结果只记录源文件文本，不推导二进制 SPDX、NOTICE 完整性或法务批准。A3.6/A4.7 仍开放；本轮没有访问 Keychain、手机或 production Host。

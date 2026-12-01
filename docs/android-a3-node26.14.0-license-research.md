@@ -31,3 +31,9 @@
 重新计算该临时 APK 的 SHA-256 与清单一致；枚举 ZIP 条目时没有 `assets/` 条目，也没有路径名含 `license`、`notice` 或 `copyright` 的条目。因此本次无法在该 APK 中找到这些许可文本或通知资产；按名称枚举不证明其他文件的内容。该 APK 用于打包静态验证，无产品入口。现有 [CycloneDX](android-a3-node26.14.0-packaging-only-static-link.cdx.json) 的 composition 仍为 incomplete，不能将历史 26.13.1 APK 的 NOTICE 打包结果转移到它。
 
 后续需逐项审查源码与头文件/生成器闭包、明确适用表达式与通知交付，核对 NDK 和 Node 各组件的实际分发材料，并完成法律复核。正式构建证明、产品集成和签名、该 DSO 的 4 KB 设备运行及 16 KB 真机运行仍未完成；A3.6 与产品 npm/CLI 门槛保持开放。本次未操作手机、Host 或钥匙串。
+
+## 2026-12-01 编译输入中的 SPDX 标记观察
+
+- 以 [Node 26.14.0 compile-input inventory](android-a3-node26.14.0-compile-input-inventory.json) 绑定的 8,760 个唯一预处理输入为范围，逐文件重算哈希与尺寸后扫描完整文件中的字面 `SPDX-License-Identifier:` 行。8,760/8,760 输入哈希匹配，合计 222,114,997 bytes。
+- 1,124 个文件包含标记，共 1,129 行：NDK package 966 个文件、Node source/generated 158 个文件。出现的表达式文本为 `Apache-2.0 WITH LLVM-exception`、`MIT`、`Apache-2.0`、`BSD-3-Clause` 和 `BSD-2-Clause`；逐行原文、输入路径、类别和 SHA-256 在 [SPDX header observations JSONL](android-a3-node26.14.0-spdx-header-observations.jsonl)，summary SHA-256 `b1c133051f174ff96bac59163cea0de210f7606eb025114daa984d40491ca186`，JSONL SHA-256 `5959f3649d2a4605472737bdc8857ed4a739f8cf1f6a28d60994e89c72db3a07`。
+- 其余 7,636 个文件未发现该字面标记；这不表示其无许可文本，也不说明其受哪个组件 LICENSE 覆盖。该扫描没有把源文件 marker 推导成二进制 SPDX 表达式，也没有评估 NOTICE 义务、分发材料完整性或法律合规。详情和工具见 [SPDX marker scan summary](android-a3-node26.14.0-spdx-header-observations.json) 与 [generator](../tool/android/generate_node_spdx_header_observations.py)；定向单测 3/3 通过。
