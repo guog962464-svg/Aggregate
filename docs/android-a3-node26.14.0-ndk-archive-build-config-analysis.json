@@ -136,14 +136,17 @@
     }
   ],
   "interpretation": {
-    "status": "upstream build configuration reconstructed from pinned source",
+    "status": "upstream build configuration reconstructed; both archives independently rebuilt and compared",
     "ndkClangBinarySha256": "c0e374575e7ae1172da8324a1e875fe72ca1fdcb3d57bd5f6211e1ab581a5c27",
     "sourceMapPath": "android-a3-node26.14.0-ndk-runtime-source-map.json",
     "sourceMapSha256": "bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b",
     "limits": [
-      "These are configure flags inferred from the NDK build scripts and selected AndroidAArch64Config; no original per-object compile_commands.json or NDK builder log was available.",
-      "Build-system source-root, sysroot, toolchain-install paths and some generated CMake flags are represented as placeholders or derived defaults; exact invocation strings are not established.",
-      "No NDK archive was rebuilt and no object bytes were compared. This does not complete NDK implicit-archive compile-command closure or a formal build attestation."
-    ]
-  }
+      "No original per-object compile_commands.json or NDK builder log was available; the recorded target flags are reconstructed from pinned NDK build source.",
+      "Original source-root, sysroot, and toolchain-install paths remain unavailable. The independent rebuild used the local macOS NDK sysroot and NDK Darwin-hosted Clang, rather than the original NDK build environment.",
+      "Independent rebuild comparison: compiler-rt has 126/287 exact member-byte matches, 159 additional members with all ELF sections except .comment identical, and two members with non-comment code-section differences; libunwind has 2/9 exact matches and 7/9 additional members identical except .comment. The original Linux toolchain feature string differs (+bolt/+mlgo vs local -bolt/-mlgo), so this does not reproduce all original archive bytes or close original command provenance/formal attestation."
+    ],
+    "independentRebuildEvidencePath": "android-a3-node26.14.0-ndk-archive-rebuild-evidence.json",
+    "independentRebuildFollowUpDate": "2026-12-02"
+  },
+  "updatedAt": "2026-12-02"
 }

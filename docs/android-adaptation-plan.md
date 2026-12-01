@@ -801,3 +801,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从 SHA-256 固定的 Node 26.14.0 源码归档在独立临时树重新 configure，macOS arm64 host 以 `nice -n 19 -j1` 构建 `gen-regexp-special-case`、`genccode`、`mksnapshot`、`torque`。三项二进制与现有候选哈希一致；`mksnapshot` 二进制哈希不同，但重放 Android arm64 动作后 `snapshot.cc` 与 `embedded.S` 均逐字节匹配。
 - 新建隔离输出目录重放 Torque action；1,245/1,245 个声明输出与候选构建树 SHA-256 一致，逐文件清单见 [Torque 输出复放 JSONL](android-a3-node26.14.0-torque-output-replay.jsonl)。`genccode` 新构建可执行文件使用 hash-match 的既有 `icusmdt78.dat` 中间输入复放，生成的 11,855,094 字节 C 文件与候选一致。其前置 `icutrim/rename` 未重放，因为 fresh tree 缺少 `icupkg`；未将这项外推为上游完整 action chain 通过。
 - V8 host/target 源文件选择补丁有 3 项定向测试通过；完整记录见 [host generator rebuild evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json)。此前 `node_js2c` 重建证据在独立 fresh-configure 记录中。A3.6/A4.7 仍开放：其他生成 action 的完整输出闭包、NDK 隐式归档原始命令、正式 build attestation、法务/NOTICE、产品签名及此 DSO 的 4 KB/16 KB 真机运行。本轮未访问钥匙串、手机或 production Host。
+
+## 2026-12-02 A3.6 NDK 隐式运行时归档独立重建对比
+
+- 固定 LLVM 源码提交中的 503 个映射文件均通过 SHA-256 校验。`libclang_rt.builtins-aarch64-android.a` 的 287 个成员名/顺序一致，其中 126 个成员字节完全相同、159 个除 `.comment` 外 ELF sections 相同、2 个对象有剩余代码节差异；`libunwind.a` 的 9 个成员名/顺序一致，其中 2 个字节完全相同、7 个除 `.comment` 外各节相同。
+- 这是基于本机 macOS NDK Clang 的独立构建比较，不代表原 NDK Linux 编译器、sysroot 或补丁的精确复现。原始逐对象命令和正式 attestation 仍未获得；A3.6/A4.7 不关闭。完整证据见 [NDK archive rebuild evidence](android-a3-node26.14.0-ndk-archive-rebuild-evidence.json)，未访问钥匙串或 Android 设备。

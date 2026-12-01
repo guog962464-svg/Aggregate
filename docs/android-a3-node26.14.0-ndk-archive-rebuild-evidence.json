@@ -1,0 +1,262 @@
+{
+  "format": "aggregate-ndk-runtime-archive-independent-rebuild-evidence/v1",
+  "date": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "ndkRevision": "30.0.16248370",
+    "sourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "apkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7",
+    "unstrippedLibnodeSha256": "5400c783147db73b59a2ed392a82d472a8ae36cedaf8f5e3c5751c72d6b692f8",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+  },
+  "inputDocuments": {
+    "sourceMapPath": "android-a3-node26.14.0-ndk-runtime-source-map.json",
+    "sourceMapSha256": "bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b",
+    "archiveBuildConfigAnalysisPath": "android-a3-node26.14.0-ndk-archive-build-config-analysis.json",
+    "archiveBuildConfigAnalysisSha256": "7ee7ac8f1bdbf5490c18cc4058cd0a7914e1fc0483907c698cfa686ce74ceaad",
+    "archiveBuildConfigAnalysisPreviousSha256": "a0335d0637514d17d7c65fbc90136179c876d028ab9679062c3dc9a72c71eb7c"
+  },
+  "pinnedSources": {
+    "llvmProjectCommit": "9f872551d3c681d06fd303b36f16ed5c274735eb",
+    "llvmAndroidBuildRevision": "9e20ac0b949feedcfe3da791189310f6ebcbc7a8",
+    "mappedSourceFiles": 503,
+    "mappedSourceFilesHashVerified": 503,
+    "sourceArchiveDownloads": [
+      {
+        "subtree": "compiler-rt/lib/builtins",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/compiler-rt/lib/builtins.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/compiler-rt_lib_builtins.tar.gz",
+        "sizeBytes": 192228,
+        "sha256": "326ca9adf63a46261c95cfa0cd5461a5a49e882ad21f25fda8140097618f478f"
+      },
+      {
+        "subtree": "libunwind",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/libunwind.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/libunwind.tar.gz",
+        "sizeBytes": 168279,
+        "sha256": "3cfff8e818c941267feb1387cf34be80142f008d03a2b702b95dc319647467e4"
+      },
+      {
+        "subtree": "compiler-rt",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/compiler-rt.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/compiler-rt.tar.gz",
+        "sizeBytes": 4543865,
+        "sha256": "fece2a2b80975bdfecff19ba8eaddb1c51447c8b3564caeece1a243f6f59da03"
+      },
+      {
+        "subtree": "cmake",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/cmake.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/cmake.tar.gz",
+        "sizeBytes": 9907,
+        "sha256": "a333cafa25e081a6fb4c99ca1bc7de4e9dd43e736d600a311ecdbb15335fde78"
+      },
+      {
+        "subtree": "runtimes",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/runtimes.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/runtimes.tar.gz",
+        "sizeBytes": 8833,
+        "sha256": "90f36bb48e903434aad2bc82570695e31d312f12b7b88e23e9c9a83664c09818"
+      },
+      {
+        "subtree": "llvm/cmake",
+        "url": "https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/llvm/cmake.tar.gz",
+        "path": "/private/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/llvm-cmake.tar.gz",
+        "sizeBytes": 178974,
+        "sha256": "01c67d76418200c4250373f3f3fdfb4b2d26877ba1acc0c49dbbeffb8aef0b04"
+      }
+    ]
+  },
+  "buildHost": {
+    "hostOs": "Darwin",
+    "hostMachine": "arm64",
+    "ndkHostTag": "darwin-x86_64",
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "ndkCompilerVersion": "Android (16134705, +pgo, -bolt, +lto, -mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)",
+    "ndkClangBinarySha256": "c0e374575e7ae1172da8324a1e875fe72ca1fdcb3d57bd5f6211e1ab581a5c27",
+    "cmakeVersion": "cmake version 3.22.1-g37088a8",
+    "ninjaVersion": "1.10.2",
+    "target": "aarch64-linux-android21",
+    "apiLevel": 21,
+    "abi": "arm64-v8a",
+    "sysroot": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot",
+    "priorityAndParallelism": "nice -n 19, -j1"
+  },
+  "compilerIdentityComments": {
+    "candidateArchive": "Android (16134705, +pgo, +bolt, +lto, +mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)",
+    "localRebuild": "Android (16134705, +pgo, -bolt, +lto, -mlgo, based on r574158c) clang version 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d3c681d06fd303b36f16ed5c274735eb)"
+  },
+  "rebuildConfigurations": [
+    {
+      "archive": "libclang_rt.builtins-aarch64-android.a",
+      "generator": "Ninja",
+      "buildType": "Release",
+      "target": "clang_rt.builtins-aarch64",
+      "cmakeBuildActions": 288,
+      "cmakeVariables": {
+        "CMAKE_ASM_COMPILER": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang",
+        "CMAKE_ASM_FLAGS": "-ffile-prefix-map=/private/tmp/android-llvm-android-9e20ac0b949feedcfe3da791189310f6ebcbc7a8/= --target=aarch64-linux-android21 -ffunction-sections -fdata-sections -D__BIONIC_NO_PAGE_SIZE_MACRO -mbranch-protection=standard --sysroot=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1 -ffile-prefix-map=/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/=out/llvm-project/",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang",
+        "CMAKE_C_FLAGS": "-ffile-prefix-map=/private/tmp/android-llvm-android-9e20ac0b949feedcfe3da791189310f6ebcbc7a8/= --target=aarch64-linux-android21 -ffunction-sections -fdata-sections -D__BIONIC_NO_PAGE_SIZE_MACRO -mbranch-protection=standard --sysroot=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1 -ffile-prefix-map=/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/=out/llvm-project/",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_SYSROOT": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot",
+        "CMAKE_SYSTEM_NAME": "Linux",
+        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+        "CMAKE_SYSTEM_VERSION": "1",
+        "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
+        "COMPILER_RT_BUILTINS_HIDE_SYMBOLS": "TRUE",
+        "COMPILER_RT_DEFAULT_TARGET_ONLY": "TRUE",
+        "COMPILER_RT_EXCLUDE_ATOMIC_BUILTIN": "OFF",
+        "COMPILER_RT_OS_DIR": "linux"
+      }
+    },
+    {
+      "archive": "libunwind.a",
+      "generator": "Ninja",
+      "buildType": "Release",
+      "target": "unwind_static",
+      "cmakeBuildActions": 10,
+      "standaloneAsmEnableHook": "/private/tmp/aggregate-ndk-r30-enable-asm.cmake (enable_language(ASM))",
+      "cmakeVariables": {
+        "CMAKE_ASM_COMPILER": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang",
+        "CMAKE_ASM_FLAGS": "-ffile-prefix-map=/private/tmp/android-llvm-android-9e20ac0b949feedcfe3da791189310f6ebcbc7a8/= --target=aarch64-linux-android21 -ffunction-sections -fdata-sections -D__BIONIC_NO_PAGE_SIZE_MACRO -mbranch-protection=standard --sysroot=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1 -D_LIBUNWIND_USE_DLADDR=0 -ffile-prefix-map=/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/libunwind/=out/llvm-project/libunwind/",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang++",
+        "CMAKE_CXX_FLAGS": "-ffile-prefix-map=/private/tmp/android-llvm-android-9e20ac0b949feedcfe3da791189310f6ebcbc7a8/= --target=aarch64-linux-android21 -ffunction-sections -fdata-sections -D__BIONIC_NO_PAGE_SIZE_MACRO -mbranch-protection=standard --sysroot=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1 -D_LIBUNWIND_USE_DLADDR=0 -ffile-prefix-map=/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/libunwind/=out/llvm-project/libunwind/",
+        "CMAKE_C_COMPILER": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang",
+        "CMAKE_C_FLAGS": "-ffile-prefix-map=/private/tmp/android-llvm-android-9e20ac0b949feedcfe3da791189310f6ebcbc7a8/= --target=aarch64-linux-android21 -ffunction-sections -fdata-sections -D__BIONIC_NO_PAGE_SIZE_MACRO -mbranch-protection=standard --sysroot=/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_LIBCPP_AVAILABILITY_HAS_NO_VERBOSE_ABORT=1 -D_LIBUNWIND_USE_DLADDR=0 -ffile-prefix-map=/tmp/aggregate-ndk-r30-source-rebuild-2026-12-02/llvm-project/libunwind/=out/llvm-project/libunwind/",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_SYSROOT": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/sysroot",
+        "CMAKE_SYSTEM_NAME": "Linux",
+        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+        "CMAKE_SYSTEM_VERSION": "1",
+        "LIBUNWIND_ENABLE_ASSERTIONS": "FALSE",
+        "LIBUNWIND_ENABLE_SHARED": "FALSE",
+        "LIBUNWIND_ENABLE_STATIC": "TRUE",
+        "LIBUNWIND_HIDE_SYMBOLS": "TRUE",
+        "LIBUNWIND_USE_FRAME_HEADER_CACHE": "FALSE"
+      }
+    }
+  ],
+  "archiveComparisons": [
+    {
+      "archiveName": "libclang_rt.builtins-aarch64-android.a",
+      "originalArchive": {
+        "path": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/lib/linux/libclang_rt.builtins-aarch64-android.a",
+        "sizeBytes": 517438,
+        "sha256": "7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632"
+      },
+      "rebuiltArchive": {
+        "path": "/private/tmp/aggregate-ndk-r30-builtins-rebuild-2026-12-02/lib/linux/libclang_rt.builtins-aarch64-android.a",
+        "sizeBytes": 517438,
+        "sha256": "e61e100cb275f8fea0068837d14e0301f14e74d428884fb882a28cdb738e08d0"
+      },
+      "memberCount": 287,
+      "memberNamesAndOrderMatch": true,
+      "originalMemberHashesMatchSourceMap": "287/287",
+      "rebuiltMemberByteMatches": "126/287",
+      "elfSectionComparison": {
+        "byteIdenticalMembers": 126,
+        "identicalExceptCommentMembers": 159,
+        "membersWithNonCommentSectionDifferences": 2,
+        "differences": [
+          {
+            "member": "aarch64.c.o",
+            "sections": [
+              ".text.__init_cpu_features"
+            ]
+          },
+          {
+            "member": "sme-abi.S.o",
+            "sections": [
+              ".text"
+            ]
+          }
+        ],
+        "comparisonRule": "Compare ELF64 little-endian section type/flags/size/alignment and payload; ignore .comment payload; for SHT_NOBITS compare metadata only.",
+        "observedCodeDifferences": [
+          {
+            "member": "aarch64.c.o",
+            "section": ".text.__init_cpu_features",
+            "observation": "An immediate at offset 0x64 is 24 in the candidate and 40 in the rebuild."
+          },
+          {
+            "member": "sme-abi.S.o",
+            "section": ".text",
+            "observation": "SME save/restore sequence uses x16 in the candidate and x18 in the rebuild."
+          }
+        ]
+      },
+      "incrementalBuildRecheck": {
+        "exitCode": 0,
+        "output": "ninja: no work to do."
+      },
+      "logs": [
+        {
+          "path": "/private/tmp/aggregate-ndk-r30-builtins-configure-mapped2.log",
+          "sizeBytes": 1229,
+          "sha256": "f2d89afd8217ccb6e7d41e108ad87f11e7adbb77414251c51ebb07626c3ec47a"
+        },
+        {
+          "path": "/private/tmp/aggregate-ndk-r30-builtins-build-mapped2.log",
+          "sizeBytes": 29044,
+          "sha256": "78daf5835b20bb706ad9e8c1cb88199e06f5f1707d04ef874e0aed7e5887f03c"
+        }
+      ]
+    },
+    {
+      "archiveName": "libunwind.a",
+      "originalArchive": {
+        "path": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/lib/linux/aarch64/libunwind.a",
+        "sizeBytes": 92456,
+        "sha256": "bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab"
+      },
+      "rebuiltArchive": {
+        "path": "/private/tmp/aggregate-ndk-r30-libunwind-rebuild-2026-12-02/lib/libunwind.a",
+        "sizeBytes": 92456,
+        "sha256": "52f26e20140286ef02e69d68645696caa795e289f674738004bec04eb06ca81f"
+      },
+      "memberCount": 9,
+      "memberNamesAndOrderMatch": true,
+      "originalMemberHashesMatchSourceMap": "9/9",
+      "rebuiltMemberByteMatches": "2/9",
+      "elfSectionComparison": {
+        "byteIdenticalMembers": 2,
+        "identicalExceptCommentMembers": 7,
+        "membersWithNonCommentSectionDifferences": 0,
+        "differences": [],
+        "comparisonRule": "Compare ELF64 little-endian section type/flags/size/alignment and payload; ignore .comment payload; for SHT_NOBITS compare metadata only."
+      },
+      "incrementalBuildRecheck": {
+        "exitCode": 0,
+        "output": "ninja: no work to do."
+      },
+      "logs": [
+        {
+          "path": "/private/tmp/aggregate-ndk-r30-libunwind-configure-3.log",
+          "sizeBytes": 6063,
+          "sha256": "77ba17efe72297940e41f048dbe8186ed594255d63c1ce3badfab4e1a4e60de5"
+        },
+        {
+          "path": "/private/tmp/aggregate-ndk-r30-libunwind-build-asm.log",
+          "sizeBytes": 830,
+          "sha256": "50df5cadbd22d7569c7591fdc12507ba97cf1d0469bc497ec1b588f198788de0"
+        }
+      ]
+    }
+  ],
+  "interpretation": {
+    "status": "Both static archives were independently rebuilt from pinned source; original NDK bytes were not fully reproduced.",
+    "limits": [
+      "The build configuration is reconstructed from pinned source and inferred archive metadata; original per-object compile_commands.json and NDK builder log are unavailable.",
+      "The local Darwin-hosted NDK compiler reports -bolt/-mlgo, while the candidate archive .comment reports +bolt/+mlgo. This compiler-build mismatch and two remaining compiler-rt code-section differences prevent full byte-for-byte reproduction.",
+      "The original build sysroot, applied NDK patches, exact generated CMake invocation, and original Linux compiler binary were unavailable; this is comparison evidence, not a formal build attestation.",
+      "No Android device or Keychain was accessed. No APK/AAB was installed or signed; runtime 4 KB/16 KB execution and product integration remain unverified."
+    ]
+  },
+  "temporaryEvidenceLogsPersistAt": {
+    "compilerRt": "/private/tmp/aggregate-ndk-r30-builtins-configure-mapped2.log and /private/tmp/aggregate-ndk-r30-builtins-build-mapped2.log",
+    "libunwind": "/private/tmp/aggregate-ndk-r30-libunwind-configure-3.log and /private/tmp/aggregate-ndk-r30-libunwind-build-asm.log"
+  }
+}
