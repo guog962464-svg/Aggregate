@@ -821,6 +821,13 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 对 generated-source map 列出的 1,343 个 declared inputs 逐项比对 source-map 哈希、候选树与 fresh 全量构建树：818 个 source-tree 输入全部匹配；525 个 generated-build 输入中 523 个匹配。仅 `mksnapshot` 与 `node_js2c` 两个 host 工具二进制与候选 hash 不同，精确值及全量逐项记录见 [generator input comparison JSONL](android-a3-node26.14.0-full-build-generator-input-comparison.jsonl) 与 [full-build evidence](android-a3-node26.14.0-full-build-evidence.json)。候选树的 1,343 项全部匹配 generated-source map。
 - 尽管上述两个 host binary 不同，`mksnapshot` 映射输出与 `node_js2c` 生成的 `node_javascript.cc` 均与候选逐字节一致；对比证据不推断二进制差异的成因，也不视为二进制可复现性通过。递归 generator runtime/source closure 和 formal build attestation 仍未关闭。
 
+
+## 2026-12-02 A3.6 host generator object and archive comparison
+
+- fresh 全量构建树中的 2,172 个 mapped host object 均存在；1,984 个整文件与候选完全一致。其余 188 个整文件虽有 hash/size 差异，但所有对象的 Mach-O `__TEXT,__text` 和 text relocation 记录都逐字节一致；不同 section 只涉及 `__cstring` 构建根路径和/或 DWARF。152 个变化的 `__cstring` 在将 fresh/candidate 根路径归一后完全相同。逐文件数据见 [host object comparison JSONL](android-a3-node26.14.0-full-build-host-object-comparison.jsonl)。
+- 13 个候选 host archives 的 2,153 个成员顺序均符合映射并与候选 object payload 对应。fresh 树为 2,154 个成员；唯一新增项是 host `libuv.a` 的 `random-getentropy.o`，其 payload 与 fresh Mach-O host object 一致。该成员与 `uv.gyp` 新增的 macOS host `uv_sources_apple` 选择相符（该列表含 `random-getentropy.c`）；日志只找到对应的 Android target compile 行，没有找到直接的 host compile 行，因此 host 原始编译命令仍未知。逐 archive hash、成员数和 payload 对比见 [host archive comparison JSONL](android-a3-node26.14.0-full-build-host-archive-comparison.jsonl)。
+- 这证明本次对象代码节和重定位结果一致，并定位了一个 host-only libuv 成员差异；不证明 host archive 字节可复现，也不关闭 generator 的递归源/命令闭包或正式 build attestation。`mksnapshot`/`node_js2c` 二进制仍与候选不同，其他 A3.6/A4.7 法务、签名和设备验收保持开放。
+
 ## 2026-12-02 A3.6 NDK 隐式运行时归档独立重建对比
 
 - 固定 LLVM 源码提交中的 503 个映射文件均通过 SHA-256 校验。`libclang_rt.builtins-aarch64-android.a` 的 287 个成员名/顺序一致，其中 126 个成员字节完全相同、159 个除 `.comment` 外 ELF sections 相同、2 个对象有剩余代码节差异；`libunwind.a` 的 9 个成员名/顺序一致，其中 2 个字节完全相同、7 个除 `.comment` 外各节相同。

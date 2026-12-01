@@ -531,5 +531,92 @@
     },
     "result": "All 818 source-tree inputs and 523 of 525 generated-build inputs match the candidate/source-map hashes. The only fresh-build input hash differences are the mksnapshot and node_js2c host generator binaries; all mapped outputs from their actions still match the candidate.",
     "limit": "The two generated host-tool binary differences are recorded, not attributed. Matching action outputs does not establish byte-identical generator binaries, recursive generator runtime closure, or formal build attestation."
+  },
+  "hostGeneratorObjectComparison": {
+    "sourceMap": {
+      "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
+      "sha256": "3476218c8323961b08cc3473346f29189155f310077f40375a3162c49187b7af",
+      "mappedHostObjectCount": 2172
+    },
+    "freshTree": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-v26.14.0",
+    "candidateTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "candidatePresentCount": 2172,
+    "freshPresentCount": 2172,
+    "wholeFileIdenticalCount": 1984,
+    "wholeFileDifferentCount": 188,
+    "allMappedTextSectionsAndTextRelocationsMatch": true,
+    "changedSectionCounts": {
+      "__DWARF,__debug_addr": 13,
+      "__DWARF,__debug_line": 36,
+      "__DWARF,__debug_line_str": 36,
+      "__DWARF,__debug_names": 36,
+      "__DWARF,__debug_str": 36,
+      "__DWARF,__debug_str_offs": 36,
+      "__TEXT,__cstring": 152
+    },
+    "pathNormalizedCStringExactMatchCount": 152,
+    "objectsWithDwarfSectionDifferences": 36,
+    "pathNormalizedDebugStringSections": {
+      "__debug_line_str": 36,
+      "__debug_str": 36
+    },
+    "nonDebugSectionDifferencesBeyondPathCString": 0,
+    "wholeFileSizeDeltaHistogramBytesFreshMinusCandidate": {
+      "24": 18,
+      "16": 67,
+      "32": 3,
+      "8": 100
+    },
+    "perFileManifest": {
+      "path": "docs/android-a3-node26.14.0-full-build-host-object-comparison.jsonl",
+      "lineCount": 2172,
+      "sizeBytes": 2247764,
+      "sha256": "32822ae27eff81bce67e3a201d52d1de358d35275f273db00418895c3fcb04bf"
+    },
+    "result": "All mapped host object executable __text bytes and their text relocation records match. The 188 whole-file differences are limited to path-bearing __cstring and/or DWARF sections; all 152 changed __cstring sections become byte-identical after normalizing the two observed build roots."
+  },
+  "hostGeneratorArchiveComparison": {
+    "sourceMap": {
+      "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
+      "sha256": "3476218c8323961b08cc3473346f29189155f310077f40375a3162c49187b7af",
+      "mappedArchiveCount": 13,
+      "candidateObjectMemberCount": 2153
+    },
+    "candidateMemberOrderMatchesMapCount": 13,
+    "candidateMemberPayloadMatchesObjectCount": 2153,
+    "freshArchiveCount": 13,
+    "freshArchiveObjectMemberCount": 2154,
+    "freshMemberPayloadMatchesFreshObjectCount": 2154,
+    "wholeArchiveByteMatches": 0,
+    "freshExtraMembers": [
+      {
+        "archivePath": "out/Release/obj.host/deps/uv/libuv.a",
+        "members": [
+          "random-getentropy.o"
+        ]
+      }
+    ],
+    "uvGyp": {
+      "path": "deps/uv/uv.gyp",
+      "freshSha256": "f66b3cea8f939c7a0c59b360538c763f0cbcc4fabbc798b55648dc4874bc4c02",
+      "candidateSha256": "1c52c81383181a9117042ca12c3fca3ade148e44c537a3f7c172364d4f2d9d00",
+      "freshSourceHasRandomGetentropyInUvSourcesApple": true,
+      "freshHostObjectSha256": "5ca6249f314a792a3bb6d9a990aaa51fe78b45ec7b44c03599779d8720b382b1",
+      "freshHostObjectFormat": "Mach-O 64-bit object arm64",
+      "freshTargetObjectSha256": "62d7fff42c0891f432f5132274f0f85a7f6cf30c40399ca597fe4a5f86a38536",
+      "freshTargetObjectFormat": "ELF 64-bit LSB relocatable, ARM aarch64",
+      "archiveMemberMatchesFreshHostObject": true,
+      "makeLogLineMatchingRandomGetentropy": 5112,
+      "makeLogPath": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-android-build-ndk-ar.log",
+      "hostCompileLineObserved": false,
+      "interpretation": "The extra host member is consistent with the documented uv.gyp host-source split selecting uv_sources_apple, which includes random-getentropy.c. The make log line observed for the same source is the Android target object; no direct host compile line was located, so exact host compile-command provenance remains unknown."
+    },
+    "perArchiveManifest": {
+      "path": "docs/android-a3-node26.14.0-full-build-host-archive-comparison.jsonl",
+      "lineCount": 13,
+      "sizeBytes": 7837,
+      "sha256": "4619481139531e7089c978d068146c807b73c4c8a8ead32f37f31f7f9d81c79e"
+    },
+    "limit": "Host archives are not byte-identical to the candidate. This comparison proves member ordering/payload-to-object correspondence for the observed trees, not exact archive metadata reproducibility, a formal attestation, or original host compile commands."
   }
 }
