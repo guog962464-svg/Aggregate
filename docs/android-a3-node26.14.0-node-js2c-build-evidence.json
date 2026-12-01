@@ -84,5 +84,19 @@
     "The existing API 24 Android object command inventory and the NDK implicit archive command closure are separate evidence scopes.",
     "This does not establish a formal build attestation or legal approval."
   ],
-  "scope": "isolated temporary source/build trees only; no Keychain, phone, production Host, LAN WSS, or Bonjour access"
+  "scope": "isolated temporary source/build trees only; no Keychain, phone, production Host, LAN WSS, or Bonjour access",
+  "postEvidenceDryRun": {
+    "command": "make -C /private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-v26.14.0/out -n -B -j1 node",
+    "transcript": {
+      "path": "/private/tmp/aggregate-node26.14.0-configure-python-audit-2026-12-01/node-full-make-dryrun.log",
+      "sha256": "e06730982b7c9a8e14e454deb621452732de1deda940a8ff7e23d67dd587c6a5",
+      "sizeBytes": 37974167,
+      "lineCount": 67391
+    },
+    "outMakefileSha256AtEvidenceCapture": "3527c600421f47fbd602d572028ed5e7a5700ab62f16f9287adcda5e1c6cdfb1",
+    "outMakefileSha256AfterDryRun": "6781467b5780fbdcaa34466e2727ed476d82b4bac284a57cf0245618758a8cea",
+    "observedTargetFlag": "-arch x86_64",
+    "compilerAndLinkerCommandsExecuted": false,
+    "status": "discarded as Android command-parity evidence; the temporary generated Makefile tree changed after the targeted node_js2c build was recorded"
+  }
 }
