@@ -14,7 +14,7 @@
     "sourceMapPath": "android-a3-node26.14.0-ndk-runtime-source-map.json",
     "sourceMapSha256": "bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b",
     "archiveBuildConfigAnalysisPath": "android-a3-node26.14.0-ndk-archive-build-config-analysis.json",
-    "archiveBuildConfigAnalysisSha256": "7ee7ac8f1bdbf5490c18cc4058cd0a7914e1fc0483907c698cfa686ce74ceaad",
+    "archiveBuildConfigAnalysisSha256": "416487919cdf92cfb8f3277b32d503cee5bed673f4ab2e503f6af36eeea572aa",
     "archiveBuildConfigAnalysisPreviousSha256": "a0335d0637514d17d7c65fbc90136179c876d028ab9679062c3dc9a72c71eb7c"
   },
   "pinnedSources": {
@@ -186,7 +186,25 @@
             "section": ".text",
             "observation": "SME save/restore sequence uses x16 in the candidate and x18 in the rebuild."
           }
-        ]
+        ],
+        "followUpDiagnosis": {
+          "aarch64.c.o": {
+            "sectionSizeBytes": 140,
+            "candidateSectionSha256": "4345db8181c0aa86abaac352c107ca1338d7e2f63c4a1ea08c9c4e8108d87072",
+            "forcedThreeFieldIfuncArgSectionSha256": "4345db8181c0aa86abaac352c107ca1338d7e2f63c4a1ea08c9c4e8108d87072",
+            "localSysrootFiveFieldSectionSha256": "46a1b03286098d50144da567e302a75cbdb109ceed4481b0405a178951b3dc0c",
+            "localSysrootIfuncArgFields": ["_size", "_hwcap", "_hwcap2", "_hwcap3", "_hwcap4"],
+            "interpretation": "A controlled compile of the pinned source with a three-unsigned-long __ifunc_arg_t compatibility header reproduces the candidate code section byte-for-byte. The installed local NDK header has five fields and produces the 40-byte immediate. This explains the section difference as a header/layout input difference; the unavailable original sysroot prevents claiming which exact header the candidate build used."
+          },
+          "sme-abi.S.o": {
+            "upstreamChangeCommit": "48610f668b791a8ef33740d7ca9ab332333e695f",
+            "upstreamChangeDate": "2025-09-12",
+            "upstreamChangeUrl": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/compiler-rt/+/48610f668b791a8ef33740d7ca9ab332333e695f",
+            "upstreamChangeSummary": "LLVM compiler-rt changed the SME save buffer pointer from x18 to x16 because AAPCS recommends avoiding x18 where platforms may reserve it, including for shadow-call-stack use.",
+            "candidateMatchesUpstreamRegisterChange": true,
+            "interpretation": "The candidate's x16 instructions match the upstream change; the pinned-source rebuild still uses x18. This explains the object delta as source-revision drift but does not prove the candidate's complete original source revision."
+          }
+        }
       },
       "incrementalBuildRecheck": {
         "exitCode": 0,
