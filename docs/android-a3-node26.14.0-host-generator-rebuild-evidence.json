@@ -109,7 +109,22 @@
       "outputsBoundToCompileInputHashes": 897,
       "presentAndHashMatched": 897,
       "otherDeclaredOutputs": 348,
-      "otherOutputStatus": "not compared in this pass"
+      "otherOutputStatus": "the additional 348 declared outputs were replayed and matched; all 1245 outputs are covered by the per-file manifest",
+      "fullDeclaredOutputReplay": {
+        "freshExecutableSha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417",
+        "freshOutputRoot": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/obj/torque-replay-2026-12-02/gen/torque-generated",
+        "comparisonRoot": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj/gen/torque-generated",
+        "commandTemplateSha256": "1718aa2157ce2c8136e29f89b235ec16886cd566a54e48e3135d89a976defbfc",
+        "declaredOutputCount": 1245,
+        "comparedCount": 1245,
+        "matchedCount": 1245,
+        "mismatchCount": 0,
+        "missingCount": 0,
+        "comparedFreshOutputBytes": 20818981,
+        "perFileManifest": "docs/android-a3-node26.14.0-torque-output-replay.jsonl",
+        "perFileManifestSha256": "c2264d21df3b44603117c7d2d37b169635066e433bd0fb5bdff9beeee6416216",
+        "perFileManifestSizeBytes": 431812
+      }
     },
     {
       "action": "run_gen-regexp-special-case_action",
@@ -120,7 +135,44 @@
     },
     {
       "action": "genccode",
-      "status": "tool rebuilt and binary matched; its generated ICU C output was not replayed in this pass"
+      "status": "fresh genccode binary replayed its recorded action with the hash-verified candidate intermediate input; generated C source matches both the generated-source map and candidate output",
+      "inputPath": "out/Release/obj/gen/icutmp/icusmdt78.dat",
+      "inputSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
+      "inputOrigin": "copied from the existing configured candidate tree after its hash matched the generated-source map; upstream icutrim/rename actions were not replayed",
+      "outputPath": "out/Release/obj/gen/icusmdt78_dat.c",
+      "expectedSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
+      "freshSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
+      "baselineSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
+      "sizeBytes": 11855094,
+      "match": true,
+      "replayLogPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/genccode-only-replay-2026-12-02.log",
+      "replayLogSha256": "5dc05c1c5366ec2612ef2ea4d4981c873a03b281edbeb294ebfb0af3c2f24a91",
+      "replayLogSizeBytes": 134,
+      "upstreamInputPreparationAttempt": {
+        "status": "the full icutrim/rename predecessor chain was not replayed; a fresh-tree icupkg build failed, and using the candidate icupkg then stopped at a missing iculslocs executable",
+        "freshTreeBuildAttempt": {
+          "command": "nice -n 19 make -C out -j1 AR.host=<macOS host ar wrapper> LINK.host=<macOS host linker wrapper> icupkg",
+          "failedWhileCompiling": "deps/icu-small/source/tools/toolutil/collationinfo.cpp",
+          "diagnostic": "no template named is_same_v in namespace std",
+          "temporaryBuildTreeOnly": true,
+          "fourPreviouslyBuiltGeneratorBinaryHashesRechecked": true
+        },
+        "candidateIcupkgFallback": {
+          "sourcePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/icupkg",
+          "sha256": "5d881827dc2abab8bcb7c11b761d769984d22c7d3b7790a369f7d0a7d59273d0",
+          "copiedToFreshTree": true,
+          "icutrimStoppedBecause": "fresh tree has no out/Release/iculslocs executable",
+          "logPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/icu-full-chain-replay-2026-12-02.log",
+          "logSha256": "15bb7601c626a01a1ac274db6c487b05184b70b2795c6ab409b608d37fc39161",
+          "logSizeBytes": 1104
+        },
+        "initialMissingToolAttempt": {
+          "status": "icutrim stopped because fresh tree had no out/Release/icupkg",
+          "logPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/genccode-replay-2026-12-02.log",
+          "logSha256": "a1854e44aabb9c9530eab4e1f802acbd50a158fe8e0daf658cf948a6a2c814b8",
+          "logSizeBytes": 865
+        }
+      }
     },
     {
       "action": "node_js2c",
@@ -131,7 +183,8 @@
     "These are macOS host-generator builds using local Darwin archive and linker adapters, not an unmodified Linux/ELF host build.",
     "The mksnapshot executable hash differs from the existing candidate executable, although both configured Android arm64 replay outputs match the recorded baseline hashes exactly.",
     "The separate make node_js2c invocation selected node_js2c.target.mk and is excluded; node_js2c host-generator evidence remains in its prior build evidence file.",
-    "This does not rebuild or attest the complete libnode.so, establish a formal build attestation, finish the SPDX/license/NOTICE review, or provide 4 KB/16 KB device runtime evidence."
+    "This does not rebuild or attest the complete libnode.so, establish a formal build attestation, finish the SPDX/license/NOTICE review, or provide 4 KB/16 KB device runtime evidence. Generated-output closure for other actions remains open; the genccode replay used a hash-verified candidate intermediate because the fresh tree did not contain icupkg.",
+    "The genccode replay used a generated intermediate copied from the existing candidate after hash verification. A clean icupkg build failed in ICU collationinfo.cpp, and a candidate icupkg fallback then stopped because iculslocs was missing, so the upstream icutrim/rename chain remains unverified."
   ],
   "scope": "offline source and host-tool build only; no Keychain, phone, production Host, LAN WSS, Bonjour, or interactive UI access"
 }
