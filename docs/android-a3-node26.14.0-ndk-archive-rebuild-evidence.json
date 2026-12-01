@@ -193,7 +193,13 @@
             "candidateSectionSha256": "4345db8181c0aa86abaac352c107ca1338d7e2f63c4a1ea08c9c4e8108d87072",
             "forcedThreeFieldIfuncArgSectionSha256": "4345db8181c0aa86abaac352c107ca1338d7e2f63c4a1ea08c9c4e8108d87072",
             "localSysrootFiveFieldSectionSha256": "46a1b03286098d50144da567e302a75cbdb109ceed4481b0405a178951b3dc0c",
-            "localSysrootIfuncArgFields": ["_size", "_hwcap", "_hwcap2", "_hwcap3", "_hwcap4"],
+            "localSysrootIfuncArgFields": [
+              "_size",
+              "_hwcap",
+              "_hwcap2",
+              "_hwcap3",
+              "_hwcap4"
+            ],
             "interpretation": "A controlled compile of the pinned source with a three-unsigned-long __ifunc_arg_t compatibility header reproduces the candidate code section byte-for-byte. The installed local NDK header has five fields and produces the 40-byte immediate. This explains the section difference as a header/layout input difference; the unavailable original sysroot prevents claiming which exact header the candidate build used."
           },
           "sme-abi.S.o": {
@@ -270,11 +276,22 @@
       "The build configuration is reconstructed from pinned source and inferred archive metadata; original per-object compile_commands.json and NDK builder log are unavailable.",
       "The local Darwin-hosted NDK compiler reports -bolt/-mlgo, while the candidate archive .comment reports +bolt/+mlgo. This compiler-build mismatch and two remaining compiler-rt code-section differences prevent full byte-for-byte reproduction.",
       "The original build sysroot, applied NDK patches, exact generated CMake invocation, and original Linux compiler binary were unavailable; this is comparison evidence, not a formal build attestation.",
-      "No Android device or Keychain was accessed. No APK/AAB was installed or signed; runtime 4 KB/16 KB execution and product integration remain unverified."
+      "No Android device or Keychain was accessed. No APK/AAB was installed or signed; runtime 4 KB/16 KB execution and product integration remain unverified.",
+      "A per-member command evidence JSONL now records the independent local Ninja graph, source input hashes, compile command strings, build-log action lines, object/archive payload hashes, and archive commands. It does not recover the packaged NDK original Linux per-object commands or convert the independent rebuild into a formal attestation."
     ]
   },
   "temporaryEvidenceLogsPersistAt": {
     "compilerRt": "/private/tmp/aggregate-ndk-r30-builtins-configure-mapped2.log and /private/tmp/aggregate-ndk-r30-builtins-build-mapped2.log",
     "libunwind": "/private/tmp/aggregate-ndk-r30-libunwind-configure-3.log and /private/tmp/aggregate-ndk-r30-libunwind-build-asm.log"
+  },
+  "commandObservation": {
+    "manifestPath": "docs/android-a3-node26.14.0-ndk-archive-rebuild-command-evidence.jsonl",
+    "manifestSha256": "410b2be584b1fb3a049a1749fcfdd1ea94d8bf186738863108383ed4f42239b3",
+    "recordCount": 300,
+    "memberCompileRecords": 296,
+    "generatedSourceGraphCommands": 125,
+    "archiveCommandRecords": 2,
+    "scope": "Configured Ninja command graph and source/output/member cross-checks for the independent local Darwin-hosted compiler-rt/libunwind rebuild. The packaged NDK original Linux command graph remains unavailable.",
+    "validation": "All 296 source inputs match source-map hashes, all 296 rebuilt object files match their rebuilt archive member payloads, all 296 compile command strings appear in the target graph, and 126 compiler-rt plus 2 libunwind member payloads match candidate bytes; remaining member deltas remain classified in archiveComparisons."
   }
 }
