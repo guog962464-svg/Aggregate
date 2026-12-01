@@ -760,3 +760,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - **A5：**Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2，临时 TCP 探针成功；当前 Release Host 曾监听 `47321`，停止后端口已关闭。Android 旧 Debug 安装停留在启动页，当前工作树重新部署后可显示首页和 Mac Host 设置面板。未提交邀请/配对、Mac 批准或 RPC；未输入钥匙串密码，Host ACL 结果未知，A5.4/A5.5 保持开放。详见 [A5 同网段 production Host 启动与清理](android-a5-android-client.md#2026-12-01-a5-同网段-production-host-启动前台复核与清理)。
 - **A8：**在干净 detached worktree 对 HEAD `56d0bbf` 重建 arm64 Release APK/AAB；锁 SHA 与 `ae407a8` 基线一致，analyze、APK `zipalign -P 16`、Bundletool `validate`/`PAGE_ALIGNMENT_16K`、两个归档 CRC 及 7 个 DSO 共 20 个 ELF `PT_LOAD` 的 16 KB 静态检查通过。产物未签名、未安装；无 16 KB 真机。正式签名和实机门槛继续开放，详见 [A8 当前 HEAD Release 静态复核](android-a8-acceptance.md#2026-12-01-head-56d0bbf-arm64-release-rebuild-and-16-kb-static-checks)。
+
+## 2026-12-01 A5 no-Keychain 离线协议与 WSS 回归补充
+
+- 当前 `app/` 工作树中 12 个 A5 定向文件合并回归 **99/99 passed**，涵盖协议、配对/撤销、setup/runtime dispatch、Host 生命周期、Android 配对客户端、mock discovery、loopback socket、fixture TLS/WSS 与 factory。
+- 只使用 Dart fake/in-memory 数据、mock MethodChannel、本机 loopback 和 fixture 证书/身份；未调用 Keychain API，未启动 production Host，未访问 LAN/Bonjour，也未操作手机。有关用例中的“late Keychain result”是 fake `Completer`。
+- 这补充离线逻辑和本机传输夹具证据，不关闭 A5.4/A5.5：真实 Keychain 身份、生产 Host/WSS/Bonjour、真机 Android NSD、真实配对与只读 RPC 仍未由本次回归验证。

@@ -852,3 +852,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **命令与范围：**在 `app/` 运行 `nice -n 19 flutter test --no-pub`，仅选择 `host_rpc_protocol_test.dart`、`host_pairing_authority_test.dart`、`host_setup_coordinator_test.dart`、`host_setup_rpc_dispatcher_test.dart`、`host_runtime_rpc_dispatcher_test.dart` 和 `mac_host_module_test.dart`。共 67 项，全部通过。
 - **覆盖：**RPC v1 schema 与操作幂等；一次性配对邀请、审批、最小 grant、会话/撤销；setup 草稿、设备绑定 opaque executable ref 与幂等保存；runtime 权限分派；MacHostModule 启停串行化、失败回滚和停止后的本机 Runtime 可用性。均用 Dart fake/in-memory 数据。
 - **边界：**没有调用 macOS Keychain API，没有启动 production Host/WSS、DNS-SD、手机或真实配对/RPC；没有验证系统钥匙串权限、真实私钥签名、网络发现、真实适配器业务或设备生命周期。该结果只扩展 A5 纯 Dart 逻辑回归证据，A5.4/A5.5 保持开放。
+
+## 2026-12-01 A5 离线 WSS 与 Android mock 补充回归
+
+- 在 `app/` 合并运行 12 个定向 test 文件，`flutter test --no-pub` 结果为 **99/99 passed**。除上节 6 个文件外，新增 `android_host_pairing_client_test.dart`、`android_host_discovery_test.dart`、`android_host_socket_connector_test.dart`、`host_tls_identity_test.dart`、`host_wss_transport_test.dart`、`mac_host_wss_transport_factory_test.dart`；本次完整命令覆盖配对客户端重连/拒绝、mock MethodChannel 发现、loopback socket、fixture TLS 身份、WSS 传输及惰性 factory。
+- TLS/WSS 与 socket 测试只绑定本机 `loopbackIPv4` 并使用 fixture 证书/假身份；Android discovery 使用 mock channel。名为“ignores a late Keychain result”的用例只完成 fake `Completer`，未调用系统 Keychain API。测试没有连接 LAN、Bonjour 服务或 production Host，也没有操作手机。
+- 这扩大的是本地协议/传输夹具的回归范围，不证明生产身份读取、系统钥匙串授权、真机 Android NSD、真实配对或 Host RPC。A5.4/A5.5 保持开放。
