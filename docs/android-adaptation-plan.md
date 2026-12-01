@@ -799,8 +799,14 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 四项 host generator clean rebuild
 
 - 从 SHA-256 固定的 Node 26.14.0 源码归档在独立临时树重新 configure，macOS arm64 host 以 `nice -n 19 -j1` 构建 `gen-regexp-special-case`、`genccode`、`mksnapshot`、`torque`。三项二进制与现有候选哈希一致；`mksnapshot` 二进制哈希不同，但重放 Android arm64 动作后 `snapshot.cc` 与 `embedded.S` 均逐字节匹配。
-- 新建隔离输出目录重放 Torque action；1,245/1,245 个声明输出与候选构建树 SHA-256 一致，逐文件清单见 [Torque 输出复放 JSONL](android-a3-node26.14.0-torque-output-replay.jsonl)。`genccode` 新构建可执行文件使用 hash-match 的既有 `icusmdt78.dat` 中间输入复放，生成的 11,855,094 字节 C 文件与候选一致。其前置 `icutrim/rename` 未重放，因为 fresh tree 缺少 `icupkg`；未将这项外推为上游完整 action chain 通过。
+- 新建隔离输出目录重放 Torque action；1,245/1,245 个声明输出与候选构建树 SHA-256 一致，逐文件清单见 [Torque 输出复放 JSONL](android-a3-node26.14.0-torque-output-replay.jsonl)。初次 `genccode` 定向复放使用 hash-match 的候选中间输入；该轮缺少 `icutrim/rename` 前置链，后续补验见下方独立复放记录及全量构建证据。
 - V8 host/target 源文件选择补丁有 3 项定向测试通过；完整记录见 [host generator rebuild evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json)。此前 `node_js2c` 重建证据在独立 fresh-configure 记录中。A3.6/A4.7 仍开放：其他生成 action 的完整输出闭包、NDK 隐式归档原始命令、正式 build attestation、法务/NOTICE、产品签名及此 DSO 的 4 KB/16 KB 真机运行。本轮未访问钥匙串、手机或 production Host。
+
+## 2026-12-02 A3.6 ICU small-data generation chain 独立复放
+
+- 从 fresh Node 26.14.0 源树读取完整 ICU 数据输入（33,107,952 字节，SHA-256 `f294f567…0499`），使用 `arm64`、`icu_small=true`、`en,root`、ICU 78 配置，在独立临时输出目录成功完成 `icutrim → rename/copy → genccode`。
+- 精简 DAT 与配置名称 DAT 均为 3,906,288 字节、SHA-256 `bf06ea3e…8d42d`；`icusmdt78_dat.c` 为 11,855,094 字节、SHA-256 `139a2223…fd9da`。三个结果逐一与候选构建树匹配。工具摘要、命令参数、源输入与配置、输出 hash、manifest 和日志 hash 见 [host generator rebuild evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json) 的 `icuSmallDataChainReplay`；全量 fresh `make node` 对 fresh `icupkg`/`iculslocs`/`genccode` 的复核见 [full-build evidence](android-a3-node26.14.0-full-build-evidence.json)。早先单独尝试失败的日志保留为历史，不再代表当前链条状态。
+- 这关闭的是 ICU small-data 链本身的生成/候选对比缺口；不关闭其他生成 action 输出闭包、NDK 隐式归档原命令来源、正式 build attestation、SPDX/license/NOTICE 法务结论、产品签名或 4 KB/16 KB 真机运行。整个阶段未访问钥匙串、手机、production Host、LAN WSS、Bonjour 或前台 UI。
 
 ## 2026-12-02 A3.6 NDK 隐式运行时归档独立重建对比
 

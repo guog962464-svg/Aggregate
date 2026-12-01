@@ -135,21 +135,21 @@
     },
     {
       "action": "genccode",
-      "status": "fresh genccode binary replayed its recorded action with the hash-verified candidate intermediate input; generated C source matches both the generated-source map and candidate output",
+      "status": "fresh genccode replayed the complete small-ICU data preparation chain in a separate fresh-source output tree; trimmed data, renamed intermediate, and generated C source all match the candidate hashes",
       "inputPath": "out/Release/obj/gen/icutmp/icusmdt78.dat",
       "inputSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
-      "inputOrigin": "copied from the existing configured candidate tree after its hash matched the generated-source map; upstream icutrim/rename actions were not replayed",
+      "inputOrigin": "produced by icutrim from the hash-matched full ICU input in the independent fresh-source replay, then copied to the configured icusmdt78.dat name; the earlier candidate-intermediate-only replay is preserved below as history",
       "outputPath": "out/Release/obj/gen/icusmdt78_dat.c",
       "expectedSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
       "freshSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
       "baselineSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
       "sizeBytes": 11855094,
       "match": true,
-      "replayLogPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/genccode-only-replay-2026-12-02.log",
-      "replayLogSha256": "5dc05c1c5366ec2612ef2ea4d4981c873a03b281edbeb294ebfb0af3c2f24a91",
-      "replayLogSizeBytes": 134,
+      "replayLogPath": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icu-small-chain-replay.log",
+      "replayLogSha256": "450414de9be6f150829cd6aa28a63289e81fab31f79d4c7b9f7c356d09e8404d",
+      "replayLogSizeBytes": 1890,
       "upstreamInputPreparationAttempt": {
-        "status": "the full icutrim/rename predecessor chain was not replayed; a fresh-tree icupkg build failed, and using the candidate icupkg then stopped at a missing iculslocs executable",
+        "status": "historical preparation attempts failed before the later successful full-chain replays; retained as failure history",
         "freshTreeBuildAttempt": {
           "command": "nice -n 19 make -C out -j1 AR.host=<macOS host ar wrapper> LINK.host=<macOS host linker wrapper> icupkg",
           "failedWhileCompiling": "deps/icu-small/source/tools/toolutil/collationinfo.cpp",
@@ -171,7 +171,19 @@
           "logPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/genccode-replay-2026-12-02.log",
           "logSha256": "a1854e44aabb9c9530eab4e1f802acbd50a158fe8e0daf658cf948a6a2c814b8",
           "logSizeBytes": 865
-        }
+        },
+        "supersededBy": [
+          "the successful fresh-source icutrim/rename/genccode replay documented in icuSmallDataChainReplay",
+          "the fresh-tool ICU chain in android-a3-node26.14.0-full-build-evidence.json"
+        ]
+      },
+      "freshReplayInputPath": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icutmp/icusmdt78.dat",
+      "freshReplayInputSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
+      "candidateIntermediateOnlyReplay": {
+        "status": "earlier targeted replay used the candidate intermediate; superseded for chain coverage by the independent fresh-source replay and successful full make node build",
+        "logPath": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/genccode-only-replay-2026-12-02.log",
+        "logSha256": "5dc05c1c5366ec2612ef2ea4d4981c873a03b281edbeb294ebfb0af3c2f24a91",
+        "logSizeBytes": 134
       }
     },
     {
@@ -183,8 +195,86 @@
     "These are macOS host-generator builds using local Darwin archive and linker adapters, not an unmodified Linux/ELF host build.",
     "The mksnapshot executable hash differs from the existing candidate executable, although both configured Android arm64 replay outputs match the recorded baseline hashes exactly.",
     "The separate make node_js2c invocation selected node_js2c.target.mk and is excluded; node_js2c host-generator evidence remains in its prior build evidence file.",
-    "This does not rebuild or attest the complete libnode.so, establish a formal build attestation, finish the SPDX/license/NOTICE review, or provide 4 KB/16 KB device runtime evidence. Generated-output closure for other actions remains open; the genccode replay used a hash-verified candidate intermediate because the fresh tree did not contain icupkg.",
-    "The genccode replay used a generated intermediate copied from the existing candidate after hash verification. A clean icupkg build failed in ICU collationinfo.cpp, and a candidate icupkg fallback then stopped because iculslocs was missing, so the upstream icutrim/rename chain remains unverified."
+    "This host-generator evidence alone is not a complete-build or formal build attestation. The separate android-a3-node26.14.0-full-build-evidence.json records the full fresh Node Android arm64/API 24 static build. Generated-output closure for other actions, NDK implicit archive command provenance, SPDX/license/NOTICE review, product signing, and 4 KB/16 KB device runtime evidence remain open."
   ],
-  "scope": "offline source and host-tool build only; no Keychain, phone, production Host, LAN WSS, Bonjour, or interactive UI access"
+  "scope": "offline source and host-tool build only; no Keychain, phone, production Host, LAN WSS, Bonjour, or interactive UI access",
+  "icuSmallDataChainReplay": {
+    "sourceRoot": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "candidateRoot": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "hostToolRoot": "/private/tmp/aggregate-icu-host-tools-2026-12-02",
+    "candidateConfig": {
+      "targetArch": "arm64",
+      "icuSmall": true,
+      "icuLocales": "en,root",
+      "icuVersionMajor": "78",
+      "icuAsmExtension": "c",
+      "icuAsmOptions": []
+    },
+    "replayTools": [
+      {
+        "name": "icupkg",
+        "sha256": "5d881827dc2abab8bcb7c11b761d769984d22c7d3b7790a369f7d0a7d59273d0"
+      },
+      {
+        "name": "iculslocs",
+        "sha256": "aa500bf8c5040d60dc3921eb9591989f92ac01a3c08df37f64db24b187a4e57c"
+      },
+      {
+        "name": "genrb",
+        "sha256": "9329688f7147841e3aa60d4f0c19dc38a354d09f0bc37e2bc5a7b9bab2d5ffe3"
+      },
+      {
+        "name": "genccode",
+        "sha256": "604ff6dc427c81d3051bca7eca56dbde99eec09c2d464e60589b5f5b5171a7bb"
+      }
+    ],
+    "freshBuildCrossCheck": "android-a3-node26.14.0-full-build-evidence.json independently records fresh genccode, icupkg, and iculslocs and the same complete ICU chain; the standalone replay uses the same corresponding hashes, while icupkg also matches the earlier candidate fallback binary.",
+    "sourceInput": {
+      "path": "deps/icu-tmp/icudt78l.dat",
+      "sizeBytes": 33107952,
+      "sha256": "f294f56707f4bbbc669d291ff537f632eb8d363a8ea60b70b091cdf273ea0499",
+      "matchesCandidate": true
+    },
+    "actions": [
+      {
+        "action": "icutrim",
+        "tool": "tools/icu/icutrim.py",
+        "locales": "en,root",
+        "exitCode": 0,
+        "outputPath": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icutmp/icudt78l.dat",
+        "outputSizeBytes": 3906288,
+        "outputSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
+        "matchesCandidate": true
+      },
+      {
+        "action": "renameCopy",
+        "from": "icutmp/icudt78l.dat",
+        "to": "icutmp/icusmdt78.dat",
+        "exitCode": 0,
+        "outputSizeBytes": 3906288,
+        "outputSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
+        "matchesCandidate": true
+      },
+      {
+        "action": "genccode",
+        "commandShape": "genccode -d <shared-output-directory> <icutmp/icusmdt78.dat>",
+        "exitCode": 0,
+        "outputPath": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icusmdt78_dat.c",
+        "outputSizeBytes": 11855094,
+        "outputSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
+        "matchesCandidate": true
+      }
+    ],
+    "manifest": {
+      "path": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icu-small-chain-replay.json",
+      "sizeBytes": 4944,
+      "sha256": "06a1acfd41ef16c4ad6e769f992885a179715c7dd4283a30e3901e7c72545d34"
+    },
+    "log": {
+      "path": "/private/tmp/aggregate-icu-chain-replay-2026-12-02/icu-small-chain-replay.log",
+      "sizeBytes": 1890,
+      "sha256": "450414de9be6f150829cd6aa28a63289e81fab31f79d4c7b9f7c356d09e8404d"
+    },
+    "result": "The standalone fresh-source ICU small-data generation chain completed successfully and all three prepared/generated outputs matched the candidate by SHA-256."
+  }
 }
