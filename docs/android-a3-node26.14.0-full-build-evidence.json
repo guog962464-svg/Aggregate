@@ -225,6 +225,77 @@
     "unstrippedAndStrippedLibnodeDynamicSymbolSetSha256": "d7e29d84d78140231ccc45207fe533920ff078fd128096be7bcdb62a53bfef8f",
     "limits": "Static name/version availability check only; it does not prove Android loader behavior, exact provider binding, or runtime compatibility on an Android 24 or 16 KB device."
   },
+  "freshIcuGenerationChain": {
+    "description": "The successful full make node build freshly built ICU host tools, ran icutrim, renamed the fresh intermediate, ran genccode, and archived the generated C object.",
+    "buildLogLines": {
+      "genccodeHostLink": 741,
+      "icupkgHostLink": 744,
+      "iculslocsHostLink": 760,
+      "icutrimAction": 761,
+      "renameAction": 786,
+      "genccodeAction": 787
+    },
+    "freshHostTools": [
+      {
+        "name": "genccode",
+        "path": "out/Release/genccode",
+        "format": "Mach-O 64-bit arm64",
+        "sizeBytes": 138824,
+        "sha256": "604ff6dc427c81d3051bca7eca56dbde99eec09c2d464e60589b5f5b5171a7bb"
+      },
+      {
+        "name": "icupkg",
+        "path": "out/Release/icupkg",
+        "format": "Mach-O 64-bit arm64",
+        "sizeBytes": 1511128,
+        "sha256": "5d881827dc2abab8bcb7c11b761d769984d22c7d3b7790a369f7d0a7d59273d0"
+      },
+      {
+        "name": "iculslocs",
+        "path": "out/Release/iculslocs",
+        "format": "Mach-O 64-bit arm64",
+        "sizeBytes": 596024,
+        "sha256": "aa500bf8c5040d60dc3921eb9591989f92ac01a3c08df37f64db24b187a4e57c"
+      }
+    ],
+    "outputs": [
+      {
+        "action": "icutrim",
+        "path": "out/Release/obj/gen/icutmp/icudt78l.dat",
+        "locales": "en,root",
+        "sizeBytes": 3906288,
+        "sha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d"
+      },
+      {
+        "action": "rename",
+        "path": "out/Release/obj/gen/icutmp/icusmdt78.dat",
+        "sizeBytes": 3906288,
+        "sha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d"
+      },
+      {
+        "action": "genccode",
+        "path": "out/Release/obj/gen/icusmdt78_dat.c",
+        "sizeBytes": 11855094,
+        "sha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da",
+        "matchesPreviouslyRecordedCandidateOutput": true
+      },
+      {
+        "action": "targetCompile",
+        "path": "out/Release/obj.target/icudata/gen/icusmdt78_dat.o"
+      },
+      {
+        "action": "targetArchive",
+        "path": "out/Release/obj.target/tools/icu/libicudata.a"
+      }
+    ],
+    "candidateComparison": {
+      "freshTrimmedIntermediateMatchesPreviouslyRecordedCandidateInput": true,
+      "intermediateSha256": "bf06ea3eb5846f8c45d46d3a168391efaf26e04fcbe28e26622212f9daf8d42d",
+      "freshGenccodeOutputMatchesPreviouslyRecordedCandidateOutput": true,
+      "generatedCSourceSha256": "139a222388fd4e0057a25090232db886eca4e2bccbacfdf96af231588fdcf9da"
+    },
+    "result": "This full fresh-source build supersedes the earlier targeted-replay limitation for the icupkg/iculslocs/icutrim/rename/genccode chain."
+  },
   "warnings": [
     "Configure reported --openssl-no-asm, which can reduce crypto performance.",
     "The full build emitted 246 warning lines; there were no error/FAILED/undefined-reference markers and make exited 0."
