@@ -388,6 +388,24 @@ class Node26StaticLinkInventoryTest(unittest.TestCase):
         )
         self.assertEqual(dependencies[direct_refs[0]], [node_source_ref])
 
+    def test_accepts_generic_node26_inventory_without_unrecorded_build_script_hashes(self) -> None:
+        inventory = json.loads(json.dumps(self.inventory))
+        inventory["format"] = "aggregate-node26-static-link-inventory-v1"
+        inventory["candidate"]["nodeVersion"] = "26.14.0"
+        inventory["candidate"].pop("buildScriptSha256")
+        inventory["candidate"].pop("buildPatchScriptSha256")
+        self.inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
+
+        loaded = GENERATOR.load_static_link_inventory(self.inventory_path)
+        components, dependency_nodes, archive_refs, direct_refs, stats = (
+            GENERATOR.node26_static_link_components(loaded, self.inventory_path)
+        )
+
+        self.assertEqual(loaded["format"], "aggregate-node26-static-link-inventory-v1")
+        self.assertEqual(stats["explicitArchiveMembers"], 3)
+        self.assertEqual(len(archive_refs), 3)
+        self.assertEqual(len(direct_refs), 1)
+
     def test_rejects_a_sidecar_hash_mismatch(self) -> None:
         inventory = json.loads(json.dumps(self.inventory))
         inventory["archiveObjectEntriesFile"]["sha256"] = "0" * 64

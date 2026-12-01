@@ -25,6 +25,10 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 LICENSE_FILE_PREFIXES = ("license", "licence", "notice", "copying", "copyright")
+NODE26_STATIC_LINK_INVENTORY_FORMATS = {
+    "aggregate-node26-static-link-inventory-v1",
+    "aggregate-node26.13.1-static-link-inventory-v1",
+}
 SPDX_EXPRESSION_TOKEN_PATTERN = re.compile(
     r"\s*(?:(?P<operator>AND|OR|WITH)(?![A-Za-z0-9.+:-])|"
     r"(?P<identifier>[A-Za-z0-9][A-Za-z0-9.+:-]*)|(?P<open>\()|(?P<close>\)))"
@@ -45,6 +49,13 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def is_node26_static_link_inventory(inventory: object) -> bool:
+    if not isinstance(inventory, dict):
+        return False
+    inventory_format = inventory.get("format")
+    return isinstance(inventory_format, str) and inventory_format in NODE26_STATIC_LINK_INVENTORY_FORMATS
 
 
 def is_spdx_expression(value: str) -> bool:
@@ -427,16 +438,17 @@ def load_static_link_inventory(path: Path) -> dict[str, object]:
     if not isinstance(inventory, dict):
         raise ValueError("static-link inventory must be a JSON object")
     inventory_format = inventory.get("format")
-    if inventory_format not in {
+    if not isinstance(inventory_format, str) or inventory_format not in {
         "aggregate-node-static-link-inventory-v1",
-        "aggregate-node26.13.1-static-link-inventory-v1",
+        *NODE26_STATIC_LINK_INVENTORY_FORMATS,
     }:
         raise ValueError("unsupported static-link inventory format")
-    if inventory_format == "aggregate-node26.13.1-static-link-inventory-v1":
+    if inventory_format in NODE26_STATIC_LINK_INVENTORY_FORMATS:
+        legacy_node_26_13_1 = inventory_format == "aggregate-node26.13.1-static-link-inventory-v1"
         candidate = inventory.get("candidate")
         if not isinstance(candidate, dict):
-            raise ValueError("Node 26.13.1 static-link inventory is missing candidate data")
-        for field in (
+            raise ValueError("Node 26 static-link inventory is missing candidate data")
+        required_fields = [
             "nodeVersion",
             "androidAbi",
             "ndkRevision",
@@ -445,39 +457,51 @@ def load_static_link_inventory(path: Path) -> dict[str, object]:
             "unstrippedLibnodeSha256",
             "apkSha256",
             "linkMapSha256",
-            "buildScriptSha256",
-            "buildPatchScriptSha256",
-        ):
+        ]
+        if legacy_node_26_13_1:
+            required_fields.extend(("buildScriptSha256", "buildPatchScriptSha256"))
+        for field in required_fields:
             if not isinstance(candidate.get(field), str) or not candidate[field]:
-                raise ValueError(f"Node 26.13.1 static-link inventory has no {field}")
-        for field in (
+                raise ValueError(f"Node 26 static-link inventory has no {field}")
+        digest_fields = [
             "sourceArchiveSha256",
             "packagedLibnodeSha256",
             "unstrippedLibnodeSha256",
             "apkSha256",
             "linkMapSha256",
-            "buildScriptSha256",
-            "buildPatchScriptSha256",
-        ):
+        ]
+        if legacy_node_26_13_1:
+            digest_fields.extend(("buildScriptSha256", "buildPatchScriptSha256"))
+        else:
+            digest_fields.extend(
+                field
+                for field in ("buildScriptSha256", "buildPatchScriptSha256")
+                if candidate.get(field) is not None
+            )
+        for field in digest_fields:
             validate_inventory_digest(candidate[field], field)
         if not isinstance(candidate.get("androidApi"), int) or isinstance(candidate.get("androidApi"), bool):
-            raise ValueError("Node 26.13.1 Android API level must be an integer")
-        if not isinstance(candidate.get("linkMapSizeBytes"), int) or candidate["linkMapSizeBytes"] < 0:
-            raise ValueError("Node 26.13.1 link-map size must be a non-negative integer")
+            raise ValueError("Node 26 Android API level must be an integer")
+        if (
+            not isinstance(candidate.get("linkMapSizeBytes"), int)
+            or isinstance(candidate.get("linkMapSizeBytes"), bool)
+            or candidate["linkMapSizeBytes"] < 0
+        ):
+            raise ValueError("Node 26 link-map size must be a non-negative integer")
         if not isinstance(inventory.get("sourceComponents"), list):
-            raise ValueError("Node 26.13.1 sourceComponents must be a list")
+            raise ValueError("Node 26 sourceComponents must be a list")
         if not isinstance(inventory.get("explicitWholeArchiveInputs"), list):
-            raise ValueError("Node 26.13.1 explicitWholeArchiveInputs must be a list")
+            raise ValueError("Node 26 explicitWholeArchiveInputs must be a list")
         if not isinstance(inventory.get("implicitNdkArchives"), list):
-            raise ValueError("Node 26.13.1 implicitNdkArchives must be a list")
+            raise ValueError("Node 26 implicitNdkArchives must be a list")
         if not isinstance(inventory.get("archiveObjectEntriesFile"), dict):
-            raise ValueError("Node 26.13.1 inventory is missing its object-entry sidecar")
+            raise ValueError("Node 26 inventory is missing its object-entry sidecar")
         sidecar = inventory["archiveObjectEntriesFile"]
         assert isinstance(sidecar, dict)
         if sidecar.get("format") != "JSON Lines; one self-describing object-source record per line":
-            raise ValueError("Node 26.13.1 object-entry sidecar has an unsupported format")
+            raise ValueError("Node 26 object-entry sidecar has an unsupported format")
         if not isinstance(inventory.get("directObjectInputs"), list):
-            raise ValueError("Node 26.13.1 directObjectInputs must be a list")
+            raise ValueError("Node 26 directObjectInputs must be a list")
         return inventory
     candidate = inventory.get("candidate")
     link_map = inventory.get("linkMap")
@@ -988,7 +1012,7 @@ def node26_static_link_components(
     dict[str, int],
 ]:
     """Build hash-bound Node 26 source/archive graph from the v2 inventory."""
-    if inventory.get("format") != "aggregate-node26.13.1-static-link-inventory-v1":
+    if not is_node26_static_link_inventory(inventory):
         raise ValueError("Node 26 static-link inventory has an unsupported format")
     candidate = inventory["candidate"]
     assert isinstance(candidate, dict)
@@ -1469,9 +1493,9 @@ def main() -> int:
         candidate = static_inventory["candidate"]
         assert isinstance(candidate, dict)
         static_inventory_hash = sha256_file(args.static_link_inventory)
-        if static_inventory.get("format") == "aggregate-node26.13.1-static-link-inventory-v1":
+        if is_node26_static_link_inventory(static_inventory):
             if artifact_kind != "apk":
-                parser.error("Node 26.13.1 static-link evidence is bound to an APK, not an AAB")
+                parser.error("Node 26 static-link evidence is bound to an APK, not an AAB")
             inventory_values = {
                 "node_version": candidate.get("nodeVersion"),
                 "ndk_version": candidate.get("ndkRevision"),
@@ -1735,7 +1759,7 @@ def main() -> int:
 
         if (
             static_inventory is not None
-            and static_inventory.get("format") == "aggregate-node26.13.1-static-link-inventory-v1"
+            and is_node26_static_link_inventory(static_inventory)
         ):
             candidate = static_inventory["candidate"]
             assert isinstance(candidate, dict)
@@ -2054,7 +2078,7 @@ def main() -> int:
         ),
     ]
     if static_inventory is not None:
-        if static_inventory.get("format") == "aggregate-node26.13.1-static-link-inventory-v1":
+        if is_node26_static_link_inventory(static_inventory):
             sidecar = static_inventory["archiveObjectEntriesFile"]
             assert isinstance(sidecar, dict)
             candidate = static_inventory["candidate"]
@@ -2068,8 +2092,8 @@ def main() -> int:
                     property_item("aggregate:static-link-unstripped-libnode-sha256", candidate.get("unstrippedLibnodeSha256", "unknown")),
                     property_item("aggregate:static-link-map-sha256", candidate.get("linkMapSha256", "unknown")),
                     property_item("aggregate:static-link-map-size-bytes", candidate.get("linkMapSizeBytes", "unknown")),
-                    property_item("aggregate:static-link-build-script-sha256", candidate.get("buildScriptSha256", "unknown")),
-                    property_item("aggregate:static-link-build-patch-script-sha256", candidate.get("buildPatchScriptSha256", "unknown")),
+                    property_item("aggregate:static-link-build-script-sha256", candidate.get("buildScriptSha256") or "not captured"),
+                    property_item("aggregate:static-link-build-patch-script-sha256", candidate.get("buildPatchScriptSha256") or "not captured"),
                     property_item("aggregate:static-link-android-abi", candidate.get("androidAbi", "unknown")),
                     property_item("aggregate:static-link-android-api", candidate.get("androidApi", "unknown")),
                     property_item("aggregate:static-link-source-components", static_inventory_stats["sourceComponents"]),
