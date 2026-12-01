@@ -839,3 +839,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **Host 与清理：**生产 Host `47321` 无 listener，ADB reverse 为空；旧 Release 进程在清理复核前已退出。只卸载本轮安装的 `io.github.guog962464.aggregate.integration`；普通 `io.github.guog962464.aggregate` 与 `com.cbdn.news` 包仍存在。卸载后观察到新闻 App 的 `NewsDetailH5Activity` 位于前台；没有继续操作该 App。未启动生产 Host、读取/更改 Keychain、生成邀请、配对或调用 RPC。
 - **结论：**同网段和双向 ping 只在一次短暂读数中成立，随即回到不同网段；直接 TCP 未通过。当前环境不满足 production WSS/Bonjour/NSD 验收前置，A5.4/A5.5 仍开放。08:06 的隔离 LAN fixture 通过范围保持不变，不能替代生产 Host 验收。
 - **后续回读（17:22）：**Mac `en0=192.168.8.4`、LGE AN10 `wlan0=192.168.31.137/24`；Mac 到手机经 `192.168.8.1`，手机到 Mac 经 `192.168.31.1`。本次只读地址/路由、前台 Activity、Host listener 与 ADB reverse，没有追加 ping 或 TCP 探测；新闻 App 的 `NewsDetailH5Activity` 仍在前台，没有触碰该页面。此回读确认当时仍为跨网段，未产生新的 Host/WSS/配对/RPC 结果。
+
+## 2026-12-01 A5 同网段 production Host 启动、前台复核与清理
+
+- **网络前置：**Mac `en0=192.168.8.4/24`、LGE AN10 `wlan0=192.168.8.7/24`，设备 Android 15/API 35/arm64、`PAGE_SIZE=4096`。双向 ping 各 2/2；Mac 临时 TCP listener `192.168.8.4:59523` 收到手机发来的 `aggregate-readonly-tcp-ok` 后退出。此前跨网段记录不代表本次状态；本次只证明这一时段的 IP/TCP 可达。
+- **production Host：**从当前 Release Aggregate 启动 Host，进程监听 `192.168.8.4:47321`；`47322/47323` 没有 listener。桌面曾短暂出现 SecurityAgent 活动，但没有可辨识、可确认结果的钥匙串对话框；没有输入密码，也没有证据证明访问控制列表已持久授权。停止 Host 后再次确认 `47321` 无 listener。
+- **Android UI：**手机原安装的 Debug `0.3.7`/versionCode 8 首次启动停留在 Flutter 启动页。以当前工作树 `flutter run --no-pub` 重新构建并覆盖安装同一包、保留应用数据后，Flutter VM 服务启动、首页首帧出现，Settings/Mac Host 面板可见。原因未定位；这不是 Release 冷启动或 16 KB 实机证据。未启动 NodeProbe/testnode，也未做无障碍测试。
+- **配对边界与清理：**生成的短时邀请于 17:57 到期，临时填入 Android 邀请输入框，但没有提交配对请求、Mac 批准、创建设备授权或执行 RPC；已有三台 Mac 配对记录未修改。用户要求暂停钥匙串相关工作后，未继续配对；Host 已停止，Aggregate 已强停，手机回到测试前的新闻页面，ADB reverse 为空。系统剪贴板未改动。A5.4/A5.5 仍开放，当前没有新的 production WSS、Bonjour/NSD、`host.hello` 或 `connection.list` 验收结果。

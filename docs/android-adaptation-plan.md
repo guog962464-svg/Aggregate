@@ -749,3 +749,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 短暂读数中 Mac `192.168.31.217/24` 与 LGE AN10 `192.168.31.136/24` 双向 ping 各 2/2；随后 Mac 切回 `192.168.8.4/24`、手机变为 `192.168.31.137/24`，跨网段 TCP 探针超时、双向 ping 各 0/1。说明当前同网段路径不稳定，不满足 production Host/WSS 实机验收前置。
 - 本轮没有 production Host listener、Keychain 新结果、邀请/配对或 RPC；临时 `.integration` 包已卸载，普通 Aggregate 与新闻 App 包保留。详情见 [A5 网络瞬时同网段后回落与清理](android-a5-android-client.md#2026-12-01-a5-网络瞬时同网段后回落与清理-1710-asiashanghai)。A5.4/A5.5 仍开放。
 - 17:22 Asia/Shanghai 的地址/路由复核仍为 Mac `192.168.8.4/24`、手机 `192.168.31.137/24`，两端分别路由经 `.8.1` 与 `.31.1`；新闻详情页仍在前台。未触碰手机、启动 Host 或重试 TCP/WSS。
+
+## 2026-12-01 A5 同网段 Host 现场复核与 A8 Release 静态重建
+
+- **A5：**Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2，临时 TCP 探针成功；当前 Release Host 曾监听 `47321`，停止后端口已关闭。Android 旧 Debug 安装停留在启动页，当前工作树重新部署后可显示首页和 Mac Host 设置面板。未提交邀请/配对、Mac 批准或 RPC；未输入钥匙串密码，Host ACL 结果未知，A5.4/A5.5 保持开放。详见 [A5 同网段 production Host 启动与清理](android-a5-android-client.md#2026-12-01-a5-同网段-production-host-启动前台复核与清理)。
+- **A8：**在干净 detached worktree 对 HEAD `56d0bbf` 重建 arm64 Release APK/AAB；锁 SHA 与 `ae407a8` 基线一致，analyze、APK `zipalign -P 16`、Bundletool `validate`/`PAGE_ALIGNMENT_16K`、两个归档 CRC 及 7 个 DSO 共 20 个 ELF `PT_LOAD` 的 16 KB 静态检查通过。产物未签名、未安装；无 16 KB 真机。正式签名和实机门槛继续开放，详见 [A8 当前 HEAD Release 静态复核](android-a8-acceptance.md#2026-12-01-head-56d0bbf-arm64-release-rebuild-and-16-kb-static-checks)。
