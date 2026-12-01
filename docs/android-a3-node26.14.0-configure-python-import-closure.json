@@ -1,0 +1,4986 @@
+{
+  "format": "aggregate-node-android-configure-python-import-closure/v2",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "unstrippedLibnodeSha256": "5400c783147db73b59a2ed392a82d472a8ae36cedaf8f5e3c5751c72d6b692f8",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "apkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+  },
+  "buildInputs": {
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "patches": {
+      "node-26-android-disable-wasm-signal-wrapper.patch": "904cbb593f09bbfede4692ce4d5f41e8652c0691942d10f155339caf9e083024",
+      "node-26-android-host-libuv-toolset.patch": "fca28b83b1eac9ad652f8a2659844c58a15caf90e3032e7b115ae8b0680b19f4",
+      "node-26-android-v8-macos-host-sources.patch": "26c51e2b6f85898427829f263e48a38aefe53e099de230f7280b3a079ab50eae",
+      "prepare_node26_android_source.py": "df693b6a5cff80ace2e0d18df1636a6fb22a9d2da6bc0c201e68f5f5cc204833"
+    },
+    "configureArguments": [
+      "--dest-cpu=arm64",
+      "--dest-os=android",
+      "--v8-disable-temporal-support",
+      "--openssl-no-asm",
+      "--with-intl=small-icu",
+      "--cross-compiling",
+      "--shared"
+    ]
+  },
+  "host": {
+    "macOSProductVersion": "27.2.1",
+    "machine": "arm64",
+    "pythonExecutable": "pythonFramework/bin/python3.15",
+    "pythonExecutableSha256": "a35b08329e2ecf79a151f8954695d43d6f584ee8483c890295200eaad99c14b7",
+    "pythonFrameworkRoot": "pythonFramework",
+    "pythonVersion": "Python 3.15.2"
+  },
+  "configureRun": {
+    "entrypoint": "./android-configure <NDK r30> 24 arm64",
+    "processExitCode": 0,
+    "configureLogSha256": "9edf58d75862e844c1114692c6eb4ade4c44e5d3016bd55822c298de0c520975",
+    "configureLogContainsSuccess": true,
+    "elapsedSeconds": 1.3,
+    "outTreeFileCount": 138,
+    "outTreeTotalBytes": 1540886,
+    "outTreeManifestSha256": "50dc98e4de29c29488c37dda1721ec63a6038da7c734fee985ac42aa745c31e6",
+    "outTreeObjectFiles": [],
+    "outTreeArchives": [],
+    "sourceArchiveObjectFilesOutsideOut": [
+      {
+        "path": "deps/v8/third_party/ittapi/include/fortran/posix/x86/ittfortran.o",
+        "sha256": "b0f18094903feda86c59b4f3d2e567511edb01d91048f5a4cb335328a568c0fa",
+        "sizeBytes": 22992
+      },
+      {
+        "path": "deps/v8/third_party/ittapi/include/fortran/posix/x86_64/ittfortran.o",
+        "sha256": "0f356d8e933d20bb2b0e75ab21f22ce91424bd09fd2c0ceb03721080d879201a",
+        "sizeBytes": 33016
+      }
+    ],
+    "outputFiles": [
+      {
+        "path": "out/Makefile",
+        "sha256": "599c66834d70e1219782b5a28097996df4570c9e7440496f8548d0df37e91767",
+        "sizeBytes": 55267
+      },
+      {
+        "path": "out/cctest.target.mk",
+        "sha256": "00bb4f0f4ba860fce09f8ea151f380ce2df3349e3d77763e9f7e579935b574c0",
+        "sizeBytes": 12160
+      },
+      {
+        "path": "out/deps/ada/ada.target.mk",
+        "sha256": "6bfd21e9a99e766c5730bb25f25a12009cb25abee3a0a0544203a5ea44001403",
+        "sizeBytes": 2976
+      },
+      {
+        "path": "out/deps/brotli/brotli.target.mk",
+        "sha256": "4c2bc6427dd50649abfbf15220254247957afd35b9ac710a3f57794f78197560",
+        "sizeBytes": 4960
+      },
+      {
+        "path": "out/deps/cares/cares.target.mk",
+        "sha256": "4f06865fbaa5c50c5acfe99952ee00e642a76f97d8be6be2f6010d900b83cd63",
+        "sizeBytes": 9548
+      },
+      {
+        "path": "out/deps/googletest/gtest.target.mk",
+        "sha256": "e1db33711960b2692202f6b7bb662cdd7b46b50b5e3a61a60ac008fbff2cecfc",
+        "sizeBytes": 3790
+      },
+      {
+        "path": "out/deps/googletest/gtest_main.target.mk",
+        "sha256": "3571723b9b4045812650b37c222dc6e0b5556d90dfb69e597974111f70f64a9d",
+        "sizeBytes": 3175
+      },
+      {
+        "path": "out/deps/googletest/gtest_prod.target.mk",
+        "sha256": "7fbdc7fd734f5848339ffd4faae914b2166527fb84bb5ab34b2323cde6b5e388",
+        "sizeBytes": 1872
+      },
+      {
+        "path": "out/deps/histogram/histogram.target.mk",
+        "sha256": "282c248de5d5ca20d284848665b687db6076c2d0e473ce196176121d28d3d626",
+        "sizeBytes": 3245
+      },
+      {
+        "path": "out/deps/inspector_protocol/crdtp.target.mk",
+        "sha256": "9572c08f43fc63c105d77d1e8cfd79ae9e40ff83e9ca58e2edb2e8f1d8b8c3d2",
+        "sizeBytes": 3535
+      },
+      {
+        "path": "out/deps/libffi/libffi.target.mk",
+        "sha256": "e560f2b430e76d447d01492e1de1d8f19c89e155361d0c242267962cfe905a1f",
+        "sizeBytes": 6697
+      },
+      {
+        "path": "out/deps/llhttp/llhttp.target.mk",
+        "sha256": "c1e33a15f89aa0fd36148f6d432751eba03a058ba1533307a1fe6ef8293dbea2",
+        "sizeBytes": 3058
+      },
+      {
+        "path": "out/deps/merve/merve.target.mk",
+        "sha256": "83f35e27bd4b4cab092fe17fa62428b35da16d3b2d232d039d767a0673f24463",
+        "sizeBytes": 3044
+      },
+      {
+        "path": "out/deps/nbytes/nbytes.target.mk",
+        "sha256": "6421f9007ec87e0a95a17c747aee371861011a243bc7eeee58c384cf1e408935",
+        "sizeBytes": 2914
+      },
+      {
+        "path": "out/deps/ncrypto/ncrypto.target.mk",
+        "sha256": "cab5e4f0213eb1406e7f2b133f2499154f95715fb05e124d3709f808e090c932",
+        "sizeBytes": 4013
+      },
+      {
+        "path": "out/deps/ncrypto/ncrypto_engine.target.mk",
+        "sha256": "4e5b2c25feeaa1e27233de26d34c08f188c21ab7fa57f66417b770026e8ffb05",
+        "sizeBytes": 4149
+      },
+      {
+        "path": "out/deps/nghttp2/nghttp2.target.mk",
+        "sha256": "371e7ee5f4f5af976b16d31b68f6cb6a6525f45ea9caf4e15af05ca260cbfaf2",
+        "sizeBytes": 4628
+      },
+      {
+        "path": "out/deps/nghttp2/sfparse.target.mk",
+        "sha256": "00bc73a5d21ae5cb17f75f319d045004bccf0383cc975d91ad9422506a582cd2",
+        "sizeBytes": 2877
+      },
+      {
+        "path": "out/deps/openssl/openssl-cli.target.mk",
+        "sha256": "25a5d6e91b3372f67af946fdf5979b47b0f0856604b1613ba22edef4e7ce3fb7",
+        "sizeBytes": 11003
+      },
+      {
+        "path": "out/deps/openssl/openssl-fipsmodule.target.mk",
+        "sha256": "7e5b344eab20cea663193ebad695b3c1050d937ca4cc86e0f7b4ce7552f5e6ae",
+        "sizeBytes": 31760
+      },
+      {
+        "path": "out/deps/openssl/openssl.target.mk",
+        "sha256": "db0b119fe16f191ddc4395cbea3c7ea1ff364b3a4c61e01c1ada7a40af3d1f94",
+        "sizeBytes": 89442
+      },
+      {
+        "path": "out/deps/simdjson/simdjson.target.mk",
+        "sha256": "b8e4a24a0d0ea31eea9e5113e7d131e4daef181aa2cda0fa9a2a8dd226e1529b",
+        "sizeBytes": 2930
+      },
+      {
+        "path": "out/deps/sqlite/sqlite.target.mk",
+        "sha256": "cde87a3183eee7d94f36018e619de8cfc753f527cfa3a81745657e9f1cb321cf",
+        "sizeBytes": 3748
+      },
+      {
+        "path": "out/deps/uv/libuv.host.mk",
+        "sha256": "7eb0abf29d1d33a3644ffc380ee2c4daba3b87d325a4353aacfc82b76d5349ad",
+        "sizeBytes": 5108
+      },
+      {
+        "path": "out/deps/uv/libuv.target.mk",
+        "sha256": "d50b8efedf2ebde3fa94793d6858171c2ae1b2f89d3227e00429569e453f524d",
+        "sizeBytes": 5137
+      },
+      {
+        "path": "out/deps/uvwasi/uvwasi.target.mk",
+        "sha256": "a1068ab04e3865299c374f3b86ca6e9a9394f11be6292f75fae11248916478d5",
+        "sizeBytes": 3513
+      },
+      {
+        "path": "out/deps/zlib/zlib.target.mk",
+        "sha256": "c8de2957fb76f4ffa2706d04516c9adaf0d317d463398b728c468296bce88e29",
+        "sizeBytes": 4131
+      },
+      {
+        "path": "out/deps/zlib/zlib_adler32_simd.target.mk",
+        "sha256": "ade11df0e105d247b8b941842fe8a7e5225165849fe700b854b3267c91193fd7",
+        "sizeBytes": 3024
+      },
+      {
+        "path": "out/deps/zlib/zlib_arm_crc32.target.mk",
+        "sha256": "66c1a4ad111342c8e7290c06f2cb7cd437dc9dc019b7e84e96f66ff5272a56bc",
+        "sizeBytes": 3043
+      },
+      {
+        "path": "out/deps/zlib/zlib_data_chunk_simd.target.mk",
+        "sha256": "d91ae4a46816ecccbda1cc1aad4385b9cb4c869587e6856b47aa716c8f6abe93",
+        "sizeBytes": 3217
+      },
+      {
+        "path": "out/deps/zstd/zstd.target.mk",
+        "sha256": "417e5bface63e2608abb689f5c98b7d1b791e7b6139329f86d51edd88eff6c2f",
+        "sizeBytes": 4667
+      },
+      {
+        "path": "out/embedtest.target.mk",
+        "sha256": "1293a2c00557994ae3449d6c29db32a1a3c9410a11a7f5d79c1b11eb98b917dc",
+        "sizeBytes": 8835
+      },
+      {
+        "path": "out/fuzz_env.target.mk",
+        "sha256": "7983f3666d6d228bf498fc3797a36d8cb958ee7505e6e4cab5a1b5df875276c3",
+        "sizeBytes": 8800
+      },
+      {
+        "path": "out/fuzz_strings.target.mk",
+        "sha256": "00c354d2a0c9ace5be08c04868be3682a8eae678841e0ed21fc1e2e88d42191c",
+        "sizeBytes": 9154
+      },
+      {
+        "path": "out/libnode.target.mk",
+        "sha256": "d95562547d803504224e8c2d5441a32109b0af4b849dcddc4bc706d4ddaed665",
+        "sizeBytes": 13418
+      },
+      {
+        "path": "out/node.target.mk",
+        "sha256": "ce3b5b83066c59a4ca2b8337f2aabbbf2021ed8cc3ea4a27f2d180534c9a8fa6",
+        "sizeBytes": 17927
+      },
+      {
+        "path": "out/node_base.target.mk",
+        "sha256": "2a18bbfad109df7c4614382ded34a05ebc11ee8be84e5fc46fceac72699f6a6f",
+        "sizeBytes": 52068
+      },
+      {
+        "path": "out/node_js2c.host.mk",
+        "sha256": "a7dc934f53ea312e747391f6c13dcd5f639789b5d009540562158e8607514bff",
+        "sizeBytes": 3648
+      },
+      {
+        "path": "out/node_mksnapshot.target.mk",
+        "sha256": "02e367c1adb65f227ce3e2f07b7bb70a802b9200d05fd77235a40f0d5d18a62c",
+        "sizeBytes": 13942
+      },
+      {
+        "path": "out/nop.target.mk",
+        "sha256": "fb7a2ae05a36d00d107c4410a1ce0714abcc70f576e5fd13f8152bbcd5fcb109",
+        "sizeBytes": 2932
+      },
+      {
+        "path": "out/overlapped-checker.target.mk",
+        "sha256": "d9322c87cde435c6eed55fd2dc5f80cc2453483cf1f044db7a28470be657422d",
+        "sizeBytes": 3118
+      },
+      {
+        "path": "out/shared_embedtest.target.mk",
+        "sha256": "687d9cebc22fde37245b35ea4f5ca2c121c4b336990f37ae68a3533b4fa3968b",
+        "sizeBytes": 3678
+      },
+      {
+        "path": "out/tools/bin/python",
+        "sha256": "a35b08329e2ecf79a151f8954695d43d6f584ee8483c890295200eaad99c14b7",
+        "sizeBytes": 135696
+      },
+      {
+        "path": "out/tools/icu/genccode.host.mk",
+        "sha256": "d7ec23a514f4b730078cfca5166b403072eb45c08fe617cf382b00b3714546ff",
+        "sizeBytes": 3989
+      },
+      {
+        "path": "out/tools/icu/genrb.host.mk",
+        "sha256": "bef68da14f8b54668b5dc0fed5d1f1008645e2410d327d1d00388446a6373c6f",
+        "sizeBytes": 4824
+      },
+      {
+        "path": "out/tools/icu/icu_implementation.host.mk",
+        "sha256": "9c6ccc3be874c37eac92ac4be4f0cbde9c98ffda1a48e0724ff2f007b47a6c4f",
+        "sizeBytes": 521
+      },
+      {
+        "path": "out/tools/icu/icu_implementation.target.mk",
+        "sha256": "59cac253e3ac0f8ef74f344f1f42efc436672d35cfc53aea1b14ba8c7c52d2b9",
+        "sizeBytes": 531
+      },
+      {
+        "path": "out/tools/icu/icu_uconfig.host.mk",
+        "sha256": "7d8ca6db02db4ab6751ae833c6a890f5a5497715c906c49a35553eed31487f1b",
+        "sizeBytes": 465
+      },
+      {
+        "path": "out/tools/icu/icu_uconfig.target.mk",
+        "sha256": "0f61d7fd5cea75b5197de695e6c207a5ec779cc7db4cef377d259b3c000dd634",
+        "sizeBytes": 475
+      },
+      {
+        "path": "out/tools/icu/icu_uconfig_target.target.mk",
+        "sha256": "fbcc71d074cadde9516c4b58fbab540ac7a831bc4aab76a27af9f16df1d7c7f9",
+        "sizeBytes": 531
+      },
+      {
+        "path": "out/tools/icu/icudata.target.mk",
+        "sha256": "2d846a5da819658c257b7f145a1db907713abb493a50576ebd7251917f2d277f",
+        "sizeBytes": 9394
+      },
+      {
+        "path": "out/tools/icu/icui18n.host.mk",
+        "sha256": "77deba0bcd372f8c7952d074274e4923fbf8db683a882b226e647eacfcd9c858",
+        "sizeBytes": 468
+      },
+      {
+        "path": "out/tools/icu/icui18n.target.mk",
+        "sha256": "978365a82e893d7bfcec0f64ad25baf169bbfa967044fc5469ed006277b8d7ce",
+        "sizeBytes": 21156
+      },
+      {
+        "path": "out/tools/icu/iculslocs.host.mk",
+        "sha256": "251daa26bbb517a666f3f1c597aa931832c145427021a952931d04fe934bb90a",
+        "sizeBytes": 3720
+      },
+      {
+        "path": "out/tools/icu/icupkg.host.mk",
+        "sha256": "8f02381b0204273f4f7370d40578dd841f2379fda7873c3a336ee1a4dc307933",
+        "sizeBytes": 3972
+      },
+      {
+        "path": "out/tools/icu/icustubdata.target.mk",
+        "sha256": "324d20c4cab7749c8e6ecc0c7124833de377536266124aa8041d4c7bb4c24a7c",
+        "sizeBytes": 3336
+      },
+      {
+        "path": "out/tools/icu/icutools.host.mk",
+        "sha256": "614a5b8f1eb965dfd63cb8035b3d4fb53961b0ded269b11ee0fa94239551f5d4",
+        "sizeBytes": 35852
+      },
+      {
+        "path": "out/tools/icu/icuuc.host.mk",
+        "sha256": "fb9b2a976814ea04cd2099f6306ef01aaa54ef6f49114cb6a5e54d0830ec9e80",
+        "sizeBytes": 452
+      },
+      {
+        "path": "out/tools/icu/icuuc.target.mk",
+        "sha256": "007afb9aa23df944536f5c283ad65a5bd50ef03bf01435747f4cda1b6e2ed2da",
+        "sizeBytes": 499
+      },
+      {
+        "path": "out/tools/icu/icuucx.target.mk",
+        "sha256": "db114522bb976b8883a8e40d23517ca7ca4f98f3908e7b441ec6435e1138de7e",
+        "sizeBytes": 17325
+      },
+      {
+        "path": "out/tools/v8_gypfiles/abseil.host.mk",
+        "sha256": "ea18a7006b8b2f55af2ece734a7c9ffe42eedfe564c72c0df2411e6d9d808fc9",
+        "sizeBytes": 13454
+      },
+      {
+        "path": "out/tools/v8_gypfiles/abseil.target.mk",
+        "sha256": "7bea019637a14d928ca5c7869cb4469098aece4f89fe8eb29fcfd47ee269249d",
+        "sizeBytes": 13705
+      },
+      {
+        "path": "out/tools/v8_gypfiles/bytecode_builtins_list_generator.host.mk",
+        "sha256": "73a5e8dc289ce36cf92bdd5f6fe45a1752a8895bca2ddc72e32389bac3d4e947",
+        "sizeBytes": 6457
+      },
+      {
+        "path": "out/tools/v8_gypfiles/cppgc_base.host.mk",
+        "sha256": "1abd657a9f84d88e1317df92fc26646a51757788dffe4562075b85d137b891f1",
+        "sizeBytes": 489
+      },
+      {
+        "path": "out/tools/v8_gypfiles/cppgc_base.target.mk",
+        "sha256": "d05d6ecc904f020c3009f06492784bb45af02888896f299f8dd1e55652fbb389",
+        "sizeBytes": 499
+      },
+      {
+        "path": "out/tools/v8_gypfiles/fp16.host.mk",
+        "sha256": "8d798e1183c9f0d4b107bf9eca227aa8d37fa60fd1ff1f7210bbd721cd790cc2",
+        "sizeBytes": 441
+      },
+      {
+        "path": "out/tools/v8_gypfiles/fp16.target.mk",
+        "sha256": "9c02ff79cb9bda353811572555b62e0d44276179c65083f6550e4f6e182eccf0",
+        "sizeBytes": 451
+      },
+      {
+        "path": "out/tools/v8_gypfiles/gen-regexp-special-case.host.mk",
+        "sha256": "052fb68b7c76ca6cd6db3988fb5bcb7d9f9558adf7b96a389a7fba0889df574a",
+        "sizeBytes": 7105
+      },
+      {
+        "path": "out/tools/v8_gypfiles/generate_bytecode_builtins_list.target.mk",
+        "sha256": "24a38c9e8b3c054ec4349f1a1cf13d1c43b3c43fe2ee889348214dd733c08b02",
+        "sizeBytes": 3482
+      },
+      {
+        "path": "out/tools/v8_gypfiles/highway.host.mk",
+        "sha256": "e78b84a6207395945ef23285ab81bd23ecd26b5839a026eead1b9756b1a3597f",
+        "sizeBytes": 3820
+      },
+      {
+        "path": "out/tools/v8_gypfiles/highway.target.mk",
+        "sha256": "e8952036e7a30e23235f10214cba950e2b59534058f288b854645d98c95a9513",
+        "sizeBytes": 3865
+      },
+      {
+        "path": "out/tools/v8_gypfiles/mksnapshot.host.mk",
+        "sha256": "cb5829e444729e5e768e2ae03afbacdf7f016a6b19634dfea89c699a93f8994c",
+        "sizeBytes": 10476
+      },
+      {
+        "path": "out/tools/v8_gypfiles/postmortem-metadata.target.mk",
+        "sha256": "af35364b917bf91a4f846004e8c91d3ccb1f0f019f1b4218c5782581603657c0",
+        "sizeBytes": 10178
+      },
+      {
+        "path": "out/tools/v8_gypfiles/run_gen-regexp-special-case.target.mk",
+        "sha256": "ea12ad60891ccc461b9676d8899f3f9ccd698565f3f2717991bdf2cc37776d5e",
+        "sizeBytes": 2976
+      },
+      {
+        "path": "out/tools/v8_gypfiles/run_torque.target.mk",
+        "sha256": "313226143d324e0e18116d48cf875e3f1b3177376fed4862090bf35bfb8e8b62",
+        "sizeBytes": 260501
+      },
+      {
+        "path": "out/tools/v8_gypfiles/simdutf.host.mk",
+        "sha256": "65ed396bdec64420861b7e1f7a98a108468ebb67ca4b4876344408c6885d1b23",
+        "sizeBytes": 3280
+      },
+      {
+        "path": "out/tools/v8_gypfiles/simdutf.target.mk",
+        "sha256": "d2ff3bffb6e2581d39795d1af37c2530134ba2f15ece95886035332e46016f64",
+        "sizeBytes": 3313
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque-language-server.host.mk",
+        "sha256": "5ccfa86b8ef7d37c9bb7e8253ae406b716eccf307a8d35ccde57bc0d060c9fbf",
+        "sizeBytes": 6383
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque.host.mk",
+        "sha256": "75ce4b59781cd3de93b744a1f0190bc5a16974fb21bfb79609ac56a253bc02bf",
+        "sizeBytes": 6211
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_base.host.mk",
+        "sha256": "c45b06523a67eb6ce6405f8d4b8b20f856e7bf4dd7599d3cd5eb44514d594cff",
+        "sizeBytes": 7075
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_base.target.mk",
+        "sha256": "3c4b5a77bfa06f02933562ba53d766ad1a1010cf0d921c96f356d54e06b71412",
+        "sizeBytes": 7090
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_generated_definitions.host.mk",
+        "sha256": "622d5476ce3457098378b9f006934b4b64c413d43d2f1e8981f6f3046d8de6a7",
+        "sizeBytes": 6217
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_generated_definitions.target.mk",
+        "sha256": "109d111373cd4631c56584b0bf16bb5bc807f3afbcbf6a906448cdb899010849",
+        "sizeBytes": 6169
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_generated_initializers.host.mk",
+        "sha256": "a4666ec44805aab2e95c51c97929560dd7f3f0b4c135196d8bb32fa23f172e07",
+        "sizeBytes": 6259
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_generated_initializers.target.mk",
+        "sha256": "284528c2c4861f2c22156843911d50d97812c36890114a9201ea7fb5334630b4",
+        "sizeBytes": 6211
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_ls_base.host.mk",
+        "sha256": "59fb191013f465ca2932f7b60fecd6c0da8e7a5c10b0334a166519b724dfd51e",
+        "sizeBytes": 5536
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_ls_base.target.mk",
+        "sha256": "09728c620da12cd5e1c9f79eeb0aa1279919b592ea389ff7ab352d5c52aa1343",
+        "sizeBytes": 5573
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_runtime_support.host.mk",
+        "sha256": "e2c9735f2102392f6f2b99f4e5a46e1a0f5604f2b22df430d33e9f78df536cb6",
+        "sizeBytes": 585
+      },
+      {
+        "path": "out/tools/v8_gypfiles/torque_runtime_support.target.mk",
+        "sha256": "57a86a9b5f9292ea0ea53dfa8b43fba6973ca1dbc9340e1e1c8ec979780e30bf",
+        "sizeBytes": 595
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8.target.mk",
+        "sha256": "74b7384f03b3ac94462ad19a2aa24b0ff1d70239083a1a4da16ae6047d0435cd",
+        "sizeBytes": 577
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base.host.mk",
+        "sha256": "f0815acf537d0c18e9e3aa3c3873e088ad59a357db01bef21895785aa3e2c328",
+        "sizeBytes": 509
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base.target.mk",
+        "sha256": "1b8d23beab0d4bc8c4e3f71f797ad33a3a73a8b143655b41146810b9e8a39387",
+        "sizeBytes": 523
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base_without_compiler.host.mk",
+        "sha256": "8ffbaf75ae76fd66c1f880f99d859d25e8280f0ba8de4cd9bafc37f3d89a7dd5",
+        "sizeBytes": 72459
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_base_without_compiler.target.mk",
+        "sha256": "da4433740d26090853ae76d0d4492fd65a7803b0dbd79f1751f9766ce0c3e0ed",
+        "sizeBytes": 74298
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_bigint.host.mk",
+        "sha256": "6640fdcb23cf0316abcdd9d0ab60299444576c221b9741242b672b1cb5c5f24d",
+        "sizeBytes": 481
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_bigint.target.mk",
+        "sha256": "7291db71e6dcf5ab1b2b648941487e1a79195f178c10559a2626c6dce6350437",
+        "sizeBytes": 491
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler.host.mk",
+        "sha256": "ddc703b103b999d1ce4a740090a84b42b018c62351df7b231814fdc937d59574",
+        "sizeBytes": 20158
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler.target.mk",
+        "sha256": "d966369858c7c55d979a471d8ef55ab264e7dfe4ee70756d5e9c545611e680f7",
+        "sizeBytes": 20463
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_for_mksnapshot.host.mk",
+        "sha256": "192f44ba433d4269a5de1c793f89928a49791fe14116b5810774b35a58206414",
+        "sizeBytes": 6091
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_for_mksnapshot.target.mk",
+        "sha256": "d0e9cce4185da615744ba1a4722d03361312da59ef073335ad32e87bbab8a1d0",
+        "sizeBytes": 6039
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_for_mksnapshot_source_set.host.mk",
+        "sha256": "90a1cfe6573f010f54d81d44f7430d08185fad93a255db632bc3ebec44c277cd",
+        "sizeBytes": 20208
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_for_mksnapshot_source_set.target.mk",
+        "sha256": "12e92187d267d386273f09e7599cca4742d132ca1bb4ecfe016a1975ec177ad0",
+        "sizeBytes": 20513
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_sources.host.mk",
+        "sha256": "9ee4d9d83544c1490c7ebac2d3db2a6c986db983267eca9304efc24a87a639c2",
+        "sizeBytes": 561
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_compiler_sources.target.mk",
+        "sha256": "d321c2ea9104542ea8954c465c36da8d1ee3a801453db202e3482af2b3ae7184",
+        "sizeBytes": 571
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_config_headers.host.mk",
+        "sha256": "a36b41b6454c3bd2f2cac9b6145a4dab93738b57c87c745ff137b2b92015660c",
+        "sizeBytes": 545
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_config_headers.target.mk",
+        "sha256": "e2887ba1c3f9aa91fc0f338b1050ae142029afe92f97b9a113a622c30d858329",
+        "sizeBytes": 555
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_flags.host.mk",
+        "sha256": "5510784d99e0d99be05fcf189053f698038365dd219814bb918631d6fa3ecd2a",
+        "sizeBytes": 4677
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_flags.target.mk",
+        "sha256": "bee85a537b2090d93a95b98e7b7fa8e2dbeffb1138f2878f03c82d2a25e66e08",
+        "sizeBytes": 4729
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_headers.host.mk",
+        "sha256": "bda5cdada82fd2acaea7942fac4b78820acb7cf249fb9639273259fd494f7366",
+        "sizeBytes": 4791
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_headers.target.mk",
+        "sha256": "7f7482ab900746d5e88121fc23c910b7d844e638d34407c946505368142e003c",
+        "sizeBytes": 4847
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_heap_base.host.mk",
+        "sha256": "9c79d447e90b452aa711639815386de0930a1ce32a2e7eb5f7f42b214e5aad90",
+        "sizeBytes": 505
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_heap_base.target.mk",
+        "sha256": "d37aa161e56cd6f8a1cdd64ba659f584abc7142226671f03618cdc2d77a9d8d3",
+        "sizeBytes": 515
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_heap_base_headers.host.mk",
+        "sha256": "edf939825d564f8b5d5ff9031d6be27d3c013935682499db75642a28e3241434",
+        "sizeBytes": 569
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_heap_base_headers.target.mk",
+        "sha256": "66c5e69ee7dbd51c3f47c62de288fe48ddf8f8f11540ad3afe2f7deea004d308",
+        "sizeBytes": 579
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_init.host.mk",
+        "sha256": "6aa0462eab2122aac8e2353ab7de0428fdc46952dce1147a78015d6cd123ccb5",
+        "sizeBytes": 6818
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_init.target.mk",
+        "sha256": "d67df336b7a1fdf6b0e395dc70dedb7bba76488e62bf1057c3b1ebffded0364b",
+        "sizeBytes": 6687
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_initializers.host.mk",
+        "sha256": "71a230aa54b4bffc4a57a0de41ed6f87530e70d8ba61fdad9cc76dfea9b694cb",
+        "sizeBytes": 30599
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_initializers.target.mk",
+        "sha256": "8acfc1c44e02f4c84f4f40e34679f29c63106a082e0e2a0fed252bde7128ea45",
+        "sizeBytes": 31088
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+        "sha256": "f98a52a4d905eb33407f12563d8938ec87ba3f93cdd8a126493de6a8beb31f5e",
+        "sizeBytes": 16542
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_internal_headers.host.mk",
+        "sha256": "b58520aab90039cf46587e2f53a347dc240e4abb9700dd2951434ebbc8042a25",
+        "sizeBytes": 7005
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_internal_headers.target.mk",
+        "sha256": "a0537a2bc59d84740a2e89c89f597ab2d3a5c76ab5dd63f88b98f219f0b199af",
+        "sizeBytes": 6989
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libbase.host.mk",
+        "sha256": "16e54939c54572997ef8ce5539f2bbafa6b0f9dc75735f79020c2e8ab1234eca",
+        "sizeBytes": 8157
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libbase.target.mk",
+        "sha256": "22096893d89394448c6c0b325d169762176ee4a7e3c019ef1ea1928ad82b4f64",
+        "sizeBytes": 8271
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libplatform.host.mk",
+        "sha256": "165e19d9760b753bcea496234d8eadfe514b248c7c118d49ac1696f89e35388f",
+        "sizeBytes": 6470
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libplatform.target.mk",
+        "sha256": "1ea500fc933d8b39934df7c2fbf0248d0df7fc84fc8ae734432c9641dbc742fa",
+        "sizeBytes": 6527
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libsampler.host.mk",
+        "sha256": "3f630d15189f74f971d4e5ad4a1db2d96fba83ad437af84580ced4e74aa87204",
+        "sizeBytes": 5412
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_libsampler.target.mk",
+        "sha256": "9ff886aafc54ff5363cf6aeea88a58f8d05a90dfc2f71aed9e25b5247885d229",
+        "sizeBytes": 5445
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_maybe_icu.host.mk",
+        "sha256": "31be451a03a0557bea5b2bbb454f50e9f37c164770ca0092dedd2a8c041c6114",
+        "sizeBytes": 574
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_maybe_icu.target.mk",
+        "sha256": "b8dd3a9765dc69f2702d56f66995da7bdabb38b47194fbe0d019437f5ab5d980",
+        "sizeBytes": 587
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_pch.host.mk",
+        "sha256": "b68f92b648afcafdc659430cceb50cb814f6a5d76aa7578a2e19b20d5831a114",
+        "sizeBytes": 457
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_pch.target.mk",
+        "sha256": "5de5f95416b5579de618aa7bede17f99a46daf54d7b5388874826b49ded61316",
+        "sizeBytes": 467
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_shared_internal_headers.host.mk",
+        "sha256": "ab51460ca1993b88b6e6bbcf084a99c188b817d8d8fa35aecaf74eb96d996841",
+        "sizeBytes": 4789
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_shared_internal_headers.target.mk",
+        "sha256": "385153a885d3dea24c92d28978f8e1146df36ad2815abe07b60ca9e87192e707",
+        "sizeBytes": 4841
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+        "sha256": "68872a88b12c88ce09102f377bfdf1830c808013a092ebc73c74fcd19178a7a6",
+        "sizeBytes": 10313
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_version.host.mk",
+        "sha256": "59afd39d7320706a315933c72c384a4725807c12f7b4fee720924b513c71a865",
+        "sizeBytes": 489
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_version.target.mk",
+        "sha256": "bf2a901edbd2676865831b0d934fe1dd83bc4a91cf861757f674e67c49bbec10",
+        "sizeBytes": 499
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.host.mk",
+        "sha256": "4d0faf891bd5ebb7cd586677d0d0a356ca4f5bcadea1e59a8d4c1fff088ea757",
+        "sizeBytes": 6894
+      },
+      {
+        "path": "out/tools/v8_gypfiles/v8_zlib.target.mk",
+        "sha256": "bddf754706dde54becf902e482e9cf983ae149310d5d3f40f3657c34b4f72548",
+        "sizeBytes": 6959
+      }
+    ],
+    "comparisonWithExistingCandidate": {
+      "fileCount": 141,
+      "exactRawHashMatches": 124,
+      "pathAndSanitizedPathNormalizedMatches": 132,
+      "nonPathNormalizedDifferenceCount": 9,
+      "nonPathNormalizedDifferencePaths": [
+        "out/deps/libffi/libffi.target.mk",
+        "out/node_base.target.mk",
+        "out/tools/icu/genccode.host.mk",
+        "out/tools/icu/genrb.host.mk",
+        "out/tools/v8_gypfiles/run_torque.target.mk",
+        "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+        "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+        "out/tools/v8_gypfiles/v8_zlib.host.mk",
+        "out/tools/v8_gypfiles/v8_zlib.target.mk"
+      ],
+      "normalization": "replaced each absolute temporary source root and its GYP-safe sanitized form with <NODE_SOURCE>"
+    },
+    "pythonProcesses": [
+      {
+        "argv": [
+          "-c"
+        ],
+        "cwd": "nodeSource/tools/v8_gypfiles",
+        "importModuleRows": 4,
+        "uniqueImportedFileCount": 3
+      },
+      {
+        "argv": [
+          "./configure",
+          "--dest-cpu=arm64",
+          "--dest-os=android",
+          "--v8-disable-temporal-support",
+          "--openssl-no-asm",
+          "--with-intl=small-icu",
+          "--cross-compiling",
+          "--shared"
+        ],
+        "cwd": "nodeSource",
+        "importModuleRows": 159,
+        "uniqueImportedFileCount": 157
+      },
+      {
+        "argv": [
+          "./android-configure",
+          "<NDK-r30>",
+          "24",
+          "arm64"
+        ],
+        "cwd": "nodeSource",
+        "importModuleRows": 32,
+        "uniqueImportedFileCount": 31
+      }
+    ],
+    "importRowCount": 195
+  },
+  "imports": {
+    "files": [
+      {
+        "path": "nodeSource/android_configure.py",
+        "class": "node-source",
+        "modules": [
+          "android_configure"
+        ],
+        "sha256": "73665363df44a2adf81b6924b283cbbb69861c5ba38e12d783394c50cd9d2641",
+        "sizeBytes": 3076,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/configure.py",
+        "class": "node-source",
+        "modules": [
+          "configure"
+        ],
+        "sha256": "c9b3b56a2ff8f086ca46f78ff4495de6184549ba3ef33b35dec2c185b6da665d",
+        "sizeBytes": 116541,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/configure.d/nodedownload.py",
+        "class": "node-source",
+        "modules": [
+          "nodedownload"
+        ],
+        "sha256": "1d2e91f17af0c715cbf83c5ad8696208ce80666408555a2fae7de803e8214da2",
+        "sizeBytes": 4729,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/getmoduleversion.py",
+        "class": "node-source",
+        "modules": [
+          "getmoduleversion"
+        ],
+        "sha256": "e11929df4fb1ca7b97ab869dbdc941ec3e4a30705dbb008c080d6ca9e97e8f3d",
+        "sizeBytes": 477,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/getnapibuildversion.py",
+        "class": "node-source",
+        "modules": [
+          "getnapibuildversion"
+        ],
+        "sha256": "294d8e56a5a258d6d9cf0826a7addcc2038746eaf14aea4169da364946e11f0c",
+        "sizeBytes": 505,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/__init__.py",
+        "class": "node-source",
+        "modules": [
+          "gyp"
+        ],
+        "sha256": "0bc04e8561199ae81da51e7f45fdf271fd2d6025c3bda411d622d59f54ee3429",
+        "sizeBytes": 24614,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/common.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.common"
+        ],
+        "sha256": "e47412a0740df805a38554e6f95a6ed1ab57a64b28ef7f66a7aec98a3661076c",
+        "sizeBytes": 25420,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/generator/__init__.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.generator"
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/generator/make.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.generator.make"
+        ],
+        "sha256": "da2aebcb1a2933d8891801d1802fea0513883ebe10988abd4379a732ebf1c40b",
+        "sizeBytes": 112845,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/input.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.input"
+        ],
+        "sha256": "4030bc4af92103bd4fa31412185e0a647871042a5f0b0705f30e9499f33f20c9",
+        "sizeBytes": 126437,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/simple_copy.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.simple_copy"
+        ],
+        "sha256": "ba81d910a604bc32b3b26a05a79a3d413bb9b1e6ac6adcaefc17b5d8c3d43ce1",
+        "sizeBytes": 1295,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/gyp/xcode_emulation.py",
+        "class": "node-source",
+        "modules": [
+          "gyp.xcode_emulation"
+        ],
+        "sha256": "2f20bd9ff740cb4416cb3f714145b2d35942616e868eceb323f0b65d73a8bf73",
+        "sizeBytes": 82562,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/packaging/__init__.py",
+        "class": "node-source",
+        "modules": [
+          "packaging"
+        ],
+        "sha256": "2a00427c7cfdbe084df43b72682531c9ec1f7b956b8d50ed89ab40d66e8287b4",
+        "sizeBytes": 501,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/packaging/_structures.py",
+        "class": "node-source",
+        "modules": [
+          "packaging._structures"
+        ],
+        "sha256": "ab77953666d62461bf4b40e2b7f4b7028f2a42acffe4f6135c500a0597b9cabe",
+        "sizeBytes": 1431,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp/pylib/packaging/version.py",
+        "class": "node-source",
+        "modules": [
+          "packaging.version"
+        ],
+        "sha256": "5e34412cd2b5ed430380b78ff141e7ab0898dd37528b4df1150511b5e736d750",
+        "sizeBytes": 16236,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/gyp_node.py",
+        "class": "node-source",
+        "modules": [
+          "gyp_node"
+        ],
+        "sha256": "4293e35aa547ef439f3112e6f504ab534abdc851488f1bba4eb6222e3ca14a64",
+        "sizeBytes": 1699,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/utils.py",
+        "class": "node-source",
+        "modules": [
+          "utils"
+        ],
+        "sha256": "642abee051e8862c963a893eb1d87661e3121db3a72e225c5938bb9707a29384",
+        "sizeBytes": 3718,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/v8_gypfiles/ForEachFormat.py",
+        "class": "node-source",
+        "modules": [
+          "ForEachFormat"
+        ],
+        "sha256": "4a4d7f88301094d525a5a1b2e390e13da58cb3b412b8572471ec11466691bcf4",
+        "sizeBytes": 234,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/v8_gypfiles/ForEachReplace.py",
+        "class": "node-source",
+        "modules": [
+          "ForEachReplace"
+        ],
+        "sha256": "b5d8156c5e8858b51598c4cde9e633867fdd72d305576221d24d404b13b32390",
+        "sizeBytes": 252,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "nodeSource/tools/v8_gypfiles/GN-scraper.py",
+        "class": "node-source",
+        "modules": [
+          "GN-scraper"
+        ],
+        "sha256": "8fd482b9c3cfdcf9cf2891c1765eeae01bc8d421a1e7d6e494b4266c004e0752",
+        "sizeBytes": 886,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/__future__.py",
+        "class": "python-framework",
+        "modules": [
+          "__future__"
+        ],
+        "sha256": "981d4c398849f9ebcab72300d9c1fe288fd6d7f28957b3b3fa3a493a5836d95c",
+        "sizeBytes": 5218,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/_compat_pickle.py",
+        "class": "python-framework",
+        "modules": [
+          "_compat_pickle"
+        ],
+        "sha256": "c05d6fe432dccba616ee61e61356d1ca796121c905bc7cc876a14722ee9acd4b",
+        "sizeBytes": 8625,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/_missing_stdlib_info.py",
+        "class": "python-framework",
+        "modules": [
+          "_missing_stdlib_info"
+        ],
+        "sha256": "3aa8d8da010665bf882d2f0f4f03796c88611c38dd6b8046a3d5b7ca7d965072",
+        "sizeBytes": 985,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/_py_warnings.py",
+        "class": "python-framework",
+        "modules": [
+          "_py_warnings"
+        ],
+        "sha256": "cee96b0b1d025884d88904b84f3c1982910693dcf84ef41920f7359435c86694",
+        "sizeBytes": 32810,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/_weakrefset.py",
+        "class": "python-framework",
+        "modules": [
+          "_weakrefset"
+        ],
+        "sha256": "2dd7cb459d654fe78b00c5c47ee8e786c037ee77763304603f5e976dd62cbf81",
+        "sizeBytes": 3962,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/annotationlib.py",
+        "class": "python-framework",
+        "modules": [
+          "annotationlib"
+        ],
+        "sha256": "6d56359e05c4995b23ee5a4c105702bad67925eae076f9950dd9522fe2fcfe76",
+        "sizeBytes": 45491,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/argparse.py",
+        "class": "python-framework",
+        "modules": [
+          "argparse"
+        ],
+        "sha256": "4857acfc44ee2339b2ae856df66fadda22cf7a437395d9c792db7bf66998e154",
+        "sizeBytes": 114307,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/ast.py",
+        "class": "python-framework",
+        "modules": [
+          "ast"
+        ],
+        "sha256": "573d22fefb010c4f2b0d848d74f2599a414f3c767d34164876532c4ba0375b1f",
+        "sizeBytes": 26585,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/base64.py",
+        "class": "python-framework",
+        "modules": [
+          "base64"
+        ],
+        "sha256": "93319e370390777e2b0a14dcb02b53d61e1bc83719c088e760eb5ab74eafa978",
+        "sizeBytes": 19446,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/bisect.py",
+        "class": "python-framework",
+        "modules": [
+          "bisect"
+        ],
+        "sha256": "f1cf7b85fc36b5da249813fc5ab97d9464f8cc1bc817f7146206fa2713e35999",
+        "sizeBytes": 3423,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/bz2.py",
+        "class": "python-framework",
+        "modules": [
+          "bz2"
+        ],
+        "sha256": "368b9ee55f0b6dbfc81b15e1a17c51cccddb009389eae8e9a7acf2402ca4109a",
+        "sizeBytes": 11978,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/codeop.py",
+        "class": "python-framework",
+        "modules": [
+          "codeop"
+        ],
+        "sha256": "439aee4fb7caea581d11fdcaeb5cba9fcf98ebc1407e72e95970defac16c3e04",
+        "sizeBytes": 5892,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/collections/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "collections"
+        ],
+        "sha256": "7a9fbd993f9d43231729980689ec0860fd560690a3399571f216331c32e37abd",
+        "sizeBytes": 54918,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/compression/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "compression"
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/compression/_common/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "compression._common"
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/compression/_common/_streams.py",
+        "class": "python-framework",
+        "modules": [
+          "compression._common._streams"
+        ],
+        "sha256": "8b8e943815c748d030e540a023400cb87fb13f75c2f0615a63ec42ef9f156c92",
+        "sizeBytes": 5670,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/compression/zstd/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "compression.zstd"
+        ],
+        "sha256": "4575544839872594ad5c9be284d062384dd5abdd0ddcc0258f6d66dac2c51d60",
+        "sizeBytes": 8769,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/compression/zstd/_zstdfile.py",
+        "class": "python-framework",
+        "modules": [
+          "compression.zstd._zstdfile"
+        ],
+        "sha256": "84da3160987a2ee10f3b99813a68e70f16ec42a52612fef32581eb628aabc720",
+        "sizeBytes": 12325,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/contextlib.py",
+        "class": "python-framework",
+        "modules": [
+          "contextlib"
+        ],
+        "sha256": "5338a9678ac868e56b08fb55200788521ff437e69d7e1ca3f712fc52972ede5a",
+        "sizeBytes": 29298,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/copy.py",
+        "class": "python-framework",
+        "modules": [
+          "copy"
+        ],
+        "sha256": "120238f795fdb0364d7a29450ce5494b3e32dc7f6367e0076138f77663ecf086",
+        "sizeBytes": 9049,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/copyreg.py",
+        "class": "python-framework",
+        "modules": [
+          "copyreg"
+        ],
+        "sha256": "6376eb5722806396f5842997ac18add369ea9ac3ff4fcfe1460c41a088cac425",
+        "sizeBytes": 7716,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/dataclasses.py",
+        "class": "python-framework",
+        "modules": [
+          "dataclasses"
+        ],
+        "sha256": "85284c01e378472f3f431bb699c73cf1ccaaff10d122d72c3bd1b75b548dd813",
+        "sizeBytes": 71617,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/datetime.py",
+        "class": "python-framework",
+        "modules": [
+          "datetime"
+        ],
+        "sha256": "742884b0c8e7dc69911858245db4f34d42e8ec0f769d580c570bd56032b0866c",
+        "sizeBytes": 331,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "email"
+        ],
+        "sha256": "dafca994154b9a6eb2b69d0e6e69e7596f397c2aec9bc62702259f4b39bd111a",
+        "sizeBytes": 1759,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/_encoded_words.py",
+        "class": "python-framework",
+        "modules": [
+          "email._encoded_words"
+        ],
+        "sha256": "a3c3de0ee744eef46a351d6b1eb21abd6c47aa1a534a52339bca4c6100c357d7",
+        "sizeBytes": 8542,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/_parseaddr.py",
+        "class": "python-framework",
+        "modules": [
+          "email._parseaddr"
+        ],
+        "sha256": "ab5eb0af4e62eec9fbbf23db36c35d85ecdae49e1a653604d4af286a7daaab13",
+        "sizeBytes": 18121,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/_policybase.py",
+        "class": "python-framework",
+        "modules": [
+          "email._policybase"
+        ],
+        "sha256": "2ec3466accb39a185a34af2d82022b3c0f7612a03dea4e79239187fa53e984fe",
+        "sizeBytes": 15955,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/base64mime.py",
+        "class": "python-framework",
+        "modules": [
+          "email.base64mime"
+        ],
+        "sha256": "3a6e4cd4112fc25e2f0ee7fccc7526131b3bbecaeb1329312e3153bd247b95e5",
+        "sizeBytes": 3437,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/charset.py",
+        "class": "python-framework",
+        "modules": [
+          "email.charset"
+        ],
+        "sha256": "ebdc7a46a5bc0afa759d338482bb9097ad3e8317970c3ed90b1a2548126fcdeb",
+        "sizeBytes": 18275,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/encoders.py",
+        "class": "python-framework",
+        "modules": [
+          "email.encoders"
+        ],
+        "sha256": "cc09bd113246fd8084162298948bdf64c3684ed2c8780f03814c7897ce32dca3",
+        "sizeBytes": 1773,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/errors.py",
+        "class": "python-framework",
+        "modules": [
+          "email.errors"
+        ],
+        "sha256": "3982311f9f0d3e0057196df9ad104b7fabd92c565cf826cc3f22629a1775cc3f",
+        "sizeBytes": 3894,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/feedparser.py",
+        "class": "python-framework",
+        "modules": [
+          "email.feedparser"
+        ],
+        "sha256": "2e68e34c6e956e94bdbd5077d75f1fff3e0d2423726914555f5695fc5cb2bacd",
+        "sizeBytes": 22864,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/header.py",
+        "class": "python-framework",
+        "modules": [
+          "email.header"
+        ],
+        "sha256": "a816f57626b0555399407369c7484bd2e1f2a5884a425801ec65afa31822ba74",
+        "sizeBytes": 24423,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/iterators.py",
+        "class": "python-framework",
+        "modules": [
+          "email.iterators"
+        ],
+        "sha256": "3fa231c15961a6cf3f61ef8362d9558417b23ab93ce43ab5fc66cb5847e5fcf2",
+        "sizeBytes": 2124,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/message.py",
+        "class": "python-framework",
+        "modules": [
+          "email.message"
+        ],
+        "sha256": "a1ba779c997dd5cbef3266c26787416527a593b67b35d744fb1b8c49e8436289",
+        "sizeBytes": 48428,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/parser.py",
+        "class": "python-framework",
+        "modules": [
+          "email.parser"
+        ],
+        "sha256": "5af6ef2ef9eb5aed6cae264ec2418ac466fe4316b41fd3f7ece4b149d521a1ee",
+        "sizeBytes": 4970,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/quoprimime.py",
+        "class": "python-framework",
+        "modules": [
+          "email.quoprimime"
+        ],
+        "sha256": "d5cadc6903aa0e977d44b46d21608ed7dc4ba99ab6d910a052826402bbda8e14",
+        "sizeBytes": 9866,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/email/utils.py",
+        "class": "python-framework",
+        "modules": [
+          "email.utils"
+        ],
+        "sha256": "5d11b79625396853b83605ab88e5cea3cb2ede41b4c2b53228b13e38fbb557ea",
+        "sizeBytes": 16602,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/encodings/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "encodings"
+        ],
+        "sha256": "849a5e31effe6c647b6d526b92f2f063a67fac36e7750267f721f15e3693de08",
+        "sizeBytes": 5916,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ],
+          [
+            "-c"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/encodings/aliases.py",
+        "class": "python-framework",
+        "modules": [
+          "encodings.aliases"
+        ],
+        "sha256": "b831396bf208ed70dd74498c582f2313d6a43f7e8e6cf01c163673a90ebdd310",
+        "sizeBytes": 18396,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ],
+          [
+            "-c"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/encodings/ascii.py",
+        "class": "python-framework",
+        "modules": [
+          "encodings.ascii"
+        ],
+        "sha256": "578aa1173f7cc60dad2895071287fe6182bd14787b3fbf47a6c7983dfe3675e3",
+        "sizeBytes": 1248,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/encodings/utf_8.py",
+        "class": "python-framework",
+        "modules": [
+          "encodings.utf_8"
+        ],
+        "sha256": "ba0cac060269583523ca9506473a755203037c57d466a11aa89a30a5f6756f3d",
+        "sizeBytes": 1005,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ],
+          [
+            "-c"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/enum.py",
+        "class": "python-framework",
+        "modules": [
+          "enum"
+        ],
+        "sha256": "f77c8a439a02ea294f465310449b567e0ad82331ce9bec6ea284e9b4d87cca26",
+        "sizeBytes": 86648,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/filecmp.py",
+        "class": "python-framework",
+        "modules": [
+          "filecmp"
+        ],
+        "sha256": "f895d4defb64409dd31f860e8af58f3d2877bfc17aed4f93217d1417c791c28a",
+        "sizeBytes": 10652,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/fnmatch.py",
+        "class": "python-framework",
+        "modules": [
+          "fnmatch"
+        ],
+        "sha256": "ce582bc266922e4c682e2a85d72095124430a6bf58716c6f2537103480eae742",
+        "sizeBytes": 6791,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/functools.py",
+        "class": "python-framework",
+        "modules": [
+          "functools"
+        ],
+        "sha256": "18bf706edd1852f95a3a1dffec05bf543a022a890e18f8079ca6c360c84d488b",
+        "sizeBytes": 44739,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/gettext.py",
+        "class": "python-framework",
+        "modules": [
+          "gettext"
+        ],
+        "sha256": "5883d7898b8b0600bdc817ac054b54612e19659485f6cb3ddfc42a912ad45ffd",
+        "sizeBytes": 21784,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/glob.py",
+        "class": "python-framework",
+        "modules": [
+          "glob"
+        ],
+        "sha256": "0ab5c8629500211f0e09d2855afda42e6df5a02702e80afd7241427df2dc4360",
+        "sizeBytes": 20083,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/hashlib.py",
+        "class": "python-framework",
+        "modules": [
+          "hashlib"
+        ],
+        "sha256": "0378e0b986a11d171ee50ee6dc94913df574ae15a58b0c606c4b60599b58a4dd",
+        "sizeBytes": 11903,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/http/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "http"
+        ],
+        "sha256": "ff5f3d443b9174909975e1c9c67573cf2ffd5fbff9fc2e28529c0601cd17ed9b",
+        "sizeBytes": 9259,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/http/client.py",
+        "class": "python-framework",
+        "modules": [
+          "http.client"
+        ],
+        "sha256": "f4506633b5fe4fe06add63d9e32ab5e6e7cda84ec1df365da7faa5c1315fdbc5",
+        "sizeBytes": 60477,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib"
+        ],
+        "sha256": "72b07de4133a7e39b2f6a7920465669aa04626f217e800779587bc0713fe002e",
+        "sizeBytes": 4767,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/_abc.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib._abc"
+        ],
+        "sha256": "c32797a975a00558737e9a8ae622d805100a88df6638022f7ea8be3021a0e634",
+        "sizeBytes": 714,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/abc.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.abc"
+        ],
+        "sha256": "622aedcc567d79c4d872272fa293d4ed95834bc61f12f2470f9f3e0565490de0",
+        "sizeBytes": 8172,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata"
+        ],
+        "sha256": "253487d7bed74182b36b950bb7fb6867e1afe31adc9fd7d49705a181077736e4",
+        "sizeBytes": 38204,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_collections.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._collections"
+        ],
+        "sha256": "0b1021ce5177835af0bbf7cc881e7726d450894161d11822329a0ebe62bfa1c8",
+        "sizeBytes": 760,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_context.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._context"
+        ],
+        "sha256": "f90c0a260f5ff19a908409c8e1f6f990470d8924346657257332e608e59efd29",
+        "sizeBytes": 2672,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_functools.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._functools"
+        ],
+        "sha256": "8553c3fb141917af095c08503b30eaa6c0fe81abf6f066b4a754ffc03ccbbb07",
+        "sizeBytes": 3537,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_itertools.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._itertools"
+        ],
+        "sha256": "9ccbe9f527c7010fc96302b82f68bae25af71915c69589629064d5cd66f2b3f1",
+        "sizeBytes": 5351,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_meta.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._meta"
+        ],
+        "sha256": "12d1f2889e641b35850df2b24365d0a7a56ed75dc279a74a5b555fe9a19cd41e",
+        "sizeBytes": 1765,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/importlib/metadata/_typing.py",
+        "class": "python-framework",
+        "modules": [
+          "importlib.metadata._typing"
+        ],
+        "sha256": "1102a186c120cff49af859de3c8f9f682ef6acd38e430a298c0d62e691bc1435",
+        "sizeBytes": 367,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/ipaddress.py",
+        "class": "python-framework",
+        "modules": [
+          "ipaddress"
+        ],
+        "sha256": "66bccdc23e14565cab738aadc3a1b16e8657668229aacb89dcc3e32172e0b3d9",
+        "sizeBytes": 81703,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/json/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "json"
+        ],
+        "sha256": "4cc35eb04b789ce4890cffa944829c946e4c5dd032aaa6dc01f53449b250985a",
+        "sizeBytes": 15446,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/json/decoder.py",
+        "class": "python-framework",
+        "modules": [
+          "json.decoder"
+        ],
+        "sha256": "6a06aad3e054e600b06959e93fe1713f88a4665348ee4a82f553ae5104038329",
+        "sizeBytes": 13584,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/json/encoder.py",
+        "class": "python-framework",
+        "modules": [
+          "json.encoder"
+        ],
+        "sha256": "2d3ded41ec1251b6334ee2d8a53b3fbb22a05202b7085636c749f99a38d00902",
+        "sizeBytes": 17116,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/json/scanner.py",
+        "class": "python-framework",
+        "modules": [
+          "json.scanner"
+        ],
+        "sha256": "b8ca5e22d0f8d6a9ade7574f3f7c9dfa9eea2f848a6c0123f96eb454112f854a",
+        "sizeBytes": 2482,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/keyword.py",
+        "class": "python-framework",
+        "modules": [
+          "keyword"
+        ],
+        "sha256": "c19283cfc26952b350c9dfb75c51bd7d2670c08587dd19b8c63f71179e836ea2",
+        "sizeBytes": 1085,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_bisect.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_bisect"
+        ],
+        "sha256": "dc945a05aa442bee9ec2b20f98a27f9a388b13379c2990175c4b270591e50e09",
+        "sizeBytes": 137792,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_blake2.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_blake2"
+        ],
+        "sha256": "3e51370113abd0edd61042a12d89ac50b1777aafdac352b0adccaa8bdcbbc9da",
+        "sizeBytes": 206784,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_bz2.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_bz2"
+        ],
+        "sha256": "3b7bc653a2997a7eedcdbe8aa47eb05d29a00ff329ac112c7e13d8e3a5db607e",
+        "sizeBytes": 140384,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_hashlib.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_hashlib"
+        ],
+        "sha256": "f68c1f059c15d75e949b6eb9f014384f8294bb49f04bf8d090c6828ba658015f",
+        "sizeBytes": 221824,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_json.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_json"
+        ],
+        "sha256": "4848421110c326976341a92f8b5d2dc0c9bde2c7efb9c776cc232cce45ec5d22",
+        "sizeBytes": 192480,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_lzma.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_lzma"
+        ],
+        "sha256": "14569c4a10e20be9a83d545f5b9b998b64484553e4b7e6e4f91303a4d3cbbbe3",
+        "sizeBytes": 537088,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_math_integer.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_math_integer",
+          "math.integer"
+        ],
+        "sha256": "356903b4380307712a7f73452dd5e7393604ad9127ced8d3bacd9b580bd4f2e5",
+        "sizeBytes": 138624,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_pickle.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_pickle"
+        ],
+        "sha256": "824050df1953f5d2392f9145e4259b5cb7fdc571aa5ae7d62cc64d28a955e687",
+        "sizeBytes": 358400,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_posixsubprocess.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_posixsubprocess"
+        ],
+        "sha256": "c594df5448ae66c8747c3efff499f608ce841d6ee22eb3558a24e9657e748c67",
+        "sizeBytes": 139232,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_random.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_random"
+        ],
+        "sha256": "e40f5abe18edcdde1b777d59550ccb5cc5aa83d14929f11375813fa42f6fd9bb",
+        "sizeBytes": 139040,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_scproxy.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_scproxy"
+        ],
+        "sha256": "e87eaa62467fee16855162c7c6612eafc41c8384c2e780d50630a94e2e2650e2",
+        "sizeBytes": 137536,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_socket.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_socket"
+        ],
+        "sha256": "bbd9ba5e1ac787792f5c9af42a7e2d86575138428277a500cc80e544dec062ef",
+        "sizeBytes": 290432,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_ssl.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_ssl"
+        ],
+        "sha256": "df9893155ad349118cae894d7e1d355e475481575d39a5c293f1775fea3a77f9",
+        "sizeBytes": 505584,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_struct.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_struct"
+        ],
+        "sha256": "d3160ecf0d30a159cff9bb2b902db63e451854e3220691f3bb3c16b20b612c87",
+        "sizeBytes": 219808,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_zstd.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "_zstd"
+        ],
+        "sha256": "d8e3081bfdabe0ea69d7fdb0e2a30aaa77e565708f4af40c1251c1e82ea08f7a",
+        "sizeBytes": 201968,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/array.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "array"
+        ],
+        "sha256": "b90e0e685728ea56e998f31917cd362f2a6dcb01adf7910c823a71734f549fb8",
+        "sizeBytes": 237888,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/binascii.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "binascii"
+        ],
+        "sha256": "52209df9bbccd0a32f728ba003a74a896515a1db901fae74a2863fb51bf14164",
+        "sizeBytes": 209168,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/fcntl.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "fcntl"
+        ],
+        "sha256": "a4956521cd3a68ef33008cf2de4bbb78bda4bb92ea02646e725a22a335d3b5ed",
+        "sizeBytes": 138144,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/grp.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "grp"
+        ],
+        "sha256": "1dcd4e492b8a0b173ef54290b952e62b460399674f1e345e5cfddb5300684a3b",
+        "sizeBytes": 138064,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/math.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "math"
+        ],
+        "sha256": "dcc84ba829007aadf6aff41ec029c48024426db80eb0f322460267e24ad37bb6",
+        "sizeBytes": 230816,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/select.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "select"
+        ],
+        "sha256": "88156b2f82ec9f762e896a47fd16334df899f3dffefbaf0f710b645b2e80f091",
+        "sizeBytes": 178048,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/zlib.cpython-315-darwin.so",
+        "class": "python-framework",
+        "modules": [
+          "zlib"
+        ],
+        "sha256": "5c37cc5e5db5280965a39ce99cff22943c3065b3079f5c15d0608420520b0a1d",
+        "sizeBytes": 198800,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/locale.py",
+        "class": "python-framework",
+        "modules": [
+          "locale"
+        ],
+        "sha256": "95fcbdfe551ee96930369721788a07b3f707e8bf381a69345dd3c31fb925475e",
+        "sizeBytes": 87460,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lzma.py",
+        "class": "python-framework",
+        "modules": [
+          "lzma"
+        ],
+        "sha256": "b01a78a04c6a9ba6c645758cace78ed53a53871ea3ff88744e23f6263613d507",
+        "sizeBytes": 13426,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/multiprocessing/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "multiprocessing"
+        ],
+        "sha256": "a5a42976033c7d63ee2740acceef949a3582dcb0e0442845f9717e1be771c68b",
+        "sizeBytes": 916,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/multiprocessing/context.py",
+        "class": "python-framework",
+        "modules": [
+          "multiprocessing.context"
+        ],
+        "sha256": "e49d49a7807ecd0957c195acee3f066fb276c807a79ea65d2027456fb1a3bd92",
+        "sizeBytes": 13246,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/multiprocessing/process.py",
+        "class": "python-framework",
+        "modules": [
+          "multiprocessing.process"
+        ],
+        "sha256": "9cad9791c8ff9aba8f688c4e7ad9f620384231f8d0dfcc88dbc1e4c947ec28bc",
+        "sizeBytes": 12233,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/multiprocessing/reduction.py",
+        "class": "python-framework",
+        "modules": [
+          "multiprocessing.reduction"
+        ],
+        "sha256": "7cd1652f08e4685f380f2484ad3441d363fe58fe5b328f50050fb0f281a535f9",
+        "sizeBytes": 9630,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/operator.py",
+        "class": "python-framework",
+        "modules": [
+          "operator"
+        ],
+        "sha256": "a9f9910965c31f841caad0447ee47299ac539a371422aefe200c86c60f3b4697",
+        "sizeBytes": 11158,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/pathlib/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "pathlib"
+        ],
+        "sha256": "5aa0c2ede47406f28d38c02c82fc573270fd6fab2744c1d9b3ff9b28d8f0d8fd",
+        "sizeBytes": 54405,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/pathlib/_os.py",
+        "class": "python-framework",
+        "modules": [
+          "pathlib._os"
+        ],
+        "sha256": "dd6ab97af30fe5e1714c5a0e23404324821404abe352a50bb83a465e2284c53b",
+        "sizeBytes": 9517,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/pickle.py",
+        "class": "python-framework",
+        "modules": [
+          "pickle"
+        ],
+        "sha256": "d4c01f696a404b966032c0ac3589b54f226ab76c447d127a4598e51737cbe1b7",
+        "sizeBytes": 70866,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/platform.py",
+        "class": "python-framework",
+        "modules": [
+          "platform"
+        ],
+        "sha256": "6eea3ae748e936f61d298469b77086c07c0387117809f4864dfd48002648463c",
+        "sizeBytes": 46704,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/pprint.py",
+        "class": "python-framework",
+        "modules": [
+          "pprint"
+        ],
+        "sha256": "fa053614940cf0021d688cf30bef1cdf6bd571887340931cea98b0ab3824f0fa",
+        "sizeBytes": 35949,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/quopri.py",
+        "class": "python-framework",
+        "modules": [
+          "quopri"
+        ],
+        "sha256": "744ae69027b180e7155b8be70ea2bb264c2358f7ea4e3af986a215d4c743390f",
+        "sizeBytes": 7159,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/random.py",
+        "class": "python-framework",
+        "modules": [
+          "random"
+        ],
+        "sha256": "6a0439b76a1050cd86d2bcf7e121f9ddd57be389d37fd9ba87ee4f86b4330e52",
+        "sizeBytes": 37551,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/re/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "re"
+        ],
+        "sha256": "4884aa60c267974b51e372b547bf13dc0315d7d75fe1f2a9ebd01ddfed24a14b",
+        "sizeBytes": 18511,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/re/_casefix.py",
+        "class": "python-framework",
+        "modules": [
+          "re._casefix"
+        ],
+        "sha256": "1b12d9136f23db6c3f6f26053fefc15ca964b886838c7b9c1fabf8d2efc1e5c8",
+        "sizeBytes": 5444,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/re/_compiler.py",
+        "class": "python-framework",
+        "modules": [
+          "re._compiler"
+        ],
+        "sha256": "170f7ff5432b78cdcd2227a01cf8e42110d2184426ebea7395177e9fe7b088ea",
+        "sizeBytes": 26861,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/re/_constants.py",
+        "class": "python-framework",
+        "modules": [
+          "re._constants"
+        ],
+        "sha256": "42253b3181b81aad6c46392f44a0ab26dcfa31feea411296f43ba16616a1ab0b",
+        "sizeBytes": 6036,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/re/_parser.py",
+        "class": "python-framework",
+        "modules": [
+          "re._parser"
+        ],
+        "sha256": "a3ae4b5e8442b39d82ac611a11bec6a7367fb47a95b3b5bceaee6e7e9c39883a",
+        "sizeBytes": 40327,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/reprlib.py",
+        "class": "python-framework",
+        "modules": [
+          "reprlib"
+        ],
+        "sha256": "b04872e10d76252e44eae50cc785eb0fe478491afc4d7f0825a93f82b2eaba5f",
+        "sizeBytes": 8064,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/selectors.py",
+        "class": "python-framework",
+        "modules": [
+          "selectors"
+        ],
+        "sha256": "4b8a60cfbb619d080f87dffe1578372e56e8c0ac826f043224a154cf7b77606d",
+        "sizeBytes": 19457,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/shlex.py",
+        "class": "python-framework",
+        "modules": [
+          "shlex"
+        ],
+        "sha256": "aeda1c54188363d907654a19d338e5961416ebec2e2f506afab19be61ada8120",
+        "sizeBytes": 13756,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/shutil.py",
+        "class": "python-framework",
+        "modules": [
+          "shutil"
+        ],
+        "sha256": "98e55751e02872a25e35cc39798accffc272044d7551643a26fcc731470adc44",
+        "sizeBytes": 60689,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/signal.py",
+        "class": "python-framework",
+        "modules": [
+          "signal"
+        ],
+        "sha256": "0363c964c90ac0b3e515de5749205e6e6454051a1211058375d84d91eab6071a",
+        "sizeBytes": 2495,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/socket.py",
+        "class": "python-framework",
+        "modules": [
+          "socket"
+        ],
+        "sha256": "463dc951122dff8a378862e32461d020a457ef4d80697b3396adca80c87f9e79",
+        "sizeBytes": 37785,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/ssl.py",
+        "class": "python-framework",
+        "modules": [
+          "ssl"
+        ],
+        "sha256": "1cdaab9afcc26ea540d12444916421357a1fc55da4ad784cb0cd01352bb09db8",
+        "sizeBytes": 54714,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/string/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "string"
+        ],
+        "sha256": "76fa02fa29f029cf1b0a25ab635fe0d5b859c6981d8be9832636fd8d2a565ba5",
+        "sizeBytes": 12659,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/struct.py",
+        "class": "python-framework",
+        "modules": [
+          "struct"
+        ],
+        "sha256": "50c14e55f94957804c1e45e975fedbe8e86f7e1dbb745b150370ff681155370a",
+        "sizeBytes": 285,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/subprocess.py",
+        "class": "python-framework",
+        "modules": [
+          "subprocess"
+        ],
+        "sha256": "18b3f766e34f183a7bef17975238feb1fa35defaa694877a5a86b1b2e63984c2",
+        "sizeBytes": 100433,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/tarfile.py",
+        "class": "python-framework",
+        "modules": [
+          "tarfile"
+        ],
+        "sha256": "2e54eb6be69fe49c5019d186398990ea07562d89d35de9410696544853ba7543",
+        "sizeBytes": 122539,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/tempfile.py",
+        "class": "python-framework",
+        "modules": [
+          "tempfile"
+        ],
+        "sha256": "27d249cdc722ec6a574bd068962a09d50d52976b24a02e59aa4b4033f3d04d07",
+        "sizeBytes": 36141,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/textwrap.py",
+        "class": "python-framework",
+        "modules": [
+          "textwrap"
+        ],
+        "sha256": "7f05d89c983f5aa8cefcff707a9cc561ed60c51fc8a68e2e3ab61cc6dfa84544",
+        "sizeBytes": 19382,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/threading.py",
+        "class": "python-framework",
+        "modules": [
+          "threading"
+        ],
+        "sha256": "634407c1b2d16f0204359fca189e2b6d1c1c3fc0a4e863a27f03ad09f102c725",
+        "sizeBytes": 60838,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/token.py",
+        "class": "python-framework",
+        "modules": [
+          "token"
+        ],
+        "sha256": "61d4270311099c8a0c0b2e45fb363fd1c4e347a720bcc25f682b63dc28c34234",
+        "sizeBytes": 2584,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/tokenize.py",
+        "class": "python-framework",
+        "modules": [
+          "tokenize"
+        ],
+        "sha256": "3253bdce27b31649cc31c04e9bae6a74f5a59abd89077153f405aa77c792dfcb",
+        "sizeBytes": 23365,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/traceback.py",
+        "class": "python-framework",
+        "modules": [
+          "traceback"
+        ],
+        "sha256": "ce0e28269675d3558725ef6ef1b0e32d7060d70318d566fa25926f5a67877528",
+        "sizeBytes": 84371,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/types.py",
+        "class": "python-framework",
+        "modules": [
+          "types"
+        ],
+        "sha256": "9343ae6ff9c982d6b0a017f1a2750a11f478dfe2298ab3d73e51f98b88f4ca58",
+        "sizeBytes": 11744,
+        "processes": [
+          [
+            "./android-configure",
+            "/Users/guo/Library/Android/sdk/ndk/30.0.16248370",
+            "24",
+            "arm64"
+          ],
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/typing.py",
+        "class": "python-framework",
+        "modules": [
+          "typing"
+        ],
+        "sha256": "c94d236aeec98160988fb70a04a724b09920bf16d4da4e241dbb4b8c092a63f9",
+        "sizeBytes": 139193,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/urllib/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "urllib"
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/urllib/error.py",
+        "class": "python-framework",
+        "modules": [
+          "urllib.error"
+        ],
+        "sha256": "90d331bf4720fb538b121fd3893dece0067e0483ec3c820f2dde6d9027f8f924",
+        "sizeBytes": 2410,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/urllib/parse.py",
+        "class": "python-framework",
+        "modules": [
+          "urllib.parse"
+        ],
+        "sha256": "178fce6bb504b9e544ac22015778554234c63865d94374913f988bb731e0d825",
+        "sizeBytes": 51074,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/urllib/request.py",
+        "class": "python-framework",
+        "modules": [
+          "urllib.request"
+        ],
+        "sha256": "f6d78eb641e716a8e9ca0093d0969547089d36e67e2bae9022c55b4f99788c02",
+        "sizeBytes": 77559,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/urllib/response.py",
+        "class": "python-framework",
+        "modules": [
+          "urllib.response"
+        ],
+        "sha256": "7e6c3b6d7a95f0d74f5968f51a87adae8a51bf42390cdfec98c7a99203e7bb76",
+        "sizeBytes": 2361,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/warnings.py",
+        "class": "python-framework",
+        "modules": [
+          "warnings"
+        ],
+        "sha256": "142225786de63c593f1c9abdacf5b4fc0b05dd847f6bed0ebb4b4aa2d4d93b02",
+        "sizeBytes": 1966,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/weakref.py",
+        "class": "python-framework",
+        "modules": [
+          "weakref"
+        ],
+        "sha256": "2526b21ff722b7ad6defd5df81bf32889e3f08c52cdc11cc24d6cdae9e5417b3",
+        "sizeBytes": 17893,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/zipfile/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "zipfile"
+        ],
+        "sha256": "a09d7de3e46e0fa3cc8d57e4edfb175b80c3bb01cc555fc4945098af908ad6bc",
+        "sizeBytes": 92318,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/zipfile/_path/__init__.py",
+        "class": "python-framework",
+        "modules": [
+          "zipfile._path"
+        ],
+        "sha256": "fee319dde0f23390fa0fb549dffd88f186cd227ec1cab91e213325c88ac8e630",
+        "sizeBytes": 12002,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/zipfile/_path/_functools.py",
+        "class": "python-framework",
+        "modules": [
+          "zipfile._path._functools"
+        ],
+        "sha256": "2d9aeab7a6eed08e1bc7101b0ec36cd3b7dbe5a779fc835d1b583349d8532eff",
+        "sizeBytes": 789,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/zipfile/_path/glob.py",
+        "class": "python-framework",
+        "modules": [
+          "zipfile._path.glob"
+        ],
+        "sha256": "d84da9b313d40544a87657a0ea2f9cf719416fd3c3450724c5d2dde5b475d2b5",
+        "sizeBytes": 3314,
+        "processes": [
+          [
+            "./configure",
+            "--dest-cpu=arm64",
+            "--dest-os=android",
+            "--v8-disable-temporal-support",
+            "--openssl-no-asm",
+            "--with-intl=small-icu",
+            "--cross-compiling",
+            "--shared"
+          ]
+        ]
+      }
+    ],
+    "nodeSourceFiles": 20,
+    "pythonFrameworkFiles": 138,
+    "uniqueHashedModuleFiles": 158
+  },
+  "nativeRuntimeClosure": {
+    "method": "otool -L on python3.15 and each imported native extension; recursively hashed dependencies inside the Python.framework root. macOS system dependency names are recorded but not content-hashed.",
+    "importedPythonExtensionCount": 22,
+    "inspectedNativeFileCount": 27,
+    "unresolvedAtDependencies": 0,
+    "unresolvedDependencies": [],
+    "externalSystemDependencies": [
+      "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "macOSSystem/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+      "macOSSystem/usr/lib/libSystem.B.dylib",
+      "macOSSystem/usr/lib/libbz2.1.0.dylib",
+      "macOSSystem/usr/lib/libz.1.dylib"
+    ],
+    "files": [
+      {
+        "path": "pythonFramework/Python",
+        "sha256": "020aed5774ec6ccba7b4522e32c9d11958e6ef83e89030890d04053e443fc2e4",
+        "sizeBytes": 16263616,
+        "dependencies": [
+          {
+            "path": "pythonFramework/Python",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/Python",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/Python",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/bin/python3.15",
+        "sha256": "a35b08329e2ecf79a151f8954695d43d6f584ee8483c890295200eaad99c14b7",
+        "sizeBytes": 135696,
+        "dependencies": [
+          {
+            "path": "pythonFramework/Python",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/bin/python3.15",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/Python",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/libcrypto.3.dylib",
+        "sha256": "47affe1427e26c2dbfcba5b9f4a3ca0e2b2daf13a94099cf3a9a7c57d86ff9b7",
+        "sizeBytes": 10773888,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/libssl.3.dylib",
+        "sha256": "094e30cb83b0d2cf720a56168f53bd734e7818022ba12a0128168193af4b80aa",
+        "sizeBytes": 2113680,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libssl.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/libssl.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libssl.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+        "sha256": "e37fa2febdd29978c22d2b6acc67cb28b9518c377ac8ac11d687e3bf2f36f8c7",
+        "sizeBytes": 4325776,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_bisect.cpython-315-darwin.so",
+        "sha256": "dc945a05aa442bee9ec2b20f98a27f9a388b13379c2990175c4b270591e50e09",
+        "sizeBytes": 137792,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_bisect.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_blake2.cpython-315-darwin.so",
+        "sha256": "3e51370113abd0edd61042a12d89ac50b1777aafdac352b0adccaa8bdcbbc9da",
+        "sizeBytes": 206784,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_blake2.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_bz2.cpython-315-darwin.so",
+        "sha256": "3b7bc653a2997a7eedcdbe8aa47eb05d29a00ff329ac112c7e13d8e3a5db607e",
+        "sizeBytes": 140384,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libbz2.1.0.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_bz2.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libbz2.1.0.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_hashlib.cpython-315-darwin.so",
+        "sha256": "f68c1f059c15d75e949b6eb9f014384f8294bb49f04bf8d090c6828ba658015f",
+        "sizeBytes": 221824,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_hashlib.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_json.cpython-315-darwin.so",
+        "sha256": "4848421110c326976341a92f8b5d2dc0c9bde2c7efb9c776cc232cce45ec5d22",
+        "sizeBytes": 192480,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_json.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_lzma.cpython-315-darwin.so",
+        "sha256": "14569c4a10e20be9a83d545f5b9b998b64484553e4b7e6e4f91303a4d3cbbbe3",
+        "sizeBytes": 537088,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_lzma.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_math_integer.cpython-315-darwin.so",
+        "sha256": "356903b4380307712a7f73452dd5e7393604ad9127ced8d3bacd9b580bd4f2e5",
+        "sizeBytes": 138624,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_math_integer.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_pickle.cpython-315-darwin.so",
+        "sha256": "824050df1953f5d2392f9145e4259b5cb7fdc571aa5ae7d62cc64d28a955e687",
+        "sizeBytes": 358400,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_pickle.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_posixsubprocess.cpython-315-darwin.so",
+        "sha256": "c594df5448ae66c8747c3efff499f608ce841d6ee22eb3558a24e9657e748c67",
+        "sizeBytes": 139232,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_posixsubprocess.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_random.cpython-315-darwin.so",
+        "sha256": "e40f5abe18edcdde1b777d59550ccb5cc5aa83d14929f11375813fa42f6fd9bb",
+        "sizeBytes": 139040,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_random.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_scproxy.cpython-315-darwin.so",
+        "sha256": "e87eaa62467fee16855162c7c6612eafc41c8384c2e780d50630a94e2e2650e2",
+        "sizeBytes": 137536,
+        "dependencies": [
+          {
+            "path": "macOSSystem/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_scproxy.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_socket.cpython-315-darwin.so",
+        "sha256": "bbd9ba5e1ac787792f5c9af42a7e2d86575138428277a500cc80e544dec062ef",
+        "sizeBytes": 290432,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_socket.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_ssl.cpython-315-darwin.so",
+        "sha256": "df9893155ad349118cae894d7e1d355e475481575d39a5c293f1775fea3a77f9",
+        "sizeBytes": 505584,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libssl.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_ssl.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libssl.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libcrypto.3.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_struct.cpython-315-darwin.so",
+        "sha256": "d3160ecf0d30a159cff9bb2b902db63e451854e3220691f3bb3c16b20b612c87",
+        "sizeBytes": 219808,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_struct.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/_zstd.cpython-315-darwin.so",
+        "sha256": "d8e3081bfdabe0ea69d7fdb0e2a30aaa77e565708f4af40c1251c1e82ea08f7a",
+        "sizeBytes": 201968,
+        "dependencies": [
+          {
+            "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/_zstd.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "pythonFramework/lib/libzstd.1.5.7.dylib",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/array.cpython-315-darwin.so",
+        "sha256": "b90e0e685728ea56e998f31917cd362f2a6dcb01adf7910c823a71734f549fb8",
+        "sizeBytes": 237888,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/array.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/binascii.cpython-315-darwin.so",
+        "sha256": "52209df9bbccd0a32f728ba003a74a896515a1db901fae74a2863fb51bf14164",
+        "sizeBytes": 209168,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libz.1.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/binascii.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libz.1.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/fcntl.cpython-315-darwin.so",
+        "sha256": "a4956521cd3a68ef33008cf2de4bbb78bda4bb92ea02646e725a22a335d3b5ed",
+        "sizeBytes": 138144,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/fcntl.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/grp.cpython-315-darwin.so",
+        "sha256": "1dcd4e492b8a0b173ef54290b952e62b460399674f1e345e5cfddb5300684a3b",
+        "sizeBytes": 138064,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/grp.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/math.cpython-315-darwin.so",
+        "sha256": "dcc84ba829007aadf6aff41ec029c48024426db80eb0f322460267e24ad37bb6",
+        "sizeBytes": 230816,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/math.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/select.cpython-315-darwin.so",
+        "sha256": "88156b2f82ec9f762e896a47fd16334df899f3dffefbaf0f710b645b2e80f091",
+        "sizeBytes": 178048,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/select.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      },
+      {
+        "path": "pythonFramework/lib/python3.15/lib-dynload/zlib.cpython-315-darwin.so",
+        "sha256": "5c37cc5e5db5280965a39ce99cff22943c3065b3079f5c15d0608420520b0a1d",
+        "sizeBytes": 198800,
+        "dependencies": [
+          {
+            "path": "macOSSystem/usr/lib/libz.1.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "pythonFramework/lib/python3.15/lib-dynload/zlib.cpython-315-darwin.so",
+            "kind": "python-framework"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libz.1.dylib",
+            "kind": "macOS-system"
+          },
+          {
+            "path": "macOSSystem/usr/lib/libSystem.B.dylib",
+            "kind": "macOS-system"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "This captures Python modules observed during a clean-source configure run; it generates configuration only and does not compile Node objects or link libnode.so.",
+    "The fresh configure output has 9 makefiles that differ from the current candidate after source-root path normalization. Those differences are not classified here, so this is not a full configure-output parity or clean-build attestation.",
+    "Two .o files are present in the official source archive outside out/ (ITTAPI x86 and x86_64 Fortran fixtures); the configure output tree itself contains no .o or .a files.",
+    "Python imported extension and framework dependencies are content-hashed; operating-system library contents are not hashed.",
+    "This evidence does not complete Node/NDK legal review, source signature verification, native generator clean rebuild, signed build attestation, product integration/signing, or 4 KB/16 KB Android device execution. A3.6/A4.7 remain open."
+  ]
+}
