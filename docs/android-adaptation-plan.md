@@ -843,3 +843,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 已覆盖当前静态链接清单的全部 28 个源码组件及 package-only APK 的 `libc++_shared.so`：登记的 38 条许可文件证据哈希 38/38 与本机 Node/NDK 文件匹配。19 个源码组件有明确标成“候选、待法务审核”的 SPDX 表达式；9 个源码组件及 `libc++_shared.so` 仍 unresolved，详见 [许可证据候选报告](android-a3-node26.14.0-license-research.md)。
 - 未修改 CycloneDX：仍为 70 个组件、0 个 `licenses` 字段，`composition=incomplete`。临时 package-only APK 未发现命名为 license/notice/copyright 的条目，但该枚举不覆盖任意文件内容。源/归档许可范围、完整 NOTICE 交付和法律复核均未完成；不据此开放产品 npm/CLI。未运行测试、访问钥匙串/手机或启动 production Host；A3.6/A4.7 继续开放。
+
+## 2026-12-02 A8 当前提交输入连续性核验
+
+- 将当前 HEAD `669f6fd` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。
+- 这只是提交输入身份核验，不是新构建或新实机运行。工作区未提交的测试、设计稿和 lockfile 改动被排除；未触碰手机、钥匙串或无障碍测试。正式签名与 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-02-current-head-669f6fd-a8-committed-input-continuity-check)。
