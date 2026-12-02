@@ -296,7 +296,7 @@ flowchart LR
 
 - LGE AN10 / Android 15 / API 35 / arm64，屏幕 1312×2848，density override 476。系统稳定显示 Aggregate task 47412（`[0,0][1312,1417]`）与 News task 47408（`[0,1431][1312,2848]`），两者均 visible/multi-window。
 - 从 Aggregate 内容区 `(656,1120)` 上滑到 `(656,500)` 后，空状态完整文案“还没有连接。添加第一个 HTTP MCP，功能会出现在这里。”及“添加 HTTP MCP”按钮均显示在固定底部导航栏上方，News 同时保持在下窗格。随后从 `(656,500)` 下滑回 `(656,1120)`，截图确认工作台回到顶部。按钮未点击，没有改连接数据或设备设置。
-- 证据截图 `/private/tmp/aggregate-a7-short-pane-content-swipe.png` 与 `/private/tmp/aggregate-a7-short-pane-restored.png` 留在临时目录，未入库。该结果关闭短窗内容滚动与操作可达性实机子项；连同此前的窗口 resize 和短窗 Widget 覆盖，该布局路径通过。A7.6 总体验收仍未完成：计划第 5 项要求的真实错误 Token、Host 离线、Node 不可用等端到端情景目前由测试桩/既有集成测试覆盖，尚未在实体设备的 production WSS Host 流程中完成，并需补齐对应实机截图。该项不涉及无障碍测试，也不改变 16 KB 设备运行或 A3.6/A5 发布门槛。
+- 两张实机截图已裁剪为仅含 Aggregate 上窗格并归档：[短窗空状态可达](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（1312×1417，SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）与[下滑回顶](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（1312×1417，SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）。另一应用的下窗格内容未纳入仓库。该结果关闭短窗内容滚动与操作可达性实机子项；连同此前的窗口 resize 和短窗 Widget 覆盖，该布局路径通过。A7.6 总体验收仍未完成：计划第 5 项要求的真实错误 Token、Host 离线、Node 不可用等端到端情景目前由测试桩/既有集成测试覆盖，尚未在实体设备的 production WSS Host 流程中完成，并需补齐对应实机截图。该项不涉及无障碍测试，也不改变 16 KB 设备运行或 A3.6/A5 发布门槛。
 
 ### 2026-12-02 A7.6 晚间 Host 离线场景前置状态
 
