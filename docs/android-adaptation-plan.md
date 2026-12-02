@@ -1154,3 +1154,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - HONOR [MagicOS 9 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15881484/)将全屏底边滑至分屏提示图标、侧边内滑停顿后拖入应用列为通用入口；另列顶部控制条为“屏幕展开”路径，且明确上下分屏是折叠屏内屏功能。现有 LGE-AN10 实机只记录到短程底边手势进入 Recents，提示图标坐标未确认；侧边尝试未显示应用栏。因此不将未命中手势解释为设备不支持，也不把折叠屏路径算作该设备的额外未验路线。
 - 未执行新的设备动作。A7.6 继续开放，仍需稳定分屏下的短窗真实操作及 production WSS 错误矩阵验收；此前 4 KB 与 Widget 证据不替代这两项。
+
+## 2026-12-03 A5 macOS App 启动凭证读取边界补充
+
+- 静态调用链确认：macOS App 启动会加载并刷新已保存连接；带凭证 MCP 连接可能在 Host 未启动时先读取 Keychain bearer credential。此前“启动 Host 才读取身份”的结论只针对 Host TLS identity，不代表 App 启动整体不访问 Keychain。细节见[A5 当前源码 App 启动时的 MCP 凭证 Keychain 路径](android-a5-android-client.md#2026-12-03-a5-当前源码-app-启动时的-mcp-凭证-keychain-路径)。
+- 本次只读源码，未启动 App/Host 或读取用户连接。当前源码 Host 下一次运行验收应在 09:30–18:00 时段、使用并核验无既有 `connections.json` 的隔离 HOME/数据目录；Host identity/pairings Keychain 访问仍属于显式启动 Host 的既定步骤。A5.4/A5.5 继续开放。
