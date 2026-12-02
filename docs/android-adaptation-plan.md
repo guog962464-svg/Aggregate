@@ -1149,3 +1149,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 在提交 `75cb814b6ce1a157198172c49afefa4966352c3b` 的 detached worktree 中，锁定依赖后完成 universal macOS Release build；app 采用 ad-hoc signature、无 Team ID，签名验证通过，详情和产物 SHA-256 见[A5 当前源码 Host 构建记录](android-a5-android-client.md#2026-12-03-a5-当前源码-mac-host-ad-hoc-release-构建准备)。这是当前源码 Host 验证候选，不是正式签名 Release。
 - 静态调用链显示 app/Host 对象创建和钥匙串 MethodChannel 注册不读取身份；只有明确启动 Host 才进入 `loadOrCreate()`。此次未启动 app 或 Host、未访问 Keychain、设备/ADB、LAN 或 UI。
 - 当前源码 Host production WSS/RPC 和 Keychain 身份读取仍待验证；A5.4/A5.5 不因此关闭，正式签名及 16 KB 实机门槛继续开放。按 18:00–09:30 Asia/Shanghai 静默规则，Host 启动需在 09:30 后进行。
+
+## 2026-12-03 A7.6 MagicOS 官方入口适用范围复核
+
+- HONOR [MagicOS 9 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15881484/)将全屏底边滑至分屏提示图标、侧边内滑停顿后拖入应用列为通用入口；另列顶部控制条为“屏幕展开”路径，且明确上下分屏是折叠屏内屏功能。现有 LGE-AN10 实机只记录到短程底边手势进入 Recents，提示图标坐标未确认；侧边尝试未显示应用栏。因此不将未命中手势解释为设备不支持，也不把折叠屏路径算作该设备的额外未验路线。
+- 未执行新的设备动作。A7.6 继续开放，仍需稳定分屏下的短窗真实操作及 production WSS 错误矩阵验收；此前 4 KB 与 Widget 证据不替代这两项。

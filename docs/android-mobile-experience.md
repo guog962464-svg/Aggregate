@@ -356,3 +356,9 @@ flowchart LR
 - LGE-AN10 / Android 15 / API 35 / 1312×2848、476 dpi 在线；开始时 Aggregate task `47418` 在“功能”页全屏前台。只执行一次短程底边事件：`DOWN(656,2835) → MOVE(656,2580)`，保持约 700ms 后 `UP`。系统转入 HONOR 最近任务卡片视图，显示多个 Aggregate 预览卡；未出现可确认的分屏提示或稳定双应用窗口。未点顶部窗口图标或任何卡片，因此不将图标判成分屏入口。
 - 按 BACK 后回到 HONOR Launcher；随后显式将原 `io.github.guog962464.aggregate/.MainActivity` task `47418` 置前，并只读确认 `topResumedActivity` 为该 Aggregate activity，恢复到原功能页。未启动第二应用、清任务、触碰 News 协议、修改设置/应用数据或访问 Host/Keychain。设备随后释放。
 - 截图 `/private/tmp/aggregate-a76-bottom-short-hold-20261203.png`（1312×2848，SHA-256 `b9135b911f2d5895c02448602834fe58c304881c2dc0367377ac31146e297e69`）保存为本地证据，画面含最近任务中的其他应用预览，因此未提交至仓库。此前全屏截图 `/private/tmp/aggregate-a76-preflight-20261203.png` 只用于确认起始页面。此次轨迹证实短程停留会进入最近任务，不证明 MagicOS/应用不支持分屏；底边提示图标的准确坐标仍未知。A7.6 稳定分屏内短窗滚动和 production WSS 错误 Token、Host 离线、Node 不可用情景仍未验收。
+
+### 2026-12-03 A7.6 MagicOS 官方分屏入口适用范围复核
+
+- 复核 HONOR [MagicOS 9 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15881484/)：通用说明列出从全屏底边滑至分屏提示图标后抬手，再选择另一受支持应用；或从屏幕侧边内滑停顿，长按应用栏图标拖入屏幕。指南另列的应用顶部控制条路径以“屏幕展开”为前提，“上下分屏”明确为折叠屏内屏功能，不将其外推为当前 LGE-AN10 已确认可用入口。
+- 结合已有实机记录：底边短程停留进入了 Recents，但没有记录到分屏提示图标的准确位置；左右侧边尝试均未显示应用栏。故只记录已观察动作和结果，不推断设备/应用不支持，也不重复相同的未命中手势。当前未找到另一条适用于该设备且尚未尝试的官方通用路径；A7.6 仍需稳定分屏、短窗真机内容区操作及 production WSS 错误矩阵才能验收。
+- 本轮仅做官方文档复核，未操作设备、ADB、Host、Keychain、设置或应用数据。
