@@ -1109,3 +1109,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 对 Node `v26.14.0` 官方 PGP 校验过的源码归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`，匿名查询 GitHub `nodejs/node` repository-attestation endpoint；请求按官方格式使用 `sha256:HEX_DIGEST`，返回 HTTP 404 / `Not Found`。GitHub 文档说明该 endpoint 可匿名查询公开资源，但没有说明此 404 的具体语义，因此只记录为该公开 repo/digest 入口当时未返回记录，不推断不存在其他 provenance。
 - 后续尝试发送 `2026-03-10` API version header，GitHub 仍报告 selected version `2022-11-28`，同样 404；不把它计作新的 API 版本验证。输入和响应边界见[GitHub attestation 查询记录](android-a3-node26.14.0-github-attestation-lookup-2026-12-03.md)。未取得 attestation bundle/predicate，源码构建证明继续开放。PGP 校验和 tag 签名不替代构建证明；A3.6/A4.7、许可/NOTICE 法律复核、产品集成/签名及 16 KB 真机门槛保持开放。本轮没有使用认证凭据，也未访问 Keychain、设备/ADB、Host、LAN 或 UI，未运行构建/测试。
+
+## 2026-12-03 A3.6 V8 zlib 版本与 LICENSE 头标复核
+
+- Node v26.14.0 V8 zlib `README.chromium` 与 `zlib.h` 都确认版本 `1.3.1`，前者固定上游 revision `51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf` 并声明 `Zlib`；`LICENSE` 首行仍标 `1.2.12`。与该上游 commit 的 LICENSE 按去除版本/版权标题、尾部作者联系行并折叠空白后，grant、disclaimer 与三项限制文本一致；原始字节 hash 不同。
+- 这解释并缩小版本标注差异，不证明整个 vendored source tree 等于上游、不替代 archive source/build mapping，也不关闭 notice/legal review。候选表达式仍为组件级 `Zlib`，V8 整体及 A3.6/A4.7 继续开放。完整输入 hash、对照方式及[固定源码/上游引用](android-a3-node26.14.0-v8-zlib-version-license-followup-2026-12-03.md)已记录。本轮仅只读文件/哈希比较，未运行 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
