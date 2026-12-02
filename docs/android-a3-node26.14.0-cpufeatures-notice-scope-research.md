@@ -41,6 +41,19 @@ Android NDK 官方下载页列出 r30 版本 `30.0.16248370`。本机安装目�
 
 本次记录了官方 r30 分支 tip、固定提交中的目录 tree ID 和文件 blob ID，可复核当前快照。对官方 Gitiles 的文件级 `+log` 请求（r30 NOTICE、README、C、H，以及 `platform/ndk` 中对应文件）均收到 HTTP 401，未取得这些文件的提交时间线或引入提交。因此，不能据本次记录判断历史版本是否曾有额外范围说明，也不能把当前快照的文字缺失外推为历史结论。代表性请求：[r30 NOTICE 文件历史查询](https://android.googlesource.com/toolchain/prebuilts/ndk/r30/+log/refs/heads/androidx-main/sources/android/cpufeatures/NOTICE?format=JSON)。
 
+## Follow-up (2026-12-02)：官方模块打包与许可元数据
+
+本补充检查官方 Android NDK 构建/打包元数据，确认了 NOTICE 与组件目录之间的**模块级关联**，但没有得到逐文件许可范围。
+
+- **精确 r30 包内元数据：**对固定 r30 提交 `92537cd408ece74f1a3d0fe608932c14221e796e` 的官方 raw bytes 重新下载，`source.properties`（SHA-256 `e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94`）、`Android.mk`（`31b87682821005b53361aefcf5523ddc2eadf2263ac1e68f5809168b8068ae3b`）、NOTICE、README、C、H 六项均与本机 NDK r30 文件逐字节一致。r30 的 [`Android.mk`](https://android.googlesource.com/toolchain/prebuilts/ndk/r30/+/92537cd408ece74f1a3d0fe608932c14221e796e/sources/android/cpufeatures/Android.mk) 只列 `cpu-features.c` 为源码并导出同目录 include；没有 `LOCAL_LICENSE_KINDS`、`LOCAL_LICENSE_CONDITIONS` 或 `LOCAL_NOTICE_FILE`。
+- **NDK 自身打包规则：**固定的 [NDK 源码仓库提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/) 的 [`ndk/checkbuild.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py) 将 `cpufeatures` 定义为 `PackageModule`，来源为 `sources/android/cpufeatures`（约 1090–1094 行）。同提交的 [`ndk/builds.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/builds.py) 规定 `PackageModule` 默认 notice 为 `src/NOTICE`，且目录不经转换安装（约 369–386 行；基础 `Module` 会收集其 notice）。因此，NDK 构建模型确实把同目录 NOTICE 关联到 cpufeatures 模块/包；此模型没有把该 notice 的具体许可条款逐项映射到 C/H 文件。
+- **历史 Android.mk 登记：**[NDK r23 更新到 r25 的官方预编译差异](https://android.googlesource.com/platform/prebuilts/ndk/+/3313fbb9d1c99bcb0366559cbda205842b50bcf3%5E1..3313fbb9d1c99bcb0366559cbda205842b50bcf3/) 显示旧版 `cpufeatures/Android.mk` 曾为模块列出 Apache-2.0 和 BSD license kinds、`notice` condition、同目录 `NOTICE`，同时列 `cpu-features.c` 为源码、导出本目录 include；该更新将这些 Android.mk 字段删除。它提供了历史模块级声明，不能当成精确 r30 的文件级声明，也没有规定 Apache 与 BSD 条目的组合运算符或每个文件的适用边界。
+- **平台 Soong 元数据：**固定的 [`platform/prebuilts/ndk` 提交 `e0e58e67cd11713799cdf6b50ba5843d62881660` Android.bp](https://android.googlesource.com/platform/prebuilts/ndk/+/e0e58e67cd11713799cdf6b50ba5843d62881660/Android.bp) 为包设置一个 Apache-2.0、BSD、ISC、MIT、NCSA license 列表和顶层 `NOTICE`；它的 `cpufeatures` target 编译 `cpu-features.c` 并导出该目录 include。该文件明确警告“apply every license found to every target”可能不准确。这是 `platform/prebuilts/ndk` main 分支在固定提交 `e0e58e67...` 的快照，不是 NDK r30 预编译提交本身；它支持包级归档方式，却不提供可信的文件级划分。
+
+**补充结论：**官方构建元数据比单纯共置更进一步，确认 NOTICE 会随 cpufeatures 模块/目录被处理；历史模块登记也曾列 Apache-2.0 与 BSD 两种 license kinds。它们都没有说明 NOTICE 的 Apache 文本是否适用于 `cpu-features.c/.h`，或这两种文本如何并存/组合。因此，原文件级边界继续 unresolved，不作 SPDX 表达式或法律结论。
+
+**本轮 retrieval_feedback：**查询 Aggregate 项目知识索引与 2026-12-02 项目 note 中的 `A3.6`、`cpufeatures`、`NOTICE`；采用当天 note 中 A3.6 来源/许可门槛仍开放的总体状态，没有找到 cpufeatures 范围裁定。通过官方 Gitiles 固定 r30 raw endpoint 比较六项本机/官方 NDK 文件字节；另核对上述固定 `platform/ndk` 和 `platform/prebuilts/ndk` 提交以及 r23→r25 更新 diff。此前 `+log` 文件级历史请求仍为 HTTP 401；此次找到的旧构建差异仅补充模块级线索，不等同于 r30 文件历史。
+
 ## 证据与解释边界
 
 **源文本事实：**固定 r30 的同目录 NOTICE 没有声明覆盖对象；C/H 各自带有 BSD-2-Clause 风格条款；README 和已检查的 NDK 官方页面没有解释这两组文本的关系。

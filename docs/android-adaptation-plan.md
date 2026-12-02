@@ -1017,3 +1017,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 2026-12-02 19:06 定向 metadata reload 测试 1/1，随后完整 `android_host_pairing_client_test.dart` 文件 12/12 通过；fake identity/connector 在 `Directory.systemTemp` 覆盖 pairing、签名 RPC、身份轮换、offline metadata reload、自动重连及显式断开。该文件不读取普通产品包真实 app-private state，不能解释当前空连接列表。A5.4/A5.5/A7.6 生产 Host 门槛仍开放。
 - 2026-12-02 后续将 Android pairing/authentication 调整为先建立并验证 pinned WSS，再读取 Android Keystore 身份；WSS 不可达或 pin 不匹配时不会访问 identity port。定向 pairing-client/connector 测试合跑 22/22；修改文件 `dart analyze` 通过；全量 `flutter analyze` 被原有未跟踪 `app/tool/ui6_idle_frame_probe.dart` 两处未定义标识符阻断。未点真机连接或访问 Keychain/Keystore；真实 Host/WSS 错误态、production pairing/RPC、正式签名和 16 KB 真机仍开放。细节见 [A5 离线连接前身份访问顺序](android-a5-android-client.md#2026-12-02-a5-离线-host-连接前的-android-身份访问顺序)。
 - 随后在 LGE AN10 / Android 15 / 4 KB 上更新安装当前源码 Debug APK，真实选择已保存 Host 的“连接 Mac Host”，界面显示 Host 不可达错误并继续保留离线卡片；`hosts.json` 哈希前后不变，News task 47386 已恢复。截图已加入 A5 记录。该实机结果关闭一个全屏离线错误态子项，但不证明 production Host、Keystore 调用计数或其他 A7.6 矩阵；详见 [A5 普通包离线 Host 错误态](android-a5-android-client.md#2026-12-02-a5-普通包离线-host-错误态真机验收)。
+
+## 2026-12-02 A3.6 cpufeatures 模块级 NOTICE 元数据补充
+
+- 固定 NDK r30 的 `source.properties`、`Android.mk`、`NOTICE`、README、`cpu-features.c` 与 `cpu-features.h` 六项均与本机候选逐字节匹配。r30 `Android.mk` 没有许可/NOTICE 字段；另一个固定 NDK 构建源码版本把 `cpufeatures` 作为 `PackageModule`，默认将源目录 `NOTICE` 关联到该模块。
+- 历史 r23 更新到 r25 的官方构建文件曾把 Apache-2.0/BSD license kinds 和同目录 `NOTICE` 记在模块上，之后删除；固定的 Soong NDK 包元数据也把多种许可与顶层 NOTICE 设为包级默认，并警告广泛套用到每个 target 可能不准确。这些证据支持目录/包层级 NOTICE 关联，但没有确定 Apache 文本是否适用于 retained `cpu-features.c/.h`，也没有给出两类文本的组合方式。
+- 因文件级范围仍未厘清，`ndk_cpufeatures` 继续 unresolved，不赋 SPDX、不更改 CycloneDX；BOM 仍 70 个组件、42 个依赖节点、0 个 component licenses、`composition=incomplete`。详见 [cpufeatures NOTICE 范围核验](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。许可及法律复核、正式来源证明、产品集成/签名与 16 KB 真机门槛仍开放。本轮只做官方源码/文档静态核对，无构建、测试、Keychain、设备/ADB、Host、LAN 或 UI 操作。
