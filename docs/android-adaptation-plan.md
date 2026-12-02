@@ -1023,3 +1023,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 固定 NDK r30 的 `source.properties`、`Android.mk`、`NOTICE`、README、`cpu-features.c` 与 `cpu-features.h` 六项均与本机候选逐字节匹配。r30 `Android.mk` 没有许可/NOTICE 字段；另一个固定 NDK 构建源码版本把 `cpufeatures` 作为 `PackageModule`，默认将源目录 `NOTICE` 关联到该模块。
 - 历史 r23 更新到 r25 的官方构建文件曾把 Apache-2.0/BSD license kinds 和同目录 `NOTICE` 记在模块上，之后删除；固定的 Soong NDK 包元数据也把多种许可与顶层 NOTICE 设为包级默认，并警告广泛套用到每个 target 可能不准确。这些证据支持目录/包层级 NOTICE 关联，但没有确定 Apache 文本是否适用于 retained `cpu-features.c/.h`，也没有给出两类文本的组合方式。
 - 因文件级范围仍未厘清，`ndk_cpufeatures` 继续 unresolved，不赋 SPDX、不更改 CycloneDX；BOM 仍 70 个组件、42 个依赖节点、0 个 component licenses、`composition=incomplete`。详见 [cpufeatures NOTICE 范围核验](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。许可及法律复核、正式来源证明、产品集成/签名与 16 KB 真机门槛仍开放。本轮只做官方源码/文档静态核对，无构建、测试、Keychain、设备/ADB、Host、LAN 或 UI 操作。
+
+## 2026-12-02 A3.6 package-only BOM 许可表与依赖图覆盖核对
+
+- 当前 CycloneDX 的 28 个源码组件 ID 均恰好对应许可候选表一行；39 个静态归档和 1 个直接对象节点均映射至已知源码组件，28/28 源码组件都出现在依赖图中，所有 BOM dependency refs/targets 均有效。Node runtime 有 41 个直接依赖，其中单独的 `libc++_shared.so` 没有源码边，仍维持 unresolved。
+- 该脚本只核对现有 70-component/42-node BOM 与许可表的 ID/依赖结构，未验证新的上游二进制、源映射或许可适用性，不构成许可闭包/法律审核；0 个 component licenses、`composition=incomplete` 保持不变。详细范围见 [许可研究记录的结构复核](android-a3-node26.14.0-license-research.md#2026-12-02-package-only-bom-组件与许可研究表覆盖复核)。A3.6/A4.7、正式来源证明、产品集成/签名及 16 KB 真机门槛继续开放。

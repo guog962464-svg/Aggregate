@@ -123,3 +123,10 @@
 ## 2026-12-02 libc++ DWARF decoded source-row follow-up
 
 Decoding the line-state-machine rows and resolving their file indexes found source-location rows for only two of the 36 sysroot/builtin candidates: 203 rows for `ctype.h` across tables `0x00004ce0`, `0x00031bd3`, and `0x00069e11`, and two rows for `bits/stdlib_inlines.h` in table `0x00069e11`. All 205 addresses fall within the candidate DSO `.text` section. The installed NDK r30 `ctype.h` has matching text at the reported source lines; the r30 `stdlib_inlines.h` path is absent, and matching lines in NDK r28.2 are only a cross-version comparison. The DWARF rows provide no source checksum and do not prove which bytes were built or map a license/NOTICE to those paths. `libc++_shared.so` and its CycloneDX license scope remain unresolved. Full table offsets, address ranges, row details, and text comparisons are recorded in the [DWARF provenance note](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md#decoded-source-location-rows-for-ndk-candidates) and [path inventory](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json).
+
+## 2026-12-02 package-only BOM 组件与许可研究表覆盖复核
+
+- 对当前 CycloneDX（SHA-256 `27ca75da5ef8ccd78540c87be588055f571cf111a0d82aefbbbd4cfcad826df7`）与本报告的 SPDX 候选表作结构性比对：BOM 共 70 个组件、42 个依赖节点，其中 28 个 Node/NDK 源码组件 ID 均恰好匹配候选表中的一行；未匹配或多重匹配为 0。
+- 依赖图中 `Node.js mobile runtime` 指向 41 个组件：39 个静态归档、1 个直接对象和单独的 `libc++_shared.so`。40 个归档/对象节点均指向已知源码组件，28/28 源码组件均出现在图中；所有依赖 `ref` 与 target 都解析到 BOM 组件，没有悬空引用。`libc++_shared.so` 没有源码边，仍作为独立未决 NDK runtime 处理。
+- 这是现有 JSON BOM 与 Markdown 候选表的 ID/依赖结构交叉核对，不重新验证上游二进制、许可文本、对象映射或完整头文件/生成器/构建工具闭包。它不能证明任何许可表达式正确或许可闭包完整；BOM 保持 0 个 component `licenses`、`composition=incomplete`，没有新增 SPDX。
+- 本次仅运行只读解析/断言脚本并记录结果；未构建/测试，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。A3.6/A4.7、法律复核、正式来源证明、产品集成/签名和 16 KB 真机门槛继续开放。
