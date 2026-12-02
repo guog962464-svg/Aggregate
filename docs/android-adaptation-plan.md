@@ -964,6 +964,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 产品 Android `:app` 仅在显式 `a3Probe=true` 时依赖 `:nodebridge` 的 `debugImplementation`；Gradle settings 也只在该 flag 下纳入独立 `:nodeprobe`/`:nodebridge` 探针模块。普通产品 Release 配置不集成 Node runtime。生产固定 JavaScript allowlist 仍为空；A3.6 通过前不开放本地 JS，A5/A6 Host 流程未完成前不把远程 npm/CLI 作为已交付能力。
 - 本次代码/构建配置核对后运行定向 Dart 单测：`android_runtime_port_test.dart`、`host_pairing_authority_test.dart`、`host_runtime_rpc_dispatcher_test.dart`，28 项全部通过。未运行 Android Release 构建或真机流程，也未使用模拟器；不改变 ADR 0003，不关闭 A3.6/A4.7。
 
+## 2026-12-02 A3.6 Node 26.14.0 JNI 与 C++ runtime 配对检查
+
+- Node 26 package-only APK 已配入与 NDK r30 匹配且导出所需 C++ 符号的 `libc++_shared.so`。候选 `libnode.so` 可与现有 JNI shim 头文件在 NDK r28.2 和 r30 下成功编译、链接，shim 的 `PT_LOAD` 均为 16 KB；这不能证明 DSO 可在设备加载。候选 DSO 的动态符号表要求 NDK r30 runtime 导出的 `_ZNSt6__ndk113__hash_memoryEPKvm`，当前 Gradle probe 仍携带 NDK r28.2 `libc++_shared.so`，不满足该符号要求；单独替换 `libnode.so` 不成立。集成时需配对兼容的 C++ runtime 并重查最终包；具体哈希与重放边界见 [Node 26.14.0 JNI 集成核对](android-a3-runtime-research.md)。
+- Node 26 candidate 尚未集成进 Flutter/Gradle 产品、未签名，也未在设备上加载；A3.6/A4.7、4 KB 和 16 KB 真机门槛保持开放。
+
 ## 2026-12-02 A3.6 libc++ DWARF sysroot/builtin 路径指纹补充
 
 - 将 `.debug_line` 中 31 个 NDK sysroot 路径和 5 个 Clang builtin 路径按相对路径对照本机 NDK `30.0.16248370`：30/31 sysroot 文件、5/5 builtin 文件存在并已记录候选 SHA-256；缺失项是 `bits/stdlib_inlines.h`，它只在本机 NDK `28.2.13676358` 的同名路径下观察到，不能当作 r30 来源证明。NDK builtin 头文件前缀中的 5/5 SPDX 标记为 Apache-2.0 WITH LLVM-exception；30 个 sysroot 头文件的前 12 KiB 未见 SPDX 标记。完整路径、哈希及版权/文本标记见[DWARF include-path inventory](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json)。
