@@ -156,3 +156,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 两树共有 2,191 个 host object 路径，188 个整体对象哈希不同；逐 section 对比仅见构建路径相关 `__cstring` 与 DWARF section 差异，对象 `__text` section 无差异。最终二进制都含各自构建根下 Torque 生成文件路径；125,469 个 `T/t` text symbol 的地址/类型相同，但最终 `__TEXT,__text` section SHA 仍不同。
 - 结合 [host object comparison](android-a3-node26.14.0-full-build-host-object-comparison.jsonl) 与 [relocation attribution](android-a3-node26.14.0-mksnapshot-relocation-attribution.jsonl)，此次将旧记录的“原因未知”缩小为绝对构建根相关字符串、DWARF 和最终链接布局差异。保留最终 executable section 非字节一致的事实，不声称语义等价、bit-identical replay 或原始 Linux release provenance。既有 506/506 generated-source 输出匹配结果不变。
 - 本轮只读现有隔离 build trees、Mach-O sections/symbols、DWARF 和 map；没有构建/测试，没有访问 Keychain、设备/ADB、Host、LAN 或 UI。许可证/NOTICE、正式 build attestation、产品集成/签名及 16 KB 真机验收仍开放。
+
+## 2026-12-03 libc++ 上游许可政策补核
+
+- 官方 [LLVM Developer Policy 的 legacy license structure](https://www.llvm.org/docs/DeveloperPolicy.html#legacy-license-structure) 明确说明：libc++ 等 runtime components 除 University of Illinois/NCSA license 外也受 MIT 许可，runtime 使用者可在两者中选择；同时 LLVM 仍处于重新许可过程中，大部分贡献由 Apache-2.0 WITH LLVM-exception 覆盖，少量代码仍专属 legacy license，2024-06-01 后的贡献只用新许可。
+- 这确认 MIT 是适用于 dual-license 授权所覆盖 runtime 代码的上游用户选项，缩小此前对 libc++ LICENSE.TXT / NDK NOTICE 中 NCSA/MIT 段落依据的疑问。但政策没有把许可证逐一绑定到候选 `libc++_shared.so` 的完整对象源文件/头文件集合，也没有证明 DWARF 所列行表等于编译输入；不能由此推导整份 DSO 的单一 SPDX expression 或 exact binary notice duty。BOM 的 libc++ 行继续 unresolved，仍需精确源码/build provenance 与适用范围审查。详细限制见 [DWARF 与许可证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md#2026-12-03-upstream-llvm-license-policy-clarification)。
+- 本轮只查当前官方 LLVM policy 与既有固定 NDK/DSO 证据并更新记录；未构建/测试、未访问 Keychain、手机/ADB、Host、LAN 或 UI。A3.6/A4.7 的完整许可/NOTICE gate 继续开放。

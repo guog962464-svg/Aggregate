@@ -936,7 +936,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 libc++ strip 字节来源回放
 
 - 以 NDK 30.0.16248370 arm64 sysroot `libc++_shared.so`（9,485,032 bytes，SHA-256 `7466ed097631…`）和该 NDK 的 `llvm-strip`（LLVM 21.0.0，工具 SHA-256 `c0aaf0350bf3…`）低优先级重放 `llvm-strip --strip-unneeded` 到自动清理的临时目录；输出 1,423,696 bytes，SHA-256 `b5d97c38a728…`，匹配 package-only CycloneDX 与既有 runtime inventory 登记值。逐项来源及 basis 哈希见[libc++ strip 回放证据](android-a3-node26.14.0-libcxx-strip-replay.json)。
-- 此结果确认的是候选字节变换可复现，不证明原始发行包使用了该具体命令或具有正式构建 attestation；也不闭合 libc++_shared.so 的源码/许可覆盖。该组件保持 unresolved，不沿用 `NCSA OR MIT` 候选；CycloneDX 的许可字段与 incomplete 状态未变；独立提交 `fd3d09b` 修正了三项 NDK source-root/来源标识，当前 BOM SHA-256 为 `27ca75da5ef8ccd78540c87be588055f571cf111a0d82aefbbbd4cfcad826df7`，仍为 70 components、42 dependency nodes、0 component licenses、`composition=incomplete`。A3.6/A4.7 和 npm/CLI gate 继续开放。未运行测试或完整构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
+- 此结果确认的是候选字节变换可复现，不证明原始发行包使用了该具体命令或具有正式构建 attestation；也不闭合 libc++_shared.so 的源码/许可覆盖。官方 LLVM Developer Policy 明确给 libc++ legacy 覆盖运行库代码提供 NCSA/MIT 用户选择路径，但未识别该精确 DSO 的完整来源混合或许可表达式；该组件仍 unresolved，不把旧 `NCSA OR MIT` 简单套到整个二进制。CycloneDX 的许可字段与 incomplete 状态未变；独立提交 `fd3d09b` 修正了三项 NDK source-root/来源标识，当前 BOM SHA-256 为 `27ca75da5ef8ccd78540c87be588055f571cf111a0d82aefbbbd4cfcad826df7`，仍为 70 components、42 dependency nodes、0 component licenses、`composition=incomplete`。A3.6/A4.7 和 npm/CLI gate 继续开放。未运行测试或完整构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
 
 ## 2026-12-02 A3.6 NDK r30 Linux-host 归档发布溯源核验
 
@@ -959,7 +959,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 libc++ DWARF 源路径与许可范围补核
 
 - 原始 NDK r30 arm64 sysroot `libc++_shared.so`（SHA-256 `7466ed097631…`）含 DWARF `.debug_info`，175 个 CU-root `DW_AT_name` 去重后有 72 个固定源码路径：libcxx 54、libcxxabi 18；路径对应 pinned Android LLVM 9f872551… 组件归档，源码头部均标 Apache-2.0 WITH LLVM-exception。完整清单见[DWARF 源路径与许可证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md)。
-- libcxx 与 libcxxabi 各自的 LICENSE.TXT 以及 NDK NOTICE 又含 legacy NCSA/MIT 双许可表述。DWARF 标识源码路径，不证明对象级源码字节覆盖或原始构建 attestation；两类许可文字的适用范围仍未厘清。`libc++_shared.so` 保持 unresolved，不赋 SPDX 表达式或法律结论；A3.6/A4.7 许可 gate 继续开放。
+- libcxx 与 libcxxabi 各自的 LICENSE.TXT 以及 NDK NOTICE 含 legacy NCSA/MIT 双许可表述；2026-12-03 核对的 LLVM Developer Policy 明确说明 libc++ runtime 受 legacy 双许可覆盖的代码可由用户选择 MIT 或 UIUC/NCSA，缩小了此前关于 MIT 选项依据的疑问。DWARF 只标识路径，既未证明对象级源码字节覆盖，也未区分该 DSO 中 legacy 覆盖代码与重新许可为 Apache-2.0 WITH LLVM-exception 的部分；完整头文件/生成配置和原始构建 attestation 仍缺。因此 `libc++_shared.so` 继续 unresolved，不赋整体 SPDX 表达式或法律结论；A3.6/A4.7 许可 gate 继续开放。详见[上游政策补核](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md#2026-12-03-upstream-llvm-license-policy-clarification)。
 
 ## 2026-12-02 A3.6 CycloneDX NDK 来源归属修正回补
 

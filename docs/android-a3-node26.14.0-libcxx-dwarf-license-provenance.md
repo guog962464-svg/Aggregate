@@ -176,6 +176,14 @@ The pinned [`libcxx/LICENSE.TXT`](https://android.googlesource.com/toolchain/llv
 
 The mapped translation-unit headers therefore state Apache-2.0 WITH LLVM-exception while both pinned component license files and the NDK notices also state legacy NCSA/MIT dual licensing. This evidence does not resolve how those declarations apply to this exact shared object. No SPDX expression or legal conclusion is assigned; the existing libc++ row and BOM status stay unresolved.
 
+## 2026-12-03 Upstream LLVM license-policy clarification
+
+The current official [LLVM Developer Policy, “Legacy License Structure”](https://www.llvm.org/docs/DeveloperPolicy.html#legacy-license-structure), checked 2026-12-03, says LLVM is still relicensing: more than 99% of contributions are covered by Apache-2.0 WITH LLVM-exception, a small portion remains exclusively under the legacy license, and contributions after 2024-06-01 are exclusively under the new license. In that same legacy-license section LLVM states that runtime components including libc++ are also licensed under MIT in addition to the University of Illinois/NCSA license, and that users of those runtime libraries may choose either license. This confirms an upstream-supported MIT choice for runtime-library code covered by that dual-license grant; the prior concern that the component’s NCSA/MIT text had no explicit user-choice basis is narrowed.
+
+This policy does not identify which license applies to each source contribution in this exact NDK runtime, prove that all compiled portions are covered by the legacy dual-license grant, or map the DSO’s DWARF paths to complete source/header bytes. The same policy describes a mixed relicensing state, while the inspected source headers, component `LICENSE.TXT` files, NDK `NOTICE.toolchain`, and line tables do not establish a complete object-level license map or the exact binary notice obligation. The component-level SPDX expression and legal scope therefore remain unresolved; no single expression is assigned to `libc++_shared.so`.
+
+The public `platform/ndk` `ndk-r30` source tag labels its release as NDK r30 build `16248506`, whereas the installed package used for this candidate reports `Pkg.Revision = 30.0.16248370`. I did not use that tag as exact build provenance for the installed package. The installed package’s `NOTICE.toolchain` hash and its prior byte comparison to the public NDK r30 notice remain the applicable package-level notice evidence recorded above.
+
 ## Reproduction commands and limits
 
 ```sh
