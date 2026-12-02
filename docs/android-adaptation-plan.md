@@ -1114,3 +1114,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - Node v26.14.0 V8 zlib `README.chromium` 与 `zlib.h` 都确认版本 `1.3.1`，前者固定上游 revision `51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf` 并声明 `Zlib`；`LICENSE` 首行仍标 `1.2.12`。与该上游 commit 的 LICENSE 按去除版本/版权标题、尾部作者联系行并折叠空白后，grant、disclaimer 与三项限制文本一致；原始字节 hash 不同。
 - 这解释并缩小版本标注差异，不证明整个 vendored source tree 等于上游、不替代 archive source/build mapping，也不关闭 notice/legal review。候选表达式仍为组件级 `Zlib`，V8 整体及 A3.6/A4.7 继续开放。完整输入 hash、对照方式及[固定源码/上游引用](android-a3-node26.14.0-v8-zlib-version-license-followup-2026-12-03.md)已记录。本轮仅只读文件/哈希比较，未运行 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
+
+## 2026-12-03 A3.6 Node 26.14.0 4 KB signal-chain 探针准备
+
+- 隔离 NodeProbe Debug APK 离线构建成功，APK v2 Debug 签名验证通过；四个 arm64 原生输入的 PT_LOAD 均为 16 KB 对齐，但 `.so` ZIP 条目使用压缩提取，不能据此宣称 APK 内原位 ZIP 对齐。候选与 `src/node.cc`/`node.o` 的来源映射、逐项哈希、runner 防护及范围边界见[探针准备记录](android-a3-node26.14.0-sigchain-4kb-probe-preparation-2026-12-03.md)。
+- 该 one-shot 探针计划记录 `node::Start` 前后 SIGSEGV/SIGBUS handler 与 `libsigchain` 映射，并触发一次同步保护页 fault。runner 在缺少明确 opt-in 时于发出 ADB 命令前拒绝；本次没有安装、启动或向设备发送输入，4 KB signal-chain 运行结果仍未验证，且须先确认手机已结束用户的 A7.6 分屏操作。
+- A3.6 继续开放：此准备不替代 16 KB 真机、Node/npm 兼容与产品集成/签名、来源构建 attestation、许可/NOTICE 闭包或 A4.7 验收。
