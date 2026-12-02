@@ -33,3 +33,9 @@ PGPy 0.6.0 **本身**不验证 key self-signatures、revocations 或 disabled-ke
 - 结论限于该固定公钥文件和检查时点：该证书的 self-signatures、过期及证书内 revocation 检查由第二个实现通过；没有查询额外 keyserver/撤销发布渠道，没有验证 ownertrust、第三方身份认证或本机 GPG keyring disabled 状态。Node 官方 active-key 列表仍是该 fingerprint 获得 Node 发布授权的依据，而不是本地密码学运行本身。OpenPGP.js npm 包与源码的发布构建对应关系也未独立证明。
 
 这一复核补足了公钥自签名和证书内吊销状态的第二实现证据，但不改变 Node Android 候选的 SPDX/NOTICE unresolved、法律复核、正式构建证明、产品 Release 集成/签名及 4 KB/16 KB 设备门槛；A3.6/A4.7 和产品 npm/CLI gate 继续开放。
+
+## 2026-12-02 官方发布页面现行状态回查
+
+- 当日再次查看 [Node.js v26.14.0 release 页面](https://github.com/nodejs/node/releases/tag/v26.14.0)，页面记录该版本 tag 的签名状态为 Verified，签名 key ID 为 `20B1A390B168D356`。此页面记录的是 Git tag 的 verified signature，不替代本报告对 `SHASUMS256.txt.asc` 和源码归档的独立校验。
+- [Node.js release-keys 当前 README](https://github.com/nodejs/release-keys/blob/main/README.md)仍将对应 primary fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` 列在 Node.js releaser keys 中。它支持 Node 项目公开的发布授权状态；不能证明外部撤销渠道、ownertrust 或第三方身份认证。
+- **verified_scope：**本次查询两份官方 GitHub 页面（2026-12-02）；没有固定其当前 `main` 的 commit SHA。OpenPGP.js 6.3.3 对提供公钥材料的 self-signature 与证书内 revocation 检查结果按 18:59 时点记录；没有查询 keyserver 或后续撤销信息，本机 GPG disabled-key 状态仍未知。GnuPG 未在本机找到，因此没有执行本地 GPG keyring 验证。
