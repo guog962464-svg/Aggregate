@@ -1174,3 +1174,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - LGE-AN10 / Android 15 / API 35 的 Recents 画面未见清晰标注的“分屏”菜单项，本次未点卡片菜单或窗口图标。选择中央 Aggregate 卡后，既有 task `47414` 到前台；原 task `47418` 仍保留在后台。将 `47418` 放回自身栈顶的 shell 尝试没有改变前台；结束时 `47414` 为 fullscreen/visible，`47418` 为 fullscreen/hidden。无任务清除、应用重启、设置/数据变更或 News 协议操作。
 - 截图 `/private/tmp/aggregate-a7-recents.png` 的 SHA-256 为 `d9c2a5a0ae363771f6dd10c899793bd15453f59b158fcf769d7483e6be4ecd57`；画面包含相邻应用预览，只保留在本机临时目录。该观察未发现可确认的分屏入口，也不证明设备或应用不支持分屏。A7.6 短窗实机操作与 production WSS 错误矩阵仍开放。
+
+## 2026-12-03 当前提交非无障碍 Flutter 回归复验
+
+- 在 detached worktree `6d97fa2ec73623f084d98cdffd651cd1574ccefe` 按提交锁完成依赖恢复后，排除 3 个无障碍/语义/对比度专用文件及 11 个明确的语义、对比度或触控目标测试用例，67 个 `app/test` 文件目标共 382/382 通过。提交版 `pubspec.lock` SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；未运行 `integration_test/`。
+- 此结果更正此前 390/390 被统称为“全非无障碍”的范围：旧文件级过滤仍选中了其他文件内的无障碍测试用例，旧计数只保留为历史结果，不作本版无障碍排除套件验收。精确排除规则和结果见[A5/A7 定向验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-03-current-head-regression-with-accessibility-cases-excluded)。
+- 本轮仅 Flutter 单元/Widget 回归；未运行屏幕阅读器或触控目标专项，也未访问设备/ADB、模拟器、Keychain、Host 或 LAN。A5.4/A5.5 生产 Host、A7.6 分屏实机与生产错误矩阵、A3.6 许可/来源/产品门槛及 16 KB 实体运行仍未关闭。
