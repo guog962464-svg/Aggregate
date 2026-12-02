@@ -1073,6 +1073,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - [更正报告](android-a3-node26.14.0-generator-tool-source-path-correction-2026-12-03.md) 和 [结构化证据](android-a3-node26.14.0-generator-tool-source-path-correction-2026-12-03.json) 绑定 v2 map SHA-256 `762c147e36641f2e850b24ef61ed8dc4396701859c3c4b5dd1ccfa8dbad3a815`。此次没有重建 host objects/archives，也没有新增上游 build attestation；source attribution 修正不改变对象/归档字节结果。
 - 这更正仅取代 v1 `sourcePath` 的字段语义，不关闭 Node generator clean rebuild、Python runtime/import、NDK 隐式归档命令、正式构建证明、许可证/NOTICE 法律审查、产品集成/签名或 16 KB 真机门槛。A3.6/A4.7 继续开放。本轮不涉及 Keychain、设备/ADB、Host、LAN 或 UI。
 
+## 2026-12-03 A3.6 Python import closure 文件哈希复核
+
+- 对六个 Python generator action 的 189 个 import-file 记录复哈希，候选 source tree/Python 3.15 framework 189/189 匹配，六个入口脚本 6/6 匹配；configure-time 158 个 import 文件 158/158 匹配，另有 Python native runtime 27/27 文件匹配。`python3.15` 仍为 3.15.2，executable SHA-256 与两份 closure 记录一致。详细记录见 [Node 26.14.0 runtime research](android-a3-runtime-research.md)。
+- 这只重核现有闭包中捕获的文件哈希。49 个 Node Python 间接 imports 与 3 个直接脚本仍未列入 GYP action declared inputs；Python framework 所依赖的外部 macOS system libraries 也未逐一哈希，因此不能据此关闭 implicit-input 或原始构建 attestation 门槛。A3.6/A4.7 继续开放。本轮没有运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。
+
 ## 2026-12-03 A5/A7 当前 checkout 定向自动化复验
 
 - 当前 checkout 的 15 个配对、WSS、授权、setup、RPC 与 AndroidRuntimePort 测试文件合计 125/125 通过；`android_host_settings_panel_test.dart` 的保存 Host 水合、离线显示、连接失败、邀请配对和身份轮换用例另 5/5 通过。A7 错误恢复 Widget 与连接诊断用例分别 1/1 通过，详细测试路径和范围见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
