@@ -323,3 +323,9 @@ flowchart LR
 - 操作时的 UI hierarchy 确认菜单来自“已保存的 Mac”卡片；源码 `PopupMenuButton` 的 `connect` 分支调用 `_connect(host)`。错误通过面板共享 `_error` 显示在邀请表单后、保存列表前；截图记录的是操作后的错误与离线卡片同屏状态。
 - 截图：[Host 不可达错误态](screenshots/android-a5/host-offline-error-2026-12-02.png)，1312×2848，SHA-256 `327ca981b3e9eb51341546300a4a3ec968f6e907da3e58cfae36ce55b893a266`。`hosts.json` 前后哈希不变；无配对、RPC 或数据/设置更改，结束后 News task 47386 恢复前台。
 - 这关闭的是 Debug 普通包、全屏、无 Mac listener 时的单个离线错误 UI 实机子项；没有连接 production Host，也未覆盖错误 Token、Node 不可用、浅/深色主题、横屏及分屏完整任务。A7.6 总体验收仍开放；没有 16 KB 真机，无障碍专项不在本版本范围。
+
+### 2026-12-02 A7.6 当前 HEAD 离线 Widget 回归
+
+- 在当前 HEAD `d36571cffd1c29db6aecae245a52c248363003fd` 分别运行 `flutter test --no-pub`：调用页“invalid token, offline Host, and unavailable Node show recovery”目标用例 1/1；已保存离线 Host 卡片且不尝试连接 1/1；`connection_diagnostic_test.dart` 1/1；`android_workspace_short_pane_test.dart` 1/1，四条命令共 4/4 测试通过。
+- 这些用例使用合成 Runtime 事件、fake Host manager、本地诊断输入及 `Ui6InspectionRuntime`。它们更新了当前 checkout 的错误文案/短窗 Widget 回归证据，不是 Android production WSS Host 的无效 Token、断连或 Node 缺失端到端验证。运行时使用 `--no-pub`，没有执行依赖解析；工作区原有 `pubspec.lock` 改动未修改或纳入提交。
+- 只运行了目标用例，没有执行调用页文件中的对比度用例或其他无障碍专项；没有访问设备、ADB、Host、LAN、Keychain 或 Keystore。A7.6 总体验收仍开放，production WSS 错误情景的实机证据仍缺。
