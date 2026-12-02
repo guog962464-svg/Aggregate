@@ -316,3 +316,10 @@ flowchart LR
 - LGE AN10 / Android 15 / API 35 上打开已安装普通 Aggregate 包的“设置 → Mac Host”；“已保存的 Mac”实际渲染“这台手机”与“离线 · 1 个局域网地址”。打开卡片菜单可见“连接 Mac Host”，但未选择或连接。截图：[普通包已保存 Host 离线卡片](screenshots/android-a5/host-card-offline-2026-12-02.png)。
 - 前后 `files/hosts.json` SHA-256 保持 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`；`connections.json` 仍缺失。用户原前台 `com.cbdn.news/...FirstOpenAppWebActivity` / task 47386 已恢复。无配对、RPC、Keychain 或无障碍测试。
 - 该项关闭“普通包从当前 app-private Host registry 水合并显示离线卡片”的实机子项；不等于真实 Host/WSS 失败恢复，也不覆盖 A7.6 要求的错误 Token、Node 不可用和完整分屏矩阵。A7.6 总体仍未验收。
+
+### 2026-12-02 A7.6 普通包 Host 离线错误态真机补验
+
+- 在 4 KB LGE AN10 / Android 15 / API 35 上更新安装当前源码 Debug APK，既有 `hosts.json` 数据保留。Mac `47321` 无 listener 时，从已保存 Host 卡片选择“连接 Mac Host”，实际 UI 显示“找不到 Mac Host，请确认两台设备在同一局域网并且 Host 正在运行。”，Host 卡片仍为离线，应用保持正常运行。
+- 操作时的 UI hierarchy 确认菜单来自“已保存的 Mac”卡片；源码 `PopupMenuButton` 的 `connect` 分支调用 `_connect(host)`。错误通过面板共享 `_error` 显示在邀请表单后、保存列表前；截图记录的是操作后的错误与离线卡片同屏状态。
+- 截图：[Host 不可达错误态](screenshots/android-a5/host-offline-error-2026-12-02.png)，1312×2848，SHA-256 `327ca981b3e9eb51341546300a4a3ec968f6e907da3e58cfae36ce55b893a266`。`hosts.json` 前后哈希不变；无配对、RPC 或数据/设置更改，结束后 News task 47386 恢复前台。
+- 这关闭的是 Debug 普通包、全屏、无 Mac listener 时的单个离线错误 UI 实机子项；没有连接 production Host，也未覆盖错误 Token、Node 不可用、浅/深色主题、横屏及分屏完整任务。A7.6 总体验收仍开放；没有 16 KB 真机，无障碍专项不在本版本范围。

@@ -988,8 +988,16 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 
 ## 2026-12-02 A5 离线 Host 连接前的 Android 身份访问顺序
 
-- **触发与约束：**普通包的真实 Host 卡片显示离线；此前源码顺序会在 `AndroidHostPairingClient.authenticate()` 先调用 `_loadDeviceIdentity()`（Android Keystore MethodChannel），再尝试 WSS。用户明确规定每日 18:00 至次日 09:30（Asia/Shanghai）不申请钥匙串访问。本轮没有点击真实连接、调用 Android Keystore 或 macOS Keychain；Mac `47321` 无 listener，手机恢复在原新闻 task `47386`。
+- **触发与约束：**普通包的真实 Host 卡片显示离线；此前源码顺序会在 `AndroidHostPairingClient.authenticate()` 先调用 `_loadDeviceIdentity()`（Android Keystore MethodChannel），再尝试 WSS。用户明确规定每日 18:00 至次日 09:30（Asia/Shanghai）不申请钥匙串访问。改代码与 fake-test 阶段没有点真实连接或访问 Android Keystore/macOS Keychain；随后进行的离线错误态实机操作见下一节。
 - **实现：**`requestPairing()` 与 `authenticate()` 现在先连接并验证 pinned WSS/subprotocol，再在发送 `host.pair.request` 或 `host.auth.begin` 之前读取设备身份。若 WSS 连接失败，不读取身份；若身份加载失败，既有 `finally` 会关闭已建立的握手 socket。
 - **离线验证：**`android_host_pairing_client_test.dart` 的 fake connector 在 WSS 阶段分别注入 `hostUnavailable` 与 `tlsPinMismatch`，对 pairing 和 authenticate 两条路径断言 identity `loadCount` 均为 0，且未留下 socket。配对客户端文件 13/13 通过；与 `android_host_socket_connector_test.dart` 合跑 22/22（客户端 13、connector 9）通过。对修改的两个 Dart 文件执行 `dart analyze` 无问题。完整 `flutter analyze --no-pub` 仍被工作区已有且本轮未修改的 `app/tool/ui6_idle_frame_probe.dart:42,46` 两处 `defaultTargetPlatform` 未定义阻断。
-- **验收边界：**这是客户端调用顺序与 fake-based 回归结果，不是 Android Keystore/MethodChannel、真实离线 Host、production WSS、连接失败 UI 或真机错误态的验证。WSS 成功后仍会读取 Android Keystore 并继续配对/认证。A5.4/A5.5 与 A7.6 production 错误态仍开放；日常身份轮换、正式签名和 16 KB 真机也未因此验收。
+- **验收边界：**本节代码改动与 fake-based 回归本身不验证 Android Keystore/MethodChannel、真实离线 Host、production WSS 或连接失败 UI；下节另有单一 4 KB Debug 包离线错误态实机证据，但没有对 Android identity MethodChannel 做调用计数。WSS 成功后仍会读取 Android Keystore 并继续配对/认证。A5.4/A5.5 与 A7.6 production 错误态仍开放；日常身份轮换、正式签名和 16 KB 真机也未因此验收。
 - **retrieval_feedback：**重读本日真实 Host 卡片离线快照、`AndroidHostManager._connectHost()` 和 `AndroidHostPairingClient` 当前调用顺序，并与 `AndroidHostDeviceIdentity` MethodChannel 实现核对；采用“连接动作会先访问 Android Keystore”的已验证发现，针对离线失败早退顺序修正，未把 fake test 扩大为平台密钥或 production Host 结论。
+
+## 2026-12-02 A5 普通包离线 Host 错误态真机验收
+
+- **设备与包：**LGE AN10 / Android 15 / API 35 / arm64 / 4 KB；更新安装了当前源码 Debug APK（`io.github.guog962464.aggregate` 0.3.7/code 8，APK SHA-256 `41d2c565ba622c4ff61af329cc9e17bcad7e1789a5bad04d4cfa7fdad0e1032e`），`adb install -r` 保留了原应用数据。已保存 Host 卡片实际显示“这台手机 · 离线 · 1 个局域网地址”。Mac `47321` 在操作前没有 listener。
+- **错误态：**从真实 Host 操作菜单选择“连接 Mac Host”后，产品界面显示“找不到 Mac Host，请确认两台设备在同一局域网并且 Host 正在运行。”；卡片仍为离线，Aggregate 继续处于前台，没有观察到崩溃。证据截图：[普通包离线 Host 错误态](screenshots/android-a5/host-offline-error-2026-12-02.png)，1312×2848，SHA-256 `327ca981b3e9eb51341546300a4a3ec968f6e907da3e58cfae36ce55b893a266`。
+- **触发与提示位置：**操作前 UI hierarchy 显示已保存卡片的“Host 操作”菜单项“连接 Mac Host”，选中后出现对应错误。源码中该菜单的 `connect` 分支调用 `_connect(host)`；错误文字写入面板共享 `_error`，实际位于邀请表单后、已保存列表前。截图证明的是错误提示与离线卡片同时显示的最终面板状态；点击来源由操作记录和源码路径确认。
+- **数据与安全边界：**操作前后 `files/hosts.json` SHA-256 都是 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`，连接失败后记录仍显示；没有配对、业务 RPC、数据或设置修改。Mac 端没有 Host listener，也没有请求 macOS Keychain。代码中当前 `hostUnavailable` 在 `_connect()` 阶段返回，早于 identity port；对应 fake identity 测试覆盖 pairing/authenticate 的 `hostUnavailable` 与 `tlsPinMismatch`，四种组合 `loadCount=0`。真机本身没有对 Android Keystore MethodChannel 做调用计数，因此这一点的直接调用次数仍未观测。
+- **恢复与判定：**删除了临时 UI hierarchy 文件，按已确认 task ID 将 `com.cbdn.news/...FirstOpenAppWebActivity` / task `47386` 恢复至前台，并以 `topResumedActivity` 回读确认；LockTask 最终状态为 `NONE`。这关闭单一 4 KB Debug 普通包、全屏、Mac listener 不存在时的真实离线错误 UI 子项，不是 production Release Host 或 Keychain 验收。A5.4/A5.5 与 A7.6 其他矩阵仍开放；16 KB 真机继续缺失。
