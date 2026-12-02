@@ -931,3 +931,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 当前候选 link map 的 55 个 compiler-rt retained archive member labels 映射到 16 个唯一的 pinned LLVM source files：15 个 basename 映射和 40 个 outline-atomic `lse.S` 变体；16/16 源哈希与 source map 一致，头部均标 `Apache-2.0 WITH LLVM-exception`。归档 hash、对象行和源路径交叉核对通过。
 - 同一 pinned `compiler-rt/LICENSE.TXT` 既有 LLVM Apache-2.0 WITH LLVM-exception 总声明，也包含 compiler_rt 的 NCSA/MIT 双许可；NDK r30 `NOTICE.toolchain` 再次列出组件级 NCSA/MIT 可选声明。官方材料没有把这些许可文本的适用范围绑定到这组 archive/member hash，故不推导单一 SPDX 表达式、不写法律结论；`ndk_compiler_rt` 继续 unresolved。详见[compiler-rt 源码与许可范围补充](android-a3-node26.14.0-compiler-rt-license-source-followup.md)及[运行库保留范围证据](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)。
 - 这一步只补齐源映射和官方许可文字的审阅路径，不改变 NDK runtime/BOM 表达式或 A3.6/A4.7 结论；license/NOTICE 闭包和法律复核仍开放。未构建/测试、未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A3.6 cpufeatures NOTICE 范围与历史检索补核
+
+- 固定 NDK r30 官方快照下 `NOTICE`、README、`cpu-features.c`、`cpu-features.h` 的 Git blob ID 与本机安装文件逐项匹配；该源路径仍绑定到 `libzlib.a(cpu-features.o)` 的唯一 retained object。C/H 各有 BSD-2-Clause 风格两项条件，目录 NOTICE 为 Apache-2.0 文本但未列出覆盖文件；README 只说明 legacy support。
+- NDK 官方 CPU features 指南标记该库 deprecated，并说明未来 NDK 会移除，但没有解释 NOTICE 与源文件头部的适用关系。固定快照文件级 Git 历史入口返回 HTTP 401，未取得提交时间线；不得据此推定历史上不存在范围说明。该行继续 unresolved，不分配组合 SPDX、不修改 BOM。详见[NOTICE 范围与历史检索报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)及[对象/编译输入映射](android-a3-node26.14.0-cpufeatures-license-conflict-followup.json)。
+- 未运行测试/构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI；许可及 NOTICE 法律复核仍是 A3.6/A4.7 发布门槛。
