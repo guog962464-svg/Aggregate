@@ -1125,6 +1125,12 @@ nativeLibraryDir 中的 Bionic PIE 执行、Node execPath self-spawn 和通过 n
 - This revalidates the captured file hashes in the preserved trees and current Python framework. It does not add the 49 imported Node files or the three unlisted direct scripts to GYP's declared inputs, hash the external macOS system libraries, or establish an original Linux build attestation/hermetic configure. Python implicit-input declaration and full build provenance remain open; A3.6/A4.7 are not complete.
 - This was read-only hashing and metadata inspection; no build/tests, Keychain, device/ADB, Host, LAN, or UI access.
 
+## 2026-12-03 Node 26.14.0 Python external system-library UUID snapshot
+
+- The configure-time Python native-runtime inventory lists five macOS system dependencies. On the current arm64 Mac, `sw_vers` reports product version `27.2.1`, build `26B131`; `/usr/bin/dyld_info -uuid -arch arm64` resolved the five dyld-cache images and reported the `arm64e` slice UUIDs: CoreFoundation `0E72BE04-5C19-3F5D-9809-94553E6A31F0`, SystemConfiguration `808BAD08-5FF7-353D-8B39-DDB742632BEF`, libSystem `DEAF2098-8EDD-3E5D-A821-F63A14D6C055`, libbz2 `57343F36-1BF6-3100-8DEA-9137C6808219`, and libz `548B2469-4461-315F-A596-063ED214B073`.
+- These install names were not present as ordinary filesystem files; the local `dyld_info` manual documents resolving dylibs from the dyld cache. The UUIDs are Mach-O identifiers, not content hashes. The [structured snapshot](android-a3-node26.14.0-python-macos-system-library-uuid-snapshot-2026-12-03.json) binds the observation to the two existing Python closure manifests and preserves the exact command results.
+- This is a current-host observation. The earlier Python closure records macOS product version but not build number, so this snapshot does not prove the same system-library build was used when the recorded Node actions ran. External system-library bytes, undeclared Python imports, hermeticity and original Linux release attestation remain open; this does not close A3.6/A4.7, legal review, product integration/signing or 16 KB device acceptance. No build, tests, Keychain, device/ADB, Host, LAN or UI were used.
+
 ## 2026-12-03 Node 26.14.0 release-key external status sample
 
 - Node `release-keys` commit `481637f813e912c4aa3622d7964ab426c97b8e8d` lists the target fingerprint in its active releaser section; the Node v26.14.0 release page reports the tag as Verified with Key ID `20B1A390B168D356`. This confirms the checked Node-published authorization statement, not global revocation status.

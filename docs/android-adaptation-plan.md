@@ -1081,6 +1081,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 对六个 Python generator action 的 189 个 import-file 记录复哈希，候选 source tree/Python 3.15 framework 189/189 匹配，六个入口脚本 6/6 匹配；configure-time 158 个 import 文件 158/158 匹配，另有 Python native runtime 27/27 文件匹配。`python3.15` 仍为 3.15.2，executable SHA-256 与两份 closure 记录一致。详细记录见 [Node 26.14.0 runtime research](android-a3-runtime-research.md)。
 - 这只重核现有闭包中捕获的文件哈希。49 个 Node Python 间接 imports 与 3 个直接脚本仍未列入 GYP action declared inputs；Python framework 所依赖的外部 macOS system libraries 也未逐一哈希，因此不能据此关闭 implicit-input 或原始构建 attestation 门槛。A3.6/A4.7 继续开放。本轮没有运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。
 
+## 2026-12-03 A3.6 Python host system-library UUID 补充
+
+- 对现有 configure Python 闭包中的 5 个 macOS 系统库，在当前 arm64 Mac（macOS 27.2.1 / build 26B131）运行 `dyld_info -uuid -arch arm64`；工具均返回 UUID，实际报告 slice 为 `arm64e`。五个路径在普通文件系统不可见，由 dyld cache 解析。UUID 不是文件内容哈希，也不证明构建当时系统版本/库字节相同。
+- 结果及输入闭包哈希见 [Python system-library UUID snapshot](android-a3-node26.14.0-python-macos-system-library-uuid-snapshot-2026-12-03.json)。该快照仅缩小当前宿主观察范围；外部系统库内容、未声明 Python 输入、原始 Linux 构建 attestation、法律/NOTICE、产品集成签名及 16 KB 真机门槛继续开放。A3.6/A4.7 不变。本轮未运行构建/测试，未访问 Keychain、手机/ADB、Host、LAN 或 UI。
+
 ## 2026-12-03 A5/A7 当前 checkout 定向自动化复验
 
 - 当前 checkout 的 15 个配对、WSS、授权、setup、RPC 与 AndroidRuntimePort 测试文件合计 125/125 通过；`android_host_settings_panel_test.dart` 的保存 Host 水合、离线显示、连接失败、邀请配对和身份轮换用例另 5/5 通过。A7 错误恢复 Widget 与连接诊断用例分别 1/1 通过，详细测试路径和范围见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。

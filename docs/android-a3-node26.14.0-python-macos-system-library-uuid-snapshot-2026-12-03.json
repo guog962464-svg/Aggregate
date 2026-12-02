@@ -1,0 +1,79 @@
+{
+  "format": "aggregate-node-python-macos-system-library-uuid-snapshot/v1",
+  "candidate": "Node.js v26.14.0 Android arm64/API 24 host configure and generator environment",
+  "observedAtUtc": "2026-12-02T19:21:42Z",
+  "host": {
+    "macOSProductVersion": "27.2.1",
+    "macOSBuildVersion": "26B131",
+    "machine": "arm64"
+  },
+  "sourceEvidence": [
+    {
+      "path": "docs/android-a3-node26.14.0-configure-python-import-closure.json",
+      "sha256": "f1155ac9d5664cc8eaecb325b1d3443fb0e76a0b93ce2c00eeb069efbe17dc7b"
+    },
+    {
+      "path": "docs/android-a3-node26.14.0-python-generator-import-closure.json",
+      "sha256": "4c0428cb7a3f636f51d4f3a00b40b9a14b861ee587adb1589c633c9d4efdd265"
+    }
+  ],
+  "method": {
+    "command": "/usr/bin/dyld_info -uuid -arch arm64 <install-name>",
+    "systemDependencySetSource": "nativeRuntimeClosure.externalSystemDependencies in the configure-time Python import closure JSON",
+    "toolBehaviorSource": "local man dyld_info documents support for paths to dylibs in the dyld cache",
+    "filesystemObservation": "Ordinary filesystem paths were absent; dyld_info resolved each image from the macOS dyld cache.",
+    "contentHashes": "Not collected. UUIDs identify the dyld_info-reported Mach-O images but are not content hashes."
+  },
+  "dependencies": [
+    {
+      "installName": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "pathListedInClosure": "macOSSystem/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+      "dyldInfoReportedArch": "arm64e",
+      "uuid": "0E72BE04-5C19-3F5D-9809-94553E6A31F0",
+      "ordinaryFilesystemPathPresent": false,
+      "contentSha256": null,
+      "queryExitCode": 0
+    },
+    {
+      "installName": "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+      "pathListedInClosure": "macOSSystem/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+      "dyldInfoReportedArch": "arm64e",
+      "uuid": "808BAD08-5FF7-353D-8B39-DDB742632BEF",
+      "ordinaryFilesystemPathPresent": false,
+      "contentSha256": null,
+      "queryExitCode": 0
+    },
+    {
+      "installName": "/usr/lib/libSystem.B.dylib",
+      "pathListedInClosure": "macOSSystem/usr/lib/libSystem.B.dylib",
+      "dyldInfoReportedArch": "arm64e",
+      "uuid": "DEAF2098-8EDD-3E5D-A821-F63A14D6C055",
+      "ordinaryFilesystemPathPresent": false,
+      "contentSha256": null,
+      "queryExitCode": 0
+    },
+    {
+      "installName": "/usr/lib/libbz2.1.0.dylib",
+      "pathListedInClosure": "macOSSystem/usr/lib/libbz2.1.0.dylib",
+      "dyldInfoReportedArch": "arm64e",
+      "uuid": "57343F36-1BF6-3100-8DEA-9137C6808219",
+      "ordinaryFilesystemPathPresent": false,
+      "contentSha256": null,
+      "queryExitCode": 0
+    },
+    {
+      "installName": "/usr/lib/libz.1.dylib",
+      "pathListedInClosure": "macOSSystem/usr/lib/libz.1.dylib",
+      "dyldInfoReportedArch": "arm64e",
+      "uuid": "548B2469-4461-315F-A596-063ED214B073",
+      "ordinaryFilesystemPathPresent": false,
+      "contentSha256": null,
+      "queryExitCode": 0
+    }
+  ],
+  "limits": [
+    "This is a current-host snapshot, not proof that the same macOS build was present when the Node configure/generator actions ran.",
+    "The prior configure closure records macOS product version but not OS build number; matching product version alone does not establish identical system-library bytes.",
+    "The UUIDs do not close Python system-library content provenance, GYP undeclared Python inputs, hermetic build, original Linux release attestation, legal review, product integration/signing, or 16 KB device acceptance."
+  ]
+}
