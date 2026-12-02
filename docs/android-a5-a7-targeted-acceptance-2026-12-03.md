@@ -21,7 +21,7 @@
 - **Saved Host panel:** `android_host_settings_panel_test.dart`, 5/5 tests passed. This includes a real `AndroidRuntimeStore` backed by a temporary directory and Widget hydration; all network and identity providers are fakes.
 - **A7 recovery mapping:** the `invalid token, offline Host, and unavailable Node show recovery` Widget case passed, 1/1. `connection_diagnostic_test.dart` passed, 1/1.
 - Total across the runs: 132 tests passed.
-- **Static analysis:** `dart analyze` on the same 18 A5/A7 test files reported `No issues found!`.
+- **Static analysis:** `dart analyze` on the same 18 A5/A7 test files and 13 Android/Host runtime, WSS, pairing, RPC and settings-panel implementation files reported `No issues found!` in both runs.
 
 The parallel launch of the last three Widget checks initially raced over Flutter's shared `build/native_assets` manifest and two commands exited before test discovery. Running those checks serially succeeded without cleaning or modifying the generated build directory. There were no assertion failures in the completed runs.
 
