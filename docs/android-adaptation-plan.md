@@ -387,6 +387,7 @@ A3/A4 是手机本地 Node 路线，A5/A6 是通用 CLI 的 Host 路线；A5 可
 **交付物：**A8 验收记录、能力/限制说明和用户/故障指南已完成；Release APK/AAB 可构建但未签名，不是分发候选包。**阶段状态：**A8.4 安全缓解与构建检查完成，A8.5 文档完成；2026-11-27 在 HEAD `ae407a8` 的隔离干净 worktree 按提交锁文件重建，APK/AAB 静态门禁与 LGE AN10 4 KB test-signed 冷启动均通过；66 个非无障碍 app 测试文件中 376 项通过、7 项 Mac Host/macOS UI 测试失败，详情见 [A8 验收记录](android-a8-acceptance.md#2026-11-27-committed-lock-release-build-4-kb-cold-start-and-app-test-status)。Android 分发验收仍等正式签名、16 KB 实机和 production Host/音乐端到端验证；Mac 测试失败也需复核；未通过的 npm/CLI/本地播放能力不进入发布说明或可操作入口。
 
 - 2026-12-02 当前 HEAD `ff9bfa5` 重新构建 arm64 Release APK/AAB：APK `e6cdbf07…c3606c9b`（27,847,624 bytes），AAB `8410416a…14e365a`（25,581,029 bytes）。以提交锁文件恢复依赖后，`flutter analyze --no-pub lib`、APK `zipalign -P 16`、Bundletool 1.18.3 validate / `PAGE_ALIGNMENT_16K`、ZIP CRC 和两包 20 个 ELF `PT_LOAD` 的 16 KB 静态对齐均通过；两包各含相同的 7 个 arm64 DSO，不含 Node/npm。该构建未签名，未安装或访问设备、Host、Keychain；正式签名与 16 KB 真机仍开放。详见 [当前 HEAD A8 Release 复验](android-a8-acceptance.md#2026-12-02-current-head-ff9bfa5-a8-arm64-release-rebuild-and-16-kb-static-recheck)。
+- 2026-12-02 在同一当前产品输入上继续执行 LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 隔离 Release 冷启动：`.integration` 测试签名 APK v2 校验、APK 16 KB zipalign、7 个 arm64 DSO/20 个 `PT_LOAD` 静态对齐通过；runner `Status: ok`、`LaunchState: COLD`、耗时 1815 ms。runner 只卸载隔离包，普通 Aggregate 进程保留，原 News task 47386 恢复，ADB reverse 为空、LockTask 为 NONE。此结果补齐当前源码的 4 KB Release 冷启动；正式产品签名和 16 KB 真机仍开放。详见 [当前 HEAD 4 KB Release 冷启动](android-a8-acceptance.md#2026-12-02-current-head-9d5a443-isolated-release-4-kb-cold-start-recheck)。
 
 ## 5. UI 验收矩阵
 
