@@ -178,6 +178,73 @@ void main() {
     },
   );
 
+  test('startup with no saved connections does not read credentials', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-startup-empty-credentials-',
+    );
+    final credentials = _MemoryCredentials();
+    final runtime = await MacRuntime.open(
+      dataDirectory: directory,
+      credentialStore: credentials,
+    );
+    try {
+      expect(await runtime.listConnections(), isEmpty);
+      expect(credentials.reads, isEmpty);
+    } finally {
+      await runtime.dispose();
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test(
+    'startup hydrates saved MCP credential through the credential store',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-startup-saved-credential-',
+      );
+      final credentials = _MemoryCredentials()
+        ..values['saved-mcp'] = 'fixture-token';
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      String? authorization;
+      final subscription = server.listen((request) async {
+        authorization = request.headers.value(HttpHeaders.authorizationHeader);
+        request.response.statusCode = HttpStatus.unauthorized;
+        await request.response.close();
+      });
+      final spec = ConnectionSpec(
+        kind: ConnectionKind.mcpHttp,
+        label: 'Startup credential fixture',
+        url: 'http://127.0.0.1:${server.port}/mcp',
+        hasCredential: true,
+      );
+      await File('${directory.path}/connections.json').writeAsString(
+        jsonEncode({
+          'schemaVersion': 1,
+          'connections': [
+            {'id': 'saved-mcp', 'spec': spec.toJson()},
+          ],
+        }),
+      );
+      final runtime = await MacRuntime.open(
+        dataDirectory: directory,
+        credentialStore: credentials,
+      );
+      try {
+        expect(credentials.reads, ['saved-mcp']);
+        expect(authorization, 'Bearer fixture-token');
+        expect(
+          (await runtime.listConnections()).single.status,
+          ConnectionStatus.unavailable,
+        );
+      } finally {
+        await runtime.dispose();
+        await subscription.cancel();
+        await server.close(force: true);
+        await directory.delete(recursive: true);
+      }
+    },
+  );
+
   test('CLI action timeout produces a terminal run state', () async {
     final directory = await Directory.systemTemp.createTemp(
       'aggregate-timeout-',
@@ -861,6 +928,7 @@ void main() {
 
 final class _MemoryCredentials implements CredentialStore {
   final values = <String, String>{};
+  final reads = <String>[];
 
   @override
   Future<void> write(String connectionId, String token) async {
@@ -868,7 +936,10 @@ final class _MemoryCredentials implements CredentialStore {
   }
 
   @override
-  Future<String?> read(String connectionId) async => values[connectionId];
+  Future<String?> read(String connectionId) async {
+    reads.add(connectionId);
+    return values[connectionId];
+  }
 
   @override
   Future<void> delete(String connectionId) async {
