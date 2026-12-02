@@ -1104,3 +1104,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - LGE-AN10 全屏 Aggregate「设置」页只执行一次底边中心上滑 `656,2828 → 656,1450`；随后回到 HONOR Launcher，未出现半分屏或选择第二个应用。HONOR MagicOS 9 指南要求滑至分屏提示图标后抬手；本次没有确认提示图标坐标，所以该轨迹失败不能证明设备/应用不支持分屏。前后截图保留在本机 `/private/tmp/aggregate-a7-bottom-entry-before.png`、`...after.png`，未入库。
 - News 首次使用协议未触碰，设置/数据未更改，手机留在 Launcher；未访问 Keychain。稳定分屏短窗真机滚动、production WSS 错误矩阵和 A7.6 总体验收继续开放。指南见[HONOR MagicOS 9 智慧多窗](https://www.honor.com/cn/support/content/zh-cn15872561/)。
+
+## 2026-12-03 A3.6 Node 源码归档 GitHub attestation digest 查询
+
+- 对 Node `v26.14.0` 官方 PGP 校验过的源码归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`，匿名查询 GitHub `nodejs/node` repository-attestation endpoint；请求按官方格式使用 `sha256:HEX_DIGEST`，返回 HTTP 404 / `Not Found`。GitHub 文档说明该 endpoint 可匿名查询公开资源，但没有说明此 404 的具体语义，因此只记录为该公开 repo/digest 入口当时未返回记录，不推断不存在其他 provenance。
+- 后续尝试发送 `2026-03-10` API version header，GitHub 仍报告 selected version `2022-11-28`，同样 404；不把它计作新的 API 版本验证。输入和响应边界见[GitHub attestation 查询记录](android-a3-node26.14.0-github-attestation-lookup-2026-12-03.md)。未取得 attestation bundle/predicate，源码构建证明继续开放。PGP 校验和 tag 签名不替代构建证明；A3.6/A4.7、许可/NOTICE 法律复核、产品集成/签名及 16 KB 真机门槛保持开放。本轮没有使用认证凭据，也未访问 Keychain、设备/ADB、Host、LAN 或 UI，未运行构建/测试。
