@@ -14,9 +14,9 @@
 
 既有[发布签名验证记录](android-a3-node26.14.0-release-signature-verification.json)记载：隔离环境中的 PGPy 0.6.0 对 Node 官方 [`v26.14.0/SHASUMS256.txt.asc`](https://nodejs.org/dist/v26.14.0/SHASUMS256.txt.asc) cleartext 签名验证成功，签名 Key ID 为 `20B1A390B168D356`，其 fingerprint 与 Node 官方列表相符；清单内源码 tarball 的 SHA-256 也与本机归档一致。此次研究从固定 commit 重新取得的公钥文件哈希与该验证记录一致。
 
-现有验证**不证明密钥的完整 OpenPGP 状态或信任链**。验证记录明确注明 PGPy 0.6.0 不验证 key self-signatures、revocations 或 disabled-key flags。本次运行环境没有 `gpg`/`gpg2`，因此没有用另一实现重新导入完整 Node keyring 并做自签名、吊销、禁用状态检查。官方 active 列表是 Node 对发布授权状态的当前声明；它本身不是“密钥未被吊销”的独立密码学证明。即使数学签名验证通过，也只证明该密钥材料对应的私钥签过清单；将密钥归属于特定个人及 Node 发布权限，仍依赖 Node 官方对 fingerprint 的发布和信任。
+PGPy 0.6.0 **本身**不验证 key self-signatures、revocations 或 disabled-key flags；本报告最初写入时，本机也没有 `gpg`/`gpg2`。后续于 2026-12-02 使用第二个实现 OpenPGP.js 6.3.3 复核同一固定公钥：primary self-signature、2 个 UID self-certifications 与检查时点的证书有效性/证书内 revocation 检查均通过，细节见下方[独立复核](#2026-12-02-openpgpjs-独立复核)。这补足了公钥文件自签名与当时证书状态的独立证据，仍不证明完整 OpenPGP 信任链。Node 官方 active 列表是 Node 对发布授权状态的声明；它不单独证明密钥在所有外部渠道均未被吊销。将密钥归属于特定个人及 Node 发布权限，仍依赖 Node 官方对 fingerprint 的发布和信任。
 
-对该固定版本 ASCII-armored 公钥的结构解析观察到 UID certification 与 subkey-binding 签名，未观察到 revocation-class 签名包。这仅描述该文件中实际包含的 packet：不能排除其他渠道、未随文件提供或该快照之后发布的吊销信息，也没有验证所见签名的密码学有效性。未验证 OpenPGP ownertrust/web-of-trust、个人身份、密钥自签名有效性、吊销证书有效性或 disabled 状态。未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+更早的 packet 结构解析未在该固定 ASCII-armored 公钥文件中观察到 revocation-class signature packet；它只能描述文件内包含的 packets。OpenPGP.js 检查的是该文件在 `2026-12-02T10:59:51.583Z` 的密码学状态，没有查询 keyserver、后续吊销发布渠道、ownertrust/web-of-trust 或第三方身份认证，也没有检查本机 GPG keyring 的 disabled 状态。未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
 
 ## 检索反馈
 
