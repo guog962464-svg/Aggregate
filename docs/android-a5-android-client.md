@@ -971,3 +971,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 对 filesDir 做 names-only 的 find 扫描仅列出 profileInstalled、activity.json、hosts.json；maxdepth 3 内未发现 app_flutter 子目录中的旧 connections.json 或其他连接文件。未读取 activity.json 或其他文件内容。
 - 源码核对发现 main.dart 将 AndroidRuntimePort.hostManager 传给 AndroidHostSettingsPanel；SettingsPage 的 Android/standard 布局把 platformSections 放在“数据与隐私”之后、“关于 Aggregate”之前，Host 卡片需要滚动到设置页下段。已安装 APK（3eb1b49e…）与当前源码新构建的独立 APK（SHA-256 d26c6a1bb87d373f136626f77e9d71ad4004b029f64db8a21caf02e4014dea53，543 个 ZIP 条目）都含 AndroidHostSettingsPanel 和“已保存的 Mac”等标记。新包只生成在 /private/tmp/aggregate-host-panel-current-source-debug-2026-12-02.apk，未安装；本机 app/build/app/outputs/flutter-apk/app-debug.apk 已恢复到此前 SHA-256 2d19b53c227c5e4a4d0a771fc481db47260e3cc556051d30148fff1c85b323b0。先前 18:20 的本机 APK 不含这些面板标记，说明那个本地产物不是本次当前源码的有效 UI 参照。
 - 这让先前“设置页未见 Host 入口”与当前源码/已安装 APK 含该面板相容：旧截图只观察到外观和快捷操作，面板位于更下方；但没有在当前前台新闻页期间切换回 Aggregate 滚动确认，故不能说 Host 卡片已在 UI 恢复或离线状态已验收。
+
+## 2026-12-02 A5 已保存 Host 重连失败态离线 Widget 回归
+
+- 在 `android_host_settings_panel_test.dart` 增加 fake HostManager 的重连失败用例：预置一条离线 Host，用户选择“连接 Mac Host”后 fake 返回 `StateError`；面板显示“连接 Mac Host 失败，请检查局域网和 Host 状态。”，保留 Host 名称与离线状态，且只调用一次连接、不建立会话。
+- 定向命令 `flutter test --no-pub --reporter expanded test/android_host_settings_panel_test.dart test/android_host_pairing_client_test.dart` 通过 16/16（面板 4 项、配对客户端 12 项）。
+- 这是 Flutter Widget + fake HostManager 错误映射/UI 保留验证，不覆盖 AndroidRuntimePort 从真实 `files/hosts.json` 水合，也不覆盖 production Host/WSS 的真实不可达错误。当前普通包只读快照有 1 条 Host registry 元数据但无 `connections.json`，不能据此宣称真实面板已加载/显示该记录。无 Keychain、Keystore、手机、Host 或 LAN 操作；A5.4/A5.5 与 A7.6 production Host/UI 验收仍开放。

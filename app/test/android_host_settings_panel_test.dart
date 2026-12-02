@@ -66,6 +66,50 @@ void main() {
     expect(manager.isConnected(_hostId), isFalse);
   });
 
+  testWidgets(
+    'shows a failed saved Host reconnection without losing the record',
+    (tester) async {
+      final manager = _FakeHostManager(
+        initialHosts: [
+          AndroidPairedHost(
+            hostId: _hostId,
+            displayName: '家庭 Mac',
+            certificateSha256: _pin,
+            endpoints: [
+              AndroidHostEndpoint(Uri.parse('wss://192.168.8.4:47321/host')),
+            ],
+            pairedAt: DateTime.utc(2026, 12, 2),
+            lastConnectedAt: DateTime.utc(2026, 12, 2, 10),
+          ),
+        ],
+        connectError: StateError('Host unavailable'),
+      );
+      addTearDown(manager.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AndroidHostSettingsPanel(hostManager: manager),
+            ),
+          ),
+        ),
+      );
+
+      await tester.ensureVisible(find.text('已保存的 Mac'));
+      await tester.tap(find.byTooltip('Host 操作'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('连接 Mac Host'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('连接 Mac Host 失败，请检查局域网和 Host 状态。'), findsOneWidget);
+      expect(find.text('家庭 Mac'), findsOneWidget);
+      expect(find.text('离线 · 1 个局域网地址'), findsOneWidget);
+      expect(manager.connectAttempts, 1);
+      expect(manager.isConnected(_hostId), isFalse);
+    },
+  );
+
   testWidgets('scans a loopback invitation and completes pairing', (
     tester,
   ) async {
@@ -156,15 +200,20 @@ void main() {
 }
 
 final class _FakeHostManager implements AndroidHostManagerPort {
-  _FakeHostManager({List<AndroidPairedHost> initialHosts = const []}) {
+  _FakeHostManager({
+    List<AndroidPairedHost> initialHosts = const [],
+    this.connectError,
+  }) {
     _hosts.addAll(initialHosts);
   }
 
   final _hosts = <AndroidPairedHost>[];
   final _connected = <String>{};
   final _statusChanges = StreamController<AndroidHostStatusChange>.broadcast();
+  final Object? connectError;
   String? requestedDisplayName;
   AndroidHostStatus? statusOverride;
+  int connectAttempts = 0;
   int identityRotations = 0;
 
   StreamController<AndroidHostStatusChange> get statusChangesController =>
@@ -231,7 +280,11 @@ final class _FakeHostManager implements AndroidHostManagerPort {
   }
 
   @override
-  Future<AndroidPairedHost> connect(String hostId) async => _hosts.single;
+  Future<AndroidPairedHost> connect(String hostId) async {
+    connectAttempts++;
+    if (connectError case final error?) throw error;
+    return _hosts.single;
+  }
 
   @override
   Future<void> disconnect(String hostId) async => _connected.remove(hostId);
