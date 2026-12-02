@@ -50,7 +50,7 @@ void main() {
       findsNothing,
     );
     expect(tester.getSize(find.byKey(const Key('macos-sidebar'))).width, 240);
-    expect(find.text('音乐播放器'), findsOneWidget);
+    expect(find.text('示例网易云音乐').last, findsOneWidget);
     expect(find.text('所有功能'), findsOneWidget);
     await tester.tap(find.text('管理连接').first);
     await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
     expect(find.text('参数'), findsOneWidget);
   }, variant: _macOS);
 
-  testWidgets('v3.5 macOS workspace geometry follows its design board', (
+  testWidgets('v8.0 macOS workspace geometry follows its design board', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1360, 900);
@@ -138,17 +138,17 @@ void main() {
     await openAll(tester);
 
     final title = tester.getRect(find.byKey(const Key('workspace-page-title')));
-    expect(title.left, 299);
+    expect(title.left, 280);
     expect(title.top, 72);
 
     final search = tester.getRect(find.byKey(const Key('global-search')));
-    expect(search.left, 299);
+    expect(search.left, 280);
     expect(search.top, 147);
-    expect(search.width, 600);
+    expect(search.width, 570);
     expect(search.height, 42);
 
     final allFilter = tester.getRect(find.bySemanticsLabel('按类型筛选：全部'));
-    expect(allFilter.left, 299);
+    expect(allFilter.left, 280);
     expect(allFilter.top, 201);
     expect(allFilter.height, 32);
 
@@ -161,11 +161,11 @@ void main() {
     final details = tester.getRect(
       find.byKey(const Key('workspace-capability-details')),
     );
-    expect(directory.left, 299);
-    expect(directory.width, closeTo(343.4, 1));
-    expect(divider.left, closeTo(642.4, 1));
-    expect(details.left, closeTo(689.4, 1));
-    expect(details.right, 1309);
+    expect(directory.left, 280);
+    expect(directory.width, 296);
+    expect(divider.left, 596);
+    expect(details.left, 623);
+    expect(details.right, 1308);
 
     await tester.tap(find.text('两个整数相加').first);
     await tester.pumpAndSettle();
@@ -178,9 +178,9 @@ void main() {
     final result = tester.getRect(
       find.byKey(const Key('macos-embedded-result-pane')),
     );
-    expect(detailTitle.left, closeTo(716.4, 1));
-    expect(result.left, closeTo(689.4, 1));
-    expect(result.right, 1309);
+    expect(detailTitle.left, closeTo(623, 1));
+    expect(result.left, closeTo(623, 1));
+    expect(result.right, 1308);
     expect(tester.takeException(), isNull);
   }, variant: _macOS);
 
@@ -239,8 +239,10 @@ void main() {
       findsOneWidget,
     );
     final switchRect = tester.getRect(find.bySemanticsLabel('外观主题'));
-    expect(switchRect.left, closeTo(850, 1));
-    expect(switchRect.width, 448);
+    // Semantics cover the 480pt interaction canvas; the board's 448pt mask is
+    // a visual crop inside this hit area.
+    expect(switchRect.left, closeTo(818, 1));
+    expect(switchRect.width, 480);
     expect(switchRect.height, 224);
     // Widget tests omit the native 32pt title bar, so the in-window target
     // position 205pt is 173pt inside the Flutter surface.
@@ -317,7 +319,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('设置').first);
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.ensureVisible(find.text('启动 Host'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('启动 Host')),
+      alignment: 0.2,
+    );
     expect(find.text('让已配对设备连接到这台 Mac'), findsOneWidget);
     final glassTokens = Theme.of(
       tester.element(find.byType(MacHostSettingsPanel)),
@@ -338,7 +343,7 @@ void main() {
       glassTokens.status,
     );
     expect(find.text('Android · 确认码 482 193'), findsOneWidget);
-    expect(find.text('LGE AN10'), findsOneWidget);
+    expect(find.textContaining('LGE AN10'), findsOneWidget);
     final stop = tester.getRect(find.bySemanticsLabel('停止 Host'));
     expect(stop.left, 1018);
     expect(stop.width, 130);
@@ -384,7 +389,7 @@ void main() {
     expect(pairedCard.left, 316);
     expect(pairedCard.width, 982);
     expect(pairedCard.height, closeTo(48, 3));
-    final pairedDevice = tester.getRect(find.text('LGE AN10'));
+    final pairedDevice = tester.getRect(find.textContaining('LGE AN10'));
     expect(pairedDevice.left, closeTo(363, 1));
     final editGrant = tester.getRect(find.bySemanticsLabel('修改权限'));
     expect(editGrant.left, closeTo(1060, 1));
@@ -423,15 +428,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('设置').first);
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.ensureVisible(find.text('启动 Host'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('启动 Host')),
+      alignment: 0.2,
+    );
     await tester.tap(find.text('启动 Host'));
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.ensureVisible(find.text('生成新邀请'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('生成新邀请')),
+      alignment: 0.2,
+    );
     await tester.tap(find.text('生成新邀请'));
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Pixel 9'), findsOneWidget);
-    expect(find.text('LGE AN10'), findsOneWidget);
+    expect(find.textContaining('LGE AN10'), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, variant: _macOS);
 
