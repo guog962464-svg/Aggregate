@@ -331,3 +331,10 @@ flowchart LR
 ### 2026-12-03 A7.6 分屏入口复试
 
 - 按授权复试分屏时，智慧多窗应用栏已处于开启状态。仅尝试最近任务中的“启动悬浮窗”入口并将自由窗标题栏拖向上半屏；窗口仍为 freeform，未建立双应用分屏。随后最大化恢复 Aggregate task 47418 为全屏并释放设备；没有确认 News 协议或修改设置、应用数据。A7.6 总体验收仍开放，短窗真机滚动及 production WSS Host 下错误 Token、Host 离线、Node 不可用等端到端场景仍待设备验证与截图。
+
+### 2026-12-03 A7.6 短窗系统状态栏 frame 校准
+
+- 只读 Android `dumpsys activity activities` 回报 `InsetsSource type=statusBars frame=[0,0][1312,141]`，同时 display cutout frame 高度为 141px；本机 display density 为 476 / DPR 2.976，141px 折算约 47.38dp。此前短窗 Widget 用 24dp（约 71px）作为状态栏近似，低于该 OS 报告 frame。
+- `android_workspace_short_pane_test.dart` 现将 `FakeViewPadding.top` 设为 141 物理像素；这是按 Android 系统 frame 校准的 Widget 输入，不等同于读取产品 Flutter `MediaQuery.fromView` 的实际 inset。旧 24dp 运行记录保留为历史，不再作为当前模拟值。
+- 校准后短窗测试 3/3 通过：CLI 与 HTTP-only 空状态操作可通过滚动进入视口并触发对应回调；1653px 窗高从 offset 0 时空状态文案与 viewport 相交但下缘仍在 viewport 外。`dart format` 为 0 changed，定向 `dart analyze` 无问题。
+- 本轮设备查询与截图只读；Aggregate task 47418 仍为全屏 Host 邀请/离线页，未进入稳定分屏或发送输入。状态栏 OS frame 已知，但 Flutter 实际 `MediaQuery` inset、真机短窗滚动及 A7.6 production Host 错误矩阵仍未验收。

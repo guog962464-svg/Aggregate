@@ -41,6 +41,7 @@ Widget _shortPaneApp({
 void _configureAndroidPane(WidgetTester tester, double physicalHeight) {
   debugDefaultTargetPlatformOverride = TargetPlatform.android;
   const devicePixelRatio = 2.976;
+  const statusBarFrameHeightPx = 141.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -48,7 +49,9 @@ void _configureAndroidPane(WidgetTester tester, double physicalHeight) {
   });
   tester.view.physicalSize = Size(1312, physicalHeight);
   tester.view.devicePixelRatio = devicePixelRatio;
-  tester.view.viewPadding = const FakeViewPadding(top: 24 * devicePixelRatio);
+  // LGE-AN10's Android statusBars source reported a 141px physical frame.
+  // This models that OS frame; Flutter's product MediaQuery inset is unknown.
+  tester.view.viewPadding = const FakeViewPadding(top: statusBarFrameHeightPx);
 }
 
 void main() {
@@ -170,6 +173,7 @@ void main() {
         );
         expect(message.top, greaterThanOrEqualTo(viewport.top));
         expect(message.top, lessThan(viewport.bottom));
+        expect(message.bottom, greaterThan(viewport.bottom));
         final scrollState = tester.state<ScrollableState>(
           find.ancestor(
             of: find.text('还没有连接。添加第一个 HTTP MCP，功能会出现在这里。'),
