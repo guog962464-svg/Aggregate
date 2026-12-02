@@ -950,3 +950,8 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 在 LGE AN10 / Android 15 / API 35 上，只读检查仍安装的普通 Aggregate 产品包。从工作台打开“连接”页后，显示空状态“还没有连接。添加一个连接开始使用。”；“设置”页只显示外观和快捷操作，本次未见 Host 记录入口。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
 - 未点击添加连接、未读取或复制邀请、未启动配对/连接、未修改应用数据或设备设置，也未调用 macOS Keychain、生产 Host、LAN 或 NodeProbe。检查后已返回“工作台”。
 - 该现场 UI 状态与本文前述已保存 Host WSS 重连记录中的“手机记录保留”不同。此次观察不能说明差异原因，也不推翻先前基于其当时包、Host 和配对记录完成的历史成功；需在允许访问 Keychain 的时段后，按只读步骤复查普通包当前连接持久化，并在建立已知 Host 记录后继续生产 Host 离线/错误态验收。A5.4/A5.5 仍开放。
+
+## 2026-12-02 A5 Android Host 元数据离线持久化定向测试
+
+- 在 `app/` 运行 `nice -n 19 flutter test --no-pub --reporter expanded test/android_host_pairing_client_test.dart --plain-name 'persists public pairing metadata and reloads it without a session'`，1/1 通过。测试用 fake identity/connector 和 `Directory.systemTemp` 完成配对、断开并释放首个 manager，再由新 `AndroidHostManager` 加载同一临时 `AndroidRuntimeStore`；Host displayName、记录数和 offline 状态恢复成功，删除后记录清空。
+- 该测试只验证当前代码使用临时目录时的 metadata serialize/reload 路径，没有读取普通产品包的真实私有目录，也没有连接 production Host，因此不能解释晚间普通包的空连接列表或关闭 A5.4/A5.5/A7.6。没有访问 Keychain、手机/ADB、Host、LAN，也没有运行无障碍测试。
