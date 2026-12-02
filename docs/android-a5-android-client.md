@@ -1001,3 +1001,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **触发与提示位置：**操作前 UI hierarchy 显示已保存卡片的“Host 操作”菜单项“连接 Mac Host”，选中后出现对应错误。源码中该菜单的 `connect` 分支调用 `_connect(host)`；错误文字写入面板共享 `_error`，实际位于邀请表单后、已保存列表前。截图证明的是错误提示与离线卡片同时显示的最终面板状态；点击来源由操作记录和源码路径确认。
 - **数据与安全边界：**操作前后 `files/hosts.json` SHA-256 都是 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`，连接失败后记录仍显示；没有配对、业务 RPC、数据或设置修改。Mac 端没有 Host listener，也没有请求 macOS Keychain。代码中当前 `hostUnavailable` 在 `_connect()` 阶段返回，早于 identity port；对应 fake identity 测试覆盖 pairing/authenticate 的 `hostUnavailable` 与 `tlsPinMismatch`，四种组合 `loadCount=0`。真机本身没有对 Android Keystore MethodChannel 做调用计数，因此这一点的直接调用次数仍未观测。
 - **恢复与判定：**删除了临时 UI hierarchy 文件，按已确认 task ID 将 `com.cbdn.news/...FirstOpenAppWebActivity` / task `47386` 恢复至前台，并以 `topResumedActivity` 回读确认；LockTask 最终状态为 `NONE`。这关闭单一 4 KB Debug 普通包、全屏、Mac listener 不存在时的真实离线错误 UI 子项，不是 production Release Host 或 Keychain 验收。A5.4/A5.5 与 A7.6 其他矩阵仍开放；16 KB 真机继续缺失。
+
+## 2026-12-02 A5 真实 Store 到 Host 面板的离线 Widget 回归
+
+- **触发：**此前一次真实 `AndroidRuntimeStore`/`AndroidHostManager.load()` Widget 实验在 30 秒内无进展并被手动中止，原始临时用例已移除，原因未知。本次用较小的反馈环重建同一条 Dart 数据路径：在测试临时目录写入一条合法 `hosts.json`，由真实 `AndroidHostManager.load()` 读取，再把 manager 交给真实 `AndroidHostSettingsPanel`。
+- **结果：**新增 `android_host_settings_panel_test.dart` 用例检查 manager 加载 1 条 Host，并确认面板渲染“家庭 Mac”和“离线 · 1 个局域网地址”。创建目录、写文件和 `load()` 分别有 3 秒超时，临时目录在 teardown 删除。目标用例 1/1 通过；面板与 pairing-client 两个测试文件合跑 18/18；该测试文件 `dart analyze` 无问题，`dart format --output=none --set-exit-if-changed` 报告 0 项格式变化。
+- **结论边界：**这闭合 Dart `AndroidRuntimeStore(temp directory) → AndroidHostManager.load() → AndroidHostSettingsPanel` 的 Widget 测试覆盖缺口；历史 30 秒挂起没有在最小用例中复现，根因仍未知，不声称已修复历史测试挂起。它不调用 `AndroidRuntimePort` 的真实 `filesDir` MethodChannel，也不覆盖已安装产品从 app-private `files/hosts.json` 水合、Keystore、production Host/WSS 或 A5.4/A5.5 端到端流程。
+- **环境与安全：**在 checkout HEAD `ae34a32058f130517a33f024bf651bf74a3e63d9` 上验证，命令使用 `flutter test --no-pub`，未执行依赖解析；工作区已有的 `pubspec.lock` 改动未修改、未提交。测试只读写系统临时目录并访问本地 Widget；未访问 Keychain/Keystore、设备/ADB、Host、LAN 或 UI，也未运行无障碍专项。A5.4/A5.5 继续开放。

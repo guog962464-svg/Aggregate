@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:aggregate/platform/android/android_host_manager.dart';
 import 'package:aggregate/platform/android/android_host_pairing_client.dart';
+import 'package:aggregate/platform/android/android_runtime_store.dart';
 import 'package:aggregate/platform/host/host_pairing_protocol.dart';
 import 'package:aggregate/platform/host/host_wss_protocol.dart';
 import 'package:aggregate/features/settings/android_host_settings_panel.dart';
@@ -25,6 +27,63 @@ final _payload = jsonEncode({
 });
 
 void main() {
+  testWidgets('hydrates a saved Host from the real runtime store', (
+    tester,
+  ) async {
+    Directory? root;
+    AndroidHostManager? manager;
+    addTearDown(() async {
+      await tester.runAsync(() async {
+        final activeManager = manager;
+        if (activeManager != null) await activeManager.dispose();
+        final directory = root;
+        if (directory != null && await directory.exists()) {
+          await directory.delete(recursive: true);
+        }
+      });
+    });
+
+    final setupCompleted = await tester.runAsync(() async {
+      root = await Directory.systemTemp
+          .createTemp('aggregate-host-panel-store-')
+          .timeout(const Duration(seconds: 3));
+      final store = AndroidRuntimeStore(root!);
+      final host = AndroidPairedHost(
+        hostId: _hostId,
+        displayName: '家庭 Mac',
+        certificateSha256: _pin,
+        endpoints: [
+          AndroidHostEndpoint(Uri.parse('wss://192.168.8.4:47321/host')),
+        ],
+        pairedAt: DateTime.utc(2026, 12, 2),
+        lastConnectedAt: DateTime.utc(2026, 12, 2, 10),
+      );
+      await store
+          .write('hosts', {
+            'schemaVersion': 1,
+            'hosts': [host.toJson()],
+          })
+          .timeout(const Duration(seconds: 3));
+      manager = AndroidHostManager(store);
+      await manager!.load().timeout(const Duration(seconds: 3));
+      return true;
+    });
+    expect(setupCompleted, isTrue);
+
+    final loadedManager = manager!;
+    expect(loadedManager.hosts, hasLength(1));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AndroidHostSettingsPanel(hostManager: loadedManager),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('家庭 Mac'), findsOneWidget);
+    expect(find.text('离线 · 1 个局域网地址'), findsOneWidget);
+  });
+
   testWidgets('renders a saved offline Host without attempting to connect', (
     tester,
   ) async {
