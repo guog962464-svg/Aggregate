@@ -919,3 +919,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 以 NDK 30.0.16248370 arm64 sysroot `libc++_shared.so`（9,485,032 bytes，SHA-256 `7466ed097631…`）和该 NDK 的 `llvm-strip`（LLVM 21.0.0，工具 SHA-256 `c0aaf0350bf3…`）低优先级重放 `llvm-strip --strip-unneeded` 到自动清理的临时目录；输出 1,423,696 bytes，SHA-256 `b5d97c38a728…`，匹配 package-only CycloneDX 与既有 runtime inventory 登记值。逐项来源及 basis 哈希见[libc++ strip 回放证据](android-a3-node26.14.0-libcxx-strip-replay.json)。
 - 此结果确认的是候选字节变换可复现，不证明原始发行包使用了该具体命令或具有正式构建 attestation；也不闭合 libc++_shared.so 的源码/许可覆盖。该组件保持 unresolved，不沿用 `NCSA OR MIT` 候选；CycloneDX 未改，A3.6/A4.7 和 npm/CLI gate 继续开放。未运行测试或完整构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A3.6 NDK r30 Linux-host 归档发布溯源核验
+
+- Android 官方 [NDK 下载页](https://developer.android.com/ndk/downloads) 将 r30 标为 `30.0.16248370`，Linux ZIP 为 738,633,529 bytes、SHA-1 `5107f898313790e449e87eee2183d9a20602dee9`。Google Gitiles 的 `ndk-r30/clang-r574158c` Linux-host LLVM prebuilt 中，compiler-rt 与 libunwind 归档的 Git blob ID 分别为 `e99c33e8785c9fef39391b8e413d64d364b84b44`、`4632b174e9b3c25c40ca099aa060c5c523446eb1`；本机 Darwin-host NDK 对应文件逐字节核验后 Git blob ID 和 SHA-256 都匹配。
+- 该 prebuilt 的 `BUILD_INFO` 固定 LLVM 源 manifest、容器摘要及 dispatch 命令，但 `proof_build=false`；记录列出的 `multiple.intoto.jsonl` 和 `logs/build.log` 内容没有通过已检查的无凭据入口取回。现有材料证明的是候选归档与官方 Gitiles prebuilt 文件身份一致，不证明最终 `android-ndk-r30-linux.zip` 的组成/打包构建或这两个归档的签名 attestation。完整字段和逐文件值见[NDK r30 发布溯源报告](android-a3-node26.14.0-ndk-release-provenance-research.md)。
+- A3.6/A4.7 及发布门槛继续开放；不以 ZIP 下载页 SHA-1、Git blob 身份或本机独立重建替代原始构建证明。未下载大型 NDK ZIP、未使用凭据、未运行测试/构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
