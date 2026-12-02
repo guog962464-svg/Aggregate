@@ -1049,5 +1049,6 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 V8 Torque 245 输入的逐文件输出路径映射
 
 - Node `v26.14.0` 固定 Torque action `0751d8039097e72e4238` 的 245 个 `.tq` 输入均重新哈希，与候选 source archive 对应的 manifest/解压树一致。按固定 `v8.gyp` 转换与 `ImplementationVisitor` writer 规则，每个输入对应两个主要 C++ 输出路径；490/490 路径均在声明输出中，generated-source map 与静态链接对象表均唯一匹配，且归档成员 payload 等于对象字节。
-- 这覆盖 V8 的 506 个 generated-source paths 中 490 个；5 个共享 Torque 输出和 11 个其他生成器输出仍未逐项映射。路径关联不证明输出内容只来自同名输入，CSA 会插入其他 SourceId 的生成头文件；生成输出哈希来自现存清单，未做 clean rebuild/attestation。V8、A3.6 SPDX/license/NOTICE/legal 门槛不关闭；CycloneDX 不变。详见 [逐输入/输出映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)。
+- 逐输入 C++ 路径覆盖 V8 的 506 个 generated-source paths 中 490 个；剩余 16 个已逐条连接到 action 声明输出和静态链接对象，16/16 的 archive member payload 与对象字节相同，但只具 action-scope 关联。它们由 5 个共享 Torque 输出、7 个 Inspector protocol 输出，以及 regexp/postmortem/mksnapshot 的输出组成；多输入 action 仍不能证明逐输入内容贡献。详见 [V8 剩余生成输出 action-scope 核验](android-a3-node26.14.0-v8-generated-action-scope-followup-2026-12-02.md)。
+- CSA 可插入其他 SourceId 的生成头文件；生成输出哈希来自现存清单，未做 clean rebuild/attestation。V8、A3.6 SPDX/license/NOTICE/legal 门槛不关闭；CycloneDX 不变。逐 Torque 输入细节见 [逐输入/输出映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)。
 - 本轮静态哈希和映射校验通过；未运行测试/构建，未访问 Keychain、设备/ADB、Host、LAN 或 UI。A3.6/A4.7 与 Node/npm/CLI gate 继续开放。

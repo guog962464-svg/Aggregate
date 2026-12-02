@@ -1,0 +1,318 @@
+{
+  "actions": [
+    {
+      "commandTemplateSha256": "bb75a65d2d85ca55f7fe38cc88d366da92342ac79606844f8fe809ec284c2e1a",
+      "declaredInputCount": 85,
+      "declaredInputExamples": [
+        "build/out/Release/obj/gen/torque-generated/instance-types.h",
+        "source/deps/v8/src/objects/abstract-code-inl.h",
+        "…",
+        "source/deps/v8/src/objects/tagged.h",
+        "source/deps/v8/tools/gen-postmortem-metadata.py"
+      ],
+      "declaredOutputCount": 1,
+      "id": "cc07348010529aa273f5",
+      "linkedUncoveredGeneratedOutputCount": 1,
+      "makefilePath": "out/tools/v8_gypfiles/postmortem-metadata.target.mk",
+      "makefileSha256": "4dce324c47260c346b888bd82b3a3b093c73d2f8ae080a46111d0286980e6427",
+      "name": "gen-postmortem-metadata",
+      "target": "postmortem-metadata"
+    },
+    {
+      "commandTemplateSha256": "1fdc69295bc162571edca770272fecfa8789911ca7952a93c00add0042b68d79",
+      "declaredInputCount": 14,
+      "declaredInputExamples": [
+        "source/deps/v8/include/js_protocol.pdl",
+        "source/deps/v8/src/inspector/inspector_protocol_config.json",
+        "source/deps/v8/third_party/inspector_protocol/code_generator.py",
+        "source/deps/v8/third_party/inspector_protocol/lib/Forward_h.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/Object_cpp.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/Object_h.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/Protocol_cpp.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/ValueConversions_h.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/Values_cpp.template",
+        "source/deps/v8/third_party/inspector_protocol/lib/Values_h.template",
+        "source/deps/v8/third_party/inspector_protocol/templates/Exported_h.template",
+        "source/deps/v8/third_party/inspector_protocol/templates/Imported_h.template",
+        "source/deps/v8/third_party/inspector_protocol/templates/TypeBuilder_cpp.template",
+        "source/deps/v8/third_party/inspector_protocol/templates/TypeBuilder_h.template"
+      ],
+      "declaredOutputCount": 18,
+      "id": "9e8950f4bfc4623dcf34",
+      "linkedUncoveredGeneratedOutputCount": 7,
+      "makefilePath": "out/tools/v8_gypfiles/v8_inspector_headers.target.mk",
+      "makefileSha256": "7365b8c2b8dd0ded63d072bb853c6e4c877c46c0aa5e898f35038c805408615c",
+      "name": "protocol_generated_sources",
+      "target": "v8_inspector_headers"
+    },
+    {
+      "commandTemplateSha256": "17fcc02d2c7867100af27dac11a18a36763ddcc6c1ed69dbb572c41649a54c4f",
+      "declaredInputCount": 1,
+      "declaredInputExamples": [
+        "build/out/Release/gen-regexp-special-case"
+      ],
+      "declaredOutputCount": 1,
+      "id": "31b1ddef68179a25cae5",
+      "linkedUncoveredGeneratedOutputCount": 1,
+      "makefilePath": "out/tools/v8_gypfiles/run_gen-regexp-special-case.target.mk",
+      "makefileSha256": "ff56f9877ab256a13c2043180d8081ed25098a7aea0fae3a72e0aef1a9c9d2ed",
+      "name": "run_gen-regexp-special-case_action",
+      "target": "run_gen-regexp-special-case"
+    },
+    {
+      "commandTemplateSha256": "85ad02500bc61a3779121739c599a2aabdadd45d6ae4eb544ccdf7949ec389b2",
+      "declaredInputCount": 1,
+      "declaredInputExamples": [
+        "build/out/Release/mksnapshot"
+      ],
+      "declaredOutputCount": 2,
+      "id": "d6331bdce5ca1e65fea4",
+      "linkedUncoveredGeneratedOutputCount": 2,
+      "makefilePath": "out/tools/v8_gypfiles/v8_snapshot.target.mk",
+      "makefileSha256": "a75847dde39c92104d44d506c86990a0f5106dfc40c1d4bb5a61faaf9d0855e5",
+      "name": "run_mksnapshot",
+      "target": "v8_snapshot"
+    },
+    {
+      "commandTemplateSha256": "1718aa2157ce2c8136e29f89b235ec16886cd566a54e48e3135d89a976defbfc",
+      "declaredInputCount": 246,
+      "declaredInputExamples": [
+        "build/out/Release/torque",
+        "source/deps/v8/src/builtins/aggregate-error.tq",
+        "…",
+        "source/deps/v8/test/torque/test-torque.tq",
+        "source/deps/v8/third_party/v8/builtins/array-sort.tq"
+      ],
+      "declaredOutputCount": 1245,
+      "id": "0751d8039097e72e4238",
+      "linkedUncoveredGeneratedOutputCount": 5,
+      "makefilePath": "out/tools/v8_gypfiles/run_torque.target.mk",
+      "makefileSha256": "519c54fff76ca9a8095478151e5f2e9343ce4dd94be5adbc28bc7fa2260e3124",
+      "name": "run_torque_action",
+      "target": "run_torque"
+    }
+  ],
+  "basis": {
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "torquePerInputMap": {
+      "path": "android-a3-node26.14.0-v8-torque-input-output-map-followup.json",
+      "sha256": "9a4924be44c45fd6615d1a685525548c47f113eb864262bf7e6458e416cea16e"
+    },
+    "v8GeneratedLicenseAncestry": {
+      "path": "android-a3-node26.14.0-v8-generated-license-ancestry-followup.json",
+      "sha256": "ae00951d74a95c428c9c38b4bdf7be714fea61129cbf15d3b689df380ef2f79e"
+    }
+  },
+  "candidate": {
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "format": "org.aggregate.android-a3.v8-generated-action-scope-followup.v1",
+  "limitations": [
+    "These 16 paths are connected to generator actions and linked archive members, but this is action-scope mapping, not independent per-input-to-output content attribution.",
+    "run_torque_action has 246 declared inputs and 1,245 outputs; the separate Torque map covers only the 490 primary per-input C++ outputs.",
+    "protocol_generated_sources consumes 14 inputs for multiple outputs; action mapping does not isolate a domain file from shared generator/config/template contributions.",
+    "run_mksnapshot consumes the generated mksnapshot executable; the executable build/source closure is not mapped here.",
+    "Generated-source and object hashes/payload-equality are read from checked-in evidence maps; this follow-up did not regenerate or live-rehash generated source files.",
+    "No SPDX or legal approval is assigned; V8 component/archive license and NOTICE closure remain unresolved."
+  ],
+  "records": [
+    {
+      "archive": "libv8_snapshot.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 3,
+      "generatorActionId": "d6331bdce5ca1e65fea4",
+      "memberName": "embedded.o",
+      "objectPath": "out/Release/obj.target/v8_snapshot/geni/embedded.o",
+      "objectSha256": "2a6c88b1b7a2d5bf4881ca279b4c7eb18d36b25021c8810e79a4cdf0a8a42f61",
+      "sourcePath": "build/out/Release/obj.target/v8_snapshot/geni/embedded.S",
+      "sourceSha256FromGeneratedSourceMap": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b"
+    },
+    {
+      "archive": "libv8_snapshot.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 2,
+      "generatorActionId": "d6331bdce5ca1e65fea4",
+      "memberName": "snapshot.o",
+      "objectPath": "out/Release/obj.target/v8_snapshot/geni/snapshot.o",
+      "objectSha256": "e3860e965307c77b4e9e910035468526ca575991c0cb2d620d3184a5bdf0d27b",
+      "sourcePath": "build/out/Release/obj.target/v8_snapshot/geni/snapshot.cc",
+      "sourceSha256FromGeneratedSourceMap": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 946,
+      "generatorActionId": "cc07348010529aa273f5",
+      "memberName": "debug-support.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/debug-support.o",
+      "objectSha256": "88245204da4156ad2085fa883299f5168d04700f56b821ab65f8eb55c7f076e5",
+      "sourcePath": "build/out/Release/obj/gen/debug-support.cc",
+      "sourceSha256FromGeneratedSourceMap": "c9e3b2709612ea482e0c38620e89a8ecea4c9dd49c297a6b20beee0800f2fd73"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 524,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Console.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Console.o",
+      "objectSha256": "943db7180ed3de28ffb75b97a279fa5c1a0aeff61f6991c9aed17f01ef46dc83",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Console.cpp",
+      "sourceSha256FromGeneratedSourceMap": "10e2ce5b9087078fc42fb0017491cd306c9a7e9573bf5f27df1416bd2fdae8c4"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 525,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Debugger.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Debugger.o",
+      "objectSha256": "0478ffe80a780bccaf00542b2cf7355f3e110ee39177541e79607aec130d2f21",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Debugger.cpp",
+      "sourceSha256FromGeneratedSourceMap": "9d2bfd650aef4b9fd463fb1cc74c377996369cea1052b2ba8356002003b3ccfa"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 526,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "HeapProfiler.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/HeapProfiler.o",
+      "objectSha256": "d0e96c7f6af318ea7d79f8c61042e1d832283f60f1688be956db501772963d4c",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/HeapProfiler.cpp",
+      "sourceSha256FromGeneratedSourceMap": "630caf14f4dce8e58b781df78187471840aabf76b69b44553d76d34062237258"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 527,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Profiler.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Profiler.o",
+      "objectSha256": "4ddbdff9538a000b36f07bcbd11ba70cbb3cea7b77ea541332d6a2c735e149d2",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Profiler.cpp",
+      "sourceSha256FromGeneratedSourceMap": "bb0aca2e5f8a05b5b02f46647ba6bfbfde4eb6e4669e18eacdf9d19c8ff5ec21"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 523,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Protocol.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Protocol.o",
+      "objectSha256": "17ac89beb655e758fc6ca70cab6ec762767545a860869bd76da4dd17116e39f4",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Protocol.cpp",
+      "sourceSha256FromGeneratedSourceMap": "078a806a9c029d8402641f5a9b4304670d2832f04fcc7546c77fe000fcf39dd5"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 528,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Runtime.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Runtime.o",
+      "objectSha256": "12f949efca2e3c38333b45e3353b075e7045bb4fe49d539e8a99e9f6c2f7bf73",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Runtime.cpp",
+      "sourceSha256FromGeneratedSourceMap": "d7b7bcf0d171f87e17497f7d8864435da24502daa61e3c325d2808e5d0afcf3b"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 529,
+      "generatorActionId": "9e8950f4bfc4623dcf34",
+      "memberName": "Schema.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/inspector-generated-output-root/src/inspector/protocol/Schema.o",
+      "objectSha256": "a7d9ef96992037f5634454a4802956ca247d822dc2f97da01e964dac195ff50a",
+      "sourcePath": "build/out/Release/obj/gen/inspector-generated-output-root/src/inspector/protocol/Schema.cpp",
+      "sourceSha256FromGeneratedSourceMap": "4a90403e4514a129921e598c0c815aee9a89b4d2e9857fc7c1319aeb39dd9ce6"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 631,
+      "generatorActionId": "31b1ddef68179a25cae5",
+      "memberName": "special-case.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/src/regexp/special-case.o",
+      "objectSha256": "0cb3da45b151bc5cf9fa25f1b625c03183d9409d66bb3a6b1582db768bcd62cf",
+      "sourcePath": "build/out/Release/obj/gen/src/regexp/special-case.cc",
+      "sourceSha256FromGeneratedSourceMap": "9f0e337ef9f77a9836a1db18b65542ce8c0713d35917322bb491df5e55d0dd8f"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 632,
+      "generatorActionId": "0751d8039097e72e4238",
+      "memberName": "class-verifiers.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/torque-generated/class-verifiers.o",
+      "objectSha256": "20e0ddec1ef0efbe9126aeb33327f88d9b33e9bb8830deb879a2c8d184e2f380",
+      "sourcePath": "build/out/Release/obj/gen/torque-generated/class-verifiers.cc",
+      "sourceSha256FromGeneratedSourceMap": "215cc15df3d2cc005b89ba3e503ce4cf6d722eca409267a99a73747faed3404c"
+    },
+    {
+      "archive": "libv8_initializers.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 49,
+      "generatorActionId": "0751d8039097e72e4238",
+      "memberName": "enum-verifiers.o",
+      "objectPath": "out/Release/obj.target/v8_initializers/gen/torque-generated/enum-verifiers.o",
+      "objectSha256": "7f45ccbff43bb74e6f47bfc5c5a510cfe012b5819a09f1db05689ecb82fc4b90",
+      "sourcePath": "build/out/Release/obj/gen/torque-generated/enum-verifiers.cc",
+      "sourceSha256FromGeneratedSourceMap": "501408680911430cbfd3b79981dad6b8585af853bfbe63a1b10c4a0b3fb9db0f"
+    },
+    {
+      "archive": "libv8_initializers.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 50,
+      "generatorActionId": "0751d8039097e72e4238",
+      "memberName": "exported-macros-assembler.o",
+      "objectPath": "out/Release/obj.target/v8_initializers/gen/torque-generated/exported-macros-assembler.o",
+      "objectSha256": "124aa0e124bdcb92317da030cacf2bf062d3078a76b989cb004743c42ecc4b91",
+      "sourcePath": "build/out/Release/obj/gen/torque-generated/exported-macros-assembler.cc",
+      "sourceSha256FromGeneratedSourceMap": "268292249bc9f1f9c42a7c45fd0d7aeb4bbaee3663033d111420ce433e97ae43"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 633,
+      "generatorActionId": "0751d8039097e72e4238",
+      "memberName": "factory.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/torque-generated/factory.o",
+      "objectSha256": "21f4265023573bb573d44812482b44d269f0c5d53ca633ba23b327cf5f1a9692",
+      "sourcePath": "build/out/Release/obj/gen/torque-generated/factory.cc",
+      "sourceSha256FromGeneratedSourceMap": "76da73cb1c395abf1536318820253f70c216748488191a9daa3aaef788b52563"
+    },
+    {
+      "archive": "libv8_base_without_compiler.a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "archiveOrdinal": 634,
+      "generatorActionId": "0751d8039097e72e4238",
+      "memberName": "objects-printer.o",
+      "objectPath": "out/Release/obj.target/v8_base_without_compiler/gen/torque-generated/objects-printer.o",
+      "objectSha256": "ea88b230f27672ea5eac155da5957bbe7577e6a4b96c49c508b6cbba13e0237f",
+      "sourcePath": "build/out/Release/obj/gen/torque-generated/objects-printer.cc",
+      "sourceSha256FromGeneratedSourceMap": "4825740da7acf8eb5d0877dd597eb43f450c386bb3df73c253ad318229dd37ff"
+    }
+  ],
+  "summary": {
+    "archiveMemberPayloadEqualsObjectBytes": 16,
+    "exactDeclaredOutputMatches": 16,
+    "generatedSourceMapRows": 16,
+    "linkedObjectRows": 16,
+    "pathsWithPerInputCppOutputMapping": 490,
+    "remainingActionIds": 5,
+    "remainingActionScopeOnlyPaths": 16,
+    "v8GeneratedSourcePaths": 506
+  },
+  "verificationDate": "2026-12-02"
+}

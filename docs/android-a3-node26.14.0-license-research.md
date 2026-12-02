@@ -131,9 +131,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 这是现有 JSON BOM 与 Markdown 候选表的 ID/依赖结构交叉核对，不重新验证上游二进制、许可文本、对象映射或完整头文件/生成器/构建工具闭包。它不能证明任何许可表达式正确或许可闭包完整；BOM 保持 0 个 component `licenses`、`composition=incomplete`，没有新增 SPDX。
 - 本次仅运行只读解析/断言脚本并记录结果；未构建/测试，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。A3.6/A4.7、法律复核、正式来源证明、产品集成/签名和 16 KB 真机门槛继续开放。
 
-## 2026-12-02 V8 Torque 输入到逐文件 C++ 输出路径映射
+## 2026-12-02 V8 Torque 输入到生成源码的路径映射
 
 - 固定 Node `v26.14.0` 候选的 Torque action `0751d8039097e72e4238` 有 245 个 `.tq` 输入；重新计算的 245 个输入 SHA-256 与 manifest 和解压候选树一致。基于 pinned `v8.gyp` 路径转换及 Torque writer，每个输入对应 `-tq-csa.cc` 和 `-tq.cc` 两条主要 C++ 路径，共 490 条唯一映射；输出路径均在 action 的 1,245 个声明输出内，并各自唯一匹配 generated-source map 与链接对象表。490/490 归档 member payload 与对象字节相同。此项把此前单一 `typed-array-sort.tq` 例子扩展为逐输入路径表。
-- 该映射覆盖 V8 506 个 generated-source 路径中的 490 个；5 个共享 Torque 输出和 11 个其他生成器输出仍在范围外。生成源哈希复用并交叉核对既有清单，没有重新生成或现场重哈希输出文件。Torque action 同时消费所有输入，CSA 输出还可包含其他 `SourceId` 的 generated headers；逐路径关联不是独占内容来源证明。
-- 245 个输入中，244 个有 V8 BSD-style 头标记、1 个 `array-sort.tq` 有 Python Software Foundation 版权标记。该观察不自动给生成代码或归档分配许可证；Torque 工具递归源码/许可闭包、V8 六个归档的完整文件级归属和法律复核仍开放。V8 继续 unresolved，未修改 CycloneDX（70 组件、42 依赖节点、0 licenses、`composition=incomplete`），A3.6/A4.7 和 npm/CLI gate 不变。细节见 [V8 Torque 输入/输出路径映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)及[结构化映射](android-a3-node26.14.0-v8-torque-input-output-map-followup.json)。
+- 其余 16 个 V8 generated-source 路径也逐一匹配到 action 声明输出及链接对象，其中 5 个是共享 Torque 输出、7 个来自 Inspector protocol、另有 regexp、postmortem 和 mksnapshot 输出各 1、1、2 个。它们只具 action-scope 关联，不能拆成逐输入内容来源；生成源哈希仍复用既有清单。详见 [V8 剩余生成输出 action-scope 补核](android-a3-node26.14.0-v8-generated-action-scope-followup-2026-12-02.md)。
+- 245 个 Torque 输入中，244 个有 V8 BSD-style 头标记、1 个 `array-sort.tq` 有 Python Software Foundation 版权标记。该观察不自动给生成代码或归档分配许可证；generator 工具递归源码/许可闭包、V8 六个归档的完整文件级归属和法律复核仍开放。V8 继续 unresolved，未修改 CycloneDX（70 组件、42 依赖节点、0 licenses、`composition=incomplete`），A3.6/A4.7 和 npm/CLI gate 不变。逐输入细节见 [V8 Torque 输入/输出路径映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)及[结构化映射](android-a3-node26.14.0-v8-torque-input-output-map-followup.json)。
 - 本轮只做输入哈希及现有映射/对象清单的静态交叉核验，未运行测试或构建，未访问 Keychain、设备/ADB、Host、LAN 或 UI。
