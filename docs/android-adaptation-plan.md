@@ -1,5 +1,7 @@
 # Aggregate Android 适配规划
 
+> 2026-12-02 下午 A5 生产只读链路补验：普通 Android 产品包（`0.3.7`/versionCode 8）经邀请携带的直连 WSS endpoint 完成只读配对；Mac UI 确认码匹配并批准后新增一个 read-only grant，Android 配对握手的 `host.hello` 成功，连接页显示 Host 连接。连接页初始化还自动发出只读 `capability.search`，所以本轮不应描述为只调用 `connection.list`。本次未验证 Android NSD。Mac 运行的 Release executable 是 2026-11-23 旧构建（SHA-256 `77256f65cf6036cc003627cd910c7ebedfcb03954a31e9100eabce23318e1b4e`），不等于当前 HEAD 构建；未出现 Keychain 提示或输入密码。Host 已停止且端口关闭，新增 grant 与手机保存记录保留。A5.4/A5.5 仍未完成，详见 [A5 真机记录](android-a5-android-client.md)。
+
 > 2026-12-02 11:35 A5 Release Host 状态更新：Release Aggregate PID 11391 的 Host 已启动，UI 显示“运行中”；本机 `192.168.8.4:47321` 正在监听，`47322/47323` 无 listener。`dns-sd -B _aggregate-host._tcp local.` 于 11:32 发现 `Aggregate-93cc2b18`。没有可见钥匙串弹窗，也没有检查/修改 identity ACL。设备侧未操作，未生成新 grant、邀请、配对或 RPC；A5.4/A5.5 仍开放，Host 当前保持运行，等待继续只读配对验收。
 >
 > 2026-12-02 A3.6 Node release-key 状态补核：Node v26.14.0 README 与固定的 `nodejs/release-keys` active-key 列表均将签名 fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` 列为 active。原始公钥包结构未发现 revocation-class packet，但本机没有 `gpg`/`gpg2`，未独立验证 self-signature、吊销、disabled flags 或信任链；PGPy 的限制仍保留。详见[密钥状态研究](android-a3-node26.14.0-signing-key-status-research.md)。A3.6/A4.7 gate 不变。
