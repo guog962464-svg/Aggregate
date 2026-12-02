@@ -34,3 +34,9 @@ These results strengthen local A5/A7 regression coverage. They do not satisfy A5
 An unrestricted attempt to run the full Flutter suite entered `macos_dynamic_backdrop_text_contrast_test.dart`, which is outside the agreed A7 scope. It reported one glass-button contrast failure (4.002652 against that test's 4.5 threshold); 397 tests had passed when the run ended with exit code 1. The suite did not complete, this macOS contrast result is not Android acceptance evidence, and no source or test was changed to address it.
 
 No emulator, device/ADB, Keychain, production Host, or LAN service was used for these runs.
+
+## 2026-12-03 WSS failure identity-read ordering
+
+- Re-ran `flutter test --no-pub test/android_host_pairing_client_test.dart --plain-name 'does not load device identity until WSS is established'`: 1/1 passed. The case injects `hostUnavailable` and `tlsPinMismatch` through the fake connector, exercises both `requestPairing` and `authenticate`, and asserts the fake identity load count remains zero and no socket is handed off.
+- This verifies the pairing-client ordering at the fake connector seam. `android_host_socket_connector_test.dart` separately covers certificate pin mismatch with a local TLS fixture; the combined case does not claim a production Host or Keychain run. A5.4 remains open for production Host pairing and identity lifecycle acceptance.
+- No macOS Keychain, Android Keystore, device/ADB, Host, LAN, or UI was accessed.
