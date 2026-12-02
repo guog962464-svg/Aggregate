@@ -1,0 +1,43 @@
+{
+  "format": "aggregate-node26-libcxx-strip-replay/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7",
+    "runtimeBinaryPath": "lib/arm64-v8a/libc++_shared.so",
+    "runtimeBinarySha256": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f"
+  },
+  "basis": {
+    "packagingOnlyCycloneDx": {
+      "path": "android-a3-node26.14.0-packaging-only-static-link.cdx.json",
+      "sha256": "c4a76b1c9cc5a28e239fdb11e76393acb3eb7aa9c407d57c3939b909ff73b80f"
+    },
+    "priorRuntimeInventory": {
+      "path": "android-a3-libcxx-license-inventory-node-26.13.1.json",
+      "sha256": "70b004dcde04d0c65cce334f75bc7656b9c53578b66f9c13c4612f313b75c50a"
+    },
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
+  },
+  "replay": {
+    "ndkRevision": "30.0.16248370",
+    "sourcePathWithinNdk": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+    "sourceSha256": "7466ed097631a564ed6bff0b47768caa76bf03270d2047b5a65c03f497b824df",
+    "toolPathWithinNdk": "toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-strip",
+    "toolSha256": "c0aaf0350bf35742bf978d78a16fc10c195cdaa57e09148904164d30a8e33fa0",
+    "toolVersionOutput": "llvm-strip, compatible with GNU strip; LLVM version 21.0.0; Optimized build.",
+    "command": "llvm-strip --strip-unneeded -o <temporary-output> <NDK-source>",
+    "processPriority": "nice -n 19",
+    "outputBytes": 1423696,
+    "outputSha256": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
+    "matchesCycloneDxRuntimeSha256": true,
+    "matchesPriorRuntimeInventoryOutputSha256": true
+  },
+  "scopeAndLimitations": [
+    "The transformation was replayed to an automatically removed temporary directory; no repository runtime binary was modified.",
+    "The output hash matches the runtime hash already recorded in the package-only CycloneDX and prior runtime inventory.",
+    "This replay does not establish the original package build invocation or a formal build attestation.",
+    "A byte-hash match does not determine the complete source/license scope or legal compliance; libc++_shared.so remains unresolved."
+  ]
+}

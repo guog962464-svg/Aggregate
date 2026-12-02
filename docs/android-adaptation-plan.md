@@ -914,3 +914,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - `deps/v8/src/` 965/965 个对象表源哈希匹配；957 个头部指向 BSD-style LICENSE，6 个直接含 BSD-3 三条件，另有 Strongtalk `assembler.cc` 与 fdlibm `ieee754.cc` 各 1 个。证据明细见[V8 直接源码头部盘点](android-a3-node26.14.0-v8-linked-src-header-audit.json)。
 - 这只覆盖直接链接源码头部，根 LICENSE 的条件性范围、506 个生成输出、其余第三方许可/NOTICE 归属仍未闭合；V8 保持 unresolved，CycloneDX incomplete，不解锁 npm/CLI。
 - 本轮只做静态文件/映射核验，无构建、测试、Keychain、密码、设备、Host、LAN 或 UI 操作。
+
+## 2026-12-02 A3.6 libc++ strip 字节来源回放
+
+- 以 NDK 30.0.16248370 arm64 sysroot `libc++_shared.so`（9,485,032 bytes，SHA-256 `7466ed097631…`）和该 NDK 的 `llvm-strip`（LLVM 21.0.0，工具 SHA-256 `c0aaf0350bf3…`）低优先级重放 `llvm-strip --strip-unneeded` 到自动清理的临时目录；输出 1,423,696 bytes，SHA-256 `b5d97c38a728…`，匹配 package-only CycloneDX 与既有 runtime inventory 登记值。逐项来源及 basis 哈希见[libc++ strip 回放证据](android-a3-node26.14.0-libcxx-strip-replay.json)。
+- 此结果确认的是候选字节变换可复现，不证明原始发行包使用了该具体命令或具有正式构建 attestation；也不闭合 libc++_shared.so 的源码/许可覆盖。该组件保持 unresolved，不沿用 `NCSA OR MIT` 候选；CycloneDX 未改，A3.6/A4.7 和 npm/CLI gate 继续开放。未运行测试或完整构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
