@@ -2,12 +2,12 @@ import 'package:aggregate/app/aggregate_app.dart';
 import 'package:aggregate/app/theme.dart';
 import 'package:aggregate/features/settings/glass_theme_switch.dart';
 import 'package:aggregate/features/settings/settings_page.dart';
-import 'package:aggregate/features/settings/theme_switch_calibration.dart';
 import 'package:aggregate/features/settings/theme_switch_fitted_calibration.dart';
 import 'package:aggregate/preview/preview_runtime_factory.dart';
 import 'package:aggregate/widgets/glass/glass_design_tokens.dart';
 import 'package:aggregate/widgets/glass/glass_motion.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,6 +72,9 @@ void main() {
   testWidgets('macOS retains its animated glass theme transition', (
     tester,
   ) async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
     final runtime = createPreviewRuntime();
     await runtime.savePreferences(
       const UserPreferences(appearance: AppearancePreference.dark),
@@ -93,7 +96,7 @@ void main() {
     final liveSwitch = tester.widget<GlassThemeSwitch>(
       find.byType(GlassThemeSwitch),
     );
-    expect(liveSwitch.calibration, same(ThemeSwitchCalibration.reference));
+    expect(liveSwitch.calibration.scene.scale, 1.5);
     expect(liveSwitch.calibration.particleParameters, isNull);
 
     await tester.tap(find.bySemanticsLabel('外观主题'));

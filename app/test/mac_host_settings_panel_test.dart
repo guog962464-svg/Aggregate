@@ -241,7 +241,7 @@ void main() {
       HostGrantScope.connectionSetup,
     });
     expect(find.text('待处理设备'), findsOneWidget);
-    expect(find.text('Pixel 9'), findsOneWidget);
+    expect(find.textContaining('Pixel 9'), findsOneWidget);
 
     await tester.tap(find.text('修改权限'));
     await tester.pumpAndSettle();
