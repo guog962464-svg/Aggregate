@@ -1016,3 +1016,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **结果：**新增 `android_host_settings_panel_test.dart` 用例检查 manager 加载 1 条 Host，并确认面板渲染“家庭 Mac”和“离线 · 1 个局域网地址”。创建目录、写文件和 `load()` 分别有 3 秒超时，临时目录在 teardown 删除。目标用例 1/1 通过；面板与 pairing-client 两个测试文件合跑 18/18；该测试文件 `dart analyze` 无问题，`dart format --output=none --set-exit-if-changed` 报告 0 项格式变化。
 - **结论边界：**这闭合 Dart `AndroidRuntimeStore(temp directory) → AndroidHostManager.load() → AndroidHostSettingsPanel` 的 Widget 测试覆盖缺口；历史 30 秒挂起没有在最小用例中复现，根因仍未知，不声称已修复历史测试挂起。它不调用 `AndroidRuntimePort` 的真实 `filesDir` MethodChannel，也不覆盖已安装产品从 app-private `files/hosts.json` 水合、Keystore、production Host/WSS 或 A5.4/A5.5 端到端流程。
 - **环境与安全：**在 checkout HEAD `ae34a32058f130517a33f024bf651bf74a3e63d9` 上验证，命令使用 `flutter test --no-pub`，未执行依赖解析；工作区已有的 `pubspec.lock` 改动未修改、未提交。测试只读写系统临时目录并访问本地 Widget；未访问 Keychain/Keystore、设备/ADB、Host、LAN 或 UI，也未运行无障碍专项。A5.4/A5.5 继续开放。
+
+## 2026-12-03 A5.4 当前 checkout 身份轮换覆盖澄清
+
+- **现有集成覆盖：**`integration_test/android_host_setup_e2e_test.dart` 构造真实 `AndroidHostManager` 与 `AndroidHostPairingClient(identity: const AndroidHostDeviceIdentity())`；后者通过 MethodChannel 调用 Android Keystore。首次 Host/连接 fixture 建立后，测试调用 `manager.rotateDeviceIdentity()`，断言 Host 记录已清空且新 `deviceId` 不同，然后以新身份对同一 fixture 发起并完成第二次配对。Host 使用真实 CryptoKit 设备签名校验，因此重配通过意味着新活动密钥完成了签名握手。
+- **可复现性证据：**`app/tool/run_android_host_setup_e2e.py` 设置 `aggregateIsolatedIntegration=true`，运行上述 integration test；Android 应用 ID 为 `io.github.guog962464.aggregate.integration`。2026-12-02 在源码 HEAD `b6dda3eac8e2667705742a9defdccffe8806ce44` 的实体 LGE AN10 runner 记录 `Mac LAN WSS fixture: PASS` 和 `Android physical Keystore + WSS setup flow: PASS`。轮换调用在该测试源码中自 `aecbd0cf` 已存在；从记录 HEAD 到当前 HEAD，测试、runner、Android Keystore bridge 均无差异。
+- **更正及边界：**`android_host_identity_test.dart` 单独只覆盖 `delete()` 后 `loadOrCreate()`；但据此判断当前 checkout 没有显式 `rotate()` 集成覆盖是不完整的，较大的 `android_host_setup_e2e_test.dart` 已通过真实 MethodChannel 调用该方法。该运行使用 `.integration` UID、测试 HOME/Host 和临时 Store 目录，不触碰普通产品包身份或生产 Mac grant；它不验生产 Host/Keychain、正式签名 Release、既有生产授权撤销或 rotation 失败回滚。A5.4/A5.5 仍开放。
+- 本次只核对已提交源码、runner 和历史验收记录，没有重跑设备测试、访问 Keychain/Android Keystore、启动 Host/LAN 或更改产品身份。

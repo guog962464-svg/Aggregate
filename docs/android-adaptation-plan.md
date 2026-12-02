@@ -1120,3 +1120,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 隔离 NodeProbe Debug APK 离线构建成功，APK v2 Debug 签名验证通过；四个 arm64 原生输入的 PT_LOAD 均为 16 KB 对齐，但 `.so` ZIP 条目使用压缩提取，不能据此宣称 APK 内原位 ZIP 对齐。候选与 `src/node.cc`/`node.o` 的来源映射、逐项哈希、runner 防护及范围边界见[探针准备记录](android-a3-node26.14.0-sigchain-4kb-probe-preparation-2026-12-03.md)。
 - 该 one-shot 探针计划记录 `node::Start` 前后 SIGSEGV/SIGBUS handler 与 `libsigchain` 映射，并触发一次同步保护页 fault。runner 在缺少明确 opt-in 时于发出 ADB 命令前拒绝；本次没有安装、启动或向设备发送输入，4 KB signal-chain 运行结果仍未验证，且须先确认手机已结束用户的 A7.6 分屏操作。
 - A3.6 继续开放：此准备不替代 16 KB 真机、Node/npm 兼容与产品集成/签名、来源构建 attestation、许可/NOTICE 闭包或 A4.7 验收。
+
+## 2026-12-03 A5.4 当前 checkout 身份轮换覆盖澄清
+
+- 当前 `android_host_setup_e2e_test.dart` 已以真实 Android Keystore identity port 调用 `AndroidHostManager.rotateDeviceIdentity()`：在临时 Host/连接记录存在时断言清空及 device ID 改变，随后用新身份完成 fixture 重配。`run_android_host_setup_e2e.py` 将其运行在隔离 `.integration` 包；2026-12-02 当前 checkout 的 4 KB 实体机记录显示 Mac LAN WSS fixture 与 Android physical Keystore + WSS flow 均 PASS。
+- 因此，单看 `android_host_identity_test.dart` 未直接调用 `rotate()`，不能推断当前 checkout 没有可重复的真实 Keystore rotation 集成路径。该证据限于 `.integration` 包和测试 Host/临时数据；生产 Host grant 撤销、普通包及正式签名 Release、Keychain 启动和 rotation 失败回滚仍未因此验收，A5.4/A5.5 继续开放。完整源码/runner 对照见[A5.4 轮换覆盖澄清](android-a5-android-client.md#2026-12-03-a54-当前-checkout-身份轮换覆盖澄清)。
