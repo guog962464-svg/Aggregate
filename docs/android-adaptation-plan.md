@@ -901,3 +901,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 两份 pinned LICENSE.TXT 同时包含 Apache/LLVM exception 总声明和对应 library 的 NCSA/MIT dual-license 段落。NDK r30 的 NOTICE.toolchain 逐字节匹配已安装包文件并明确写出 compiler_rt dual-license 段落；其全文没有 libunwind 字样。以上文本和文件头还不足以决定二进制归档适用表达式，两个 NDK runtime 组件仍 unresolved。
 - 静态归档成员关联依据固定 CMake 规则及精确成员名；NDK 未提供原始逐成员编译命令/source-object manifest，独立重建也不是 formal attestation。未改变 70 项 incomplete CycloneDX；许可闭包、法律复核、正式构建证明和发布验收仍开放。
 - 逐文件哈希和成员清单见[NDK runtime 许可范围补充](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)。本轮仅做本机静态读取与文档更新，无测试、构建、钥匙串、密码、手机/ADB、Host、LAN 或 UI 操作。
+
+## 2026-12-02 A3.6 V8 Torque 生成代码中的 Python TimSort 许可祖先补核
+
+- 506 个 V8 生成源码哈希全部匹配，5 个生成 action 的 347 个声明输入哈希全部匹配。495 个 Torque 输出对应 245 个 `.tq` 输入，其中 244 个含 V8 BSD-style 头；另有 `third_party/v8/builtins/array-sort.tq` 明示 Python Software Foundation 版权，邻近 LICENSE 含 PSF License Version 2。登记 `Python-2.0` 为该源文件范围候选，待法务核对。
+- 同名 Torque 输出分别映射至 `libv8_base_without_compiler.a(array-sort-tq.o)` 与 `libv8_initializers.a(array-sort-tq-csa.o)`，归档成员 payload 与对象一致。但源到输出证据是 generator action 级关联，不是逐源 provenance attestation；V8 六个归档的整体许可仍 unresolved，CycloneDX 不变且 incomplete。A3.6/A4.7 和 Node/npm/CLI gate 继续开放。
+- 逐项证据见[V8 生成许可祖先补充](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)。本轮仅做静态读取/哈希核验和文档更新，无测试、构建、钥匙串、密码、手机/ADB、Host、LAN 或 UI 操作。

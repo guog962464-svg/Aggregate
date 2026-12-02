@@ -1,12 +1,12 @@
 # Node 26.14.0 Android 静态候选的许可证据核对
 
-> **范围与结论：**核对本机 Node 26.14.0 源码树、NDK r30 与已记录的 package-only APK。静态链接清单内 38 条许可证据哈希 38/38 匹配；独立补充覆盖 V8 六个归档的 1,481 个对象/源码映射、NDK compiler-rt/libunwind 中链接进候选 DSO 的 60 个对象行和 21 个源码文件，并记录 SipHash 文件级候选、libuv 的 MIT/BSD-2-Clause/ISC 源码范围、ncrypto 的 MIT 源码范围推断、以及 NDK cpufeatures 的许可文本冲突。表中 23 个源码组件有完整组件级表达式候选，4 个 unresolved；Node 项部分 unresolved，V8 与两个 NDK runtime 保持 unresolved；libc++_shared.so 另未解决。现有证据不能建立完整许可闭包或法律批准。
+> **范围与结论：**核对本机 Node 26.14.0 源码树、NDK r30 与已记录的 package-only APK。静态链接清单内 38 条许可证据哈希 38/38 匹配；独立补充覆盖 V8 六个归档的 1,481 个对象/源码映射、NDK compiler-rt/libunwind 中链接进候选 DSO 的 60 个对象行和 21 个源码文件，并记录 SipHash 文件级 CC0-1.0 候选、Torque 输入中带 Python Software Foundation 版权声明的 TimSort 源文件及 Python-2.0 文件级候选、libuv 的 MIT/BSD-2-Clause/ISC 源码范围、ncrypto 的 MIT 源码范围推断、以及 NDK cpufeatures 的许可文本冲突。表中 23 个源码组件有完整组件级表达式候选，4 个 unresolved；Node 项部分 unresolved，V8 与两个 NDK runtime 保持 unresolved；libc++_shared.so 另未解决。现有证据不能建立完整许可闭包或法律批准。
 
 ## 输入与方法
 
 - [26.14.0 静态链接清单](android-a3-node26.14.0-static-link-inventory.json) SHA-256 `9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`，绑定上游 Node 源码压缩包 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`、未剥离 DSO `5400c783147db73b59a2ed392a82d472a8ae36cedaf8f5e3c5751c72d6b692f8`、已剥离 DSO `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5` 与 APK `2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7`。源码入口为 [Node v26.14.0 官方源码树](https://github.com/nodejs/node/tree/v26.14.0)；本地归档哈希与官方签名清单相符，签名已由隔离 PGPy 0.6.0 验证且 fingerprint 与两个 Node 官方发布密钥清单一致。PGPy 未检查密钥自签名、吊销或禁用状态；完整结果与边界见[源码签名证据](android-a3-node26.14.0-release-signature-verification.json)。
 - [26.13.1 静态链接清单](android-a3-node26.13.1-static-link-inventory.json) SHA-256 `044a3a7e333e87c86af3f981d6d7483aca8b933d0cbb7f2d078debe4e720959b` 用作文本证据对照，不用于替代 26.14.0 的链接关系或 APK 身份。
-- 对静态链接清单登记的 38 条许可证据重算 SHA-256，38/38 与清单相符；与 Node 26.13.1 按组件 ID 对照的 28/28 证据集合相同。独立补充包括 [V8 SipHash 文件级证据](android-a3-node26.14.0-v8-siphash-license-followup.json)、[V8 六归档源码盘点](android-a3-node26.14.0-v8-license-scope-followup.json)、[NDK runtime 保留对象许可范围](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)、[libuv 源码/对象范围](android-a3-node26.14.0-uv-license-scope-followup.json)、[ncrypto 许可范围](android-a3-node26.14.0-ncrypto-license-scope-followup.json)和 [NDK cpufeatures 冲突](android-a3-node26.14.0-cpufeatures-license-conflict-followup.json)。
+- 对静态链接清单登记的 38 条许可证据重算 SHA-256，38/38 与清单相符；与 Node 26.13.1 按组件 ID 对照的 28/28 证据集合相同。独立补充包括 [V8 SipHash 文件级证据](android-a3-node26.14.0-v8-siphash-license-followup.json)、[V8 六归档源码盘点](android-a3-node26.14.0-v8-license-scope-followup.json)、[V8 生成源码许可祖先补核](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)、[NDK runtime 保留对象许可范围](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)、[libuv 源码/对象范围](android-a3-node26.14.0-uv-license-scope-followup.json)、[ncrypto 许可范围](android-a3-node26.14.0-ncrypto-license-scope-followup.json)和 [NDK cpufeatures 冲突](android-a3-node26.14.0-cpufeatures-license-conflict-followup.json)。
 
 ## 文本证据相同的组件
 
@@ -25,6 +25,7 @@
 - **compiler-rt / libunwind：**[26.14.0 NDK 源映射](android-a3-node26.14.0-ndk-runtime-source-map.json) SHA-256 `bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b`。`libunwind.a` SHA-256 `bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab` 有 5 个保留成员标签，对应 5 个源文件；compiler-rt archive SHA-256 `7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632` 有 55 个保留成员标签，对应 16 个源文件。这两组保留成员的名称、源路径与源哈希集合均与 26.13.1 映射一致。映射来自归档标签和固定版本构建规则，未重建 NDK 对象。
 - [此前 NDK 源码许可复核](android-a3-node26.13.1-ndk-license-research.md) 对上述同一组 21 个保留源文件记录了 `Apache-2.0 WITH LLVM-exception` 文件头；NDK toolchain NOTICE 对 compiler-rt，以及固定 Android LLVM revision 的 [libunwind LICENSE](https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libunwind/LICENSE.TXT) 对 libunwind，另记有 NCSA/MIT 组件级说明。两类证据的适用范围和二进制分发所需表达式仍待法务核对，不把文件头直接提升为整个归档的最终表达式。
 - **cpufeatures：**已登记的 NDK `cpu-features.c` 哈希 `1b8a88eb7d3a5437d17e12475539398d3e1c5eef13d85941679841254af0a8f5`；其头部明确要求二进制分发时在文档或其他随附材料中保留指定声明。候选所需完整通知材料及范围仍须审查。
+- **V8 Torque 生成代码：**245 个 Torque `.tq` action 输入里，`deps/v8/third_party/v8/builtins/array-sort.tq` 是一个带 Python Software Foundation 版权的 TimSort 源文件；同目录 `LICENSE` 含 Python Software Foundation License Version 2。该源作为 Torque action 输入，同名生成代码映射到两个 V8 archive members；只登记该文件的 [`Python-2.0`](https://spdx.org/licenses/Python-2.0.html) 候选待法律复核。文件级细节、哈希及 action/member 边界见 [V8 生成许可祖先补充](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)，不据此为六个 V8 归档分配 SPDX。
 
 ## APK 和交付边界
 
@@ -102,3 +103,10 @@
 - 固定的 compiler-rt/LICENSE.TXT 与 libunwind/LICENSE.TXT 顶部均声明 Apache-2.0 with LLVM exceptions；各自在同一文件中还明确称对应 library dual licensed under University of Illinois/NCSA BSD-like and MIT, with user choice。NDK r30 NOTICE.toolchain 与官方 Gitiles 字节一致，且重复 compiler_rt 的 NCSA/MIT 声明；该 NOTICE 文本中未发现 libunwind 字样。许可文本如何映射到归档源码仍需法律解释，因此两个组件继续 unresolved，不分配 SPDX 表达式。
 - 本次只补齐了候选 DSO 保留对象的源码/头标记和具体 LICENSE.TXT 文本范围。原 NDK 没有提供逐成员原始编译命令或 source-object manifest；独立重建命令不是正式发行构建证明。未修改基础清单、NDK source map 或 CycloneDX；A3.6/A4.7 及完整 notice/legal gate 继续开放。
 - 详细 SHA-256 与逐源文件映射见 [NDK runtime 保留对象许可范围补充记录](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)。本轮只进行静态源/许可文件核验与文档更新；未运行测试或构建，未访问钥匙串、密码、手机/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 V8 Torque 生成代码中的 Python TimSort 许可祖先补核
+
+- 506 个 V8 生成源码路径均与 generated-source map 哈希相符；5 个 V8 generator action 的 347 个直接声明输入均与 map 中文件哈希相符。495 个 Torque 输出对应 245 个 `.tq` 输入，其中 244 个含 V8 BSD-style 头标记；另一个输入 `deps/v8/third_party/v8/builtins/array-sort.tq` 标有 Python Software Foundation 版权，并指向 CPython TimSort 实现。相邻 `LICENSE`（SHA-256 `b9a6d9320b8f2693e8d41e496ce56caadacaddcca9be2a64a61749278f425cf2`）含 Python Software Foundation License Version 2 条款；SPDX 标识符对照为 `Python-2.0`。
+- Torque map 记录 `array-sort.tq` 为 action 输入，并列出同名生成输出。静态对象映射将 `array-sort-tq.cc` 绑定到 `libv8_base_without_compiler.a(array-sort-tq.o)`，将 481,598 字节的 `array-sort-tq-csa.cc` 绑定到 `libv8_initializers.a(array-sort-tq-csa.o)`；两个归档成员 payload 均与对象字节一致。generator 文件给出 action 级输入/输出和对象映射，未提供独立逐输入到逐输出的 provenance attestation，因此只把 `Python-2.0` 记为源文件范围候选，待法务审查。
+- 已新增[独立 JSON 补充](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)并更新本报告。V8 六个归档整体仍 unresolved；未分配组件 SPDX、未改变静态清单或 70 项 CycloneDX（0 个 `licenses` 字段、`composition=incomplete`），不表示 NOTICE 闭包或法律审查完成。A3.6/A4.7 继续开放，Node/npm/CLI 生产 gate 不变。
+- 校验 4 个基础清单哈希、506/506 输出哈希、347 个 generator 输入哈希、Python 源和许可文本哈希、两条对象/归档成员映射及文件大小；`git diff --check` 通过。未运行构建或测试，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。

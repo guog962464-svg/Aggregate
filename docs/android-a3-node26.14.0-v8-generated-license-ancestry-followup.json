@@ -1,0 +1,106 @@
+{
+  "format": "aggregate-node26-v8-generated-license-ancestry-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    },
+    "priorV8ScopeSupplement": {
+      "path": "android-a3-node26.14.0-v8-license-scope-followup.json",
+      "sha256": "48b17239bb76b9dac971da74171c55d5626bc14eab6ab6e8e2a5b9b87eb86498"
+    }
+  },
+  "generatedOutputAudit": {
+    "v8GeneratedSourcePaths": 506,
+    "uniquePaths": 506,
+    "sourceHashesMatchingMap": 506,
+    "generatorActionCounts": {
+      "run_torque_action": 495,
+      "protocol_generated_sources": 7,
+      "run_gen-regexp-special-case_action": 1,
+      "gen-postmortem-metadata": 1,
+      "run_mksnapshot": 2
+    },
+    "outputLicenseMarkerCounts": {
+      "protocol_generated_sources.BSDStyleHeader": 7,
+      "run_gen-regexp-special-case_action.BSDStyleHeader": 1,
+      "run_torque_action.explicitSPDXCopyrightOrLicensePathMarker": 0,
+      "gen-postmortem-metadata.explicitSPDXCopyrightOrLicensePathMarker": 0,
+      "run_mksnapshot.explicitSPDXCopyrightOrLicensePathMarker": 0
+    },
+    "declaredInputs": {
+      "distinctFilesRehashedAgainstManifest": 347,
+      "hashMismatches": 0,
+      "unresolvedPaths": 0,
+      "torqueInputFiles": 245,
+      "torqueInputsWithV8BSDStyleHeader": 244,
+      "torqueInputsWithPythonSoftwareFoundationCopyright": 1
+    }
+  },
+  "pythonTimSortSource": {
+    "sourcePath": "deps/v8/third_party/v8/builtins/array-sort.tq",
+    "sourceSha256": "431b4a52e984d0e3add8bf2f0929a73390ad867b3bcebf41cc071d0c3c9e5310",
+    "sourceHeaderObservation": "Copyright lines name the Python Software Foundation (2001-2018); the file describes the TimSort implementation as based on CPython Objects/listobject.c.",
+    "licensePath": "deps/v8/third_party/v8/builtins/LICENSE",
+    "licenseSha256": "b9a6d9320b8f2693e8d41e496ce56caadacaddcca9be2a64a61749278f425cf2",
+    "licenseTextObservation": "Contains a PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2 section and historical Python license sections.",
+    "candidateSpdx": "Python-2.0",
+    "spdxReference": "https://spdx.org/licenses/Python-2.0.html",
+    "generatorAction": "run_torque_action",
+    "declaredAsActionInput": true,
+    "sameStemGeneratedOutputs": [
+      {
+        "sourcePath": "build/out/Release/obj/gen/torque-generated/third_party/v8/builtins/array-sort-tq.cc",
+        "sourceSizeBytes": 79,
+        "sourceSha256": "915b34dde85d4bd2b7d11482de10aa54143b257ea638e704faeb5b2955834c23",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "array-sort-tq.o",
+        "objectSha256": "f0ae00895044d8e20a7fa305cfcb4e82692beeee76d2d8372d1f78f9dc91dab8",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "build/out/Release/obj/gen/torque-generated/third_party/v8/builtins/array-sort-tq-csa.cc",
+        "sourceSizeBytes": 481598,
+        "sourceSha256": "c395bde6ceeada05c933743bd2799e180386643c33c372ba9f9228095561e968",
+        "archive": "libv8_initializers.a",
+        "memberName": "array-sort-tq-csa.o",
+        "objectSha256": "a4bd34d9e1cd525f905b94ca509ba37d21f782ffb89044ea9c3b38b2a88ce0bc",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      }
+    ]
+  },
+  "officialSources": {
+    "arraySortSource": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/third_party/v8/builtins/array-sort.tq",
+    "pythonLicenseText": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/third_party/v8/builtins/LICENSE"
+  },
+  "disposition": {
+    "status": "file-level-candidate-pending-legal-review",
+    "sourceFileCandidateSpdx": "Python-2.0",
+    "wholeV8ComponentStatus": "unresolved",
+    "wholeV8SpdxExpression": null,
+    "reason": "The Torque map records action-level declared inputs and output paths, while the static object map binds generated output paths to archive members; it does not provide independent per-input-to-output derivation attestation. The Python candidate is therefore limited to the identified source as a review lead. The remaining V8 linked-source and generated-output license/notice ancestry is incomplete."
+  },
+  "scopeAndLimitations": [
+    "The six V8 archive source map, static-link inventory, object map, and CycloneDX were not changed.",
+    "Generated output headers were scanned for explicit SPDX, copyright, BSD-style license, and LICENSE-file markers; absence of those strings is not proof of license absence.",
+    "The same-stem output association is at generator-action scope and does not replace a per-file source-to-output provenance record.",
+    "No SPDX expression was assigned to the whole V8 component or written to CycloneDX; legal review and NOTICE closure remain required."
+  ]
+}
