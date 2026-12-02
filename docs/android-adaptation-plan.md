@@ -962,4 +962,4 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - `createRuntimePort()` 在 Android 选择 `AndroidRuntimePort`；该端没有本地 `Process`/Node/npm 执行入口。终端调用只接受配对 Host 的 CLI 连接并发送 `terminal.open` RPC。Host dispatcher 统一先检查 `authorization.isAuthorized`，Host 授权策略对 `terminal.*` 要求 `HostGrantScope.terminal`；实际命令由 MacRuntime 以 `Process.start(runInShell: false)` 在 Host 运行。
 - 产品 Android `:app` 仅在显式 `a3Probe=true` 时依赖 `:nodebridge` 的 `debugImplementation`；Gradle settings 也只在该 flag 下纳入独立 `:nodeprobe`/`:nodebridge` 探针模块。普通产品 Release 配置不集成 Node runtime。生产固定 JavaScript allowlist 仍为空；A3.6 通过前不开放本地 JS，A5/A6 Host 流程未完成前不把远程 npm/CLI 作为已交付能力。
-- 本次是代码/构建配置静态核对，未运行 Android Release 构建或真机流程；不改变 ADR 0003，不关闭 A3.6/A4.7。
+- 本次代码/构建配置核对后运行定向 Dart 单测：`android_runtime_port_test.dart`、`host_pairing_authority_test.dart`、`host_runtime_rpc_dispatcher_test.dart`，28 项全部通过。未运行 Android Release 构建或真机流程，也未使用模拟器；不改变 ADR 0003，不关闭 A3.6/A4.7。
