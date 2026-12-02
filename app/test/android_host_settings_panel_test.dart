@@ -25,6 +25,47 @@ final _payload = jsonEncode({
 });
 
 void main() {
+  testWidgets('renders a saved offline Host without attempting to connect', (
+    tester,
+  ) async {
+    final manager = _FakeHostManager(
+      initialHosts: [
+        AndroidPairedHost(
+          hostId: _hostId,
+          displayName: '家庭 Mac',
+          certificateSha256: _pin,
+          endpoints: [
+            AndroidHostEndpoint(Uri.parse('wss://192.168.8.4:47321/host')),
+          ],
+          pairedAt: DateTime.utc(2026, 12, 2),
+          lastConnectedAt: DateTime.utc(2026, 12, 2, 10),
+        ),
+      ],
+    );
+    addTearDown(manager.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AndroidHostSettingsPanel(hostManager: manager),
+          ),
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('已保存的 Mac'));
+    expect(find.text('家庭 Mac'), findsOneWidget);
+    expect(find.text('离线 · 1 个局域网地址'), findsOneWidget);
+    expect(manager.isConnected(_hostId), isFalse);
+
+    await tester.tap(find.byTooltip('Host 操作'));
+    await tester.pumpAndSettle();
+    expect(find.text('连接 Mac Host'), findsOneWidget);
+    expect(find.text('移除此手机上的记录'), findsOneWidget);
+    expect(manager.isConnected(_hostId), isFalse);
+  });
+
   testWidgets('scans a loopback invitation and completes pairing', (
     tester,
   ) async {
@@ -115,6 +156,10 @@ void main() {
 }
 
 final class _FakeHostManager implements AndroidHostManagerPort {
+  _FakeHostManager({List<AndroidPairedHost> initialHosts = const []}) {
+    _hosts.addAll(initialHosts);
+  }
+
   final _hosts = <AndroidPairedHost>[];
   final _connected = <String>{};
   final _statusChanges = StreamController<AndroidHostStatusChange>.broadcast();

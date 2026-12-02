@@ -956,6 +956,12 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 在 `app/` 对 `test/android_host_pairing_client_test.dart` 运行完整文件 `nice -n 19 flutter test --no-pub --reporter expanded test/android_host_pairing_client_test.dart`，12/12 通过；其中 public pairing metadata reload 用例单独筛选也为 1/1。文件覆盖邀请解析、配对与 RPC 签名、审批/鉴权错误、身份轮换、持久化/离线恢复、自动重连、显式断开取消重连、轮换清理保存 Host 与失败分类。所有身份/connector 都是 fake，存储使用 `Directory.systemTemp`。
 - 该结果验证的是当前代码在临时目录下的 pairing-client 行为，没有读取普通产品包的真实私有目录，也没有连接 production Host，因此不能解释晚间普通包的空连接列表或关闭 A5.4/A5.5/A7.6。没有访问 Keychain、手机/ADB、Host、LAN，也没有运行无障碍测试。
 
+## 2026-12-02 A5 已保存离线 Host 卡片 Widget 核对
+
+- 在 `android_host_settings_panel_test.dart` 新增离线已保存 Host 渲染用例：面板显示 Host 名称、离线状态及局域网地址数；“Host 操作”菜单显示“连接 Mac Host”和移除入口。断言 manager 始终未连接，未触发连接动作。
+- 在 `app/` 合跑 `flutter test --no-pub --reporter expanded test/android_host_settings_panel_test.dart test/android_host_pairing_client_test.dart`，15/15 通过（面板 3 项、配对客户端 12 项）。Widget 使用预置的 fake manager；配对客户端使用 fake 身份/connector 与临时目录。无 Keychain、Android Keystore、手机、Host 或 LAN 操作。
+- 此结果证明当前 Flutter Widget 在已有 Host 元数据时能呈现离线卡片，不证明 Android Runtime 启动后已从该普通包的真实 `files/hosts.json` 加载 Host，也不证明产品 UI/Host 离线错误流程。A5.4/A5.5 与 A7.6 production Host 验收继续开放。
+
 ## 2026-12-02 普通包 app-private Host 注册表只读核查
 
 - 在 LGE AN10 上只读查询普通包 io.github.guog962464.aggregate（versionName 0.3.7、versionCode 8、DEBUGGABLE）。Android 原生目录 channel 将 applicationSupportDirectory 映射到 Context.filesDir；AndroidRuntimeStore 在此目录以 hosts.json 保存 Host 元数据、以 connections.json 保存工作台连接。
