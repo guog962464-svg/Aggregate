@@ -953,5 +953,5 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 
 ## 2026-12-02 A5 Android Host 元数据离线持久化定向测试
 
-- 在 `app/` 运行 `nice -n 19 flutter test --no-pub --reporter expanded test/android_host_pairing_client_test.dart --plain-name 'persists public pairing metadata and reloads it without a session'`，1/1 通过。测试用 fake identity/connector 和 `Directory.systemTemp` 完成配对、断开并释放首个 manager，再由新 `AndroidHostManager` 加载同一临时 `AndroidRuntimeStore`；Host displayName、记录数和 offline 状态恢复成功，删除后记录清空。
-- 该测试只验证当前代码使用临时目录时的 metadata serialize/reload 路径，没有读取普通产品包的真实私有目录，也没有连接 production Host，因此不能解释晚间普通包的空连接列表或关闭 A5.4/A5.5/A7.6。没有访问 Keychain、手机/ADB、Host、LAN，也没有运行无障碍测试。
+- 在 `app/` 对 `test/android_host_pairing_client_test.dart` 运行完整文件 `nice -n 19 flutter test --no-pub --reporter expanded test/android_host_pairing_client_test.dart`，12/12 通过；其中 public pairing metadata reload 用例单独筛选也为 1/1。文件覆盖邀请解析、配对与 RPC 签名、审批/鉴权错误、身份轮换、持久化/离线恢复、自动重连、显式断开取消重连、轮换清理保存 Host 与失败分类。所有身份/connector 都是 fake，存储使用 `Directory.systemTemp`。
+- 该结果验证的是当前代码在临时目录下的 pairing-client 行为，没有读取普通产品包的真实私有目录，也没有连接 production Host，因此不能解释晚间普通包的空连接列表或关闭 A5.4/A5.5/A7.6。没有访问 Keychain、手机/ADB、Host、LAN，也没有运行无障碍测试。

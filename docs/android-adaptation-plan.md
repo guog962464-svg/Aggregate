@@ -1009,4 +1009,4 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 晚间只读检查 LGE AN10 上的普通 Aggregate 包：工作台正常显示；“连接”页为空，提示“还没有连接。添加一个连接开始使用。”；“设置”页未见 Host 记录入口。检查后已返回工作台，没有新建连接/配对或改动应用和设备状态，也没有访问 Keychain、Host 或 LAN。截图见[普通包连接页空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
 - 这次回读不能解释为何当前 UI 未列出连接，与同日较早的已保存 Host WSS 重连记录并存；不推翻此前那次有明确包/Host/授权边界的通过结果。当前没有可直接用于 Host 离线 UI 验收的已保存 Host，因此 A5.4/A5.5 与 A7.6 production Host 错误态继续开放；允许访问 Keychain 后先复核连接持久化，再继续真机错误态矩阵。
 - A8 输入连续性另见 [A8 当前提交产品输入回读](android-a8-acceptance.md#2026-12-02-current-head-db5f4bf-a8-product-input-continuity-check)。
-- 2026-12-02 19:06 重新运行 Android Host 元数据持久化定向单测：fake identity/connector 在临时目录完成 pairing、disconnect、manager 重建与 reload，1/1 通过；它不读取普通产品包真实 app-private state，不能解释当前空连接列表。A5.4/A5.5/A7.6 生产 Host 门槛仍开放。
+- 2026-12-02 19:06 定向 metadata reload 测试 1/1，随后完整 `android_host_pairing_client_test.dart` 文件 12/12 通过；fake identity/connector 在 `Directory.systemTemp` 覆盖 pairing、签名 RPC、身份轮换、offline metadata reload、自动重连及显式断开。该文件不读取普通产品包真实 app-private state，不能解释当前空连接列表。A5.4/A5.5/A7.6 生产 Host 门槛仍开放。
