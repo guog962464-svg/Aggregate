@@ -1034,3 +1034,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 从 A8 静态 Release/4 KB 真机验收提交 `9d5a4434c452b05dc7752a93fc399a1989a27b19` 到当前提交 `930be5e29e64ac1995251e2ae27cae3012964dbc`，`app/lib`、`app/android`、应用 manifests 和已提交 lockfile 无差异；后续提交只改 Android 测试/文档。此前产物继续对应当前**已提交产品输入**。
 - 当前工作区另有未提交 `pubspec.lock` 修改（SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`），而 A8 构建使用提交版 lock SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；脏 lockfile 不在既有 APK/AAB 与冷启动证据范围内。未重建或操作设备。详见 [A8 验收连续性记录](android-a8-acceptance.md#2026-12-02-current-head-930be5e-a8-committed-input-continuity)。正式签名和 16 KB 实机门槛仍开放。
+
+## 2026-12-02 A3.6 V8 typed-array-sort Torque 单路径许可追溯
+
+- 在固定 Node `v26.14.0` 候选中，`deps/v8/src/builtins/typed-array-sort.tq`（SHA-256 `b55beb385d91b212f9aca5bfac375612ed84d33afde54b22f8f20c641dfde66b`）带有 V8 BSD-style 许可头并指向 `deps/v8/LICENSE`（SHA-256 `6ab33af8774a0f396ee3aeeb761e3229057682d6f9fa7f572e390c2cb3a6e509`）。Torque action `0751d8039097e72e4238` 记录了同 stem 的生成 C++ 输出；该输出哈希 `de7eaa5ae9c40c11ed9f7dc07cc7e2861bffce9ca0da41d422950ed65e78376b` 对应静态链接清单中的 `libv8_initializers.a(typed-array-sort-tq-csa.o)`，对象哈希 `ed9bce5b8e894ad03c147c7e7bd200ee5595fdf2de8701d356d54ca0c6cba7d5`，归档成员字节一致并有 22 条 link-map 输出段行。
+- 这条证据仅补充一个实际链接路径。Torque action 是多输入/多输出，尚无逐输入到逐输出的独立 provenance 证明，Torque 工具的递归构建/许可闭包也未完成；不据此为 V8 分配 SPDX 或声称 NOTICE/legal 闭包。既有 506 个 V8 生成源码范围和 A3.6 许可门槛继续开放，CycloneDX 不变。完整哈希、固定上游链接与限制见 [V8 generated-license 单路径补核](android-a3-node26.14.0-v8-generated-license-one-path-followup-2026-12-02.md)。本次 A3.6 核验未运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。
