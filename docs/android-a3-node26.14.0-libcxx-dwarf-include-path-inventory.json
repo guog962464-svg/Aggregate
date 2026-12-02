@@ -1,0 +1,818 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-02",
+  "purpose": "Path-correlated inventory for NDK sysroot and Clang builtin file names referenced by libc++_shared.so DWARF line tables; not a source/build/license attestation.",
+  "artifact": {
+    "ndk_revision": "30.0.16248370",
+    "package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+    "size_bytes": 9485032,
+    "sha256": "7466ed097631a564ed6bff0b47768caa76bf03270d2047b5a65c03f497b824df"
+  },
+  "tools": {
+    "llvm_dwarfdump_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-dwarfdump",
+    "sha256": "52d9d4889403476f59904b2c349fcb8d0e4dc246ba47049b6169ce5949a944bd"
+  },
+  "ndk_install_metadata": {
+    "source_properties_sha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "sysroot_NOTICE_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/NOTICE",
+    "sysroot_NOTICE_size_bytes": 472407,
+    "sysroot_NOTICE_sha256": "0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8",
+    "official_distribution_zip_downloaded": false
+  },
+  "dwarf": {
+    "line_tables": 175,
+    "file_entries": 2929,
+    "unique_normalized_path_roots": 372,
+    "file_entries_with_nonzero_mod_time_or_length": 0,
+    "file_entries_with_md5_field": 0,
+    "checksum_limit": "DWARF line-table entries expose no per-file checksum; all mod_time and length fields are zero."
+  },
+  "counts": {
+    "ndk_sysroot_include_roots": 31,
+    "r30_sysroot_same_path_files_present": 30,
+    "r30_sysroot_same_path_files_absent": 1,
+    "clang_builtin_roots": 5,
+    "clang_builtin_same_path_files_present": 5,
+    "all_mapped_candidate_files_present": 35,
+    "total_paths": 36
+  },
+  "license_scope_limit": "Only first 12 KiB marker observations are recorded for present candidate files. A normalized path match does not prove the candidate file bytes were consumed by the binary. No SPDX expression or component-level license conclusion is assigned.",
+  "paths": [
+    {
+      "dwarf_line_path": "out/stage2-install/lib/clang/21/include/__stdarg_va_list.h",
+      "class": "clang-builtin-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/include/__stdarg_va_list.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 448,
+      "sha256": "81c3055f7033e26e7f53705653bc9d69b5202f25c2692e03b3a4f77ff44a7d76",
+      "header_text_observations": {
+        "scan_bytes": 448,
+        "spdx_identifiers": [
+          "Apache-2.0 WITH LLVM-exception"
+        ],
+        "copyright_lines": [],
+        "other_text_markers": []
+      }
+    },
+    {
+      "dwarf_line_path": "out/stage2-install/lib/clang/21/include/__stddef_max_align_t.h",
+      "class": "clang-builtin-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/include/__stddef_max_align_t.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 857,
+      "sha256": "3c1e4de47f4f06b35e2c5890d670052e84f716760505ff51b022fc8b21a9400f",
+      "header_text_observations": {
+        "scan_bytes": 857,
+        "spdx_identifiers": [
+          "Apache-2.0 WITH LLVM-exception"
+        ],
+        "copyright_lines": [],
+        "other_text_markers": []
+      }
+    },
+    {
+      "dwarf_line_path": "out/stage2-install/lib/clang/21/include/__stddef_ptrdiff_t.h",
+      "class": "clang-builtin-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/include/__stddef_ptrdiff_t.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 717,
+      "sha256": "b4178a57f3711b7013cba747a72a2f178c29fa9364e77d75b2159754072ced43",
+      "header_text_observations": {
+        "scan_bytes": 717,
+        "spdx_identifiers": [
+          "Apache-2.0 WITH LLVM-exception"
+        ],
+        "copyright_lines": [],
+        "other_text_markers": []
+      }
+    },
+    {
+      "dwarf_line_path": "out/stage2-install/lib/clang/21/include/__stddef_size_t.h",
+      "class": "clang-builtin-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/include/__stddef_size_t.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 708,
+      "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+      "header_text_observations": {
+        "scan_bytes": 708,
+        "spdx_identifiers": [
+          "Apache-2.0 WITH LLVM-exception"
+        ],
+        "copyright_lines": [],
+        "other_text_markers": []
+      }
+    },
+    {
+      "dwarf_line_path": "out/stage2-install/lib/clang/21/include/unwind.h",
+      "class": "clang-builtin-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/include/unwind.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 11477,
+      "sha256": "fb7175e889f60907dbd0fd02fdc1571fcf33d867f3d0bbffb21356d2bd9b69ea",
+      "header_text_observations": {
+        "scan_bytes": 11477,
+        "spdx_identifiers": [
+          "Apache-2.0 WITH LLVM-exception"
+        ],
+        "copyright_lines": [],
+        "other_text_markers": []
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/asm-generic/posix_types.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/asm-generic/posix_types.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2039,
+      "sha256": "fd5996951df10efc97bd123c91fa6d3dcf877251ed0ccb32761d4083a1bf293b",
+      "header_text_observations": {
+        "scan_bytes": 2039,
+        "spdx_identifiers": [],
+        "copyright_lines": [],
+        "other_text_markers": [
+          "auto-generated header"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/ioctl.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/ioctl.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2504,
+      "sha256": "9d200b292dbab183a3e11edeeba822bd994bcb0acd1491c8c54e8ba8e84bd207",
+      "header_text_observations": {
+        "scan_bytes": 2504,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2016 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/mbstate_t.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/mbstate_t.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 1771,
+      "sha256": "bf77c266f87f057f24edd99b30e7c06bd51246d0a11ef1d907af9fa5e1ad80e8",
+      "header_text_observations": {
+        "scan_bytes": 1771,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2016 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/pthread_types.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/pthread_types.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2556,
+      "sha256": "a383b92a43cef5cd43b36ec965f7b33dbd14bab51b447ce4d3783cda8e2a6de7",
+      "header_text_observations": {
+        "scan_bytes": 2556,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/stdlib_inlines.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/stdlib_inlines.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "absent",
+      "size_bytes": null,
+      "sha256": null,
+      "header_text_observations": null,
+      "other_install_comparison": {
+        "ndk_revision": "28.2.13676358",
+        "status": "same-relative-name-present-only; no evidence it is the file used for NDK r30 build",
+        "sha256": "bb53a289278e4c8fc31cd72def3cd898338f1d2ecd212bf9717094037440b0f2",
+        "size_bytes": 1906
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/struct_file.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/struct_file.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 1705,
+      "sha256": "f1c8640188156182a9ba898401c535d3b2729e250eb3a10753e3a947fb254dce",
+      "header_text_observations": {
+        "scan_bytes": 1705,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2016 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/sysconf.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/sysconf.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 15968,
+      "sha256": "49446f6d73bacbb80538aba37095ec07965fdfd33e9ebc21ae8f8da57e4a7096",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/timespec.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/timespec.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 1919,
+      "sha256": "0b87cfda46ada5d5dfdd588d396c21846568fea552c97ba1a2ffb6357fff434d",
+      "header_text_observations": {
+        "scan_bytes": 1919,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2014 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/bits/wctype.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/bits/wctype.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2373,
+      "sha256": "aa92fc2e14527bf903402594583c64e3314164544c81e904061433531d1e9709",
+      "header_text_observations": {
+        "scan_bytes": 2373,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2016 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/ctype.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/ctype.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 8252,
+      "sha256": "e24fff272b0834ab83b1f3f1f213375eebb136f05a5ed0efc063eedb24fbdeef",
+      "header_text_observations": {
+        "scan_bytes": 8252,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2014 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/dirent.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/dirent.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 9872,
+      "sha256": "0cf689464501607c040b1b6edd958328ec883160588e1542213d80bc86a0d417",
+      "header_text_observations": {
+        "scan_bytes": 9872,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/errno.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/errno.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2055,
+      "sha256": "ef670f614574cb46d5958fc0ca6e58f695c84890d516d48fb621bd0db0015beb",
+      "header_text_observations": {
+        "scan_bytes": 2055,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/fcntl.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/fcntl.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 7895,
+      "sha256": "0c3eb7cd9db403dd29b5aac606082665d87e5c3c166ed5b2ae5b4def047b0bc1",
+      "header_text_observations": {
+        "scan_bytes": 7895,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/locale.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/locale.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 3972,
+      "sha256": "fa3096e8941e13b1ca81773926a7a2f4349153d41fca06c668feac3f33418a90",
+      "header_text_observations": {
+        "scan_bytes": 3972,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/malloc.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/malloc.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 16401,
+      "sha256": "6950f64b46d51b7b365ae0bfd5b5e79fcde128808805f9a1b29637f54f6d356b",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2012 The Android Open Source Project"
+        ],
+        "other_text_markers": [
+          "Apache 2 license header"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/math.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/math.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 13179,
+      "sha256": "e50651fab9321e622d899d48dc3c30113f3d11f65a97775253c543afec8aaa10",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved."
+        ],
+        "other_text_markers": [
+          "permission-to-use notice"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/pthread.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/pthread.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 21403,
+      "sha256": "73a88d689de69920cf61b5bf6d5531e757bdb3f6b947ab8ca4bed5f8947d77f7",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/stdint.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/stdint.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 7439,
+      "sha256": "c37028b9bf6b76e9ebe4d2c6ca2cd3bc280b57d9d2593da3bbf2888d9966c3f4",
+      "header_text_observations": {
+        "scan_bytes": 7439,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/stdio.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/stdio.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 18010,
+      "sha256": "8d08c8ccebf19ab426e67a0ee38c0f1f47bba51eb8fd6fc2d3ace3515233e3b1",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (c) 1990 The Regents of the University of California.",
+          "1. Redistributions of source code must retain the above copyright",
+          "2. Redistributions in binary form must reproduce the above copyright"
+        ],
+        "other_text_markers": [
+          "redistribution conditions",
+          "BSD-3 name-use condition"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/stdlib.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/stdlib.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 20222,
+      "sha256": "0057f4b070b3e02158a857caf6ee4f8f6ad8a9d4bf5a73830f5ae9d642dce09d",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/string.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/string.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 15340,
+      "sha256": "a8fad67dad381339e4f47a711f962f2d9e97a9d7d5878dd2637f0319ad9451a3",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/sys/sendfile.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/sys/sendfile.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2245,
+      "sha256": "bc20609ac3622926da0b20d9bdb9b917db59001ea137f393e30de4d78193da4d",
+      "header_text_observations": {
+        "scan_bytes": 2245,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/sys/stat.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/sys/stat.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 11241,
+      "sha256": "33424f364aac3ce104a1f47a95217b716d42c3dc8dcd4b969b54f3b0afbe927f",
+      "header_text_observations": {
+        "scan_bytes": 11241,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/sys/statvfs.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/sys/statvfs.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 3523,
+      "sha256": "705c895fece20a9c519c0b1e001b04c617790129e04e494f2065c8f60f06db4d",
+      "header_text_observations": {
+        "scan_bytes": 3523,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2013 The Android Open Source Project"
+        ],
+        "other_text_markers": [
+          "Apache 2 license header"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/sys/types.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/sys/types.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 4980,
+      "sha256": "dbf62d44925a1b5265be69234de54e6022d58e5fde835a7573bf1964bde9b235",
+      "header_text_observations": {
+        "scan_bytes": 4980,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/syslog.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/syslog.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 8787,
+      "sha256": "bf9635089d4a9a129a92908192f59c41f573729b7187f33775d2f73c8a749e43",
+      "header_text_observations": {
+        "scan_bytes": 8787,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,",
+          "Copyright (c) 1982, 1986, 1988, 1993",
+          "1. Redistributions of source code must retain the above copyright",
+          "2. Redistributions in binary form must reproduce the above copyright"
+        ],
+        "other_text_markers": [
+          "redistribution conditions",
+          "BSD-3 name-use condition"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/time.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/time.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 18101,
+      "sha256": "f2a24d9537e17bc681d8a279290dcd55918bc807f76b83d1d52bb2c80ae2af3f",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/unistd.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/unistd.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 18701,
+      "sha256": "d4b653b674b921bdfbb996afdcd92a84a128cbe1d9bc872e4e661c4caeab0702",
+      "header_text_observations": {
+        "scan_bytes": 12288,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/wchar.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/wchar.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 11152,
+      "sha256": "e0ecf41bbeb24b142bcfb6989108e0b5b0e1a4fe676584425343b508ddbbf20b",
+      "header_text_observations": {
+        "scan_bytes": 11152,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2008 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/wctype.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/wctype.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 2725,
+      "sha256": "ee988dfc58df596f2ea8a14dde7c18e38d25d8f54eeb4fac64a6e407bc756efd",
+      "header_text_observations": {
+        "scan_bytes": 2725,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2014 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    },
+    {
+      "dwarf_line_path": "out/sysroots/ndk/arm64/usr/include/xlocale.h",
+      "class": "ndk-sysroot-include",
+      "mapped_package_relative_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/include/xlocale.h",
+      "mapping_basis": "normalized DWARF path suffix matched against same relative path under installed NDK r30; no DWARF source checksum is present",
+      "installed_file_status": "present",
+      "size_bytes": 1987,
+      "sha256": "0ca127f21e39067cb1c5f272adeea80a4c0110158023f6a321600f8c85292ec0",
+      "header_text_observations": {
+        "scan_bytes": 1987,
+        "spdx_identifiers": [],
+        "copyright_lines": [
+          "Copyright (C) 2014 The Android Open Source Project",
+          "Redistributions of source code must retain the above copyright",
+          "Redistributions in binary form must reproduce the above copyright",
+          "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS",
+          "COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,"
+        ],
+        "other_text_markers": [
+          "redistribution conditions"
+        ]
+      }
+    }
+  ]
+}

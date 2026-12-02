@@ -117,8 +117,8 @@ This is separate from the CU-root source-name list above. `llvm-dwarfdump --debu
 | `out/llvm-project/libcxx/src/` | 74 | libc++ source paths; line-table references only. |
 | `out/llvm-project/libcxxabi/src/` | 24 | libc++abi source paths; line-table references only. |
 | staged `out/lib/device-libcxx-aarch64-ndk-cxx/include/c++/v1/` | 220 | 219 relative names exist in pinned `libcxx/include/`; one maps to pinned `libcxxabi/include/cxxabi.h`. No generated-only or unmapped path names remain in this set. |
-| `out/sysroots/ndk/arm64/usr/include/` | 31 | NDK sysroot include path roots; not hashed in this follow-up. |
-| `out/stage2-install/lib/clang/21/include/` | 5 | Clang builtin include path roots; not hashed in this follow-up. |
+| `out/sysroots/ndk/arm64/usr/include/` | 31 | 30 names map by relative path to files in the installed NDK r30 sysroot; one, `bits/stdlib_inlines.h`, is absent from r30. Candidate file hashes are recorded separately; the mapping is not source-byte proof. |
+| `out/stage2-install/lib/clang/21/include/` | 5 | All five names map by relative path to installed Clang 21 builtin headers; candidate hashes and header observations are recorded separately. |
 | Other | 18 | 17 paths under `out/llvm-project/libc/` plus `<stdin>` (no filesystem source path). |
 
 For the 220 staged C++ header names, the 219 `libcxx/include/` path matches all have an Apache-2.0 WITH LLVM-exception SPDX marker in the pinned source archive. The remaining staged path, `out/lib/device-libcxx-aarch64-ndk-cxx/include/c++/v1/cxxabi.h`, maps to `libcxxabi/include/cxxabi.h`; its pinned source SHA-256 is `3c2ca8786f9419e1151a5fe92b8dbdcdadf0bde3011e7154d60b172b67ff4ebc` and its header marker is `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception`. No path containing `__config` appeared among these 220 roots. These are path-name matches only: staged build-tree copies were unavailable for byte comparison, and the absence of a line-table path does not show that no generated config existed.
@@ -146,6 +146,12 @@ The 17 LLVM libc roots map to the exact `libc/` component at pinned Android LLVM
 | `out/llvm-project/libc/src/__support/uint128.h` | `libc/src/__support/uint128.h` | `c7f7c81017ce5d295a0aa4f2b334be9003d3200eb49040f30e02a87c4bef4d83` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
 
 The pinned [`libc/LICENSE.TXT`](https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libc/LICENSE.TXT) is 15,140 bytes, SHA-256 `ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47`; it begins with the LLVM Apache-2.0-with-exceptions notice and includes a `Legacy LLVM License` section containing University of Illinois/NCSA text (line 237 onward). This is another source-notice observation, not a license determination for the DSO. Line-table presence does not prove machine-code inclusion or full source/notice closure; `<stdin>` is a pseudo-path without a filesystem source to hash.
+
+### NDK sysroot and Clang builtin path candidates
+
+The official [NDK sysroot guide](https://android.googlesource.com/platform/ndk/+/refs/heads/master/docs/BuildSystemMaintainers.md) places the installed sysroot under `toolchains/llvm/prebuilt/<host-tag>/sysroot`, with headers under `usr/include`. I matched the normalized line-table suffixes to same-relative-path files in the local NDK `30.0.16248370` installation. Of 31 sysroot paths, 30 corresponding files exist and have recorded size/SHA-256 values; `bits/stdlib_inlines.h` is absent from r30. The same filename exists in the separate NDK `28.2.13676358` installation, but that is only a comparison and is not evidence that those bytes were used in the r30 build. All five Clang 21 builtin paths exist in the installed toolchain and have `Apache-2.0 WITH LLVM-exception` SPDX markers in the scanned header prefixes.
+
+The first 12 KiB of each of the 30 present sysroot headers contained no SPDX marker; the inventory records observed copyright lines and selected notice-text markers without assigning license identifiers. The installed sysroot `NOTICE` is 472,407 bytes (SHA-256 `0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8`), but this path inventory does not bind its notices to individual headers. Every DWARF file-table entry has zero `mod_time` and `length`, and no MD5 field; the path table therefore provides no per-file checksum to prove identity with the local package candidates. Full rows, paths, hashes, and bounded header observations are in the [include-path inventory](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json). These additional path fingerprints do not close `libc++_shared.so` source or license scope.
 
 ## License text and unresolved scope
 
