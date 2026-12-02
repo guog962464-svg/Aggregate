@@ -1,0 +1,75 @@
+{
+  "format": "aggregate-node26-ncrypto-license-scope-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "compileInputInventory": {
+      "path": "android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    }
+  },
+  "nodeLicenseRule": {
+    "path": "LICENSE",
+    "sha256": "8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c",
+    "rule": "Node.js license applies to all parts of Node.js that are not externally maintained libraries.",
+    "ncryptoNamedInExternalMaintainedLibrariesList": false,
+    "readmePath": "deps/ncrypto/README.md",
+    "readmeSha256": "eac7f233d33572e73765164256a7c92c207099722d59bd32c0e5e3a82b0ce292",
+    "buildDefinitionPath": "deps/ncrypto/ncrypto.gyp",
+    "buildDefinitionSha256": "a3e5d8bca75aa502bfed8ae57a2a85648e94a2a55a50b1624b91c191c61ce795",
+    "officialSources": [
+      "https://github.com/nodejs/node/blob/v26.14.0/LICENSE",
+      "https://github.com/nodejs/node/blob/v26.14.0/deps/ncrypto/README.md",
+      "https://github.com/nodejs/node/blob/v26.14.0/deps/ncrypto/ncrypto.gyp"
+    ],
+    "interpretation": "The MIT mapping is an inference from the repository-wide license rule, the README's description of ncrypto as Node.js internal crypto implementation, and the absence of ncrypto from the enumerated externally maintained libraries; it remains a candidate pending legal review."
+  },
+  "archiveSourceCoverage": {
+    "linkedObjectRows": 2,
+    "allSourceHashesMatchObjectMap": true,
+    "archives": [
+      {
+        "archive": "libncrypto.a",
+        "member": "ncrypto.o",
+        "sourcePath": "deps/ncrypto/ncrypto.cc",
+        "sourceSha256": "8bdcbc0be5e8670e8c0482f055f6185faf2d51784a7d6e19b1d0010a7af45d2f",
+        "objectSha256": "55283b327c82425ca3759408a368a51da852a22bf54b97b8f0683f5ffcc07bd1",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "archive": "libncrypto_engine.a",
+        "member": "engine.o",
+        "sourcePath": "deps/ncrypto/engine.cc",
+        "sourceSha256": "b3a3460a105c8fd8977eda724b80c11d656bddd1a57b87bc28a737032cd39fae",
+        "objectSha256": "ebec6ffc932640271472a4932c635933c3d8788b72dfc4f1abd16d40db3e7d76",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      }
+    ]
+  },
+  "compileInputHeader": {
+    "path": "source/deps/ncrypto/ncrypto.h",
+    "sha256": "cac109117ecc5b82ba36d28240123117cbd285dca3818abd7071f9b9384b003f",
+    "sizeBytes": 77157
+  },
+  "candidateSpdx": "MIT",
+  "scopeAndLimitations": [
+    "The candidate covers only the mapped Node ncrypto sources and their internal header; the OpenSSL implementation and license are separate component evidence.",
+    "This candidate is not legal approval and does not establish the complete license or notice closure for libnode.so or the APK.",
+    "The base static-link inventory and downstream maps/BOM were left unchanged to preserve their committed hash bindings."
+  ]
+}

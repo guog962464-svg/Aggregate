@@ -851,6 +851,13 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 28 个源码组件现为 22 个完整组件级表达式候选、5 个 unresolved，另有 Node 混合来源组件仅对自有代码有 MIT 候选；`libc++_shared.so` 另 unresolved。CycloneDX 仍为 70 个组件、0 个 `licenses` 字段且 `composition=incomplete`；不据此宣称许可闭包、法律批准或开放 npm/CLI。A3.6/A4.7 继续开放。
 - 只做本机文件、编译输入清单和对象映射哈希核验；未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
 
+## 2026-12-02 A3.6 ncrypto 许可范围补核
+
+- Node v26.14.0 根 LICENSE 规定 Node 许可覆盖非外部维护代码，列举的外部维护库中没有 ncrypto；ncrypto README 将其描述为 Node.js crypto 的内部实现。静态对象映射将 `ncrypto.cc` 和 `engine.cc` 分别绑定到 `libncrypto.a`、`libncrypto_engine.a`；compile-input inventory 包含共同头文件 `ncrypto.h`，三项哈希均与候选源树一致。
+- 据仓库级许可规则和内部实现说明，将 ncrypto 更新为限该源码范围的 MIT 表达式候选。这是对上游范围的推断而非法律批准；OpenSSL 是单独映射的组件，不扩展到整个 `libnode.so` 或 APK。完整文件映射及哈希见[ncrypto 许可补充记录](android-a3-node26.14.0-ncrypto-license-scope-followup.json)。
+- 28 个源码组件当前为 23 个完整表达式候选、4 个 unresolved，Node 混合来源组件另仅对 Node 自有代码有 MIT 候选；`libc++_shared.so` 仍另 unresolved。70 组件 CycloneDX 不变，0 个 `licenses` 字段、`composition=incomplete`。A3.6/A4.7 继续开放，npm/CLI 不因此解锁。
+- 仅核对本机源码、对象与编译输入清单及 Node v26.14.0 上游 LICENSE/README/GYP 文件；未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+
 ## 2026-12-02 A8 当前提交输入连续性核验
 
 - 将当前 HEAD `4852ed9` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异；中间提交 `669f6fd` 与 `4852ed9` 均只改文档。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。
