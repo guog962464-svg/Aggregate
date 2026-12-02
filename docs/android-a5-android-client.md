@@ -900,3 +900,11 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **线程证据与代码对应：**`sample` 中 `io.github.guog962464.aggregate.host-identity` 线程反复位于 `SecItemCopyMatching` / `SecItemCopyMatching_osx`、`SecKeychainItemCopyContent` 与 `ItemImpl::getContent` 调用栈。当前源码中该串行队列处理 `loadOrCreate`，而 `MacHostTlsIdentity.loadOrCreate()` 首先读取通用密码项 `active-identity`。这使本次启动停滞定位到 TLS 身份读取路径；但没有识别其具体原因，也没有证据可区分单项访问控制、项目数据状态或系统 Security 服务问题。
 - **钥匙串与范围：**本机 Security API 回读 login Keychain 状态为 `0`、flags `7`，其中 `kSecUnlockStateStatus=1`，说明本次检查时 login Keychain 整体处于解锁状态；它不能证明该特定 item 的 ACL 或内容可访问。未读取、修改或删除任何 Keychain item/ACL，未尝试重建身份，也未把用户提供的密码输入到任何窗口。另一次 Host 未启动的干净 Release 窗口观察到 AppKit 负尺寸 view geometry 日志；目前没有证据将其与此次 Keychain 读取挂起关联。
 - **清理与判定：**Release 进程已正常退出，钥匙串检查窗口已关闭，Host 端口无监听。此轮没有使用 Android 设备，也没有创建邀请、配对、授权或发起 RPC。当前源码 Release 构建成功，但 Host 启动未完成；这项当前 HEAD 证据不能由前一节基于旧版 Release 的 NSD 通过替代。A5.4/A5.5 保持开放，TLS 身份读取/Host 启动验收仍待解决。
+
+#### 2026-12-02 同一 Release 的启动超时复跑与隔离 Keychain 查询
+
+- **UI 超时回滚：**在不激活窗口、保持 ChatGPT 前台的情况下，从该 Release 设置页语义点击“启动 Host”。新进程 PID `33470` 的 UI 从“正在启动…”约 30 秒后转为“启动失败”，显示“Host 启动失败。请检查 Keychain、网络接口和本地网络权限后重试。”；之后按钮恢复为“启动 Host”。因此，前次约 3 分 39 秒仍显示启动中的观察没有在新进程复现，当前可确认的是 UI 的 30 秒失败回滚。回滚后 `47321–47323` 仍无监听，SecurityAgent 没有可见窗口。
+- **原生线程仍挂起：**在 UI 已显示“启动失败”后采样同一进程，`io.github.guog962464.aggregate.host-identity` 仍阻塞于 `SecItemCopyMatching` → `SecItemCopyMatching_osx` → `SecKeychainItemCopyContent` → `ItemImpl::getContent`。故 Dart 层准备超时会恢复 UI 状态，但底层身份读取线程当时仍未返回；不能据此判定后续重试或线程恢复行为。
+- **只读差分查询：**对同一 login Keychain service/account 的通用密码项，属性查询成功且约 0.019 秒，匹配全部记录得到 1 项且约 0.009 秒；请求秘密数据的查询在默认、`LAContext.interactionNotAllowed=true` 及 `kSecUseAuthenticationUIFail` 条件下均超时。将旧式 `SecKeychainSetUserInteractionAllowed(false)` 设为 false 后，同一数据查询在约 0.013 秒返回 `-25293` (`errSecAuthFailed`)。这提示数据读取路径涉及授权/交互，但没有确定具体原因。
+- **对照与 ACL 边界：**全新临时 Keychain 中的合成通用密码项通过相同数据查询在约 0.001 秒成功；只读 ACL 检查显示当前 Release 可执行文件列在该 login 项的 Decrypt ACL 所信任的 7 个应用中。因此，现有证据不支持“当前应用简单地不在该 ACL 中”这一解释，也不能证明该项内容本身可读。没有输出秘密值，没有更改/删除 Keychain 项或 ACL，也没有输入密码；本轮未操作 Android 设备或 Host 网络。
+- **更新后的判定：**已复现当前源码 Release 的 UI 超时提示及无监听状态，并将挂起范围缩小到 login Keychain 的特定项目数据读取路径；确切授权状态、项目内容状态或系统 Security 服务根因仍未确定，也没有修复。之前较旧 Release 的 Android NSD/WSS 结果与此当前源码构建互不替代；A5.4/A5.5 及当前 Release Host 启动验收继续开放。
