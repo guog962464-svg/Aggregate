@@ -1138,6 +1138,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 工作区根 `pubspec.lock` 仍有未提交改动，SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`；已提交锁文件 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。该脏文件不属于已构建输入，也不在连续性结论内。
 - 本轮只做提交输入连续性核对，未重建、安装或运行产物。正式产品签名和 16 KB 实体设备运行仍开放；未访问 Keychain、Host、手机或 ADB。
 
+## 2026-12-03 A8 current HEAD `d8cf18b` 已提交产品输入连续性核对
+
+- 从 A8 Release/4 KB 冷启动基线 `9d5a4434c452b05dc7752a93fc399a1989a27b19` 到当前 HEAD `d8cf18b90e74367006de02edd54bdcf5864ca87e`，`app/lib`、`app/android`、应用与 workspace manifests、以及提交版依赖锁均无差异；已有 Release 静态 16 KB 和隔离 `.integration` 4 KB 冷启动证据仍对应当前已提交产品输入。
+- 提交版 `pubspec.lock` SHA-256 仍为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。工作区另有未提交根 `pubspec.lock`，SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`；不纳入产品输入连续性和既有构建证据。
+- 这是只读来源连续性核对，不是重建、安装或设备运行。正式产品签名与 16 KB 实体机运行继续开放。
+
 ## 2026-12-03 A5 当前源码 Mac Host ad-hoc Release 构建准备
 
 - 在提交 `75cb814b6ce1a157198172c49afefa4966352c3b` 的 detached worktree 中，锁定依赖后完成 universal macOS Release build；app 采用 ad-hoc signature、无 Team ID，签名验证通过，详情和产物 SHA-256 见[A5 当前源码 Host 构建记录](android-a5-android-client.md#2026-12-03-a5-当前源码-mac-host-ad-hoc-release-构建准备)。这是当前源码 Host 验证候选，不是正式签名 Release。
