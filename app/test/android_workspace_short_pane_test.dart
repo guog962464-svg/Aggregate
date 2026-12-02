@@ -40,12 +40,15 @@ Widget _shortPaneApp({
 
 void _configureAndroidPane(WidgetTester tester, double physicalHeight) {
   debugDefaultTargetPlatformOverride = TargetPlatform.android;
+  const devicePixelRatio = 2.976;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+    tester.view.resetViewPadding();
   });
   tester.view.physicalSize = Size(1312, physicalHeight);
-  tester.view.devicePixelRatio = 2.976;
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.view.viewPadding = const FakeViewPadding(top: 24 * devicePixelRatio);
 }
 
 void main() {
