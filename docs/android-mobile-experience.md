@@ -302,7 +302,8 @@ flowchart LR
 
 - 晚间只读检查普通 Aggregate 包的“连接”页，界面显示“还没有连接。添加一个连接开始使用。”；设置页未见 Host 记录入口。未新建连接、配对或改动设备/应用状态，之后已回到工作台。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
 - 随后对普通包做了不启动应用的只读 app-private 核查：当前顶层 Activity 仍是另一项目的新闻详情页；files/hosts.json 存在，schemaVersion 1、1 条 Host 记录，结构字段符合当前配对模型校验；files/connections.json 不存在。Host ID、证书指纹和 endpoint 值均未显示。Android 当前实现分别从这两个文件加载 Host 元数据和工作台连接，因此“连接”页为空不能推导出 Host 注册表为空。
-- 文件记录证明当前安装存有 Host 元数据，但没有切回 Aggregate 验证 Host 面板是否加载/显示它，也没有尝试连接或观察 Host 离线错误 UI。先前 UI 未见 Host 入口与当前磁盘记录的差异仍待界面复核；A7.6 production Host 错误态及截图未通过。A5 记录保留文件大小/哈希与结构核查证据。
+- 当前安装 APK 的 Flutter kernel 中能找到 AndroidHostSettingsPanel 与已保存 Host 的 UI 字符串；当前源码也由 main.dart 提供此 panel，SettingsPage 将平台面板放在标准设置页“数据与隐私”区块之后。先前设置截图只观察到外观和快捷操作，未滚动到底部，因此不能据此说产品包缺少 Host 面板。A5 记录包含 APK 字符串检查与当前源码 Debug 构建哈希。
+- 没有切回 Aggregate 验证磁盘里的 Host 记录是否在面板显示、没有发起连接，也没有观察 Host 离线错误 UI；当时手机前台仍为另一项目的新闻详情页。A7.6 production Host 错误态及截图仍未验收。
 
 ### 2026-12-02 18:48 A7.6 调用页 Widget 回归复核
 
