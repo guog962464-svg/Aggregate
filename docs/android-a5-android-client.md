@@ -977,3 +977,4 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 在 `android_host_settings_panel_test.dart` 增加 fake HostManager 的重连失败用例：预置一条离线 Host，用户选择“连接 Mac Host”后 fake 返回 `StateError`；面板显示“连接 Mac Host 失败，请检查局域网和 Host 状态。”，保留 Host 名称与离线状态，且只调用一次连接、不建立会话。
 - 定向命令 `flutter test --no-pub --reporter expanded test/android_host_settings_panel_test.dart test/android_host_pairing_client_test.dart` 通过 16/16（面板 4 项、配对客户端 12 项）。
 - 这是 Flutter Widget + fake HostManager 错误映射/UI 保留验证，不覆盖 AndroidRuntimePort 从真实 `files/hosts.json` 水合，也不覆盖 production Host/WSS 的真实不可达错误。当前普通包只读快照有 1 条 Host registry 元数据但无 `connections.json`，不能据此宣称真实面板已加载/显示该记录。无 Keychain、Keystore、手机、Host 或 LAN 操作；A5.4/A5.5 与 A7.6 production Host/UI 验收仍开放。
+- 随后尝试以 `AndroidRuntimeStore` 临时文件和真实 `AndroidHostManager.load()` 组合 Widget；目录创建、写入、加载均改放 `tester.runAsync`，但定向用例 30 秒内仍无进展，手动中止，root cause 未定位。该失败仅表示 Flutter test harness 未完成，不作为产品错误或通过证据。已恢复到本提交中的 fake-manager 版本，并重跑同一 16 项定向测试，16/16 通过。
