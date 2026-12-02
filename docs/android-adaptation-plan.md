@@ -1041,6 +1041,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 在固定 Node `v26.14.0` 候选中，`deps/v8/src/builtins/typed-array-sort.tq`（SHA-256 `b55beb385d91b212f9aca5bfac375612ed84d33afde54b22f8f20c641dfde66b`）带有 V8 BSD-style 许可头并指向 `deps/v8/LICENSE`（SHA-256 `6ab33af8774a0f396ee3aeeb761e3229057682d6f9fa7f572e390c2cb3a6e509`）。Torque action `0751d8039097e72e4238` 记录了同 stem 的生成 C++ 输出；该输出哈希 `de7eaa5ae9c40c11ed9f7dc07cc7e2861bffce9ca0da41d422950ed65e78376b` 对应静态链接清单中的 `libv8_initializers.a(typed-array-sort-tq-csa.o)`，对象哈希 `ed9bce5b8e894ad03c147c7e7bd200ee5595fdf2de8701d356d54ca0c6cba7d5`，归档成员字节一致并有 22 条 link-map 输出段行。
 - 这条证据仅补充一个实际链接路径。Torque action 是多输入/多输出，尚无逐输入到逐输出的独立 provenance 证明，Torque 工具的递归构建/许可闭包也未完成；不据此为 V8 分配 SPDX 或声称 NOTICE/legal 闭包。既有 506 个 V8 生成源码范围和 A3.6 许可门槛继续开放，CycloneDX 不变。完整哈希、固定上游链接与限制见 [V8 generated-license 单路径补核](android-a3-node26.14.0-v8-generated-license-one-path-followup-2026-12-02.md)。本次 A3.6 核验未运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。
+- 2026-12-03 在隔离临时目录对该 Torque 输出尝试最小输入重放：只传 `typed-array-sort.tq` 时执行器因找不到 `constexpr string` 以 `-6` 退出；加入 `base.tq` 后又因找不到 `HeapObject` 以 `-6` 退出，两次均未生成目标文件。该失败只说明这两个输入子集无法单独重放；未重试完整多输入 action，也不改变既有完整 action 证据或单路径许可边界。详见同一 [V8 生成许可路径记录](android-a3-node26.14.0-v8-generated-license-one-path-followup-2026-12-02.md#2026-12-03-最小输入重放尝试)。
 
 ## 2026-12-02 A8 current HEAD `fa831b5` 已提交产品输入连续性核对
 

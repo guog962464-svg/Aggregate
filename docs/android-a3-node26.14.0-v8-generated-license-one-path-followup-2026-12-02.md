@@ -14,9 +14,16 @@
 - **静态链接落点：**对象清单记录 `libv8_initializers.a` member ordinal `194`、`typed-array-sort-tq-csa.o`，object SHA-256 `ed9bce5b8e894ad03c147c7e7bd200ee5595fdf2de8701d356d54ca0c6cba7d5`，source SHA 与上述生成输出相同；归档 member payload 与对象字节相同，且 link map 对该 member label 记录 22 条输出段行。对象清单内该来源标记为 `v8`。
 - **生成器标记：**该 action 运行的 Torque 二进制已按 hash 识别；上游 `deps/v8/src/torque/torque.cc`（SHA-256 `6139e63dc6725b054e5f79fe7068babb0a6c053bfc52ae6d019bf6f31f26499d`）具有相同的 V8 BSD-style 头标，[Node 固定 tag 源文件](https://github.com/nodejs/node/blob/v26.14.0/deps/v8/src/torque/torque.cc)。这只是一个 generator 源文件的标记观察，不代表 Torque 二进制的完整编译/依赖许可闭包。
 
+## 2026-12-03 最小输入重放尝试
+
+- 以候选树内 `out/Release/torque`（SHA-256 `8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417`）和现有 `typed-array-sort.tq` 执行器为基础，在独立 `/private/tmp` 输出目录尝试只传入 `src/builtins/typed-array-sort.tq`。Torque 以 `-6` 退出并报告 `cannot find "constexpr string"`，没有生成目标 C++ 文件。
+- 第二次尝试在同一独立输出策略下增加 action 输入 `src/builtins/base.tq`，仍以 `-6` 退出，报告 `cannot find "HeapObject"`，也没有生成目标 C++ 文件。两次尝试都没有改候选源码树或本仓库生成产物。
+- 这说明上述单输入与 `base.tq` 加目标输入两个子集不足以独立重放该输出；它不推翻既有完整 Torque action 的输出哈希证据，也不证明单个输入对输出的独立贡献。没有继续逐项补齐其余 action 输入，也没有声称 V8 许可路径已经闭合。
+- 本次仅运行两条低优先级的离线生成器诊断，没有运行测试或触碰 Keychain、手机/ADB、Host、LAN、模拟器或 UI。
+
 ## 未闭合范围
 
-Torque action 一次声明了大量输入和多个输出；同 stem、action 声明、哈希及对象映射支持该来源路径，但不能独立证明单个 `.tq` 输入对该单个 C++ 输出的完整贡献。候选证据也未递归映射 Torque 可执行文件的完整编译/链接输入闭包。既有 506 个 V8 生成源码范围仍需逐项处理；V8 组件保持 unresolved，不写入 CycloneDX SPDX，不声称 NOTICE/legal 闭包或法律批准。没有运行构建或测试，也未访问设备、ADB、Host、LAN、UI 或 Keychain。
+Torque action 一次声明了大量输入和多个输出；同 stem、action 声明、哈希及对象映射支持该来源路径，但不能独立证明单个 `.tq` 输入对该单个 C++ 输出的完整贡献。候选证据也未递归映射 Torque 可执行文件的完整编译/链接输入闭包。既有 506 个 V8 生成源码范围仍需逐项处理；V8 组件保持 unresolved，不写入 CycloneDX SPDX，不声称 NOTICE/legal 闭包或法律批准。2026-12-02 的原静态追溯未运行构建或测试；2026-12-03 两次最小输入 Torque 诊断见上一节。本项没有运行测试，未访问设备、ADB、Host、LAN、UI 或 Keychain。
 
 本记录仅依据以下既有证据文件，未改写它们：[generated-source map](android-a3-node26.14.0-generated-source-map.json)（SHA-256 `29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e`）、[static-link inventory](android-a3-node26.14.0-static-link-inventory.json)（`9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`）、[static-link objects](android-a3-node26.14.0-static-link-objects.jsonl)（`26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d`）及 [V8 generated-license ancestry follow-up](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)。
 
