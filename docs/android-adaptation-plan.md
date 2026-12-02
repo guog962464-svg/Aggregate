@@ -973,3 +973,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 将 `.debug_line` 中 31 个 NDK sysroot 路径和 5 个 Clang builtin 路径按相对路径对照本机 NDK `30.0.16248370`：30/31 sysroot 文件、5/5 builtin 文件存在并已记录候选 SHA-256；缺失项是 `bits/stdlib_inlines.h`，它只在本机 NDK `28.2.13676358` 的同名路径下观察到，不能当作 r30 来源证明。NDK builtin 头文件前缀中的 5/5 SPDX 标记为 Apache-2.0 WITH LLVM-exception；30 个 sysroot 头文件的前 12 KiB 未见 SPDX 标记。完整路径、哈希及版权/文本标记见[DWARF include-path inventory](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json)。
 - DWARF 2,929 个 line-table file entries 的 `mod_time`/`length` 均为零，未含 MD5 字段；这些本机同路径 hash 只是候选文件指纹，不证明这些字节参与编译。对 NDK `sysroot/NOTICE`（472,407 bytes，SHA-256 `0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8`）的规范化文本检索，在 29/30 个现存 sysroot 头文件的首个授权/免责声明正文中找到对应文本（26 个 BSD 风格、2 个 Apache-2.0 文本、1 个 Sun 许可文字）；生成的 `asm-generic/posix_types.h` 没有识别到授权正文。此匹配只确认 NOTICE 有对应文本，不将 NOTICE 归属到具体头文件。`libc++_shared.so` 继续 unresolved，BOM 仍 70 组件、42 dependency nodes、0 component licenses、`composition=incomplete`；不新增 SPDX 或法律结论。NDK sysroot 的发布路径说明见[官方 NDK 构建系统指南](https://android.googlesource.com/platform/ndk/+/refs/heads/master/docs/BuildSystemMaintainers.md)。本轮只作静态路径/哈希核对，无测试、构建、Keychain/密码、设备/ADB、Host、LAN 或 UI 操作。
+
+## 2026-12-02 A3.6 libc++ DWARF 解码源码行记录补充
+
+- 将 `.debug_line` 的文件索引解析到具体源码行后，36 个 NDK sysroot/builtin 路径候选中只有 `ctype.h` 与 `bits/stdlib_inlines.h` 含行记录：分别为 203 和 2 条，分布于 4 个 line-table offset。205 个地址均位于 DSO `.text` 段；其余 34 个候选无行记录。
+- NDK r30 当前 `ctype.h` 候选文本与 6 个非零行号对应；`bits/stdlib_inlines.h` 在 r30 缺失，只能与 NDK r28.2 同路径文件的两行文本比较。DWARF 不含源文件校验和，因此不能证明当前安装文件字节是构建输入，也不能单独证明源码语句对机器码的贡献或确定许可/NOTICE 归属。细节见[DWARF 源路径证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md#decoded-source-location-rows-for-ndk-candidates)和[路径清单](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json)。`libc++_shared.so` 及 A3.6/A4.7 许可 gate 继续 unresolved；CycloneDX 不新增许可表达式。
+- 本轮仅重新解码本地 DWARF、核对同路径文本和更新文档；未运行测试或构建，未访问 Keychain/密码、手机/ADB、Host、LAN 或 UI。

@@ -53,6 +53,12 @@
         ],
         "copyright_lines": [],
         "other_text_markers": []
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -70,6 +76,12 @@
         ],
         "copyright_lines": [],
         "other_text_markers": []
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -87,6 +99,12 @@
         ],
         "copyright_lines": [],
         "other_text_markers": []
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -104,6 +122,12 @@
         ],
         "copyright_lines": [],
         "other_text_markers": []
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -121,6 +145,12 @@
         ],
         "copyright_lines": [],
         "other_text_markers": []
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -143,6 +173,12 @@
         "status": "no-recognized-grant-block-in-first-12KiB",
         "text_category": null,
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -171,6 +207,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -199,6 +241,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -227,6 +275,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -243,6 +297,62 @@
         "status": "same-relative-name-present-only; no evidence it is the file used for NDK r30 build",
         "sha256": "bb53a289278e4c8fc31cd72def3cd898338f1d2ecd212bf9717094037440b0f2",
         "size_bytes": 1906
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 2,
+        "table_summaries": [
+          {
+            "table_offset": "0x00069e11",
+            "row_count": 2,
+            "line_numbers": [
+              41,
+              45
+            ],
+            "address_range": {
+              "min": "0x140a38",
+              "max": "0x140b88"
+            }
+          }
+        ],
+        "line_numbers": [
+          41,
+          45
+        ],
+        "address_range": {
+          "min": "0x140a38",
+          "max": "0x140b88"
+        },
+        "rows": [
+          {
+            "table_offset": "0x00069e11",
+            "address": "0x140a38",
+            "line": 45,
+            "column": 10,
+            "file_index": 103
+          },
+          {
+            "table_offset": "0x00069e11",
+            "address": "0x140b88",
+            "line": 41,
+            "column": 10,
+            "file_index": 103
+          }
+        ],
+        "other_install_text_comparison": {
+          "ndk_revision": "28.2.13676358",
+          "sha256": "bb53a289278e4c8fc31cd72def3cd898338f1d2ecd212bf9717094037440b0f2",
+          "matched_source_lines": [
+            {
+              "line": 41,
+              "text": "return strtod(__s, __end_ptr);"
+            },
+            {
+              "line": 45,
+              "text": "return strtof(__s, __end_ptr);"
+            }
+          ],
+          "limitation": "NDK r28 comparison only; NDK r30 lacks this path and no source-file checksum in DWARF identifies these bytes."
+        }
       }
     },
     {
@@ -271,6 +381,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -299,6 +415,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -327,6 +449,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -355,6 +483,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -383,6 +517,96 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 203,
+        "table_summaries": [
+          {
+            "table_offset": "0x00004ce0",
+            "row_count": 96,
+            "line_numbers": [
+              0,
+              99
+            ],
+            "address_range": {
+              "min": "0xa5870",
+              "max": "0xbc4a0"
+            }
+          },
+          {
+            "table_offset": "0x00031bd3",
+            "row_count": 60,
+            "line_numbers": [
+              82,
+              99,
+              149,
+              154,
+              164
+            ],
+            "address_range": {
+              "min": "0xd53e4",
+              "max": "0xd69ac"
+            }
+          },
+          {
+            "table_offset": "0x00069e11",
+            "row_count": 47,
+            "line_numbers": [
+              0,
+              99,
+              164,
+              169
+            ],
+            "address_range": {
+              "min": "0x10fa74",
+              "max": "0x12f11c"
+            }
+          }
+        ],
+        "line_numbers": [
+          0,
+          82,
+          99,
+          149,
+          154,
+          164,
+          169
+        ],
+        "address_range": {
+          "min": "0xa5870",
+          "max": "0x12f11c"
+        },
+        "r30_candidate_text_comparison": {
+          "ndk_revision": "30.0.16248370",
+          "sha256": "e24fff272b0834ab83b1f3f1f213375eebb136f05a5ed0efc063eedb24fbdeef",
+          "matched_source_lines": [
+            {
+              "line": 82,
+              "text": "return __ch | 0x20;"
+            },
+            {
+              "line": 99,
+              "text": "return (__BIONIC_CAST(static_cast, unsigned, __ch) - __lo) < (__hi - __lo + 1);"
+            },
+            {
+              "line": 149,
+              "text": "return isdigit(__ch) || __bionic_ctype_in_range('a', _tolower(__ch), 'f') ;"
+            },
+            {
+              "line": 154,
+              "text": "return isalpha(__ch) || isdigit(__ch);"
+            },
+            {
+              "line": 164,
+              "text": "return (__bionic_ctype_in_range('A', __ch, 'Z')) ? _tolower(__ch) : __ch;"
+            },
+            {
+              "line": 169,
+              "text": "return (__bionic_ctype_in_range('a', __ch, 'z')) ? _toupper(__ch) : __ch;"
+            }
+          ],
+          "limitation": "Line-number/text correlation with the installed NDK r30 path candidate; no DWARF source checksum proves byte identity with the build input."
+        }
       }
     },
     {
@@ -411,6 +635,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -439,6 +669,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -467,6 +703,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -495,6 +737,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -519,6 +767,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "Apache-2.0 grant text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -543,6 +797,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "Sun permission-to-use text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -571,6 +831,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -599,6 +865,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -626,6 +898,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -654,6 +932,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -682,6 +966,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -710,6 +1000,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -738,6 +1034,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -762,6 +1064,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "Apache-2.0 grant text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -790,6 +1098,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -822,6 +1136,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -850,6 +1170,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -878,6 +1204,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -906,6 +1238,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -934,6 +1272,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     },
     {
@@ -962,6 +1306,12 @@
         "status": "normalized-grant-body-text-found-in-notice",
         "text_category": "BSD-style grant/disclaimer text",
         "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
+      },
+      "dwarf_line_row_observation": {
+        "row_count": 0,
+        "table_summaries": [],
+        "line_numbers": [],
+        "address_range": null
       }
     }
   ],
@@ -978,5 +1328,19 @@
     },
     "unmatched_header_path": "out/sysroots/ndk/arm64/usr/include/asm-generic/posix_types.h",
     "limit": "Text presence in the bundled NOTICE does not establish which file it covers; no file-to-notice scope map or source/build provenance is inferred."
+  },
+  "dwarf_source_row_observations": {
+    "method": "Decoded verbose DWARF line-state-machine rows; each row file index was resolved through that table file-name entry and directory index, then POSIX-normalized and matched to the candidate path inventory.",
+    "candidate_path_count": 36,
+    "candidate_paths_with_rows": 2,
+    "candidate_paths_without_rows": 34,
+    "row_count": 205,
+    "text_section": {
+      "address": "0x9d970",
+      "size_bytes": 723252,
+      "end_exclusive": "0x14e2a4"
+    },
+    "all_candidate_row_addresses_within_text": true,
+    "scope_limit": "A DWARF row associates an address with a file index and source line number. This does not prove the installed same-path candidate bytes were used, that a source statement independently contributed machine code, or that the line table covers all compiled inputs."
   }
 }
