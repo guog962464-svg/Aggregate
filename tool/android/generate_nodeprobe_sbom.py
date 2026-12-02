@@ -1048,6 +1048,12 @@ def node26_static_link_components(
     source_archive_digest = validate_inventory_digest(
         candidate["sourceArchiveSha256"], "Node 26 source archive sha256"
     )
+    ndk_revision = candidate["ndkRevision"]
+    ndk_properties_digest = candidate.get("ndkSourcePropertiesSha256")
+    if ndk_properties_digest is not None:
+        ndk_properties_digest = validate_inventory_digest(
+            ndk_properties_digest, "NDK source.properties sha256"
+        )
     components: list[dict[str, object]] = []
     for raw in source_rows:
         if not isinstance(raw, dict):
@@ -1070,7 +1076,19 @@ def node26_static_link_components(
             if not isinstance(evidence, dict) or not isinstance(evidence.get("path"), str):
                 raise ValueError(f"invalid Node 26 license evidence for {component_id}")
             validate_inventory_digest(evidence.get("sha256"), f"{component_id} license evidence sha256")
-        source_ref = f"urn:aggregate:node26-source:{component_id}:{source_archive_digest}"
+        is_ndk_source = component_id.startswith("ndk_")
+        if is_ndk_source:
+            source_ref = f"urn:aggregate:ndk-source:{component_id}:{ndk_revision}"
+            source_properties = []
+            if ndk_properties_digest is not None:
+                source_properties.append(property_item(
+                    "aggregate:ndk-source-properties-sha256", ndk_properties_digest
+                ))
+        else:
+            source_ref = f"urn:aggregate:node26-source:{component_id}:{source_archive_digest}"
+            source_properties = [property_item(
+                "aggregate:containing-source-archive-sha256", source_archive_digest
+            )]
         source_by_id[component_id] = raw
         source_refs[component_id] = source_ref
         license_entries, license_properties = license_candidate_fields(
@@ -1084,7 +1102,7 @@ def node26_static_link_components(
         properties = [
             property_item("aggregate:static-link-source-component-id", component_id),
             property_item("aggregate:source-root", source_root),
-            property_item("aggregate:containing-source-archive-sha256", source_archive_digest),
+            *source_properties,
             property_item("aggregate:source-license-evidence", json.dumps(evidence_rows, sort_keys=True)),
             *license_properties,
         ]
@@ -1102,8 +1120,8 @@ def node26_static_link_components(
         }
         if component_id == "node":
             component["version"] = candidate["nodeVersion"]
-        elif component_id.startswith("ndk_"):
-            component["version"] = candidate["ndkRevision"]
+        elif is_ndk_source:
+            component["version"] = ndk_revision
         if license_entries is not None:
             component["licenses"] = license_entries
         components.append(component)
@@ -1310,7 +1328,6 @@ def node26_static_link_components(
     if expected_entry_count != explicit_member_total:
         raise ValueError("Node 26 sidecar entry count does not equal explicit archive member count")
 
-    ndk_revision = candidate["ndkRevision"]
     implicit_member_total = 0
     implicit_mapped_member_count = 0
     for raw in implicit_archives:

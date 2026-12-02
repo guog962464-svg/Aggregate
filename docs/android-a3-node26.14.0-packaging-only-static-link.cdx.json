@@ -256,7 +256,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "urn:aggregate:node26-source:ndk_compiler_rt:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+      "bom-ref": "urn:aggregate:ndk-source:ndk_compiler_rt:30.0.16248370",
       "name": "Android NDK compiler-rt builtins",
       "properties": [
         {
@@ -268,8 +268,8 @@
           "value": "NDK 30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21"
         },
         {
-          "name": "aggregate:containing-source-archive-sha256",
-          "value": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+          "name": "aggregate:ndk-source-properties-sha256",
+          "value": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
         },
         {
           "name": "aggregate:source-license-evidence",
@@ -300,7 +300,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "urn:aggregate:node26-source:ndk_cpufeatures:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+      "bom-ref": "urn:aggregate:ndk-source:ndk_cpufeatures:30.0.16248370",
       "name": "Android NDK cpufeatures",
       "properties": [
         {
@@ -312,8 +312,8 @@
           "value": "NDK 30.0.16248370/sources/android/cpufeatures"
         },
         {
-          "name": "aggregate:containing-source-archive-sha256",
-          "value": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+          "name": "aggregate:ndk-source-properties-sha256",
+          "value": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
         },
         {
           "name": "aggregate:source-license-evidence",
@@ -375,7 +375,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "urn:aggregate:node26-source:ndk_libunwind:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+      "bom-ref": "urn:aggregate:ndk-source:ndk_libunwind:30.0.16248370",
       "name": "Android NDK libunwind",
       "properties": [
         {
@@ -387,8 +387,8 @@
           "value": "NDK 30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/lib/clang/21/lib/linux/aarch64"
         },
         {
-          "name": "aggregate:containing-source-archive-sha256",
-          "value": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+          "name": "aggregate:ndk-source-properties-sha256",
+          "value": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
         },
         {
           "name": "aggregate:source-license-evidence",
@@ -1355,7 +1355,7 @@
         },
         {
           "name": "aggregate:archive-source-component-refs",
-          "value": "[\"urn:aggregate:node26-source:ndk_compiler_rt:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622\"]"
+          "value": "[\"urn:aggregate:ndk-source:ndk_compiler_rt:30.0.16248370\"]"
         },
         {
           "name": "aggregate:archive-source-mapping",
@@ -2458,7 +2458,7 @@
         },
         {
           "name": "aggregate:archive-source-component-refs",
-          "value": "[\"urn:aggregate:node26-source:ndk_libunwind:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622\"]"
+          "value": "[\"urn:aggregate:ndk-source:ndk_libunwind:30.0.16248370\"]"
         },
         {
           "name": "aggregate:archive-source-mapping",
@@ -3031,7 +3031,7 @@
         },
         {
           "name": "aggregate:archive-source-component-refs",
-          "value": "[\"urn:aggregate:node26-source:ndk_cpufeatures:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622\", \"urn:aggregate:node26-source:zlib:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622\"]"
+          "value": "[\"urn:aggregate:ndk-source:ndk_cpufeatures:30.0.16248370\", \"urn:aggregate:node26-source:zlib:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622\"]"
         },
         {
           "name": "aggregate:archive-source-mapping",
@@ -3652,7 +3652,7 @@
     {
       "ref": "urn:aggregate:node26-static-archive:libclang_rt.builtins-aarch64-android.a:sha256:7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632",
       "dependsOn": [
-        "urn:aggregate:node26-source:ndk_compiler_rt:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+        "urn:aggregate:ndk-source:ndk_compiler_rt:30.0.16248370"
       ]
     },
     {
@@ -3774,7 +3774,7 @@
     {
       "ref": "urn:aggregate:node26-static-archive:libunwind.a:sha256:bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab",
       "dependsOn": [
-        "urn:aggregate:node26-source:ndk_libunwind:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+        "urn:aggregate:ndk-source:ndk_libunwind:30.0.16248370"
       ]
     },
     {
@@ -3834,7 +3834,7 @@
     {
       "ref": "urn:aggregate:node26-static-archive:libzlib.a:sha256:9a3b120c0ec818424be005ccfbbc70147d6667221a0e979ad48d75e7f802302b",
       "dependsOn": [
-        "urn:aggregate:node26-source:ndk_cpufeatures:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+        "urn:aggregate:ndk-source:ndk_cpufeatures:30.0.16248370",
         "urn:aggregate:node26-source:zlib:41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
       ]
     },

@@ -12,7 +12,7 @@
   "basis": {
     "packagingOnlyCycloneDx": {
       "path": "android-a3-node26.14.0-packaging-only-static-link.cdx.json",
-      "sha256": "c4a76b1c9cc5a28e239fdb11e76393acb3eb7aa9c407d57c3939b909ff73b80f"
+      "sha256": "27ca75da5ef8ccd78540c87be588055f571cf111a0d82aefbbbd4cfcad826df7"
     },
     "priorRuntimeInventory": {
       "path": "android-a3-libcxx-license-inventory-node-26.13.1.json",

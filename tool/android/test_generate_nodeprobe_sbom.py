@@ -388,6 +388,28 @@ class Node26StaticLinkInventoryTest(unittest.TestCase):
         )
         self.assertEqual(dependencies[direct_refs[0]], [node_source_ref])
 
+    def test_keeps_node_and_ndk_source_attribution_separate(self) -> None:
+        ndk_digest = "e" * 64
+        self.inventory["candidate"]["ndkSourcePropertiesSha256"] = ndk_digest
+        components, _, _, _, _ = GENERATOR.node26_static_link_components(
+            self.inventory, self.inventory_path
+        )
+        sources = {}
+        for item in components:
+            properties = {prop["name"]: prop["value"] for prop in item["properties"]}
+            component_id = properties.get("aggregate:static-link-source-component-id")
+            if component_id is not None:
+                sources[component_id] = (item["bom-ref"], properties)
+        for component_id in ("node", "zlib"):
+            ref, properties = sources[component_id]
+            self.assertEqual(ref, f"urn:aggregate:node26-source:{component_id}:" + "a" * 64)
+            self.assertEqual(properties["aggregate:containing-source-archive-sha256"], "a" * 64)
+        for component_id in ("ndk_cpufeatures", "ndk_libunwind"):
+            ref, properties = sources[component_id]
+            self.assertEqual(ref, f"urn:aggregate:ndk-source:{component_id}:30.0.16248370")
+            self.assertNotIn("aggregate:containing-source-archive-sha256", properties)
+            self.assertEqual(properties["aggregate:ndk-source-properties-sha256"], ndk_digest)
+
     def test_accepts_generic_node26_inventory_without_unrecorded_build_script_hashes(self) -> None:
         inventory = json.loads(json.dumps(self.inventory))
         inventory["format"] = "aggregate-node26-static-link-inventory-v1"
