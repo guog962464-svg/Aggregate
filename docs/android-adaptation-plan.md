@@ -1159,3 +1159,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 静态调用链确认：macOS App 启动会加载并刷新已保存连接；带凭证 MCP 连接可能在 Host 未启动时先读取 Keychain bearer credential。此前“启动 Host 才读取身份”的结论只针对 Host TLS identity，不代表 App 启动整体不访问 Keychain。细节见[A5 当前源码 App 启动时的 MCP 凭证 Keychain 路径](android-a5-android-client.md#2026-12-03-a5-当前源码-app-启动时的-mcp-凭证-keychain-路径)。
 - 本次只读源码，未启动 App/Host 或读取用户连接。当前源码 Host 下一次运行验收应在 09:30–18:00 时段、使用并核验无既有 `connections.json` 的隔离 HOME/数据目录；Host identity/pairings Keychain 访问仍属于显式启动 Host 的既定步骤。A5.4/A5.5 继续开放。
+
+## 2026-12-03 A5 MacRuntime 启动凭证回归覆盖
+
+- `mac_runtime_test.dart` 新增空配置“不读取凭证”和 saved MCP“读取 fake 凭证后访问 loopback fixture”两项回归；文件 18/18 通过，定向 analyze 无问题。测试不访问真实 Keychain，不能用来声称系统访问弹窗或真实 Host 已通过。详细范围见[A5 MacRuntime 启动凭证读取回归](android-a5-android-client.md#2026-12-03-a5-macruntime-启动凭证读取回归测试)。
+- 测试提交 `1717785`。当前启动 Host 验收仍须在 09:30–18:00、隔离并核验无 `connections.json` 的 HOME 中进行；A5.4/A5.5 production Host 门槛保持开放。

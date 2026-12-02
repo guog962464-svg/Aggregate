@@ -1043,3 +1043,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **源码调用链：**`main()` 调用 `createRuntimePort()`；macOS 分支进入 `LocalRuntimePort.createLive()`，以 `KeychainCredentialStore` 打开 `MacRuntime`。`MacRuntime._load()` 读取用户数据目录的已保存连接，并逐条调用 `_refreshConnection(..., verifyLogin: false)`。对 `hasCredential == true` 且配置没有内嵌 `authToken` 的 MCP 连接，`_refreshMcp()` 会在建立 MCP transport 前调用 `_credentials.read(entry.id)`；生产 store 将该读取委托给 `flutter_secure_storage` 的 macOS Keychain。故“没有显式启动 Host”只能说明不会触发 Host TLS identity 的 `loadOrCreate()`，不能概括为 App 启动不访问 Keychain。
 - **其他启动副作用：**`_refreshMcp()` 随后会连接已保存的 HTTP/stdio MCP 并查询工具等能力；对已保存的网易云 CLI，`verifyLogin: false` 会跳过在线 `login --check`，但仍可能运行 `node/mpv/ncm-cli --version/--help` 检查。以上均是静态调用链结论，本轮没有启动 App、读取连接配置或请求 Keychain。
 - **后续启动边界：**待用户定义的每日 09:30–18:00 时段，执行当前源码 Host 实机验收前应使用没有既有 `connections.json` 的隔离 HOME/数据目录，并核对进程实际使用的数据目录，避免触碰用户已保存的 MCP 凭证与服务；显式启动 Host 仍会按既有流程读取 Host identity/pairings Keychain 项。A5.4/A5.5 生产 Host 验收仍开放。
+
+## 2026-12-03 A5 MacRuntime 启动凭证读取回归测试
+
+- 在 `app/test/mac_runtime_test.dart` 增加两项：空数据目录启动时 fake `CredentialStore.read` 次数为 0；已保存且 `hasCredential=true` 的 MCP 连接在 `MacRuntime.open()` 水合时读取对应 fake 凭证，并仅向本机 HTTP fixture 发送 `Bearer fixture-token`。fixture 返回 401，测试确认连接以 unavailable 收尾。
+- `nice -n 19 flutter test --no-pub --reporter expanded test/mac_runtime_test.dart` 18/18 通过；`dart analyze test/mac_runtime_test.dart` 无问题；`git diff --check` 通过。提交 `1717785`（`补充启动凭证读取回归测试`）。
+- 此测试使用内存 fake store 和 loopback HTTP server，不调用真实 macOS Keychain，也不启动 App、Host、LAN 或设备。它验证 MacRuntime 的条件性读取与 transport 顺序，但不实测 `flutter_secure_storage` 的系统弹窗、访问控制或用户数据。A5.4/A5.5 仍开放。
