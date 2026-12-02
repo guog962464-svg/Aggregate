@@ -350,3 +350,9 @@ flowchart LR
 - 在 LGE-AN10 / Android 15 / API 35 上只读确认 Aggregate task `47418` 全屏、前台位于“功能”页；执行一次左侧慢速内滑 `adb shell input touchscreen swipe 2 1420 210 1420 1200`。屏幕仍显示 Aggregate 工作台，task 保持 `visible=true, mode=fullscreen`，未出现智慧多窗应用栏或第二任务。截图 `/private/tmp/aggregate-a76-multiwindow-dock.png`（1312×2848，SHA-256 `6a23de79fafebce5ca4b3fff5be6833bf3af00f76a0725d5001f474e03fb2a4c`）只保留在本机临时目录。
 - HONOR [MagicOS 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15869119/)描述从侧边内滑并停留以打开应用栏。本次 ADB 慢速滑动没有单独的终点驻留，因此只记录为“这次左侧入口尝试未打开应用栏”，不能据此认定设备或应用不支持分屏，也不声称完整复现了官方长停留手势。
 - 随后停止设备输入；未启动第二应用、触碰 News 协议、修改设置/应用数据或访问 Host/Keystore。A7.6 稳定分屏中的短窗真机滚动，以及 production WSS Host 错误矩阵仍未验收。
+
+### 2026-12-03 A7.6 底边短程停留进入最近任务
+
+- LGE-AN10 / Android 15 / API 35 / 1312×2848、476 dpi 在线；开始时 Aggregate task `47418` 在“功能”页全屏前台。只执行一次短程底边事件：`DOWN(656,2835) → MOVE(656,2580)`，保持约 700ms 后 `UP`。系统转入 HONOR 最近任务卡片视图，显示多个 Aggregate 预览卡；未出现可确认的分屏提示或稳定双应用窗口。未点顶部窗口图标或任何卡片，因此不将图标判成分屏入口。
+- 按 BACK 后回到 HONOR Launcher；随后显式将原 `io.github.guog962464.aggregate/.MainActivity` task `47418` 置前，并只读确认 `topResumedActivity` 为该 Aggregate activity，恢复到原功能页。未启动第二应用、清任务、触碰 News 协议、修改设置/应用数据或访问 Host/Keychain。设备随后释放。
+- 截图 `/private/tmp/aggregate-a76-bottom-short-hold-20261203.png`（1312×2848，SHA-256 `b9135b911f2d5895c02448602834fe58c304881c2dc0367377ac31146e297e69`）保存为本地证据，画面含最近任务中的其他应用预览，因此未提交至仓库。此前全屏截图 `/private/tmp/aggregate-a76-preflight-20261203.png` 只用于确认起始页面。此次轨迹证实短程停留会进入最近任务，不证明 MagicOS/应用不支持分屏；底边提示图标的准确坐标仍未知。A7.6 稳定分屏内短窗滚动和 production WSS 错误 Token、Host 离线、Node 不可用情景仍未验收。

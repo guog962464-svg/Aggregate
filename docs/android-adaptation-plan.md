@@ -355,6 +355,7 @@ A3/A4 是手机本地 Node 路线，A5/A6 是通用 CLI 的 Host 路线；A5 可
   - ADB 恢复后的首次复试未建立稳定分屏：全屏打开 Aggregate 后，最近任务页可见应用卡片，但右边缘内滑没有出现智慧多窗栏；该次已恢复 Home，未改应用/设备设置或数据。此前“稳定分屏内容区上滑、空状态按钮可见及下滑回顶”结论已更正：正确手势执行前 ADB 返回 `no devices/emulators found`，此前两次手势起点均在固定导航栏；短窗真机滚动待补验。两张裁剪图仍在仓库：[空状态画面](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)与[顶部画面](screenshots/android-a7.6/12-short-pane-restored-to-top.png)；它们记录视觉状态，不证明指定真机滚动手势已执行。A7.6 总体验收仍待 production WSS Host 下真实错误/运行态全流程及截图，详见[实机记录](android-mobile-experience.md)。2026-12-02 18:48 重跑调用页 Widget 文件，9 项非无障碍回归通过；整文件运行还意外包含一个正文对比度专项，该项按用户决定排除，不计入本版验收且不再运行。
 
 - 2026-12-03 A7.6 补测：短窗 Widget 测试 `android_workspace_short_pane_test.dart` 3/3 通过，覆盖 CLI 与 HTTP-only 空状态滚动点击及 1653px 增高视口的部分可见性；HONOR 最近任务“启动悬浮窗”入口拖至上半屏仍为 freeform，最大化后 Aggregate task 47418 恢复全屏并释放设备。未触碰 News 协议、未修改设置或应用数据。短窗真机内容区滚动及 A7.6 整体验收仍开放，详细边界见[手机体验记录](android-mobile-experience.md)。
+- 2026-12-03 A7.6 底边短程停留复试：Aggregate 功能页从底边中心 `DOWN(656,2835) → MOVE(656,2580)` 停留 700ms 后 `UP`，进入 HONOR 最近任务卡片视图而未显示可确认的分屏提示或形成双应用会话。通过 BACK 返回 Launcher 后重新将原 Aggregate task 47418 置前，恢复功能页。未操作任何 Recent 卡片图标、未启动第二应用、未更改协议/设置/应用数据；含其他应用预览的截图留在 `/private/tmp` 未入库。该轨迹只说明本次进入 Recent，不证明设备或应用不支持分屏；A7.6 稳定分屏短窗滚动及 production WSS 错误矩阵仍开放，详见[手机体验记录](android-mobile-experience.md)。
 
 **交付物：**手机场景流程图、Flutter 手机界面与必要的共享组件、截图和真机操作记录。**通过门槛：**快速调用、连接设置、结果查看及已开放的 Host/播放流程在真机可完成；常用操作单手触控可达，关键操作在输入法上方保持可见，界面清楚显示执行设备和检查状态；Mac 回归截图与操作无明显退化。
 
