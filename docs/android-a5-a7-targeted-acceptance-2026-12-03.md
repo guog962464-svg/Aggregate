@@ -21,6 +21,7 @@
 - **Saved Host panel:** `android_host_settings_panel_test.dart`, 5/5 tests passed. This includes a real `AndroidRuntimeStore` backed by a temporary directory and Widget hydration; all network and identity providers are fakes.
 - **A7 recovery mapping:** the `invalid token, offline Host, and unavailable Node show recovery` Widget case passed, 1/1. `connection_diagnostic_test.dart` passed, 1/1.
 - Total across the runs: 132 tests passed.
+- **Static analysis:** `dart analyze` on the same 18 A5/A7 test files reported `No issues found!`.
 
 The parallel launch of the last three Widget checks initially raced over Flutter's shared `build/native_assets` manifest and two commands exited before test discovery. Running those checks serially succeeded without cleaning or modifying the generated build directory. There were no assertion failures in the completed runs.
 
@@ -28,4 +29,8 @@ The parallel launch of the last three Widget checks initially raced over Flutter
 
 The tests exercise Dart protocol, authorization, persistence, setup, reconnect and error-state behavior with fixture identities, in-memory state, temporary files, a sandbox setup port, and local loopback WSS. They do not invoke macOS Keychain or a physical Android Keystore. The offline/invalid-token/Node-missing Widget case injects `RunEvent.failed` from a fake runtime; the saved Host connection tests do not connect to a production Host.
 
-These results strengthen local A5/A7 regression coverage. They do not satisfy A5.4/A5.5 production Host pairing and business RPC acceptance, or A7.6's device walkthrough and screenshots for production Host errors. Accessibility tests were not run. No emulator, device/ADB, Keychain, production Host, or LAN service was used.
+These results strengthen local A5/A7 regression coverage. They do not satisfy A5.4/A5.5 production Host pairing and business RPC acceptance, or A7.6's device walkthrough and screenshots for production Host errors. No dedicated Android accessibility suite was run.
+
+An unrestricted attempt to run the full Flutter suite entered `macos_dynamic_backdrop_text_contrast_test.dart`, which is outside the agreed A7 scope. It reported one glass-button contrast failure (4.002652 against that test's 4.5 threshold); 397 tests had passed when the run ended with exit code 1. The suite did not complete, this macOS contrast result is not Android acceptance evidence, and no source or test was changed to address it.
+
+No emulator, device/ADB, Keychain, production Host, or LAN service was used for these runs.

@@ -1076,5 +1076,6 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-03 A5/A7 当前 checkout 定向自动化复验
 
 - 当前 checkout 的 15 个配对、WSS、授权、setup、RPC 与 AndroidRuntimePort 测试文件合计 125/125 通过；`android_host_settings_panel_test.dart` 的保存 Host 水合、离线显示、连接失败、邀请配对和身份轮换用例另 5/5 通过。A7 错误恢复 Widget 与连接诊断用例分别 1/1 通过，详细测试路径和范围见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
+- 对上述 18 个 A5/A7 测试文件运行 `dart analyze`，结果为 `No issues found!`。
 - 测试使用 fake/in-memory identity、临时 store、sandbox setup 和本机 loopback WSS fixture；不会调用 macOS Keychain 或 Android Keystore。错误 Token、Host 离线和 Node 不可用 Widget 用例向 fake Runtime 注入失败事件。它们验证 Dart/Widget 错误映射和本地协议实现，不是已安装 Android App 到 production WSS Host 的端到端结果。
 - A5.4/A5.5 仍需真实 production Host 配对与完整业务 RPC 流程；A7.6 仍需 production Host 错误 Token、Host 离线与 Node 缺失情景的设备走查和截图。无障碍专项仍按用户决定排除；本轮未访问 Keychain、设备/ADB、Host、LAN 或 UI，也未运行模拟器。
