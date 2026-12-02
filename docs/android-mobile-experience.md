@@ -281,6 +281,6 @@ flowchart LR
 
 ### 2026-12-02 Android 多窗口真机尝试（未验收）
 
-- 设备：LGE AN10 / Android 15 / API 35 / arm64。`adb shell am supports-split-screen-multi-window` 返回 `true`，但这只表明系统接口报告支持多窗口，不代表本次进入了分屏。Recents 中 Aggregate 卡片的入口标注为“点击启动悬浮窗”；触发后 ActivityTaskManager 记录 mode 3，bounds 为 `[138,578][1449,2718]`，超出当时 1312 px 的屏幕右边界，配置为约 `w441dp × h719dp`。Aggregate 短暂显示 splash 后约 1.8 秒回到启动器；没有稳定可见的应用 UI，也没有观察到崩溃。
-- 这次操作走到厂商悬浮窗入口，未进入系统分屏，因此不能判定真实分屏布局通过或存在缺陷。900 dp 双栏 Widget 覆盖不能替代系统分屏实机验收；A7.6 计划中的分屏条件仍缺少真机证据。
-- 操作后读回前台为新闻 App 的 `FirstOpenAppWebActivity`（原 task 47386）。本次没有改应用数据、系统显示设置、权限或安装包。后续仅在系统分屏入口可用时补做该场景；否则保留为设备/启动器路径未验证，不扩大为产品 UI 缺陷。
+- 设备：LGE AN10 / Android 15 / API 35 / arm64。`adb shell am supports-split-screen-multi-window` 返回 `true`，但这只表明系统接口报告支持多窗口。Recents 中 Aggregate 卡片的入口标注为“点击启动悬浮窗”；该入口可打开自由窗。此前 ActivityTaskManager 同时记录过 mode 3 和 bounds `[138,578][1449,2718]`，超出当时 1312 px 的屏幕右边界，约为 `w441dp × h719dp`。AOSP 将 `WINDOWING_MODE_SPLIT_SCREEN_PRIMARY` 定义为 3，表示驱动分屏模式的主容器（[WindowConfiguration.java](https://android.googlesource.com/platform/frameworks/base/+/android10-release/core/java/android/app/WindowConfiguration.java#86)）。因此该日志说明系统曾报告主分屏窗格，但没有形成可见且稳定的双应用会话。Aggregate 短暂显示 splash 后约 1.8 秒回到启动器；没有稳定可见的应用 UI，也没有观察到应用崩溃。
+- 后续按 [HONOR MagicOS 9 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15869119/) 的全屏底部手势和智慧多窗应用栏入口复试；Recents 自由窗、底边上滑和侧边内滑均未形成双应用分屏。用 `am start --windowingMode 3` 强制启动时，MagicOS ActivityTaskManager 抛出 `ClassCastException: HwActivityRecord cannot be cast to Task`；这是系统启动路径异常，不能归因于 Aggregate，也不构成分屏验收。900 dp 双栏 Widget 覆盖不能替代系统分屏实机验收；A7.6 计划中的分屏条件仍缺少真机证据。
+- 本次只读查看过相关设置，未改系统显示设置、权限、应用数据或安装包。操作结束后恢复原新闻 App `FirstOpenAppWebActivity`（原 task 47386）为前台。没有对 Aggregate 的真实分屏布局或尺寸变化作出通过/缺陷结论；A7.6 保持未完成，待获得稳定的双应用系统分屏后复验。
