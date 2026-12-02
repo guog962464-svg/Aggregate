@@ -338,3 +338,9 @@ flowchart LR
 - `android_workspace_short_pane_test.dart` 现将 `FakeViewPadding.top` 设为 141 物理像素；这是按 Android 系统 frame 校准的 Widget 输入，不等同于读取产品 Flutter `MediaQuery.fromView` 的实际 inset。旧 24dp 运行记录保留为历史，不再作为当前模拟值。
 - 校准后短窗测试 3/3 通过：CLI 与 HTTP-only 空状态操作可通过滚动进入视口并触发对应回调；1653px 窗高从 offset 0 时空状态文案与 viewport 相交但下缘仍在 viewport 外。`dart format` 为 0 changed，定向 `dart analyze` 无问题。
 - 本轮设备查询与截图只读；Aggregate task 47418 仍为全屏 Host 邀请/离线页，未进入稳定分屏或发送输入。状态栏 OS frame 已知，但 Flutter 实际 `MediaQuery` inset、真机短窗滚动及 A7.6 production Host 错误矩阵仍未验收。
+
+### 2026-12-03 A7.6 MagicOS 底边分屏入口单次尝试
+
+- 只读确认 LGE-AN10 在线且 Aggregate「设置」页全屏后，执行一次 `adb shell input swipe 656 2828 656 1450 450`。手势后回到 HONOR Launcher，没有出现半分屏提示，也没有选择/启动第二个应用；设备留在桌面并停止操作。
+- HONOR MagicOS 9 官方指南说明需从底边滑至分屏提示图标后抬手进入半分屏，再选择另一个支持分屏的应用。此次中心轨迹没有记录到提示图标的准确位置，因此只能记为“本次手势未建立分屏”，不能据此断言设备或应用不支持分屏。详见[官方智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15872561/)。
+- 前后截图留在本机临时目录 `/private/tmp/aggregate-a7-bottom-entry-before.png` 与 `/private/tmp/aggregate-a7-bottom-entry-after.png`，未纳入仓库。未触碰 News 首次使用协议、未修改系统设置或应用数据。A7.6 总体验收、稳定分屏内短窗真机滚动及 production WSS Host 错误矩阵仍开放。

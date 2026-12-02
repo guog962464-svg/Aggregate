@@ -1099,3 +1099,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - Node `release-keys` 固定提交 `481637f813e912c4aa3622d7964ab426c97b8e8d` 仍在 active releaser 区段列出 fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`；Node v26.14.0 release 页面把 tag 标为 Verified，签名 Key ID 为 `20B1A390B168D356`。这是 Node 官方发布资料对授权状态的声明，不等于全球吊销检查。
 - `keys.openpgp.org` 在 2026-12-03 01:23（Asia/Shanghai）的单次 fingerprint 查询返回一份公钥材料；对该响应仅做 packet 类型扫描，没有观察到撤销类 signature packet。响应与 Node 官方 key 文件字节不同，且 keyserver 查询及未见 packet 不能证明全球不存在撤销。当前 PATH 未找到 `gpg`、`gpg2` 或 `sq`，本机 GnuPG disabled 状态仍未知。
 - 详细输入、响应哈希与限制见[发布密钥状态补充核验](android-a3-node26.14.0-release-key-current-status-2026-12-03.md)及[签名密钥研究](android-a3-node26.14.0-signing-key-status-research.md)。本项只补充公开状态证据，不改变 Node 26.14.0 源码签名验证结果；A3.6 的许可/NOTICE、正式构建证明、产品集成/签名和 16 KB 真机门槛继续开放。本轮未访问 Keychain、设备/ADB、Host 或 LAN。
+
+## 2026-12-03 A7.6 MagicOS 底边分屏入口单次尝试
+
+- LGE-AN10 全屏 Aggregate「设置」页只执行一次底边中心上滑 `656,2828 → 656,1450`；随后回到 HONOR Launcher，未出现半分屏或选择第二个应用。HONOR MagicOS 9 指南要求滑至分屏提示图标后抬手；本次没有确认提示图标坐标，所以该轨迹失败不能证明设备/应用不支持分屏。前后截图保留在本机 `/private/tmp/aggregate-a7-bottom-entry-before.png`、`...after.png`，未入库。
+- News 首次使用协议未触碰，设置/数据未更改，手机留在 Launcher；未访问 Keychain。稳定分屏短窗真机滚动、production WSS 错误矩阵和 A7.6 总体验收继续开放。指南见[HONOR MagicOS 9 智慧多窗](https://www.honor.com/cn/support/content/zh-cn15872561/)。
