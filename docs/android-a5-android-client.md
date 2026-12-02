@@ -906,5 +906,12 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **UI 超时回滚：**在不激活窗口、保持 ChatGPT 前台的情况下，从该 Release 设置页语义点击“启动 Host”。新进程 PID `33470` 的 UI 从“正在启动…”约 30 秒后转为“启动失败”，显示“Host 启动失败。请检查 Keychain、网络接口和本地网络权限后重试。”；之后按钮恢复为“启动 Host”。因此，前次约 3 分 39 秒仍显示启动中的观察没有在新进程复现，当前可确认的是 UI 的 30 秒失败回滚。回滚后 `47321–47323` 仍无监听，SecurityAgent 没有可见窗口。
 - **原生线程仍挂起：**在 UI 已显示“启动失败”后采样同一进程，`io.github.guog962464.aggregate.host-identity` 仍阻塞于 `SecItemCopyMatching` → `SecItemCopyMatching_osx` → `SecKeychainItemCopyContent` → `ItemImpl::getContent`。故 Dart 层准备超时会恢复 UI 状态，但底层身份读取线程当时仍未返回；不能据此判定后续重试或线程恢复行为。
 - **只读差分查询：**对同一 login Keychain service/account 的通用密码项，属性查询成功且约 0.019 秒，匹配全部记录得到 1 项且约 0.009 秒；请求秘密数据的查询在默认、`LAContext.interactionNotAllowed=true` 及 `kSecUseAuthenticationUIFail` 条件下均超时。将旧式 `SecKeychainSetUserInteractionAllowed(false)` 设为 false 后，同一数据查询在约 0.013 秒返回 `-25293` (`errSecAuthFailed`)。这提示数据读取路径涉及授权/交互，但没有确定具体原因。
-- **对照与 ACL 边界：**全新临时 Keychain 中的合成通用密码项通过相同数据查询在约 0.001 秒成功；只读 ACL 检查显示当前 Release 可执行文件列在该 login 项的 Decrypt ACL 所信任的 7 个应用中。因此，现有证据不支持“当前应用简单地不在该 ACL 中”这一解释，也不能证明该项内容本身可读。没有输出秘密值，没有更改/删除 Keychain 项或 ACL，也没有输入密码；本轮未操作 Android 设备或 Host 网络。
+- **对照与 ACL 边界：**全新临时 Keychain 中的合成通用密码项通过相同数据查询在约 0.001 秒成功；只读 ACL 检查显示当前 Release 可执行文件列在该 login 项的 Decrypt ACL 所信任的 7 个应用中。因此，现有证据不支持“当前应用简单地不在该 ACL 中”这一解释，也不能证明该项内容本身可读。诊断探针没有输出秘密值，也没有更改或删除 Keychain 项/ACL。
 - **更新后的判定：**已复现当前源码 Release 的 UI 超时提示及无监听状态，并将挂起范围缩小到 login Keychain 的特定项目数据读取路径；确切授权状态、项目内容状态或系统 Security 服务根因仍未确定，也没有修复。之前较旧 Release 的 Android NSD/WSS 结果与此当前源码构建互不替代；A5.4/A5.5 及当前 Release Host 启动验收继续开放。
+
+#### 2026-12-02 前台 Keychain 提示与一次性许可复核
+
+- **授权提示：**从精确 Release 产物前台进入 Mac Host 设置并启动 Host 后，SecurityAgent 显示 Aggregate 请求访问 login Keychain 中 service `io.github.guog962464.aggregate.host.tls.v1` 的机密信息，并要求登录钥匙串密码。提交了一次密码尝试（工具输入未包含原消息末尾的句点，是否属于密码字符无法确认），并选择一次性“允许”，没有选择“始终允许”。
+- **结果边界：**随后 SecurityAgent 同时显示一个已结束的临时诊断进程 `aggregate-active-identity-probe` 请求，以及另一个 Aggregate 请求。为避免把授权授予诊断程序，拒绝了临时请求；Aggregate 请求随后隐藏，UI 最终仍转为“启动失败”，`47321–47323` 无监听。无法确认第一次密码/一次性许可是否已被生产查询消费，也不把它判为密码错误或 ACL 变更。没有选择“始终允许”，没有修改/删除身份数据或 ACL。
+- **停止与恢复：**后续新 Release UI 复试在进入设置页转场后窗口短暂消失/无障碍不可读，未提交完整形式的密码，也没有出现新的 SecurityAgent 提示或再次触发 Host。按 PID 优雅关闭 Release 进程，确认 Aggregate 与 SecurityAgent 均退出、Host 端口无监听，并确认 ChatGPT 恢复前台。没有操作 Android 设备、ADB 或局域网。
+- **阶段判定：**这次确认启动受登录钥匙串交互影响，但一次性许可未带来可验证的 Host 运行状态；身份读取具体授权结果和挂起根因仍未解决。A5.4/A5.5 与当前源码 Release Host 启动验收继续开放。
