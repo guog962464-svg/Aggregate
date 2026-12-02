@@ -947,3 +947,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 独立提交 `fd3d09b630fb7d2a30cfc7d3440a7a28386278ac` 将 CycloneDX 中 `ndk_compiler_rt`、`ndk_cpufeatures`、`ndk_libunwind` 的 source-root/来源标识从 Node source archive 改为 NDK r30 的对应来源，并同步 strip-replay evidence 的 BOM basis。当前 package-only BOM SHA-256 为 `27ca75da5ef8ccd78540c87be588055f571cf111a0d82aefbbbd4cfcad826df7`；本对话核对为 70 组件、42 依赖节点、0 个 component `licenses`、`composition=incomplete`。
 - 该修正只纠正 NDK 来源归属，不授予许可、不改变 unresolved 状态，也不解除 A3.6/A4.7、产品集成/签名或 4 KB/16 KB 真机发布门槛。
+
+## 2026-12-02 A3.6 Node 26.14.0 `node_base` 目标重放
+
+- 候选配置隔离重放已完整构建 `node_base`/`libnode_base.a`。200/200 个对象哈希与静态链接清单一致，成员相对路径及顺序一致；候选与重放归档分别进行 200 个成员提取核验，400/400 个 payload 均等于对应对象字节。thin archive 内绝对构建路径不同，因此两个归档容器 SHA-256 不同；不将其称为归档字节级复现。
+- 完整 target 的构建和限制详见 [Node 26.14.0 candidate-profile configure replay](android-a3-runtime-research.md#2026-12-02-node-26140-candidate-profile-configure-replay)。正式来源证明、完整 SPDX/license/NOTICE 与法律复核、产品集成/签名，以及该 DSO 的 4 KB 运行和 16 KB 真机执行仍未完成；A3.6/A4.7 发布门槛保持开放。
