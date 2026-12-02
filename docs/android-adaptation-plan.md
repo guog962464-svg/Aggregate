@@ -844,6 +844,13 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 已覆盖当前静态链接清单的全部 28 个源码组件及 package-only APK 的 `libc++_shared.so`：登记的 38 条许可文件证据哈希 38/38 与本机 Node/NDK 文件匹配；另有一条 V8 内嵌 SipHash 文件级 CC0-1.0 候选补充证据。表内 21 个源码组件有完整组件级“候选、待法务审核”表达式，6 个 unresolved；Node 仅对自有代码有候选、其混合归档来源仍部分 unresolved，因此共有 7 个来源组件未完整解决；`libc++_shared.so` 另未解决。详见 [许可证据候选报告](android-a3-node26.14.0-license-research.md)。
 - 未修改 CycloneDX：仍为 70 个组件、0 个 `licenses` 字段，`composition=incomplete`。临时 package-only APK 未发现命名为 license/notice/copyright 的条目，但该枚举不覆盖任意文件内容。源/归档许可范围、完整 NOTICE 交付和法律复核均未完成；不据此开放产品 npm/CLI。未运行测试、访问钥匙串/手机或启动 production Host；A3.6/A4.7 继续开放。
 
+## 2026-12-02 A3.6 libuv 许可源码范围补核
+
+- 从 Node 26.14.0 当前静态对象映射核对 `libuv.a` 的 36 个对象和 36 个唯一源码路径；全部源码 SHA-256 与对象映射记录相符。Android 编译输入包含 `deps/uv/include/uv/tree.h`，其头文件由 `deps/uv/src/unix/loop.c` 引入；`libuv.a(inet.o)` 对应 `deps/uv/src/inet.c`，归档成员 payload 与对象字节一致。
+- `deps/uv/LICENSE-extra` 将 libuv 核心外的 `tree.h` 归为 BSD-2-Clause、`inet.c` 归为 ISC；核心 `deps/uv/LICENSE` 为 MIT。因此把 `uv` 从 unresolved 更新为 `MIT AND BSD-2-Clause AND ISC` 的源码范围候选，仍待法务审核。`LICENSE-docs` 不在该 archive source map 或 compile-input 清单内。哈希、映射和边界见[独立补充记录](android-a3-node26.14.0-uv-license-scope-followup.json)。
+- 28 个源码组件现为 22 个完整组件级表达式候选、5 个 unresolved，另有 Node 混合来源组件仅对自有代码有 MIT 候选；`libc++_shared.so` 另 unresolved。CycloneDX 仍为 70 个组件、0 个 `licenses` 字段且 `composition=incomplete`；不据此宣称许可闭包、法律批准或开放 npm/CLI。A3.6/A4.7 继续开放。
+- 只做本机文件、编译输入清单和对象映射哈希核验；未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+
 ## 2026-12-02 A8 当前提交输入连续性核验
 
 - 将当前 HEAD `4852ed9` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异；中间提交 `669f6fd` 与 `4852ed9` 均只改文档。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。

@@ -1,0 +1,74 @@
+{
+  "format": "aggregate-node26-uv-license-scope-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "compileInputInventory": {
+      "path": "android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    }
+  },
+  "archiveSourceCoverage": {
+    "archive": "libuv.a",
+    "linkedObjectRows": 36,
+    "uniqueSourcePaths": 36,
+    "allSourceHashesMatchObjectMap": true
+  },
+  "licenseParts": [
+    {
+      "scope": "libuv core source",
+      "licensePath": "deps/uv/LICENSE",
+      "licenseSha256": "16de0c32b265cb7d46a6d3bd614f259dd4d693a5e26b3407b04aae8d73041f0c",
+      "candidateSpdx": "MIT"
+    },
+    {
+      "scope": "external BSD red-black tree header included by Android loop source",
+      "licensePath": "deps/uv/LICENSE-extra",
+      "licenseSha256": "262c44bd2cdba037e6d2a82fba15f5800d292bc993a6f5d6b6ea487744d02836",
+      "sourcePath": "deps/uv/include/uv/tree.h",
+      "sourceSha256": "34393c74082c71ddd5bd9ec4afe30ef03df7fa7bb64be5a50ae070cdfebb5c43",
+      "compileInputPath": "source/deps/uv/include/uv/tree.h",
+      "compileInputSha256": "34393c74082c71ddd5bd9ec4afe30ef03df7fa7bb64be5a50ae070cdfebb5c43",
+      "includingSourcePath": "deps/uv/src/unix/loop.c",
+      "includingSourceSha256": "2226f6b5747b90d9013238ac9de70d63dc084dce2fc60005af99412a4ee670e4",
+      "includingArchiveMember": "libuv.a(loop.o)",
+      "candidateSpdx": "BSD-2-Clause"
+    },
+    {
+      "scope": "ISC-licensed inet implementation in Android archive",
+      "licensePath": "deps/uv/LICENSE-extra",
+      "licenseSha256": "262c44bd2cdba037e6d2a82fba15f5800d292bc993a6f5d6b6ea487744d02836",
+      "sourcePath": "deps/uv/src/inet.c",
+      "sourceSha256": "5fedd5da664c70aa539ae0f0fa10b28ea092c892f9516e95cf1bb782016d52f2",
+      "archiveMember": "libuv.a(inet.o)",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "candidateSpdx": "ISC"
+    }
+  ],
+  "compositeSpdxCandidate": "MIT AND BSD-2-Clause AND ISC",
+  "nonRuntimeLicenseFile": {
+    "path": "deps/uv/LICENSE-docs",
+    "sha256": "cce5d01fa4a83b794271bd2c28cffdf99afd43c803e6ddefddae39b591ea7448",
+    "observation": "Documentation license file; it is not a source path in the libuv archive map or compile-input list."
+  },
+  "scopeAndLimitations": [
+    "The composite expression is a source-scoped candidate based on libuv's own LICENSE-extra mapping and the current Android source/object/input maps; it is not legal approval.",
+    "This does not establish the license closure or notice delivery for all of libnode.so or the APK.",
+    "The base static-link inventory and downstream maps/BOM were left unchanged to preserve their committed hash bindings."
+  ]
+}
