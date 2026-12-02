@@ -3,6 +3,8 @@
 **Date:** 2026-12-03 (Asia/Shanghai)
 **Scope:** Offline packaging verification of the ordinary Android product Release variant.
 
+The build started from repository HEAD `1ee58e54fb92484d6a95d04132ffb5dd27dd6569`. The worktree also contained pre-existing uncommitted changes, including the root `pubspec.lock`; none were staged in the report commit. This run does not establish clean-checkout dependency reproducibility.
+
 ## Result
 
 `./gradlew :app:assembleRelease --offline --console=plain` completed successfully in 37 seconds. The produced artifact is `app/build/app/outputs/apk/release/app-release-unsigned.apk`, SHA-256 `26084aa285f0ed7461460793d7287373e2c43e8345eef81bb8c88729c0317496`. It reports package `io.github.guog962464.aggregate`, version `0.3.7` / code `8`, min SDK 24, target SDK 36, and compile SDK 36.
