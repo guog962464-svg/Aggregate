@@ -108,6 +108,45 @@ The table preserves every unique CU-root DW_AT_name verbatim and maps it to its 
 | `out/llvm-project/libcxxabi/src/stdlib_stdexcept.cpp` | `libcxxabi/src/stdlib_stdexcept.cpp` | 8 | `8539fc8929cd9a166a74fe04ef81472e7a6d507f4422f991963867fbda1f256a` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
 | `out/llvm-project/libcxxabi/src/stdlib_typeinfo.cpp` | `libcxxabi/src/stdlib_typeinfo.cpp` | 3 | `5d0b584b9341eb49ea5e640a475dc690d44b0770712222e2667185b1e814367f` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
 
+## Debug line-table paths
+
+This is separate from the CU-root source-name list above. `llvm-dwarfdump --debug-line` reports 175 line tables and 2,929 file entries. For each entry, I joined the file name to its directory index (index 0 uses the CU `comp_dir`) and normalized with POSIX `normpath`, yielding 372 unique normalized path roots.
+
+| Normalized path class | Unique roots | Path-name mapping observation |
+|---|---:|---|
+| `out/llvm-project/libcxx/src/` | 74 | libc++ source paths; line-table references only. |
+| `out/llvm-project/libcxxabi/src/` | 24 | libc++abi source paths; line-table references only. |
+| staged `out/lib/device-libcxx-aarch64-ndk-cxx/include/c++/v1/` | 220 | 219 relative names exist in pinned `libcxx/include/`; one maps to pinned `libcxxabi/include/cxxabi.h`. No generated-only or unmapped path names remain in this set. |
+| `out/sysroots/ndk/arm64/usr/include/` | 31 | NDK sysroot include path roots; not hashed in this follow-up. |
+| `out/stage2-install/lib/clang/21/include/` | 5 | Clang builtin include path roots; not hashed in this follow-up. |
+| Other | 18 | 17 paths under `out/llvm-project/libc/` plus `<stdin>` (no filesystem source path). |
+
+For the 220 staged C++ header names, the 219 `libcxx/include/` path matches all have an Apache-2.0 WITH LLVM-exception SPDX marker in the pinned source archive. The remaining staged path, `out/lib/device-libcxx-aarch64-ndk-cxx/include/c++/v1/cxxabi.h`, maps to `libcxxabi/include/cxxabi.h`; its pinned source SHA-256 is `3c2ca8786f9419e1151a5fe92b8dbdcdadf0bde3011e7154d60b172b67ff4ebc` and its header marker is `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception`. No path containing `__config` appeared among these 220 roots. These are path-name matches only: staged build-tree copies were unavailable for byte comparison, and the absence of a line-table path does not show that no generated config existed.
+
+The 17 LLVM libc roots map to the exact `libc/` component at pinned Android LLVM commit `9f872551d3c681d06fd303b36f16ed5c274735eb`. Only this component archive was fetched; at 7,610,563 bytes, it is below the 15 MB limit. Its SHA-256 is `6e237f79135c6b44947f604c196a5e33e719e06c3e9ba1072dc460cc799cf24c` ([official `libc.tar.gz`](https://android.googlesource.com/toolchain/llvm-project/+archive/9f872551d3c681d06fd303b36f16ed5c274735eb/libc.tar.gz)). Every row below is a normalized line-table path whose pinned archive member was read and hashed; every leading header contains the recorded SPDX value.
+
+| Normalized debug line-table path | Pinned repository path | SHA-256 of pinned archive member | Leading SPDX header observed |
+|---|---|---|---|
+| `out/llvm-project/libc/shared/str_to_float.h` | `libc/shared/str_to_float.h` | `6195e76af373e722aa768a115c9b482b2a338a94675574e223968d2304486d69` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/bit.h` | `libc/src/__support/CPP/bit.h` | `a5a1af2c17bbddf803d88c43abc03d9208efa1889e1cdf21d9f28cad7f3ee216` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/limits.h` | `libc/src/__support/CPP/limits.h` | `268b3946d33d0adb83b2894511dcbec14ce71c6011f2cf313df5301d6aa4bb54` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/optional.h` | `libc/src/__support/CPP/optional.h` | `94ebea1e0ba9a2eed6d0a0b58575cbb85fce3806b92c706dab13ff9c6baa1994` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/type_traits/enable_if.h` | `libc/src/__support/CPP/type_traits/enable_if.h` | `d5c360cbfc74283eb2ac17089607f740d0ee874cea6dba1bd598404364f924d6` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/type_traits/type_identity.h` | `libc/src/__support/CPP/type_traits/type_identity.h` | `b2d8ceca585983753db2acb1e96b5fe4e72d5de57f336cfa7e80fe20511ea1c1` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/CPP/utility/in_place.h` | `libc/src/__support/CPP/utility/in_place.h` | `04b65476915279603fe749c43503e9cbbb03bd0da39a5007e0264529b80d5095` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/FPUtil/FPBits.h` | `libc/src/__support/FPUtil/FPBits.h` | `ce12cc3d84503dea9ddcf891219e8aa3362f87e986f9cbc71eb9bf56191eeddb` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/big_int.h` | `libc/src/__support/big_int.h` | `b79f0bdc6180e927bbfdf16092b5211741e24a6881cff0e6d32456a3b88122c0` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/ctype_utils.h` | `libc/src/__support/ctype_utils.h` | `712d9d7d484e9a259282d817bdd03bd2b58c625600b18e4d76328f20095d79c5` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/detailed_powers_of_ten.h` | `libc/src/__support/detailed_powers_of_ten.h` | `56a424bbf240418011f27658f52503874e89b7853231e76435c5084227da1b75` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/high_precision_decimal.h` | `libc/src/__support/high_precision_decimal.h` | `75ba8d466d88a2a72f05e84e8b9dd2862a674588acf4088a7a56c01f88ae7f74` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/sign.h` | `libc/src/__support/sign.h` | `1c598b95ff680a4132fd11f920d0aa51fe8d5bc1d70f546b7b1e72a1a5aeee53` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/str_to_float.h` | `libc/src/__support/str_to_float.h` | `94ea8b811094ce86f1fc36b7ee4d4b2e27a01cf94af0b5cc3f9491ac8022ca03` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/str_to_integer.h` | `libc/src/__support/str_to_integer.h` | `9689e8cd6f9568c998d41a00db357f6f91f1b3c4c1e89b6ff78047c507196f16` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/str_to_num_result.h` | `libc/src/__support/str_to_num_result.h` | `4c7f2914ade660a423f1ff74aef7a8195150f5b03e6d1943818dafde7b21b8a4` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+| `out/llvm-project/libc/src/__support/uint128.h` | `libc/src/__support/uint128.h` | `c7f7c81017ce5d295a0aa4f2b334be9003d3200eb49040f30e02a87c4bef4d83` | `SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception` |
+
+The pinned [`libc/LICENSE.TXT`](https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libc/LICENSE.TXT) is 15,140 bytes, SHA-256 `ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47`; it begins with the LLVM Apache-2.0-with-exceptions notice and includes a `Legacy LLVM License` section containing University of Illinois/NCSA text (line 237 onward). This is another source-notice observation, not a license determination for the DSO. Line-table presence does not prove machine-code inclusion or full source/notice closure; `<stdin>` is a pseudo-path without a filesystem source to hash.
+
 ## License text and unresolved scope
 
 The pinned [`libcxx/LICENSE.TXT`](https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libcxx/LICENSE.TXT), SHA-256 `539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b`, and [`libcxxabi/LICENSE.TXT`](https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libcxxabi/LICENSE.TXT), SHA-256 `e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c`, each start with the LLVM Apache-2.0-with-LLVM-exceptions notice and later contain a legacy statement that the respective library is dual licensed under the University of Illinois “BSD-Like” license and MIT (line 240). The NDK `NOTICE.toolchain` repeats the libc++ and libc++abi dual-license statements at lines 2664 and 2976; its local copy is 777,125 bytes, SHA-256 `6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617`, and byte-matches the [official NDK r30 notice](https://android.googlesource.com/toolchain/prebuilts/ndk/r30/+/refs/heads/androidx-main/NOTICE.toolchain). The installed toolchain `NOTICE` is a separate 130,424-byte file, SHA-256 `f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1`, and also includes the libc++ and libc++abi dual-license statements at lines 832 and 1144.
@@ -121,8 +160,9 @@ NDK=/Users/guo/Library/Android/sdk/ndk/30.0.16248370
 PREBUILT="$NDK/toolchains/llvm/prebuilt/darwin-x86_64"
 SO="$PREBUILT/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
 "$PREBUILT/bin/llvm-dwarfdump" --debug-info "$SO"
+"$PREBUILT/bin/llvm-dwarfdump" --debug-line "$SO"
 "$PREBUILT/bin/llvm-readobj" --sections "$SO"
 shasum -a 256 "$SO" "$PREBUILT/bin/llvm-dwarfdump" "$PREBUILT/bin/llvm-strip" "$NDK/source.properties" "$NDK/NOTICE.toolchain"
 ```
 
-The official source archives were fetched only for the two exact LLVM components above; no NDK archive was downloaded. DWARF source names establish debug-record path identifiers only. They do not alone prove object-level source-byte coverage, compiled-source byte identity, a build attestation tying these pinned sources to the installed or packaged binary, complete license closure, or a legal expression. No build, tests, runtime execution, device/ADB, Keychain/password, Host/LAN, or UI work was performed.
+The official source archives were fetched only for the exact `libcxx`, `libcxxabi`, and `libc` components above; no NDK distribution archive was downloaded. DWARF source names establish debug-record path identifiers only. They do not alone prove object-level source-byte coverage, compiled-source byte identity, a build attestation tying these pinned sources to the installed or packaged binary, complete license closure, or a legal expression. No build, tests, runtime execution, device/ADB, Keychain/password, Host/LAN, or UI work was performed.

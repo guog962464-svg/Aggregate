@@ -952,3 +952,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 候选配置隔离重放已完整构建 `node_base`/`libnode_base.a`。200/200 个对象哈希与静态链接清单一致，成员相对路径及顺序一致；候选与重放归档分别进行 200 个成员提取核验，400/400 个 payload 均等于对应对象字节。thin archive 内绝对构建路径不同，因此两个归档容器 SHA-256 不同；不将其称为归档字节级复现。
 - 完整 target 的构建和限制详见 [Node 26.14.0 candidate-profile configure replay](android-a3-runtime-research.md#2026-12-02-node-26140-candidate-profile-configure-replay)。正式来源证明、完整 SPDX/license/NOTICE 与法律复核、产品集成/签名，以及该 DSO 的 4 KB 运行和 16 KB 真机执行仍未完成；A3.6/A4.7 发布门槛保持开放。
+
+## 2026-12-02 A3.6 libc++ DWARF line-table 源路径补充
+
+- 对 NDK r30 arm64 原始 `libc++_shared.so` 的 175 个 DWARF line table、2,929 个文件条目归一化后得到 372 个路径根：74 个 libcxx 源、24 个 libcxxabi 源、220 个暂存 C++ 头路径、31 个 NDK sysroot 路径、5 个 Clang builtin 路径，以及 18 个其他路径（17 个 LLVM libc 源和 `<stdin>`）。17 个 libc 源路径都映射到 pinned Android LLVM commit 的精确归档成员，哈希与 Apache-2.0 WITH LLVM-exception 头部已核对；220 个暂存 C++ 头名称中 219 个按路径匹配 libcxx/include，另 1 个匹配 libcxxabi/include/cxxabi.h，哈希与头部标记细节见[DWARF 路径证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md)。31 个 sysroot 与 5 个 Clang builtin 路径未在本补充中哈希。
+- line-table 路径只记录调试信息引用，不能证明机器码来源、完整源码/NOTICE 闭包或原始构建证明。`libc++_shared.so` 继续 unresolved；不新增 CycloneDX 许可字段，70 个组件、42 个 dependency nodes、0 个 component licenses、`composition=incomplete` 状态不变；A3.6/A4.7 发布与 npm/CLI gate 保持开放。本轮只作静态文档和证据校核，未运行测试或构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
