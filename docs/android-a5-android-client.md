@@ -936,3 +936,11 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **签名边界：**`codesign --verify --deep --strict` 通过，应用满足其 designated requirement。签名链为 Apple Development；签名 entitlements 包含 `com.apple.security.network.server=true` 和 `com.apple.security.get-task-allow=true`。这证明了具备 Team ID 的开发签名构建可产出并通过本机代码签名校验，不是 Developer ID Application 分发签名，也没有证明公证、Gatekeeper 分发路径或 macOS Local Network 授权结果。
 - **Host 运行尝试：**从该 Release 的 Host 设置触发启动后，窗口短暂显示“正在启动…”。随后的 `agent-desktop wait` 因 `NSWorkspace app inventory timed out` 返回超时，不能把它当成启动失败或成功证据。后续只读核对时该 app 没有可见/可访问窗口，没有可见 SecurityAgent 窗口；`47321–47323` 均无 listener。对 PID `39558` 的 3 秒样本中，主线程处于 AppKit 事件循环，样本未包含 `host-identity` 或 `SecItemCopyMatching` 栈。没有捕获到 Bonjour 广播、Android 配对或 RPC，因此这次开发签名构建的 Host 启动与本地网络授权仍未验收。
 - **清理与判定：**已向本次启动的 PID `39558` 发送 TERM 并确认进程退出；`47321–47323` 无 listener。未修改 Keychain 项、ACL、源码或用户数据；该 Host 试验没有连接 Android 设备。本次是隔离的签名构建边界实验，不替代此前基于不同 ad-hoc Release 的 Host/WSS 成功记录；A5.4/A5.5 的生产签名 Host、授权持久性、日常身份轮换和业务流程仍保持开放。
+
+## 2026-12-02 A5.5 当前 checkout 直连 LAN fixture 真机复验
+
+- **运行命令：**`python3 app/tool/run_android_host_setup_e2e.py --device AEMN022427001360 --host-address 192.168.8.4`，源码 HEAD `b6dda3eac8e2667705742a9defdccffe8806ce44`。Mac `en0=192.168.8.4/24`，LGE AN10 `wlan0=192.168.8.7/24`，设备 Android 15/API 35/arm64，`PAGE_SIZE=4096`。
+- **实机结果：**runner 终态输出 `Mac LAN WSS fixture: PASS` 与 `Android physical Keystore + WSS setup flow: PASS`。这是手机 Android Keystore 经真实私有 LAN 到 Mac 临时 WSS fixture 的验收；WSS 走 LAN endpoint，ADB reverse 只供 fixture 的断流控制端口。测试调用普通当前 checkout 客户端代码。
+- **fixture 范围：**使用临时测试证书、隔离 HOME/MacRuntime data、fake Node/npm/mpv/ncm-cli 和 MCP 服务；Android 测试断言覆盖配对/setup、CLI 权限、TUI PTY、HTTP/stdio MCP 与断开/重连流程。Netease/CLI/MCP 均为 fixture；不含真实网易云登录/播放，也不是 production Host。runner 清理日志和 fixture 目录，因此本次仅记录终态 PASS，不保留可复核的单项计数。没有调用 macOS Keychain。
+- **清理与设备状态：**runner 已移除 `io.github.guog962464.aggregate.integration` 及其 test package、删除 ADB reverse、结束 Mac fixture；普通 `io.github.guog962464.aggregate` 包仍安装。随后重新启动普通 Aggregate；它当前全屏显示，原双应用分屏未自动恢复，News task 保留但隐藏。`47321–47323` 无 listener。没有操作生产 grant、真实账号、NodeProbe/testnode、系统设置或权限。
+- **验收边界：**本次刷新了当前 checkout 的隔离 direct-LAN、实体 Keystore、WSS 与合成业务链路证据；不能替代 production Host/Keychain、真实账号/CLI 配置、生产签名或 16 KB 设备运行。A5.4/A5.5 仍开放。
