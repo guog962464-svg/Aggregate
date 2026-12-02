@@ -18,6 +18,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {
+  testWidgets('does not query pairing data while Host is stopped', (
+    tester,
+  ) async {
+    final host = _FakeHostControl();
+    final pairing = _FakePairingControl();
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: MacHostSettingsPanel(
+              hostControl: host,
+              pairingControl: pairing,
+              loadConnections: () async => const [],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(seconds: 12));
+
+    expect(host.status.phase, HostPhase.stopped);
+    expect(pairing.pendingRequestCalls, 0);
+    expect(pairing.pairedDeviceCalls, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await host.close();
+  });
+
   testWidgets('rotates Mac Host identity after revoking grants and stopping', (
     tester,
   ) async {
@@ -461,6 +493,8 @@ final class _FakePairingControl implements HostPairingControlPort {
   final List<HostPendingPairing> _pending;
   final List<HostDeviceGrant> _grants = [];
   HostWssPairingInvitation? lastInvitation;
+  var pendingRequestCalls = 0;
+  var pairedDeviceCalls = 0;
   var invitationCalls = 0;
   var failRevocation = false;
   Set<HostGrantScope> approvedScopes = const {};
@@ -491,8 +525,10 @@ final class _FakePairingControl implements HostPairingControlPort {
   }
 
   @override
-  Future<List<HostPendingPairing>> pendingRequests() async =>
-      List.unmodifiable(_pending);
+  Future<List<HostPendingPairing>> pendingRequests() async {
+    pendingRequestCalls++;
+    return List.unmodifiable(_pending);
+  }
 
   @override
   Future<void> rejectPending(String requestedDeviceId) async {
@@ -549,8 +585,10 @@ final class _FakePairingControl implements HostPairingControlPort {
   }
 
   @override
-  Future<List<HostDeviceGrant>> pairedDevices() async =>
-      List.unmodifiable(_grants);
+  Future<List<HostDeviceGrant>> pairedDevices() async {
+    pairedDeviceCalls++;
+    return List.unmodifiable(_grants);
+  }
 
   @override
   Future<void> revokeDevice(String requestedDeviceId) async {
