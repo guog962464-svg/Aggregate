@@ -1,0 +1,22 @@
+# A3.6：Node 26.14.0 V8 生成输出的候选重放树字节复核
+
+日期：2026-12-02。对已存在的隔离 `candidate-config/node_base` 重放树做只读哈希复核；本轮没有重新构建。目标是确认重放树中的 V8 generated-source 字节是否与固定 Node 26.14.0 来源映射一致，并记录映射/许可证据边界。
+
+## 字节核验
+
+- 候选为 Node `v26.14.0`，源码归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`，arm64-v8a/API 24/NDK `30.0.16248370`。检查树为 `/private/tmp/aggregate-node26.14.0-candidate-config-replay-2026-12-02/node-v26.14.0`；此前的独立重放记录报告 `node_base`/`libnode_base.a` 目标构建成功，本补充只读取已有文件。
+- 从候选树读取并重新计算 V8 的 506 个 generated-source 文件 SHA-256，506/506 与 [generated-source map](android-a3-node26.14.0-generated-source-map.json) 一致，无缺失或哈希不匹配。按 action 分布为 Torque 495、Inspector protocol 7、regexp special case 1、postmortem metadata 1、mksnapshot 2。
+- 506 条输出路径均以 archive ordinal 与 object path 唯一匹配 [static-link object map](android-a3-node26.14.0-static-link-objects.jsonl)；源文件 SHA 与对象映射一致，506/506 个归档 member payload 与对象字节相同。路径匹配不使用 member basename 单独定位。
+- 同时复核五个 V8 generator actions 的 347 个唯一声明输入：343/343 source-tree 文件与 manifest 相符；4 个 generated-build 输入中 3 个相符。唯一差异是 `build/out/Release/mksnapshot`：map 记录 SHA-256 `5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90`，候选重放树中的对应 executable 为 `2544241b23b335e32aedca6bedbea6715926769a63ee09ecf5c8adabf4b9a07d`。本次未确定差异原因；尽管该差异存在，重放树中的 `snapshot.cc` 与 `embedded.S` 输出字节仍分别匹配来源映射记录。
+- 重放树中的 `tools/v8_gypfiles/v8.gyp` 和 `deps/v8/src/torque/implementation-visitor.cc` 哈希与前述 Torque 映射基线一致；245/245 个 Torque `.tq` 输入也与映射记录相符。
+
+## 证据解释与许可状态
+
+这次观察加强了“当前隔离候选重放树实际包含与固定来源映射相同的 506 个 V8 generated-source 字节”的证据。它没有证明原始 Linux release build 使用相同的输入、host generator 二进制、命令或环境，也没有逐项确认成功的 `node_base` 目标调用中每个 action 是新执行还是复用了 up-to-date 输出。`mksnapshot` generated-build 输入的哈希差异进一步要求保留这一限制；本次不将原因推断为路径差异或其他既有解释。
+
+路径范围仍为：490 个 Torque 输入到两个主要 C++ 输出路径的确定性关联，以及 16 个其余输出的 action-scope 关联。字节相等不证明任何输出的独占源码贡献或许可证适用性；V8 六个 archive 的 SPDX/license/NOTICE 与法律复核仍未闭合。此记录不修改 CycloneDX、不分配 SPDX、不构成法律审查或分发批准，A3.6/A4.7、Node/npm/CLI 产品 gate 继续开放。
+
+## 结构化证据与操作范围
+
+- [重放输出哈希 JSON](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json) 保存 506 个输出 SHA、对应 archive/object 记录及 347 个 action 输入核验结果。基线 SHA-256：generated-source map `29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e`；static-link objects `26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d`；Torque 逐输入映射 `9a4924be44c45fd6615d1a685525548c47f113eb864262bf7e6458e416cea16e`；剩余 action-scope 映射 `3c9deb282177c164b7da60facc8a415e2dfabb1260eb9451552cb83e37569bf0`。
+- 本轮只在本机读取候选重放树、清单和既有构建日志，并计算 SHA-256；没有运行构建或测试，没有操作设备/ADB、Host、LAN、UI、Keychain 或 Keystore。

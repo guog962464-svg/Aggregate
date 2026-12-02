@@ -1052,3 +1052,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 逐输入 C++ 路径覆盖 V8 的 506 个 generated-source paths 中 490 个；剩余 16 个已逐条连接到 action 声明输出和静态链接对象，16/16 的 archive member payload 与对象字节相同，但只具 action-scope 关联。它们由 5 个共享 Torque 输出、7 个 Inspector protocol 输出，以及 regexp/postmortem/mksnapshot 的输出组成；多输入 action 仍不能证明逐输入内容贡献。详见 [V8 剩余生成输出 action-scope 核验](android-a3-node26.14.0-v8-generated-action-scope-followup-2026-12-02.md)。
 - CSA 可插入其他 SourceId 的生成头文件；生成输出哈希来自现存清单，未做 clean rebuild/attestation。V8、A3.6 SPDX/license/NOTICE/legal 门槛不关闭；CycloneDX 不变。逐 Torque 输入细节见 [逐输入/输出映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)。
 - 本轮静态哈希和映射校验通过；未运行测试/构建，未访问 Keychain、设备/ADB、Host、LAN 或 UI。A3.6/A4.7 与 Node/npm/CLI gate 继续开放。
+
+## 2026-12-02 A3.6 V8 generated-source 重放树输出字节复核
+
+- 在既有隔离 `candidate-config/node_base` 重放树重新计算 V8 506 个生成源码输出，506/506 与固定 generated-source map 哈希一致；静态链接对象表也以 archive ordinal/object path 唯一匹配 506 条，且 506/506 archive member payload 等于对象字节。
+- 五个 generator actions 的 347 个唯一输入中，343 个源码文件和 3 个 generated-build 输入匹配 manifest；重放树的 `mksnapshot` executable 哈希不同于 map 记录，具体原因未知。两个 snapshot 生成源码输出字节仍匹配 map。此次只读已有输出，没有重新运行 build；未区分此前构建中每个 action 是新执行还是增量复用。
+- 此结果只确认当前隔离重放树字节与来源清单一致，不能证明原始 Linux release build 的 host tools/输入/命令一致或正式供应链 attestation。V8 许可与 NOTICE 闭包、A3.6/A4.7 和 npm/CLI gate 仍开放。详情见 [V8 replay generated-output byte check](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)及[结构化记录](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json)。
+- 本轮无构建、测试、Keychain、设备/ADB、Host、LAN 或 UI 操作；CycloneDX 不变，不分配 SPDX 或法律结论。

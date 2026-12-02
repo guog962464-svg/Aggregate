@@ -137,3 +137,10 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 其余 16 个 V8 generated-source 路径也逐一匹配到 action 声明输出及链接对象，其中 5 个是共享 Torque 输出、7 个来自 Inspector protocol、另有 regexp、postmortem 和 mksnapshot 输出各 1、1、2 个。它们只具 action-scope 关联，不能拆成逐输入内容来源；生成源哈希仍复用既有清单。详见 [V8 剩余生成输出 action-scope 补核](android-a3-node26.14.0-v8-generated-action-scope-followup-2026-12-02.md)。
 - 245 个 Torque 输入中，244 个有 V8 BSD-style 头标记、1 个 `array-sort.tq` 有 Python Software Foundation 版权标记。该观察不自动给生成代码或归档分配许可证；generator 工具递归源码/许可闭包、V8 六个归档的完整文件级归属和法律复核仍开放。V8 继续 unresolved，未修改 CycloneDX（70 组件、42 依赖节点、0 licenses、`composition=incomplete`），A3.6/A4.7 和 npm/CLI gate 不变。逐输入细节见 [V8 Torque 输入/输出路径映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)及[结构化映射](android-a3-node26.14.0-v8-torque-input-output-map-followup.json)。
 - 本轮只做输入哈希及现有映射/对象清单的静态交叉核验，未运行测试或构建，未访问 Keychain、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 V8 generated-source 候选重放输出字节复核
+
+- 在现有隔离 `candidate-config/node_base` 重放树中重新计算 V8 的 506 个 generated-source 输出哈希，506/506 匹配 generated-source map；每个输出也唯一匹配 static-link object map 的 archive ordinal/object path，506/506 个归档 member payload 与对象字节相同。行动分布为 Torque 495、Inspector protocol 7、regexp 1、postmortem 1、mksnapshot 2。
+- 五个 V8 generator action 的 347 个声明输入中，343 个源码树文件与 manifest 匹配，4 个 generated-build 输入有 3 个匹配。`build/out/Release/mksnapshot` 的重放 executable SHA-256 `2544241b...` 与 map 记录 `5de278c8...` 不同，差异原因未知；`snapshot.cc`/`embedded.S` 两个重放输出仍匹配 map。此次验证未重新构建，也未复原成功目标调用中各 action 是新执行还是 up-to-date 复用。
+- 这只证明现有隔离候选树的输出字节与清单一致，不证明原始 Linux release 构建使用相同 host 工具/命令/环境或具有正式 attestation。490 条逐 Torque 输入的主要输出路径加 16 条 action-scope 路径仍不能证明独占内容来源或许可证适用性；V8 继续 unresolved，CycloneDX 不变。完整结果见 [V8 replay output hash follow-up](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)及[结构化哈希记录](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json)。
+- 本轮只读已有重放树、清单及日志，没有运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。A3.6/A4.7、许可/NOTICE 法律复核、正式来源证明及产品 npm/CLI gate 保持开放。
