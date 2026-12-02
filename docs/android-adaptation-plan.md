@@ -1059,3 +1059,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 五个 generator actions 的 347 个唯一输入中，343 个源码文件和 3 个 generated-build 输入匹配 manifest；重放树的 `mksnapshot` executable 哈希不同于 map 记录，具体原因未知。两个 snapshot 生成源码输出字节仍匹配 map。此次只读已有输出，没有重新运行 build；未区分此前构建中每个 action 是新执行还是增量复用。
 - 此结果只确认当前隔离重放树字节与来源清单一致，不能证明原始 Linux release build 的 host tools/输入/命令一致或正式供应链 attestation。V8 许可与 NOTICE 闭包、A3.6/A4.7 和 npm/CLI gate 仍开放。详情见 [V8 replay generated-output byte check](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)及[结构化记录](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json)。
 - 本轮无构建、测试、Keychain、设备/ADB、Host、LAN 或 UI 操作；CycloneDX 不变，不分配 SPDX 或法律结论。
+
+## 2026-12-03 A3.6 Torque fresh-tree action 输入与 Makefile 交叉核验
+
+- Node `v26.14.0` Torque action `0751d8039097e72e4238` 的 246 个声明输入重新哈希后全部匹配 generated-source map inventory：245 个源 `.tq` 文件与 1 个 fresh `torque` 可执行文件。候选基准 `run_torque.target.mk` 文件 SHA-256 与 map 记录一致，且命令模板逐字节相同；fresh generator 树重新生成的 Makefile 文件 SHA-256 不同，但 action 命令只在 8 个独立 `mkdir -p` 路径参数的顺序上不同，排序后与候选模板完全相同。两份 Makefile 的 1,245 个声明输出路径集合均与 map 相同。
+- 新 Makefile 没有被记为整体字节复现；此次只确认输入哈希、action 命令规范化比较及输出路径集合。结果不构成原始 Linux release build 或正式 upstream attestation，也不证明 V8 生成输出的独占来源或许可证适用性。逐项证据与 SHA-256 见 [V8 replay cross-check](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)、[structured JSON](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json) 和 [Torque replay summary](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json)。A3.6/A4.7、许可/NOTICE 法律复核、产品签名与 16 KB 真机运行门槛继续开放。
+- 本轮只读重哈希及解析 Makefile，未运行构建、测试或访问 Keychain、设备/ADB、Host、LAN、UI。

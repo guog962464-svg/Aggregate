@@ -9194,6 +9194,45 @@
       "declaredAndActualOutputPathSetsEqual": true,
       "freshOutputHashesMatchingBaseline": 1245,
       "linkedV8TorqueGeneratedSourceHashesMatching": 495
+    },
+    "freshTreeActionInputMakefileCrossCheck": {
+      "summary": {
+        "path": "android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json",
+        "sha256": "5c0ce8734e20633bfdab8a11c9d4cc5889cb8098bc64ff46fd57b925a5c4ad16"
+      },
+      "verificationDate": "2026-12-03",
+      "actionId": "0751d8039097e72e4238",
+      "candidateMakefile": {
+        "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/tools/v8_gypfiles/run_torque.target.mk",
+        "sha256": "519c54fff76ca9a8095478151e5f2e9343ce4dd94be5adbc28bc7fa2260e3124",
+        "sha256MatchesGeneratedSourceMap": true,
+        "commandTemplateMatchesMapByteForByte": true,
+        "declaredOutputCount": 1245,
+        "declaredOutputPathSetMatchesMap": true
+      },
+      "freshGeneratorTreeMakefile": {
+        "path": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/tools/v8_gypfiles/run_torque.target.mk",
+        "sha256": "daa46c94c0fe15e1a16b593ac7468f48f942abdc5396fab82c5a47b7b7a6f230",
+        "sha256MatchesGeneratedSourceMap": false,
+        "byteIdenticalToCandidateMakefile": false,
+        "commandTemplateSha256": "fb3643c0fe1f526997b68f34f7e8a354e224a44f01adcee579475e651b8a0a69",
+        "commandMatchesCandidateAfterSortingOnlyIndependentMkdirArguments": true,
+        "independentMkdirArgumentCount": 8,
+        "declaredOutputCount": 1245,
+        "declaredOutputPathSetMatchesMap": true
+      },
+      "declaredInputs": {
+        "count": 246,
+        "hashesMatchingInventory": 246,
+        "sourceFileCount": 245,
+        "generatedBuildInputCount": 1,
+        "generatedBuildInputPath": "build/out/Release/torque",
+        "generatedBuildInputSha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417"
+      },
+      "limitations": [
+        "The reconfigured fresh-tree makefile is not byte-identical to the makefile bound by the candidate map; only its action command body was compared after sorting the eight independent mkdir -p directory arguments.",
+        "This verifies the mapped action input/output inventory and command relation, not the original Linux release environment or a formal upstream build attestation."
+      ]
     }
   },
   "additionalFreshV8ActionReplay": {

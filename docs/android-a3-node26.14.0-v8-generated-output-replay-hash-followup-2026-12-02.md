@@ -21,6 +21,7 @@
 - 使用 fresh host executable SHA-256 8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417 在新的 isolated output root 执行 recorded Torque action。执行前 torque-generated 输出目录不存在；动作退出码为 0，耗时约 2.082 秒，stdout/stderr 均为空。
 - generated-source map 中的 1,245 条声明路径与新输出目录的 1,245 个文件路径集合完全相等；1,245/1,245 新生成文件哈希与记录的候选 baseline 一致。逐文件新运行 SHA 与 baseline 保存在 [fresh empty-output replay JSONL](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.jsonl)，命令模板、退出码、空目录前置条件及树级计数保存在 [replay summary JSON](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json)。
 - generated-source map 中 495 个 V8 Torque generated-source path 均出现在新 manifest，495/495 哈希与本次输出一致。该结果加强了固定候选 Torque 输出的可复现性，但仅覆盖 macOS arm64 host generator 对 Android-target 输入的动作复放；不证明原始 Linux release 生成器、环境或 build attestation，也不证明生成输出独占来源、许可适用性或法律批准。
+- 2026-12-03 对 Torque action 的新鲜生成树做只读输入/Makefile 交叉核验：246/246 个声明输入哈希匹配（245 个 `.tq` 源文件及 1 个 fresh `torque` 可执行文件）；候选基准 `run_torque.target.mk` 的文件 SHA-256 与 map 完全一致，action 命令模板也逐字节匹配。重新 configure 的 fresh 树 Makefile SHA-256 不同；其 action 命令仅在 8 个互不依赖的 `mkdir -p` 参数排序上有差异，排序后命令完全一致；两份 Makefile 声明的 1,245 个输出路径集合都与 map 相同。该结果不声称 Makefile 文件整体字节复现。详情见 [structured replay cross-check JSON](android-a3-node26.14.0-v8-generated-output-replay-hash-followup.json) 和 [fresh Torque summary](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json)；各自 SHA-256 为 `181540a7030c834b2cd356698a3c679d58f580194e337efd852954fc4df60976` 和 `5c0ce8734e20633bfdab8a11c9d4cc5889cb8098bc64ff46fd57b925a5c4ad16`。
 
 ## Inspector Protocol 与 postmortem action 空目录复放
 
