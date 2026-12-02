@@ -301,7 +301,8 @@ flowchart LR
 ### 2026-12-02 A7.6 晚间 Host 离线场景前置状态
 
 - 晚间只读检查普通 Aggregate 包的“连接”页，界面显示“还没有连接。添加一个连接开始使用。”；设置页未见 Host 记录入口。未新建连接、配对或改动设备/应用状态，之后已回到工作台。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
-- 当前 UI 没有可选择的已保存 Host，因而本次不能执行“已有 Host 离线”场景；这不是 Host 离线错误页通过或失败的证据。它与较早已保存 Host 重连的历史记录存在状态差异，原因未查明。A7.6 的 production Host 错误态及截图仍待补验；A5 记录保留了这次普通包状态回读的细节。
+- 随后对普通包做了不启动应用的只读 app-private 核查：当前顶层 Activity 仍是另一项目的新闻详情页；files/hosts.json 存在，schemaVersion 1、1 条 Host 记录，结构字段符合当前配对模型校验；files/connections.json 不存在。Host ID、证书指纹和 endpoint 值均未显示。Android 当前实现分别从这两个文件加载 Host 元数据和工作台连接，因此“连接”页为空不能推导出 Host 注册表为空。
+- 文件记录证明当前安装存有 Host 元数据，但没有切回 Aggregate 验证 Host 面板是否加载/显示它，也没有尝试连接或观察 Host 离线错误 UI。先前 UI 未见 Host 入口与当前磁盘记录的差异仍待界面复核；A7.6 production Host 错误态及截图未通过。A5 记录保留文件大小/哈希与结构核查证据。
 
 ### 2026-12-02 18:48 A7.6 调用页 Widget 回归复核
 

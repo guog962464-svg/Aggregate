@@ -955,3 +955,11 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 
 - 在 `app/` 对 `test/android_host_pairing_client_test.dart` 运行完整文件 `nice -n 19 flutter test --no-pub --reporter expanded test/android_host_pairing_client_test.dart`，12/12 通过；其中 public pairing metadata reload 用例单独筛选也为 1/1。文件覆盖邀请解析、配对与 RPC 签名、审批/鉴权错误、身份轮换、持久化/离线恢复、自动重连、显式断开取消重连、轮换清理保存 Host 与失败分类。所有身份/connector 都是 fake，存储使用 `Directory.systemTemp`。
 - 该结果验证的是当前代码在临时目录下的 pairing-client 行为，没有读取普通产品包的真实私有目录，也没有连接 production Host，因此不能解释晚间普通包的空连接列表或关闭 A5.4/A5.5/A7.6。没有访问 Keychain、手机/ADB、Host、LAN，也没有运行无障碍测试。
+
+## 2026-12-02 普通包 app-private Host 注册表只读核查
+
+- 在 LGE AN10 上只读查询普通包 io.github.guog962464.aggregate（versionName 0.3.7、versionCode 8、DEBUGGABLE）。Android 原生目录 channel 将 applicationSupportDirectory 映射到 Context.filesDir；AndroidRuntimeStore 在此目录以 hosts.json 保存 Host 元数据、以 connections.json 保存工作台连接。
+- 使用 adb exec-out run-as io.github.guog962464.aggregate ls files 得到 activity.json、hosts.json、profileInstalled；没有 connections.json。只把 hosts.json 读入本机校验程序，不输出记录值：330 bytes，SHA-256 e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045；JSON schemaVersion 为 1，含 1 条 Host 记录、1 个 endpoint。19 项结构、类型、Host ID/证书哈希格式、时间字段和 WSS 私有 IPv4 endpoint 检查通过，字段符合当前 AndroidPairedHost.fromJson 与 AndroidHostTarget.validate 的约束。没有实际启动 Dart manager 读取这份文件，故不把结构核对表述为运行时恢复通过。
+- 这解释了为什么当前连接页可以为空：该页读取的 connections.json 不存在；它不表示 Host 注册表为空。之前设置页未见 Host 入口与本次文件中的一条 Host 元数据并存，具体 UI 是否会加载/显示该记录，以及历史状态为何变化，仍未知。
+- 本次只读检查时 Android 前台仍是另一项目的 NewsDetailH5Activity；没有切换前台、启动 Aggregate、连接 Host、读取 Android Keystore 私钥或访问 macOS Keychain/LAN。普通包的 Host 元数据目前可供后续离线 Host 场景检查，但 A5.4/A5.5 生产流程与 A7.6 真机错误态仍未验收。
+- 对 filesDir 做 names-only 的 find 扫描仅列出 profileInstalled、activity.json、hosts.json；maxdepth 3 内未发现 app_flutter 子目录中的旧 connections.json 或其他连接文件。未读取 activity.json 或其他文件内容。
