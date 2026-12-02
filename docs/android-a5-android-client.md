@@ -915,3 +915,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **结果边界：**随后 SecurityAgent 同时显示一个已结束的临时诊断进程 `aggregate-active-identity-probe` 请求，以及另一个 Aggregate 请求。为避免把授权授予诊断程序，拒绝了临时请求；Aggregate 请求随后隐藏，UI 最终仍转为“启动失败”，`47321–47323` 无监听。无法确认第一次密码/一次性许可是否已被生产查询消费，也不把它判为密码错误或 ACL 变更。没有选择“始终允许”，没有修改/删除身份数据或 ACL。
 - **停止与恢复：**后续新 Release UI 复试在进入设置页转场后窗口短暂消失/无障碍不可读，未提交完整形式的密码，也没有出现新的 SecurityAgent 提示或再次触发 Host。按 PID 优雅关闭 Release 进程，确认 Aggregate 与 SecurityAgent 均退出、Host 端口无监听，并确认 ChatGPT 恢复前台。没有操作 Android 设备、ADB 或局域网。
 - **阶段判定：**这次确认启动受登录钥匙串交互影响，但一次性许可未带来可验证的 Host 运行状态；身份读取具体授权结果和挂起根因仍未解决。A5.4/A5.5 与当前源码 Release Host 启动验收继续开放。
+
+#### 2026-12-02 当前源码 Release Host 启动成功（单次钥匙串许可）
+
+- **钥匙串交互：**以构建源码 HEAD `5aba23884de6504bd6709184fd451ae52fb8009c` 的 Release 产物启动 PID `35151`。Mac Host 设置页启动时，SecurityAgent 先请求读取 login Keychain 中 `io.github.guog962464.aggregate.host.pairings.v1` 的机密信息，再请求访问同名钥匙串密钥；两次均输入用户提供的登录密码并选择一次性“允许”，没有选择“始终允许”。随后设置 UI 显示“运行中”。没有更改或删除 Keychain item/ACL，也没有写入新的配对授权。
+- **监听与发现：**`lsof` 确认当前 Release 仅监听 `192.168.8.4:47321`，`47322–47323` 无 listener。`dns-sd -B _aggregate-host._tcp local.` 收到 `Aggregate-93cc2b18` 的 Add 事件（interface 15）。设置面板显示暂无待批准设备，已有四条只读配对记录。Host 当前保持运行，等待已配对 Android 只读重连。
+- **Android 范围：**唯一已连接 ADB 设备为 `AEMN022427001360` / LGE AN10，地址 `192.168.8.7/24`，与 Mac 同属 `192.168.8.0/24`。开始只读重连前发现该设备正处于 Android Settings；为避免与并行 A7.6 真机工作重叠，未进行连接、配对或 RPC。仅启动并随后 force-stop 了普通 `io.github.guog962464.aggregate` 包，删除临时 `/sdcard/aggregate-window.xml`；没有操作系统设置、撤销授权或启动 testnode/NodeProbe。
+- **有效结论：**这次通过用户输入登录密码和两次一次性许可，当前源码对应 Release 的 Host 已成功启动并通过监听/Bonjour 检查，修正了此前“当前源码 Host 启动仍未完成”的状态。该结果不等于 Android 读 RPC、正式签名/发布权限、TLS 身份轮换、16 KB 实机或 A5.5 业务验收；A5.4/A5.5 仍开放。当前 Host 保持运行。
