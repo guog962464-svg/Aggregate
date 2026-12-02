@@ -887,3 +887,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - OpenSSL README 明确声明 Apache-2.0；`libopenssl.a` 对应 1,107 个源文件路径均与对象映射哈希匹配，10 个 Node 树内生成配置源也各自带 Apache-2.0 头；归档映射未包含 OpenSSL 外部 Perl `Text-Template` 路径。OpenSSL 调整为待法务审查的 `Apache-2.0` 候选，build tool/license 范围仍单列。
 - 28 个源码组件中 21 个现有完整组件级候选、6 个 unresolved；Node 组件只对 Node 自有部分有 MIT 候选，仍部分 unresolved；`libc++_shared.so` 仍 unresolved。没有修改 70 组件 CycloneDX（0 个 `licenses` 字段、`composition=incomplete`）、静态链接清单或其下游绑定；A3.6/A4.7 保持开放，Node/npm/CLI 继续 gated。详情见[许可研究报告](android-a3-node26.14.0-license-research.md)。
 - 校验 llhttp 三个源 hash、两份 MIT 正文 hash、OpenSSL 1,107 条映射源 hash、10/10 生成头、0 条 Text-Template 归档源路径、报告计数及 BOM 基础清单绑定；`git diff --check` 通过。未运行测试或构建。08:02 Asia/Shanghai 进程快照中的 Aggregate.app CPU 为 72.5%，本轮未启动额外编译；未访问 Keychain、手机/ADB、Host、LAN 或 UI。完整许可/SPDX/NOTICE 法律审查仍未完成。
+
+## 2026-12-02 A3.6 V8 六个 Android 静态归档源码范围补核
+
+- 当前 Node 26.14.0 静态对象表覆盖六个 V8 归档的 1,481 个对象行和 1,481 个唯一源路径；候选树中 1,481/1,481 源文件哈希与对象表一致。范围含 965 个 V8 src 文件、9 个 Inspector Protocol 文件、1 个 SipHash 文件和 506 个生成输出；生成源映射的 506 个 V8 路径及哈希全部匹配。
+- 已核对若干直接例外：ieee754.cc 映射到 fdlibm 许可文本，assembler.cc 映射到 Strongtalk BSD-3-Clause 范围，Inspector Protocol 的 9 个源路径有其目录许可文本。两项 mksnapshot snapshot 输出有 generator action 绑定，但生成输出的完整许可证祖先尚未闭合。
+- 六个 V8 归档仍为 unresolved，不能把根 LICENSE 的条件性范围或个别源文件许可提升为整个组件表达式。28 个源码组件维持 23 个完整候选、Node 部分候选和 4 个 unresolved，package-only 的 libc++_shared.so 另 unresolved；70 项 CycloneDX 仍无 licenses 字段且 composition=incomplete。未改静态基础清单、下游哈希绑定或 BOM；A3.6/A4.7 不关闭，产品 npm/CLI 不解锁。
+- 详细映射见[独立 V8 许可范围证据](android-a3-node26.14.0-v8-license-scope-followup.json)。本轮只读本机候选源、对象映射和生成源映射并更新文档；未运行测试或构建，未访问钥匙串、密码、手机/ADB、Host、LAN 或 UI。

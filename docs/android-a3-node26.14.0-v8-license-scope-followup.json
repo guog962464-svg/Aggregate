@@ -1,0 +1,157 @@
+{
+  "format": "aggregate-node26-v8-license-scope-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    },
+    "compileCommands": {
+      "path": "android-a3-node26.14.0-compile-commands.jsonl",
+      "sha256": "ea42f4a65e1c7577889bbc100ed6ef647de8424e148192f5b9c98f4b6c4aa094"
+    }
+  },
+  "archiveSourceCoverage": {
+    "archives": [
+      "libv8_base_without_compiler.a",
+      "libv8_compiler.a",
+      "libv8_initializers.a",
+      "libv8_libbase.a",
+      "libv8_libplatform.a",
+      "libv8_snapshot.a"
+    ],
+    "linkedObjectRows": 1481,
+    "uniqueSourcePaths": 1481,
+    "sourceStatusCounts": {
+      "vendored-or-project-source": 975,
+      "generated-output": 506
+    },
+    "sourcePathPrefixCounts": {
+      "deps/v8/src/": 965,
+      "deps/v8/third_party/inspector_protocol/": 9,
+      "deps/v8/third_party/siphash/": 1,
+      "out/Release/obj/": 504,
+      "out/Release/obj.target/v8_snapshot/geni/": 2
+    },
+    "allSourceHashesMatchObjectMap": true,
+    "localSourceHashVerification": {
+      "sourceRoot": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+      "checkedUniquePaths": 1481,
+      "matches": 1481,
+      "missing": 0,
+      "mismatches": 0
+    }
+  },
+  "generatedSourceCoverage": {
+    "generatedSourceMapRowCount": 517,
+    "v8GeneratedSourcePaths": 506,
+    "v8PathsMappedWithMatchingHashes": 506,
+    "objGenPathCount": 504,
+    "v8SnapshotOutputCount": 2,
+    "v8SnapshotGeneratorAction": {
+      "id": "d6331bdce5ca1e65fea4",
+      "actionName": "run_mksnapshot",
+      "outputs": [
+        {
+          "sourcePath": "build/out/Release/obj.target/v8_snapshot/geni/snapshot.cc",
+          "sha256": "561639903347c6b52eba2b7af9f21ae4c7351e110491a26ed57fcac2741701f2",
+          "archive": "libv8_snapshot.a",
+          "member": "snapshot.o"
+        },
+        {
+          "sourcePath": "build/out/Release/obj.target/v8_snapshot/geni/embedded.S",
+          "sha256": "9db6811c88a4a72cca8ccc0853facdde28fe40a97556f488be39e7d949e9135b",
+          "archive": "libv8_snapshot.a",
+          "member": "embedded.o"
+        }
+      ]
+    }
+  },
+  "licenseTextEvidence": [
+    {
+      "path": "deps/v8/LICENSE",
+      "sha256": "6ab33af8774a0f396ee3aeeb761e3229057682d6f9fa7f572e390c2cb3a6e509",
+      "scopeObservation": "Applies to V8 parts that are not externally maintained; the file enumerates Strongtalk, Wasm C/C++ API, Valgrind and test exceptions and points to subdirectory licenses.",
+      "candidateSpdxForApplicableSourceOnly": "BSD-3-Clause"
+    },
+    {
+      "path": "deps/v8/LICENSE.fdlibm",
+      "sha256": "e7115e18444dae09d17f361ddc365fb1d342640fe500796209c63f7c80dfae10",
+      "scopeObservation": "Sun Microsystems fdlibm permission text; preserve its notice. No SPDX expression assigned by this supplement."
+    },
+    {
+      "path": "deps/v8/LICENSE.strongtalk",
+      "sha256": "6a585a9f466654abc8fc0829d56b1bc987e3a073d31faa03bba37d33640a23cd",
+      "scopeObservation": "V8 LICENSE identifies the Strongtalk assembler files as separately maintained and BSD 3-clause."
+    },
+    {
+      "path": "deps/v8/LICENSE.v8",
+      "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+      "scopeObservation": "Additional V8 license text; this supplement does not assign it to particular linked source paths."
+    },
+    {
+      "path": "deps/v8/third_party/inspector_protocol/LICENSE",
+      "sha256": "450ebb9e9e50c2809d9ca581931fc8946d8d5aa0c8c35aae9ac471342fe4a88e",
+      "linkedSourcePathCount": 9,
+      "candidateSpdxForMappedSourceOnly": "BSD-3-Clause"
+    },
+    {
+      "path": "deps/v8/third_party/siphash/LICENSE",
+      "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+      "linkedSourcePathCount": 1,
+      "candidateSpdxForMappedSourceOnly": "CC0-1.0",
+      "details": "See android-a3-node26.14.0-v8-siphash-license-followup.json."
+    }
+  ],
+  "sourceScopeExamples": [
+    {
+      "sourcePath": "deps/v8/src/base/ieee754.cc",
+      "sourceSha256": "badd30a2643ed785dcfbbce42f95c2522ccea3605cd39e2933467688aae1de14",
+      "archive": "libv8_libbase.a",
+      "member": "ieee754.o",
+      "objectSha256": "e1605063e5d87b9ebe8d4a84996fbf291e5b2081ed3f7ce523a483b300f98e4e",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "licensePath": "deps/v8/LICENSE.fdlibm"
+    },
+    {
+      "sourcePath": "deps/v8/src/codegen/assembler.cc",
+      "sourceSha256": "f53af297f5989c6703b3572335fe241aa6841fcb3317982b1574b1e4c52e43f4",
+      "archive": "libv8_base_without_compiler.a",
+      "member": "assembler.o",
+      "objectSha256": "851fec6a7cc5b63f32cf99ff3927442e2b8b3b5601d6c2bdd1719c24d1befa79",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "licensePath": "deps/v8/LICENSE.strongtalk",
+      "candidateSpdx": "BSD-3-Clause"
+    }
+  ],
+  "disposition": {
+    "componentStatus": "unresolved",
+    "componentSpdxExpression": null,
+    "reason": "The six V8 archives combine ordinary V8 sources, source-level exceptions, third-party sources and generated outputs. The root V8 license is conditional on maintenance scope; the current evidence does not assign every linked source and generated output to a license and notice set.",
+    "legalReviewRequired": true,
+    "cycloneDxUpdated": false
+  },
+  "scopeAndLimitations": [
+    "The source hash check binds the mapped paths to the current Node v26.14.0 candidate tree and static object map; it does not prove legal attribution for every source or header.",
+    "The 506 generated V8 source paths match the generated-source map, including both mksnapshot outputs; the license ancestry of generated output is not closed by this mapping.",
+    "The static link inventory, source maps, compile-input inventory and CycloneDX were left unchanged to preserve their committed hash bindings.",
+    "The package-only CycloneDX remains 70 components, has no component licenses fields, and has composition=incomplete.",
+    "No whole-archive SPDX expression, complete libnode.so/APK license or notice closure, legal approval, or product npm/CLI enablement is established."
+  ]
+}
