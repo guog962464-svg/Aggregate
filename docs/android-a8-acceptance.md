@@ -60,6 +60,8 @@ A8.2 普通 arm64 APK 与固定 Node Debug 探针曾通过静态对齐检查。�
 
 这只是容量触顶后的人工恢复方案，不提供无损在线压缩，也不代表已测试的产品 UI。Host ledger 文件在重启时会把残留 `started` 记录标为 `outcomeUnknown`，仍需逐项解决。
 
+**2026-12-03 当前提交复测：** 在隔离 worktree、提交 `72b91e43f56a348563ed3b97a6fbb5c5182a9430` 上，以提交锁文件 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` 完成 `PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile`，随后运行 `nice -n 19 flutter test --no-pub test/host_rpc_protocol_test.dart --reporter expanded`，22/22 通过；包括满账本拒绝新 mutation、原账本字节不变，以及重开后 `started` 转为 `outcomeUnknown`。这些用例使用临时文件账本，不执行 Mac Host 的全设备撤权、身份轮换/重新配对；A8SEC-2 生产恢复演练仍未完成。
+
 A8SEC-1 与 A8SEC-3 的对应风险路径已封闭到上述范围；A8SEC-2 的不存在草稿放大方式已移除，Host 全局账本仍保留有限容量。其它经核对不作为本次漏洞报告：Host stdio 启动受已授权 `connectionSetup` 权限约束；Host 内容读取受配对和逐连接授权约束；npm audit 命中的是独立 Debug fixture；Release 签名身份、16 KB 实机及真实服务闭环仍未完成。
 
 差异审查对 HTTP 响应包装流中的错误完成行为曾记录一个候选：如果下游收到错误但继续监听，原实现不会发出结束事件。逐条检查 `mcp_dart` JSON/SSE 消费路径后确认产品当前消费者会在错误后终止或取消订阅，因此该候选不构成可达安全漏洞。审查快照之后，修正了包装层的 Stream 语义并新增错误/数据/`onDone` 回归；也增加跨 Android 会话的并发 POST 上限，以及 MCP protocol deadline、AbortableRequest 中止和超时会话关闭测试。这些后续变更不属于原扫描快照。
