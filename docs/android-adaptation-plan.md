@@ -1125,3 +1125,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 当前 `android_host_setup_e2e_test.dart` 已以真实 Android Keystore identity port 调用 `AndroidHostManager.rotateDeviceIdentity()`：在临时 Host/连接记录存在时断言清空及 device ID 改变，随后用新身份完成 fixture 重配。`run_android_host_setup_e2e.py` 将其运行在隔离 `.integration` 包；2026-12-02 当前 checkout 的 4 KB 实体机记录显示 Mac LAN WSS fixture 与 Android physical Keystore + WSS flow 均 PASS。
 - 因此，单看 `android_host_identity_test.dart` 未直接调用 `rotate()`，不能推断当前 checkout 没有可重复的真实 Keystore rotation 集成路径。该证据限于 `.integration` 包和测试 Host/临时数据；生产 Host grant 撤销、普通包及正式签名 Release、Keychain 启动和 rotation 失败回滚仍未因此验收，A5.4/A5.5 继续开放。完整源码/runner 对照见[A5.4 轮换覆盖澄清](android-a5-android-client.md#2026-12-03-a54-当前-checkout-身份轮换覆盖澄清)。
+
+## 2026-12-03 A5.5 fixture 与 production gate
+
+- 当前 checkout 的 `.integration` runner 覆盖真实 Android Keystore/WSS 与大量隔离 CLI、TUI、HTTP/stdio MCP、授权和断连流程；其 Mac Host、命令、Node/npm 与音乐服务都是测试 fixture。Netease login 明确禁用，`music.state` 是 idle fixture，不是真实账号/播放。2026-12-02 实体机 PASS 保留为 fixture 验收，不上推为 production business PASS。
+- 已有 production 证据仍限于旧 Mac Release 上普通包的只读配对/RPC 与 NSD 重连。下一生产门槛是当前源码 Host 在 Keychain 身份链路可用后，使用获批 scope 完成普通 Android 包的一项明确业务 WSS 操作；真实账号登录/播放若在 A5.5 范围内，需先具备明确测试账号与授权范围。当前源码 Host 的 Keychain 挂起与 A5.4/A5.5 release/business 验收仍开放。详细边界见[A5.5 fixture 覆盖记录](android-a5-android-client.md#2026-12-03-a55-fixture-覆盖与-production-gate-区分)。
