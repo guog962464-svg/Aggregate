@@ -292,11 +292,9 @@ flowchart LR
 - `KEYCODE_APP_SWITCH` 打开了最近任务页并显示 Aggregate 卡片；卡片标题旁的窗口按钮未点击，避免重复进入已记录的悬浮窗路径。底部手势回到桌面。随后在已确认的全屏 Aggregate 页面从右边缘向内滑一次，未出现智慧多窗应用栏或另一应用选择器，Aggregate 仍是全屏；没有建立稳定分屏，也没有实际测试短窗内容区滚动。
 - 通过 Home 键将前台恢复到原 HONOR 桌面。没有打开新闻 App，没有改系统设置、权限、应用数据或安装包；没有启动 NodeProbe/testnode，也没有观察到崩溃。临时截图 `/private/tmp/aggregate-a7-before-resume.png`、`/private/tmp/aggregate-a7-app-fullscreen.png`、`/private/tmp/aggregate-a7-overview.png`、`/private/tmp/aggregate-a7-right-edge-isolated.png` 未入库。当时短窗实机滑动与空状态操作可达性仍待补验；后续稳定分屏结果见下节。
 
-### 2026-12-02 A7.6 稳定分屏短窗滚动补验（通过）
+### 2026-12-02 A7.6 短窗滚动记录更正（真机滚动待补验）
 
-- LGE AN10 / Android 15 / API 35 / arm64，屏幕 1312×2848，density override 476。系统稳定显示 Aggregate task 47412（`[0,0][1312,1417]`）与 News task 47408（`[0,1431][1312,2848]`），两者均 visible/multi-window。
-- 从 Aggregate 内容区 `(656,1120)` 上滑到 `(656,500)` 后，空状态完整文案“还没有连接。添加第一个 HTTP MCP，功能会出现在这里。”及“添加 HTTP MCP”按钮均显示在固定底部导航栏上方，News 同时保持在下窗格。随后从 `(656,500)` 下滑回 `(656,1120)`，截图确认工作台回到顶部。按钮未点击，没有改连接数据或设备设置。
-- 两张实机截图已裁剪为仅含 Aggregate 上窗格并归档：[短窗空状态可达](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（1312×1417，SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）与[下滑回顶](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（1312×1417，SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）。另一应用的下窗格内容未纳入仓库。该结果关闭短窗内容滚动与操作可达性实机子项；连同此前的窗口 resize 和短窗 Widget 覆盖，该布局路径通过。A7.6 总体验收仍未完成：计划第 5 项要求的真实错误 Token、Host 离线、Node 不可用等端到端情景目前由测试桩/既有集成测试覆盖，尚未在实体设备的 production WSS Host 流程中完成，并需补齐对应实机截图。该项不涉及无障碍测试，也不改变 16 KB 设备运行或 A3.6/A5 发布门槛。
+- 更正本节此前“从 `(656,1120)` 上滑后空状态可达并下滑回顶”的真机滚动结论：该坐标手势实际未执行。此前两次手势从 y=1250/1300 的固定导航栏开始，不能作为内容滚动证据；执行正确内容区手势前，`adb shell input` 返回 `no devices/emulators found`，`adb devices -l` 为空，重启 ADB server 后仍为空。因此短窗内容区真机滚动和操作可达性仍待验。上方“分屏尺寸变化”记录保留 divider resize、空状态显示差异及离线 Widget 1/1 结果；仓库裁剪图[空状态画面](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）与[顶部画面](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）只证明对应画面已保存，不能证明指定内容区手势已执行，也不包含按钮点击结果。
 
 ### 2026-12-02 A7.6 晚间 Host 离线场景前置状态
 
@@ -329,3 +327,7 @@ flowchart LR
 - 在当前 HEAD `d36571cffd1c29db6aecae245a52c248363003fd` 分别运行 `flutter test --no-pub`：调用页“invalid token, offline Host, and unavailable Node show recovery”目标用例 1/1；已保存离线 Host 卡片且不尝试连接 1/1；`connection_diagnostic_test.dart` 1/1；`android_workspace_short_pane_test.dart` 1/1，四条命令共 4/4 测试通过。
 - 这些用例使用合成 Runtime 事件、fake Host manager、本地诊断输入及 `Ui6InspectionRuntime`。它们更新了当前 checkout 的错误文案/短窗 Widget 回归证据，不是 Android production WSS Host 的无效 Token、断连或 Node 缺失端到端验证。运行时使用 `--no-pub`，没有执行依赖解析；工作区原有 `pubspec.lock` 改动未修改或纳入提交。
 - 只运行了目标用例，没有执行调用页文件中的对比度用例或其他无障碍专项；没有访问设备、ADB、Host、LAN、Keychain 或 Keystore。A7.6 总体验收仍开放，production WSS 错误情景的实机证据仍缺。
+
+### 2026-12-03 A7.6 分屏入口复试
+
+- 按授权复试分屏时，智慧多窗应用栏已处于开启状态。仅尝试最近任务中的“启动悬浮窗”入口并将自由窗标题栏拖向上半屏；窗口仍为 freeform，未建立双应用分屏。随后最大化恢复 Aggregate task 47418 为全屏并释放设备；没有确认 News 协议或修改设置、应用数据。A7.6 总体验收仍开放，短窗真机滚动及 production WSS Host 下错误 Token、Host 离线、Node 不可用等端到端场景仍待设备验证与截图。
