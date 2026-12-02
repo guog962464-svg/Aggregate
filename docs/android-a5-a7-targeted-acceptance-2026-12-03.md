@@ -32,11 +32,18 @@ The two archived 1312×1417 crops show different scroll positions: the empty-sta
 
 The tests exercise Dart protocol, authorization, persistence, setup, reconnect and error-state behavior with fixture identities, in-memory state, temporary files, a sandbox setup port, and local loopback WSS. They do not invoke macOS Keychain or a physical Android Keystore. The offline/invalid-token/Node-missing Widget case injects `RunEvent.failed` from a fake runtime; the saved Host connection tests do not connect to a production Host.
 
-These results strengthen local A5/A7 regression coverage. They do not satisfy A5.4/A5.5 production Host pairing and business RPC acceptance, or A7.6's device content-scroll confirmation and production Host error walkthrough/screenshots. No dedicated Android accessibility suite was run.
+These results strengthen local A5/A7 regression coverage. They do not satisfy A5.4/A5.5 production Host pairing and business RPC acceptance, or A7.6's device content-scroll confirmation and production Host error walkthrough/screenshots. The accepted broad regression below excludes the dedicated accessibility, search-semantics, and glass-contrast test files.
 
-An unrestricted attempt to run the full Flutter suite entered `macos_dynamic_backdrop_text_contrast_test.dart`, which is outside the agreed A7 scope. It reported one glass-button contrast failure (4.002652 against that test's 4.5 threshold); 397 tests had passed when the run ended with exit code 1. The suite did not complete, this macOS contrast result is not Android acceptance evidence, and no source or test was changed to address it.
+An exploratory unrestricted run used an incomplete file filter and included `accessibility_test.dart`, `workspace_search_semantics_test.dart`, and `macos_dynamic_backdrop_text_contrast_test.dart`, outside the user's requested test scope. It executed 397 cases: 396 passed and the macOS glass-button contrast assertion measured 4.002652 against its 4.5 threshold. This exploratory run is excluded from Android acceptance. No source or test was changed in response to that macOS result.
 
 No emulator, device/ADB, Keychain, production Host, or LAN service was used for these runs.
+
+## 2026-12-03 committed-checkout non-accessibility regression
+
+- **Baseline:** detached worktree `/private/tmp/aggregate-current-flutter-regression-2026-12-03` at commit `ce3a07a9f557e021f17661fb0f8c8ae2d756a428`. Dependency restoration with `PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile` succeeded; the root `pubspec.lock` SHA-256 remained `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`. The main worktree's uncommitted changes were not included.
+- **Scope/result:** from `app/`, 67 `test/*_test.dart` file targets and 390 tests passed. The run excluded `accessibility_test.dart`, `workspace_search_semantics_test.dart`, and `macos_dynamic_backdrop_text_contrast_test.dart`; it did not include `integration_test/`.
+- **Command:** `rg --files test -g '*_test.dart' | rg -v '(^|/)(accessibility_test|workspace_search_semantics_test|macos_dynamic_backdrop_text_contrast_test)\.dart$' | nice -n 19 xargs flutter test --no-pub --reporter expanded --concurrency=2`.
+- This is Flutter test-runner evidence for the committed checkout, not Android Release, production Host, or device acceptance. No emulator, device/ADB, Keychain/Keystore, Host, or LAN service was accessed. A5.4/A5.5 production flows and A7.6 device/production-Host gates remain open.
 
 ## 2026-12-03 WSS failure identity-read ordering
 
