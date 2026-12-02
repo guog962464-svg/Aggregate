@@ -1180,3 +1180,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 在 detached worktree `6d97fa2ec73623f084d98cdffd651cd1574ccefe` 按提交锁完成依赖恢复后，排除 3 个无障碍/语义/对比度专用文件及 11 个明确的语义、对比度或触控目标测试用例，67 个 `app/test` 文件目标共 382/382 通过。提交版 `pubspec.lock` SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；未运行 `integration_test/`。
 - 此结果更正此前 390/390 被统称为“全非无障碍”的范围：旧文件级过滤仍选中了其他文件内的无障碍测试用例，旧计数只保留为历史结果，不作本版无障碍排除套件验收。精确排除规则和结果见[A5/A7 定向验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-03-current-head-regression-with-accessibility-cases-excluded)。
 - 本轮仅 Flutter 单元/Widget 回归；未运行屏幕阅读器或触控目标专项，也未访问设备/ADB、模拟器、Keychain、Host 或 LAN。A5.4/A5.5 生产 Host、A7.6 分屏实机与生产错误矩阵、A3.6 许可/来源/产品门槛及 16 KB 实体运行仍未关闭。
+
+## 2026-12-03 当前 HEAD arm64 Release 重建
+
+- 提交 `3bc9b74` 的隔离构建成功生成 arm64 产品 Release APK/AAB。APK `8a4fb95aed651833864ed204067df5957085ac8b54c497ee7bb662e0baad4391`、AAB `55cf31c43cc8090d8e7941fce296a3721984ab7dc0a74e7f583c6575d7542cf7`；APK zipalign 通过，Bundletool 报告 `PAGE_ALIGNMENT_16K`，两个归档中的 7 个 arm64 DSO 静态 PT_LOAD 均满足 16 KB 对齐。
+- 产品包没有 Node/npm 探针。APK/AAB 均未签名，未安装或运行；正式签名与 16 KB 真机运行仍开放。详细哈希、命令和检查范围见[A8 验收记录](android-a8-acceptance.md#2026-12-03-current-head-3bc9b74-arm64-release-apkaab-rebuild)。
