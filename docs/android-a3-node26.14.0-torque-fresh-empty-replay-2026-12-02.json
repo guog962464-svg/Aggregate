@@ -1,0 +1,81 @@
+{
+  "format": "org.aggregate.android-a3.torque-fresh-empty-output-replay.v1",
+  "verificationDate": "2026-12-02",
+  "runStartedAtLocal": "2026-12-02T00:15:09+08:00",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370"
+  },
+  "basis": {
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    },
+    "hostGeneratorRebuildEvidence": {
+      "path": "android-a3-node26.14.0-host-generator-rebuild-evidence.json",
+      "sha256": "c3c3032b7de90e36535237e2f8fca1365dd9335b7261f94dfe1c154c88a619af"
+    },
+    "previousComparisonManifest": {
+      "path": "android-a3-node26.14.0-torque-output-replay.jsonl",
+      "sha256": "c2264d21df3b44603117c7d2d37b169635066e433bd0fb5bdff9beeee6416216"
+    }
+  },
+  "run": {
+    "runRoot": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0",
+    "sourceRoot": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "commandTemplateSha256": "1718aa2157ce2c8136e29f89b235ec16886cd566a54e48e3135d89a976defbfc",
+    "expandedCommandSha256": "fc9cbaa4f08917c6fdaaf89794bddc17d146c164418769937ee3ef9228858060",
+    "hostExecutable": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/torque",
+    "hostExecutableSha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417",
+    "priority": "nice -n 19",
+    "shell": "/bin/bash -lc",
+    "cwd": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "outputRoot": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0/out/Release/obj/gen/torque-generated",
+    "outputRootAbsentBeforeExecution": true,
+    "exitCode": 0,
+    "durationSeconds": 2.082,
+    "stdout": {
+      "path": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0/torque.stdout.log",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "path": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0/torque.stderr.log",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "launcher": [
+      "/usr/bin/nice",
+      "-n",
+      "19",
+      "/bin/bash",
+      "-lc"
+    ],
+    "commandSubstitutionValues": {
+      "srcdir": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+      "builddir": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release",
+      "obj": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0/out/Release/obj"
+    }
+  },
+  "outputs": {
+    "declaredCount": 1245,
+    "manifestRowCount": 1245,
+    "actualFileCount": 1245,
+    "declaredPathSetEqualsActualPathSet": true,
+    "manifestPathSetEqualsDeclaredPathSet": true,
+    "freshRunHashesMatchingRecordedBaseline": 1245,
+    "freshReplaySourcesLinkedInV8GeneratedSourceMap": 495,
+    "linkedSourceHashesMatchingFreshRun": 495,
+    "manifestPath": "android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.jsonl",
+    "manifestSha256": "83603008b0a5b939e49f80039ec64aa35915a2c9fa0aa45611aba105bb5e0716",
+    "manifestSizeBytes": 467917
+  },
+  "limits": [
+    "This is a host-side replay of the recorded Torque action using the rebuilt macOS arm64 host executable; it is not the original Linux release build.",
+    "The actual compiler/build command and environment are bound to the generated-source map command template plus the substitution metadata above; this record does not establish a formal upstream build attestation.",
+    "Output bytes and input/output path mapping do not establish exclusive source attribution, license applicability, or legal approval."
+  ]
+}

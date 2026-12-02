@@ -14,7 +14,13 @@
 
 - generated-source map 中 Torque action 0751d8039097e72e4238 的 1,245 条声明输出路径，在去除 build/ 前缀后与 Torque 输出 JSONL 的 1,245 条路径集合完全相等；无缺失、额外或重复路径。所有行均绑定同一 action ID，manifest 中 match=true。
 - 该记录指向独立的 fresh 输出树 /private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/obj/torque-replay-2026-12-02/gen/torque-generated 和候选比较树。当前只读复核两树均有 1,245 个文件，fresh 输出逐个匹配 freshReplaySha256，候选文件逐个匹配 baselineSha256；fresh torque executable SHA-256 与重建证据记录一致。generated-source map 中的 495 个 V8 Torque 输出路径全部包含于该 manifest，495/495 哈希与 fresh replay 列一致。
-- 边界：这是对既存 replay 记录及输出文件的只读交叉核验，本轮没有重新运行 Torque，也没有独立证明重放前输出目录为空。留存的 torque-full-replay-2026-12-02.log 为零字节，不包含命令输出或退出码，因此 fresh replay 执行过程依赖既有 host-generator evidence 记录；不据此宣称原始 Linux release 构建复现或正式 build attestation。逐字段结果见 JSON 的 independentFreshTorqueReplayCrossCheck。
+- 边界：上面这一节本身是对既存 replay 记录和输出文件的只读交叉核验；其历史 torque-full-replay-2026-12-02.log 为零字节，没有命令输出或退出码。本轮随后另在新建且执行前不存在的输出目录中重跑 Torque action，退出码为 0，结果见下节和 JSON 的 freshEmptyOutputRun。该 macOS host action replay 仍不等于原始 Linux release 构建复现或正式 build attestation。
+
+## 新建空目录重跑 Torque action
+
+- 使用 fresh host executable SHA-256 8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417 在新的 isolated output root 执行 recorded Torque action。执行前 torque-generated 输出目录不存在；动作退出码为 0，耗时约 2.082 秒，stdout/stderr 均为空。
+- generated-source map 中的 1,245 条声明路径与新输出目录的 1,245 个文件路径集合完全相等；1,245/1,245 新生成文件哈希与记录的候选 baseline 一致。逐文件新运行 SHA 与 baseline 保存在 [fresh empty-output replay JSONL](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.jsonl)，命令模板、退出码、空目录前置条件及树级计数保存在 [replay summary JSON](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json)。
+- generated-source map 中 495 个 V8 Torque generated-source path 均出现在新 manifest，495/495 哈希与本次输出一致。该结果加强了固定候选 Torque 输出的可复现性，但仅覆盖 macOS arm64 host generator 对 Android-target 输入的动作复放；不证明原始 Linux release 生成器、环境或 build attestation，也不证明生成输出独占来源、许可适用性或法律批准。
 
 ## 证据解释与许可状态
 

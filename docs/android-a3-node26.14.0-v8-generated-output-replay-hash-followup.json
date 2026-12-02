@@ -2508,7 +2508,7 @@
     "All 506 replay output source bytes matching the map does not prove the original Linux release build used the same inputs, host tools, generator executable bytes, commands, or environment; no formal release attestation is present.",
     "Output-to-input mapping is 490 deterministic per-Torque-input primary C++ path associations plus 16 action-scope-only paths; neither proves exclusive source contribution or legal license closure.",
     "No SPDX expression, NOTICE closure, or legal approval is assigned. V8 and A3.6 license gates remain unresolved.",
-    "The independent Torque replay cross-check is recorded in independentFreshTorqueReplayCrossCheck; it covers all 495 V8 Torque generated-source paths but relies on the prior replay evidence for execution, because the retained replay process log is empty and this turn did not rerun Torque."
+    "The first Torque tree cross-check relied on its prior replay record and its retained log was empty; a separate fresh empty-output Torque action was then executed with exit code 0 and is recorded under freshEmptyOutputRun."
   ],
   "records": [
     {
@@ -9174,9 +9174,26 @@
       "limitation": "This file contains no command output or exit status; the replay run claim is inherited from the existing evidence record and is not independently re-executed here."
     },
     "limits": [
-      "This cross-check reads the existing replay output and comparison trees; it does not re-run Torque or independently establish the output directory state before the recorded replay.",
+      "The initial tree cross-check itself was read-only and did not prove its output tree was empty; a separate new empty-output execution is recorded under freshEmptyOutputRun.",
       "It corroborates the recorded fresh Torque executable replay at output-byte and path-set level, not the original Linux release build command, environment, or formal build attestation.",
       "Byte equality and action membership do not establish exclusive source provenance or license applicability."
-    ]
+    ],
+    "freshEmptyOutputRun": {
+      "summary": {
+        "path": "android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json",
+        "sha256": "f2c7113320ee1c1761612af893715f72f7b1800aab7b6bdd83fa540de0b60563"
+      },
+      "perFileManifest": {
+        "path": "android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.jsonl",
+        "sha256": "83603008b0a5b939e49f80039ec64aa35915a2c9fa0aa45611aba105bb5e0716",
+        "sizeBytes": 467917
+      },
+      "runRoot": "/private/tmp/aggregate-node26.14.0-torque-fresh-empty-2026-12-02-kfwn7ew0",
+      "outputRootAbsentBeforeExecution": true,
+      "processExitCode": 0,
+      "declaredAndActualOutputPathSetsEqual": true,
+      "freshOutputHashesMatchingBaseline": 1245,
+      "linkedV8TorqueGeneratedSourceHashesMatching": 495
+    }
   }
 }
