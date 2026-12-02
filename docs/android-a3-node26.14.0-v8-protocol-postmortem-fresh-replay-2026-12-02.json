@@ -1,0 +1,167 @@
+{
+  "format": "org.aggregate.android-a3.v8-protocol-postmortem-fresh-replay.v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370"
+  },
+  "basis": {
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    }
+  },
+  "run": {
+    "runRoot": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8",
+    "sourceRoot": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "candidateComparisonRoot": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "host": "macOS arm64",
+    "pythonExecutable": "/Library/Frameworks/Python.framework/Versions/3.15/bin/python3.15",
+    "pythonVersion": "Python 3.15.2",
+    "priority": "nice -n 19",
+    "shell": "/bin/bash -lc",
+    "cwd": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0",
+    "objectRoot": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8/out/Release/obj",
+    "actionResults": [
+      {
+        "id": "9e8950f4bfc4623dcf34",
+        "name": "protocol_generated_sources",
+        "declaredInputCount": 14,
+        "declaredOutputCount": 18,
+        "commandTemplateSha256": "1fdc69295bc162571edca770272fecfa8789911ca7952a93c00add0042b68d79",
+        "expandedCommandSha256": "2c7d3f17288a765c8ad6b7c4ec26e6816d85dee31d6a45b7ae3fa974e428c00e",
+        "exitCode": 0,
+        "stdout": {
+          "path": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8/9e8950f4bfc4623dcf34.stdout.log",
+          "sizeBytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8/9e8950f4bfc4623dcf34.stderr.log",
+          "sizeBytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "declaredOutputsAbsentBeforeAction": true
+      },
+      {
+        "id": "cc07348010529aa273f5",
+        "name": "gen-postmortem-metadata",
+        "declaredInputCount": 85,
+        "declaredOutputCount": 1,
+        "commandTemplateSha256": "bb75a65d2d85ca55f7fe38cc88d366da92342ac79606844f8fe809ec284c2e1a",
+        "expandedCommandSha256": "7e672cca836e7b7d2cc10da4864c1724afbfe19d36aae132533839cf1be00da0",
+        "exitCode": 0,
+        "stdout": {
+          "path": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8/cc07348010529aa273f5.stdout.log",
+          "sizeBytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "/private/tmp/aggregate-node26.14.0-v8-other-actions-2026-12-02-ciuwwsu8/cc07348010529aa273f5.stderr.log",
+          "sizeBytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "declaredOutputsAbsentBeforeAction": true
+      }
+    ]
+  },
+  "inputs": {
+    "declaredInputOccurrences": 99,
+    "uniqueInputPaths": 99,
+    "allInputHashesMatchGeneratedSourceMapInventory": true,
+    "postmortemTorqueInputPath": "build/out/Release/obj/gen/torque-generated/instance-types.h",
+    "postmortemTorqueInputSha256": "f3d7207eded56075d884290bde90dc230577cc1d8803f687a16f79928558274a",
+    "postmortemTorqueInputMatchesFreshTorqueReplay": true
+  },
+  "outputs": {
+    "declaredOutputCount": 19,
+    "declaredOutputPathsPresent": 19,
+    "declaredOutputHashesMatchingCandidateBaseline": 19,
+    "declaredOutputSetEqualsJsonlPathSet": true,
+    "generatedSourcesJoined": 8,
+    "generatedSourceHashesMatchingFreshOutput": 8,
+    "perFileManifest": "android-a3-node26.14.0-v8-protocol-postmortem-fresh-replay-2026-12-02.jsonl",
+    "perFileManifestSha256": "0d41b149381d67c5168026d684d9ad7c4151a7fd1f65b077fab098ac12645335",
+    "perFileManifestSizeBytes": 8097
+  },
+  "protocolOutputDirectory": {
+    "declaredFiles": 18,
+    "actualFilesIncludingCache": 30,
+    "undeclaredJinjaBytecodeCacheFiles": 12,
+    "allUndeclaredFilesAreJinjaCache": true,
+    "cacheSideEffects": [
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_00dcd37b1c68ee85024c844ec00147c8962cc885.cache",
+        "sizeBytes": 12434,
+        "sha256": "2579e24ca491fd89fcf5100c4ecf7b45e93d3b9786f04701674e1ca4fe34b147"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_10a306016f995c19807f420734b0e6079638699f.cache",
+        "sizeBytes": 3075,
+        "sha256": "489e984589cebcabaddc20fce66d20938480aab469ac766329cb1883c2699da4"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_1a52228aa8bcc1152f9f917de3eb96be3725301f.cache",
+        "sizeBytes": 12358,
+        "sha256": "a1b676e229023245d0cd09fc5086c3612235cedf012162176801ac526cb467c5"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_1b58ee8e42ec685c7837014a084f5f7b6be8b8b4.cache",
+        "sizeBytes": 20238,
+        "sha256": "8965e0377907bb179fe18e836efcbe945419ad9aae104a27ed7fc1034b16169a"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_1e877e106020b5af4d990ba6bf240788641fd53e.cache",
+        "sizeBytes": 43503,
+        "sha256": "238282c89bb3fe43042359626354ff3c3df902293431d536788ae50289172ba1"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_492e935c26210d5b8c5edca1e0e6314aff6f3323.cache",
+        "sizeBytes": 9348,
+        "sha256": "50960cadcc4553f144d873be081ab72dc624021333b61e468915a309c5127799"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_57e316dd97ec67ba37788d13553dc97edee1af35.cache",
+        "sizeBytes": 14577,
+        "sha256": "dfbc54c67230e7c0e19b08042ed083c6997c436454ec1193ae4dc171ef1a955e"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_6d733bd463319857fa28113540dff1b1e0446658.cache",
+        "sizeBytes": 8559,
+        "sha256": "bb234abc4174f99d714d13e3f5692af3ce28d59b9d594d0bfc1ff1c9a8b4ecd0"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_b41e7034f0230498174f4e765209d0895fb640d0.cache",
+        "sizeBytes": 1947,
+        "sha256": "a4011ee32cf50d2ea57e984f24a0430212199d2ec1d251433c9ac88133799f37"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_d8ceaee45d849f39b7778abb19ea4f944b2a9fc7.cache",
+        "sizeBytes": 4733,
+        "sha256": "bde3c3f3de41d4a79330e1ccb22ee07657226a809457e0987602ea60be250a1b"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_e9cbbdf0b692b8203c115a016fbc196808d84df8.cache",
+        "sizeBytes": 44338,
+        "sha256": "daa9c69f320a6b097695909f8eadabc94ac1c75e9d588832a33fb7c7e9163db3"
+      },
+      {
+        "path": "gen/inspector-generated-output-root/src/inspector/protocol/__jinja2_f129992d2ca356b4af8302ae39719abc039fd7a5.cache",
+        "sizeBytes": 17009,
+        "sha256": "948ad1356a860a9e7904bfc5d461efcd726c0d441a692a4976a46bc5020f06ad"
+      }
+    ]
+  },
+  "limits": [
+    "The protocol action writes 12 undeclared Jinja bytecode-cache files under its output tree; only the 18 declared outputs are used for source/object comparison.",
+    "This is macOS host-side action replay for the pinned Android-target source/configuration, not the original Linux release build or a formal build attestation.",
+    "Output equality and action mapping do not prove exclusive source contribution, license applicability, NOTICE closure, or legal approval."
+  ]
+}

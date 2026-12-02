@@ -22,6 +22,13 @@
 - generated-source map 中的 1,245 条声明路径与新输出目录的 1,245 个文件路径集合完全相等；1,245/1,245 新生成文件哈希与记录的候选 baseline 一致。逐文件新运行 SHA 与 baseline 保存在 [fresh empty-output replay JSONL](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.jsonl)，命令模板、退出码、空目录前置条件及树级计数保存在 [replay summary JSON](android-a3-node26.14.0-torque-fresh-empty-replay-2026-12-02.json)。
 - generated-source map 中 495 个 V8 Torque generated-source path 均出现在新 manifest，495/495 哈希与本次输出一致。该结果加强了固定候选 Torque 输出的可复现性，但仅覆盖 macOS arm64 host generator 对 Android-target 输入的动作复放；不证明原始 Linux release 生成器、环境或 build attestation，也不证明生成输出独占来源、许可适用性或法律批准。
 
+## Inspector Protocol 与 postmortem action 空目录复放
+
+- 使用记录中的 Python 3.15.2 和 action command template，在新建的 macOS arm64 临时树分别重放 V8 Inspector Protocol 与 postmortem metadata actions。99/99 个声明输入路径哈希匹配 generated-source map inventory；postmortem 输入 instance-types.h 来自前述 fresh Torque replay，哈希匹配对应声明输入。两个 action 进程退出码均为 0。
+- 两个 action 的 19 条声明输出路径全部生成且与候选 baseline 哈希一致；其中 7 个 Inspector Protocol generated-source 和 1 个 debug-support.cc 共 8/8 与 generated-source map 相符。逐文件记录见 [protocol/postmortem replay JSONL](android-a3-node26.14.0-v8-protocol-postmortem-fresh-replay-2026-12-02.jsonl)，执行摘要见[JSON](android-a3-node26.14.0-v8-protocol-postmortem-fresh-replay-2026-12-02.json)。
+- Inspector Protocol 的 Jinja FileSystemBytecodeCache 在声明输出树下生成了 12 个额外的 __jinja2_*.cache 文件；这些是未声明缓存副作用，摘要 JSON 保留其路径与哈希，未混入 19 条声明输出比较。
+- 这两项为 macOS host action replay，不是原始 Linux release 构建或正式 attestation；全路径/字节吻合不证明独占源码贡献、许可适用性、NOTICE 闭包或法律批准。
+
 ## 证据解释与许可状态
 
 这次观察加强了“当前隔离候选重放树实际包含与固定来源映射相同的 506 个 V8 generated-source 字节”的证据。它没有证明原始 Linux release build 使用相同的输入、host generator 二进制、命令或环境，也没有逐项确认成功的 `node_base` 目标调用中每个 action 是新执行还是复用了 up-to-date 输出。`mksnapshot` generated-build 输入的哈希差异进一步要求保留这一限制；本次不将原因推断为路径差异或其他既有解释。

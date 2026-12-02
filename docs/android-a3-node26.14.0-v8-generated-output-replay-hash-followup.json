@@ -9195,5 +9195,33 @@
       "freshOutputHashesMatchingBaseline": 1245,
       "linkedV8TorqueGeneratedSourceHashesMatching": 495
     }
+  },
+  "additionalFreshV8ActionReplay": {
+    "summary": {
+      "path": "android-a3-node26.14.0-v8-protocol-postmortem-fresh-replay-2026-12-02.json",
+      "sha256": "4b6c93a28009e389705a8f441c2cd5d1b35825ac163ea0d7a27cfaa6f778d8c0"
+    },
+    "perFileManifest": {
+      "path": "android-a3-node26.14.0-v8-protocol-postmortem-fresh-replay-2026-12-02.jsonl",
+      "sha256": "0d41b149381d67c5168026d684d9ad7c4151a7fd1f65b077fab098ac12645335",
+      "sizeBytes": 8097
+    },
+    "actions": [
+      {
+        "id": "9e8950f4bfc4623dcf34",
+        "name": "protocol_generated_sources",
+        "declaredOutputs": 18,
+        "matchedCandidateOutputs": 18
+      },
+      {
+        "id": "cc07348010529aa273f5",
+        "name": "gen-postmortem-metadata",
+        "declaredOutputs": 1,
+        "matchedCandidateOutputs": 1
+      }
+    ],
+    "freshGeneratedSourceMapJoins": 8,
+    "protocolJinjaBytecodeCacheSideEffects": 12,
+    "declaredInputHashChecks": 99
   }
 }
