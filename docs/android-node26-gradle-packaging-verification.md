@@ -35,3 +35,11 @@
 ## 未覆盖项
 
 本次只证明隔离 Debug NodeProbe 的 JNI 编译与 APK 打包。没有执行动态加载、Node 启动、npm/CLI、AAB 或 Release 构建；没有运行 4 KB/16 KB 真机或模拟器测试；没有验证产品签名、运行时许可证闭包或正式发布 APK。Node 26 的完整 A3.6 许可来源核验仍按主 `android` 对话的工作继续。
+
+## 2026-12-02 4 KB device runtime smoke follow-up
+
+This follow-up used a distinct APK from the packaging-only artifact above. APK SHA-256: `5cd58831a0f531d9681082657cd16343085aef09c0ef7b17a4dff4129673cdd2`. It contains only `assets/probe.js` (SHA-256 `0776c6ed0c697f3d6fd58f721c4d39e41cf22f63387b9367a91beca4e935c224`) and the three arm64 native libraries. The JNI shim, stripped `libnode.so`, and NDK r30 `libc++_shared.so` have SHA-256 values `fa43825ff6151bdabb3d42d72913f2dc6ab068624d4e551ffee625b474527449`, `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5`, and `b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f`, respectively; every packaged `PT_LOAD` alignment is `0x4000`.
+
+On the LGE AN10 (Android 15/API 35, `PAGE_SIZE=4096`), the package was not installed beforehand. The one-time install and launch of `ProbeActivity` used its fixed `a3-fixed` entrypoint, which called `node::Start` with `probe.js`. The app-private result was `{"version":"v26.14.0","file":"ok","network":"network-ok"}`; events recorded `ready` with Node v26.14.0, a successful HTTP request to an ephemeral `127.0.0.1` listener, file write/read, and `A3_NODE_PROBE_READY`. This confirms that this APK's Node 26 DSO and paired r30 C++ runtime loaded and executed this fixed JavaScript smoke on the 4 KB device.
+
+The probe package was force-stopped and uninstalled after the run; its package path is absent, and the previously resumed `com.cbdn.news` activity was again foreground. No Keychain, Host identity, pairing, LAN service, npm install, npm lifecycle script, or CLI executable was used. This does not test the product Flutter/Gradle Release, a general user CLI, full npm compatibility, signal-chain behavior, formal signing, or a physical 16 KB device. The earlier packaging-only APK's “not dynamically loaded” statement applies to that distinct APK only.
