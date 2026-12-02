@@ -1169,3 +1169,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 设置面板 12 秒 fake-timer 用例确认 Host 停止时不会调用 `pendingRequests()` / `pairedDevices()`；`mac_host_settings_panel_test.dart` 6/6 通过，定向 analyze 无问题。此为 fake control 回归，不等于真实 Keychain 访问观测。详见[A5 Host 停止状态配对查询回归](android-a5-android-client.md#2026-12-03-a5-host-停止状态配对查询回归)。
 - 提交 `98e8bda`。生产 Host/Keychain 与 Android WSS 只读业务验收仍开放。
+
+## 2026-12-03 A7.6 最近任务界面与任务切换记录
+
+- LGE-AN10 / Android 15 / API 35 的 Recents 画面未见清晰标注的“分屏”菜单项，本次未点卡片菜单或窗口图标。选择中央 Aggregate 卡后，既有 task `47414` 到前台；原 task `47418` 仍保留在后台。将 `47418` 放回自身栈顶的 shell 尝试没有改变前台；结束时 `47414` 为 fullscreen/visible，`47418` 为 fullscreen/hidden。无任务清除、应用重启、设置/数据变更或 News 协议操作。
+- 截图 `/private/tmp/aggregate-a7-recents.png` 的 SHA-256 为 `d9c2a5a0ae363771f6dd10c899793bd15453f59b158fcf769d7483e6be4ecd57`；画面包含相邻应用预览，只保留在本机临时目录。该观察未发现可确认的分屏入口，也不证明设备或应用不支持分屏。A7.6 短窗实机操作与 production WSS 错误矩阵仍开放。
