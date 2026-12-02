@@ -11,6 +11,8 @@ The build started from repository HEAD `1ee58e54fb92484d6a95d04132ffb5dd27dd6569
 
 The ordinary Release dependency report contains no `nodebridge` or `libnode` entry. The APK contains seven arm64 shared libraries (`libapp.so`, `libbarhopper_v3.so`, `libdartjni.so`, `libflutter.so`, `libflutter_pty2.so`, `libimage_processing_util_jni.so`, and `libsurface_util_jni.so`); it contains no `libnode.so`, `libnode_cli.so`, `libc++_shared.so`, or NodeProbe assets. This matches the Gradle boundary: the `nodebridge` project is included only when `a3Probe=true`, and the app adds it to `debugImplementation` only.
 
+To check the conditional boundary, the dependency report was repeated with `-Pa3Probe=true`: `debugRuntimeClasspath` contains `project :nodebridge`, while `releaseRuntimeClasspath` still has no NodeBridge/Node entry. A second `:app:assembleRelease -Pa3Probe=true --offline` build completed successfully in 10 seconds; the unsigned APK SHA-256 remained unchanged and its ZIP still contains no Node/NodeProbe files.
+
 All seven packaged arm64 DSOs passed static ELF checks: each `PT_LOAD` alignment is `0x4000` or `0x10000`, so every value is at least 16 KB and a multiple of 16 KB. All native-library ZIP entries are stored, and `zipalign -c -P 16 4 app-release-unsigned.apk` exited 0.
 
 ## Limits
