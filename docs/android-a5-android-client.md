@@ -922,3 +922,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **监听与发现：**`lsof` 确认当前 Release 仅监听 `192.168.8.4:47321`，`47322–47323` 无 listener。`dns-sd -B _aggregate-host._tcp local.` 收到 `Aggregate-93cc2b18` 的 Add 事件（interface 15）。设置面板显示暂无待批准设备，已有四条只读配对记录。Host 当前保持运行，等待已配对 Android 只读重连。
 - **Android 范围：**唯一已连接 ADB 设备为 `AEMN022427001360` / LGE AN10，地址 `192.168.8.7/24`，与 Mac 同属 `192.168.8.0/24`。开始只读重连前发现该设备正处于 Android Settings；为避免与并行 A7.6 真机工作重叠，未进行连接、配对或 RPC。仅启动并随后 force-stop 了普通 `io.github.guog962464.aggregate` 包，删除临时 `/sdcard/aggregate-window.xml`；没有操作系统设置、撤销授权或启动 testnode/NodeProbe。
 - **有效结论：**这次通过用户输入登录密码和两次一次性许可，当前源码对应 Release 的 Host 已成功启动并通过监听/Bonjour 检查，修正了此前“当前源码 Host 启动仍未完成”的状态。该结果不等于 Android 读 RPC、正式签名/发布权限、TLS 身份轮换、16 KB 实机或 A5.5 业务验收；A5.4/A5.5 仍开放。当前 Host 保持运行。
+
+#### 2026-12-02 当前源码 Release 与已保存 Android Host 只读重连
+
+- **设备与二进制边界：**Mac 使用前节构建于源码 HEAD `5aba23884de6504bd6709184fd451ae52fb8009c` 的 ad-hoc universal Release；当前 app 源码树相对该构建输入没有后续代码修改。手机为 LGE AN10 / Android 15/API 35 / arm64 / 4 KB，安装普通产品包 `io.github.guog962464.aggregate` 0.3.7/versionCode 8。Mac `192.168.8.4`、手机 `192.168.8.7/24` 位于同一 `192.168.8.0/24`。
+- **已保存 Host 重连：**Host 启动后，Android 设置中的既有“这台手机”记录显示离线且有 1 个局域网地址；从“Host 操作”选择“连接 Mac Host”。UI 由“连接中”变为“在线 · 1 个局域网地址”，Mac 侧 Host listener `192.168.8.4:47321` 接受连接。该路径使用原有 Host ID、证书 pin、设备密钥和只读授权；没有生成邀请、提交配对申请或新增/修改 grant。成功状态证明本次已保存身份能与当前 Release Host 完成 WSS 握手及 TLS pin 校验，客户端握手包含 `host.hello`。
+- **只读业务数据：**随后打开连接页，界面列出 Mac 提供的“网易云音乐”和“CLI 程序”，状态为“就绪”；页面播放器状态标注“声音由配对 Mac 输出”。该页初始化会读取 `connection.list` 并自动查询 `capability.search`，因此验证了当前 Host 的这两条只读 RPC 路径；精确请求次数、原始 JSON 响应未采集。没有执行 CLI action、terminal、MCP tool、setup、登录、播放或其他写操作。
+- **清理与结果：**普通 Android 包已 force-stop，原新闻 App task `47386` 恢复为前台，临时 `/sdcard/aggregate-window.xml` 已删除；Mac Release Host 已优雅关闭，`47321–47323` 无 listener，ChatGPT 恢复前台。未启动 testnode/NodeProbe。当前 Host-start 与 saved-Host read-only reconnect 通过，但手机仍是旧 0.3.7 包，Mac Release 仍为 ad-hoc；正式签名/本地网络权限、日常身份轮换、16 KB 真机、A5.5 生产业务链路仍未验收，故 A5.4/A5.5 不整体关闭。
