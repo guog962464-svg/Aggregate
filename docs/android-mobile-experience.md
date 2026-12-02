@@ -310,3 +310,9 @@ flowchart LR
 - 在提交 `ed2448eb6067ef71b7478bae2b8243dfc0103653` 上运行 `flutter test --no-pub --reporter expanded test/capability_run_page_test.dart --plain-name 'invalid token, offline Host, and unavailable Node show recovery'`，目标错误恢复用例 1/1 通过；随后整份调用页文件 10/10 通过，其中 9 项为运行页、键盘、目标及错误恢复回归。
 - 整份文件还包含 `mobile themes keep body text at accessible contrast` 对比度测试；该用例属于无障碍专项，因整文件运行被意外一并执行。按用户 2026-11-20 决定，无障碍专项不属于本版本验收；此用例结果不计入验收证据，后续不再运行无障碍专项测试。
 - 这只是 Flutter Widget 测试，不能替代 Android production WSS Host 端到端错误状态或实机截图。A7.6 总体验收仍开放。未改源码、未操作手机/ADB、Host、LAN 或 Keychain；工作树中原有无关改动未纳入。
+
+### 2026-12-02 A7.6 普通包已保存 Host 离线卡片真机回读
+
+- LGE AN10 / Android 15 / API 35 上打开已安装普通 Aggregate 包的“设置 → Mac Host”；“已保存的 Mac”实际渲染“这台手机”与“离线 · 1 个局域网地址”。打开卡片菜单可见“连接 Mac Host”，但未选择或连接。截图：[普通包已保存 Host 离线卡片](screenshots/android-a5/host-card-offline-2026-12-02.png)。
+- 前后 `files/hosts.json` SHA-256 保持 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`；`connections.json` 仍缺失。用户原前台 `com.cbdn.news/...FirstOpenAppWebActivity` / task 47386 已恢复。无配对、RPC、Keychain 或无障碍测试。
+- 该项关闭“普通包从当前 app-private Host registry 水合并显示离线卡片”的实机子项；不等于真实 Host/WSS 失败恢复，也不覆盖 A7.6 要求的错误 Token、Node 不可用和完整分屏矩阵。A7.6 总体仍未验收。

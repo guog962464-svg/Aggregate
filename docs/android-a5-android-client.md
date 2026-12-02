@@ -978,3 +978,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 定向命令 `flutter test --no-pub --reporter expanded test/android_host_settings_panel_test.dart test/android_host_pairing_client_test.dart` 通过 16/16（面板 4 项、配对客户端 12 项）。
 - 这是 Flutter Widget + fake HostManager 错误映射/UI 保留验证，不覆盖 AndroidRuntimePort 从真实 `files/hosts.json` 水合，也不覆盖 production Host/WSS 的真实不可达错误。当前普通包只读快照有 1 条 Host registry 元数据但无 `connections.json`，不能据此宣称真实面板已加载/显示该记录。无 Keychain、Keystore、手机、Host 或 LAN 操作；A5.4/A5.5 与 A7.6 production Host/UI 验收仍开放。
 - 随后尝试以 `AndroidRuntimeStore` 临时文件和真实 `AndroidHostManager.load()` 组合 Widget；目录创建、写入、加载均改放 `tester.runAsync`，但定向用例 30 秒内仍无进展，手动中止，root cause 未定位。该失败仅表示 Flutter test harness 未完成，不作为产品错误或通过证据。已恢复到本提交中的 fake-manager 版本，并重跑同一 16 项定向测试，16/16 通过。
+
+## 2026-12-02 A5 普通包已保存 Mac Host 卡片真机核对
+
+- 在 LGE AN10 / Android 15 / API 35 上，将已安装普通 Aggregate 包带到前台并滚动至“设置 → Mac Host”。产品 UI 实际显示“已保存的 Mac”卡片，名称为“这台手机”，状态为“离线 · 1 个局域网地址”；打开卡片菜单可见“连接 Mac Host”动作，未选中。截图：[普通包已保存 Host 离线卡片](screenshots/android-a5/host-card-offline-2026-12-02.png)。
+- 前后只读 app-private 回读中，`files/hosts.json` SHA-256 均为 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`；目录仍只有 `activity.json`、`hosts.json`、`profileInstalled`，没有 `connections.json`。这直接确认普通包的真实 AndroidRuntime 启动路径从已保存 Host registry 水合并渲染离线卡片，同时说明工作台连接列表为空与 Host 元数据存在可以并存。
+- 没有请求配对、扫描/粘贴邀请、选择“连接 Mac Host”、旋转设备身份或发起 RPC；没有改数据/权限/系统设置。验收后已恢复原用户前台 `com.cbdn.news/com.zjonline.xsb.loginregister.activity.FirstOpenAppWebActivity`（task 47386）。本轮未触发 macOS Keychain；无障碍/TalkBack 未测试。
+- **验收边界：**普通包真实 UI 的 Host registry hydration 与离线卡片展示通过；不覆盖 production Host/WSS 不可达后的运行时错误、实际重连、A5.4 身份轮换/生产签名权限、A5.5 业务流程或 A7.6 完整错误矩阵。Android 16 KB 实机门槛仍开放。
