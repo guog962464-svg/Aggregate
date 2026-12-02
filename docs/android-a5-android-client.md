@@ -865,3 +865,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 本地 WSS E2E 使用 loopback listener、fixture TLS 证书/假身份、假发现服务和临时目录，覆盖 Android 配对、setup save、断线重连、RuntimePort 路由与 `host.hello`；HTTP/MCP 用例只访问 loopback 或 mock，非 loopback URL 用于校验拒绝策略。widget/channel 测试使用 fake manager 或 mock MethodChannel。
 - 一次未过滤平台变体的组合试跑为 37 pass、1 fail；失败项是该文件 macOS 变体在 `test/android_theme_transition_test.dart:96` 的 `same(ThemeSwitchCalibration.reference)` 对象身份断言。Android 变体随后单独通过。该失败属于 macOS 测试路径，尚未进一步修改或归因。
 - 所有本轮用例均未访问系统 Keychain；测试在 macOS Flutter host runner 中运行，没有真机或 Android 原生 KeyStore 操作，也没有生产 Host、网络外连、Bonjour 广播或手机前台操作。离线回归不关闭 A5.4/A5.5，也不代替设备验收；无障碍测试按用户决定排除。
+
+## 2026-12-02 A5 网络与 Host 可见性回读（11:20 Asia/Shanghai）
+
+- Mac `en0=192.168.8.4`，LGE AN10 `wlan0=192.168.8.7/24`，实时地址同属 `192.168.8.0/24`。本次只读取 IP，未做 ping 或 TCP 探测；Mac `47321/47322/47323` 均无 listener。
+- Release Aggregate 进程仍在运行，但 `agent-desktop list-windows` 与 `list-surfaces` 均为空。尝试 `open -g` 后仍未显示窗口，当前前台应用仍为 ChatGPT。为不切换用户当前页面，本次没有激活 Aggregate，也没有触发 Host、Keychain、邀请、配对或 RPC。
+- **阶段状态：**本次只确认同网段地址和当前无 Host listener，不代表直连 TCP/WSS 通过。A5.4/A5.5 继续开放；待 Aggregate 设置窗口可在不抢占前台的情况下被语义控制后，继续生产 Host 启动及限定只读 RPC 验收。
