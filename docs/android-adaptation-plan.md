@@ -1072,3 +1072,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 2,172 条记录均重新验证 object、depfile 和编译命令哈希；2,116 条源归属更新，56 条不变。2,172 条新 source path 均唯一且存在于已哈希依赖清单（1,668 条 `source/`、504 条 `build/`）。13 个 host archive 和 2,153 个成员映射未变；host-object comparison JSONL 仅更新每行的 `sourcePath/sourceSha256`，其他逐对象比较字段保持相同。
 - [更正报告](android-a3-node26.14.0-generator-tool-source-path-correction-2026-12-03.md) 和 [结构化证据](android-a3-node26.14.0-generator-tool-source-path-correction-2026-12-03.json) 绑定 v2 map SHA-256 `762c147e36641f2e850b24ef61ed8dc4396701859c3c4b5dd1ccfa8dbad3a815`。此次没有重建 host objects/archives，也没有新增上游 build attestation；source attribution 修正不改变对象/归档字节结果。
 - 这更正仅取代 v1 `sourcePath` 的字段语义，不关闭 Node generator clean rebuild、Python runtime/import、NDK 隐式归档命令、正式构建证明、许可证/NOTICE 法律审查、产品集成/签名或 16 KB 真机门槛。A3.6/A4.7 继续开放。本轮不涉及 Keychain、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-03 A5/A7 当前 checkout 定向自动化复验
+
+- 当前 checkout 的 15 个配对、WSS、授权、setup、RPC 与 AndroidRuntimePort 测试文件合计 125/125 通过；`android_host_settings_panel_test.dart` 的保存 Host 水合、离线显示、连接失败、邀请配对和身份轮换用例另 5/5 通过。A7 错误恢复 Widget 与连接诊断用例分别 1/1 通过，详细测试路径和范围见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
+- 测试使用 fake/in-memory identity、临时 store、sandbox setup 和本机 loopback WSS fixture；不会调用 macOS Keychain 或 Android Keystore。错误 Token、Host 离线和 Node 不可用 Widget 用例向 fake Runtime 注入失败事件。它们验证 Dart/Widget 错误映射和本地协议实现，不是已安装 Android App 到 production WSS Host 的端到端结果。
+- A5.4/A5.5 仍需真实 production Host 配对与完整业务 RPC 流程；A7.6 仍需 production Host 错误 Token、Host 离线与 Node 缺失情景的设备走查和截图。无障碍专项仍按用户决定排除；本轮未访问 Keychain、设备/ADB、Host、LAN 或 UI，也未运行模拟器。
