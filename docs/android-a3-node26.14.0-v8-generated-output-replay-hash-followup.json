@@ -2507,7 +2507,8 @@
     "The replay tree preserves the recorded source hashes for v8.gyp, implementation-visitor.cc, and 343 source-tree generator inputs, but the generated build input build/out/Release/mksnapshot differs from the generated-source map manifest. The reason for that tool hash difference is not established here.",
     "All 506 replay output source bytes matching the map does not prove the original Linux release build used the same inputs, host tools, generator executable bytes, commands, or environment; no formal release attestation is present.",
     "Output-to-input mapping is 490 deterministic per-Torque-input primary C++ path associations plus 16 action-scope-only paths; neither proves exclusive source contribution or legal license closure.",
-    "No SPDX expression, NOTICE closure, or legal approval is assigned. V8 and A3.6 license gates remain unresolved."
+    "No SPDX expression, NOTICE closure, or legal approval is assigned. V8 and A3.6 license gates remain unresolved.",
+    "The independent Torque replay cross-check is recorded in independentFreshTorqueReplayCrossCheck; it covers all 495 V8 Torque generated-source paths but relies on the prior replay evidence for execution, because the retained replay process log is empty and this turn did not rerun Torque."
   ],
   "records": [
     {
@@ -9120,5 +9121,62 @@
     "sourceTreeInputHashesMatching": 343,
     "v8GeneratedSourcePaths": 506
   },
-  "verificationDate": "2026-12-02"
+  "verificationDate": "2026-12-02",
+  "independentFreshTorqueReplayCrossCheck": {
+    "basis": {
+      "hostGeneratorRebuildEvidence": {
+        "path": "android-a3-node26.14.0-host-generator-rebuild-evidence.json",
+        "sha256": "c3c3032b7de90e36535237e2f8fca1365dd9335b7261f94dfe1c154c88a619af"
+      },
+      "generatedSourceMap": {
+        "path": "android-a3-node26.14.0-generated-source-map.json",
+        "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+      },
+      "perFileManifest": {
+        "path": "android-a3-node26.14.0-torque-output-replay.jsonl",
+        "sha256": "c2264d21df3b44603117c7d2d37b169635066e433bd0fb5bdff9beeee6416216"
+      }
+    },
+    "action": {
+      "id": "0751d8039097e72e4238",
+      "name": "run_torque_action",
+      "declaredOutputCount": 1245,
+      "declaredOutputSetEqualsManifestPathSet": true,
+      "manifestRows": 1245,
+      "manifestUniquePaths": 1245,
+      "allRowsActionIdMatches": true,
+      "allRowsMatchRecordedBaseline": true
+    },
+    "freshExecutable": {
+      "path": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/torque",
+      "sha256": "8a4d4a3e24a906c30ca31d94fb8bf91a7eab2a01df74e7ffcb08c80275df4417",
+      "matchesRecordedFreshExecutableSha256": true
+    },
+    "freshOutputTree": {
+      "path": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/obj/torque-replay-2026-12-02/gen/torque-generated",
+      "filesRehashed": 1245,
+      "filesMatchingPerFileFreshReplayHashes": 1245
+    },
+    "comparisonTree": {
+      "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj/gen/torque-generated",
+      "filesRehashed": 1245,
+      "filesMatchingPerFileBaselineHashes": 1245
+    },
+    "generatedSourceMapJoin": {
+      "uniqueV8TorqueGeneratedPaths": 495,
+      "pathsPresentInReplayManifest": 495,
+      "freshReplayHashesMatchingGeneratedSourceMap": 495
+    },
+    "replayProcessLog": {
+      "path": "/private/tmp/aggregate-node26.14.0-generators-2026-12-01/torque-full-replay-2026-12-02.log",
+      "sizeBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "limitation": "This file contains no command output or exit status; the replay run claim is inherited from the existing evidence record and is not independently re-executed here."
+    },
+    "limits": [
+      "This cross-check reads the existing replay output and comparison trees; it does not re-run Torque or independently establish the output directory state before the recorded replay.",
+      "It corroborates the recorded fresh Torque executable replay at output-byte and path-set level, not the original Linux release build command, environment, or formal build attestation.",
+      "Byte equality and action membership do not establish exclusive source provenance or license applicability."
+    ]
+  }
 }

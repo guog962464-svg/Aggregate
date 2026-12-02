@@ -816,7 +816,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-02 A3.6 四项 host generator clean rebuild
 
 - 从 SHA-256 固定的 Node 26.14.0 源码归档在独立临时树重新 configure，macOS arm64 host 以 `nice -n 19 -j1` 构建 `gen-regexp-special-case`、`genccode`、`mksnapshot`、`torque`。三项二进制与现有候选哈希一致；`mksnapshot` 二进制哈希不同，但重放 Android arm64 动作后 `snapshot.cc` 与 `embedded.S` 均逐字节匹配。
-- 新建隔离输出目录重放 Torque action；1,245/1,245 个声明输出与候选构建树 SHA-256 一致，逐文件清单见 [Torque 输出复放 JSONL](android-a3-node26.14.0-torque-output-replay.jsonl)。初次 `genccode` 定向复放使用 hash-match 的候选中间输入；该轮缺少 `icutrim/rename` 前置链，后续补验见下方独立复放记录及全量构建证据。
+- 既有 Torque 复放记录的 1,245 条 JSONL 路径与 generated-source map 中 action 的 1,245 条声明输出路径集合完全相等；当前只读重哈希独立 fresh 输出树与候选比较树，分别 1,245/1,245 匹配，495 个链接 V8 Torque generated-source 路径全部被覆盖。留存的 replay log 是零字节，本轮未重放 Torque；fresh 执行过程依赖原有 evidence 记录，不把它表述为原始 Linux release 构建复现或正式 attestation。逐文件清单见 [Torque 输出复放 JSONL](android-a3-node26.14.0-torque-output-replay.jsonl)，交叉核验见 [V8 重放输出字节补记](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)。初次 genccode 定向复放使用 hash-match 的候选中间输入；该轮缺少 icutrim/rename 前置链，后续补验见下方独立复放记录及全量构建证据。
 - V8 host/target 源文件选择补丁有 3 项定向测试通过；完整记录见 [host generator rebuild evidence](android-a3-node26.14.0-host-generator-rebuild-evidence.json)。此前 `node_js2c` 重建证据在独立 fresh-configure 记录中。A3.6/A4.7 仍开放：其他生成 action 的完整输出闭包、NDK 隐式归档原始命令、正式 build attestation、法务/NOTICE、产品签名及此 DSO 的 4 KB/16 KB 真机运行。本轮未访问钥匙串、手机或 production Host。
 
 ## 2026-12-02 A3.6 ICU small-data generation chain 独立复放

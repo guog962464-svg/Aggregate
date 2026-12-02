@@ -10,6 +10,12 @@
 - 同时复核五个 V8 generator actions 的 347 个唯一声明输入：343/343 source-tree 文件与 manifest 相符；4 个 generated-build 输入中 3 个相符。唯一差异是 `build/out/Release/mksnapshot`：map 记录 SHA-256 `5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90`，候选重放树中的对应 executable 为 `2544241b23b335e32aedca6bedbea6715926769a63ee09ecf5c8adabf4b9a07d`。本次未确定差异原因；尽管该差异存在，重放树中的 `snapshot.cc` 与 `embedded.S` 输出字节仍分别匹配来源映射记录。
 - 重放树中的 `tools/v8_gypfiles/v8.gyp` 和 `deps/v8/src/torque/implementation-visitor.cc` 哈希与前述 Torque 映射基线一致；245/245 个 Torque `.tq` 输入也与映射记录相符。
 
+## 与独立 Torque 全输出复放记录交叉核验
+
+- generated-source map 中 Torque action 0751d8039097e72e4238 的 1,245 条声明输出路径，在去除 build/ 前缀后与 Torque 输出 JSONL 的 1,245 条路径集合完全相等；无缺失、额外或重复路径。所有行均绑定同一 action ID，manifest 中 match=true。
+- 该记录指向独立的 fresh 输出树 /private/tmp/aggregate-node26.14.0-generators-2026-12-01/node-v26.14.0/out/Release/obj/torque-replay-2026-12-02/gen/torque-generated 和候选比较树。当前只读复核两树均有 1,245 个文件，fresh 输出逐个匹配 freshReplaySha256，候选文件逐个匹配 baselineSha256；fresh torque executable SHA-256 与重建证据记录一致。generated-source map 中的 495 个 V8 Torque 输出路径全部包含于该 manifest，495/495 哈希与 fresh replay 列一致。
+- 边界：这是对既存 replay 记录及输出文件的只读交叉核验，本轮没有重新运行 Torque，也没有独立证明重放前输出目录为空。留存的 torque-full-replay-2026-12-02.log 为零字节，不包含命令输出或退出码，因此 fresh replay 执行过程依赖既有 host-generator evidence 记录；不据此宣称原始 Linux release 构建复现或正式 build attestation。逐字段结果见 JSON 的 independentFreshTorqueReplayCrossCheck。
+
 ## 证据解释与许可状态
 
 这次观察加强了“当前隔离候选重放树实际包含与固定来源映射相同的 506 个 V8 generated-source 字节”的证据。它没有证明原始 Linux release build 使用相同的输入、host generator 二进制、命令或环境，也没有逐项确认成功的 `node_base` 目标调用中每个 action 是新执行还是复用了 up-to-date 输出。`mksnapshot` generated-build 输入的哈希差异进一步要求保留这一限制；本次不将原因推断为路径差异或其他既有解释。
