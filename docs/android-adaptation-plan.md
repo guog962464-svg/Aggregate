@@ -1045,3 +1045,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从 A8 4 KB Release 冷启动基线 `9d5a4434c452b05dc7752a93fc399a1989a27b19` 到当前 HEAD `fa831b57c8fe31c3e6782c2a47b2e868d82a6ae4`，对 `app/lib`、`app/android`、应用清单和提交版 lockfile 的 `git diff --quiet` 检查退出码为 0；区间内新增提交路径仅为测试与 Android 文档。既有 Release 静态 16 KB 检查及隔离 `.integration` 4 KB 冷启动证据仍对应当前已提交产品输入。
 - 工作区未提交根 `pubspec.lock` SHA-256 为 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`，而提交版 `HEAD:pubspec.lock` SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；脏 lockfile 不在本次比较或既有 APK/AAB 证据范围内。详见 [A8 current HEAD 连续性记录](android-a8-acceptance.md#2026-12-02-current-head-fa831b5-a8-committed-input-continuity)。
 - 本次仅作已提交输入连续性核对，未重建、安装或运行产物，未访问 Keychain 或设备。正式产品签名及 16 KB 实体设备运行仍开放。
+
+## 2026-12-02 A3.6 V8 Torque 245 输入的逐文件输出路径映射
+
+- Node `v26.14.0` 固定 Torque action `0751d8039097e72e4238` 的 245 个 `.tq` 输入均重新哈希，与候选 source archive 对应的 manifest/解压树一致。按固定 `v8.gyp` 转换与 `ImplementationVisitor` writer 规则，每个输入对应两个主要 C++ 输出路径；490/490 路径均在声明输出中，generated-source map 与静态链接对象表均唯一匹配，且归档成员 payload 等于对象字节。
+- 这覆盖 V8 的 506 个 generated-source paths 中 490 个；5 个共享 Torque 输出和 11 个其他生成器输出仍未逐项映射。路径关联不证明输出内容只来自同名输入，CSA 会插入其他 SourceId 的生成头文件；生成输出哈希来自现存清单，未做 clean rebuild/attestation。V8、A3.6 SPDX/license/NOTICE/legal 门槛不关闭；CycloneDX 不变。详见 [逐输入/输出映射补核](android-a3-node26.14.0-v8-torque-input-output-map-followup-2026-12-02.md)。
+- 本轮静态哈希和映射校验通过；未运行测试/构建，未访问 Keychain、设备/ADB、Host、LAN 或 UI。A3.6/A4.7 与 Node/npm/CLI gate 继续开放。
