@@ -1164,3 +1164,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - `mac_runtime_test.dart` 新增空配置“不读取凭证”和 saved MCP“读取 fake 凭证后访问 loopback fixture”两项回归；文件 18/18 通过，定向 analyze 无问题。测试不访问真实 Keychain，不能用来声称系统访问弹窗或真实 Host 已通过。详细范围见[A5 MacRuntime 启动凭证读取回归](android-a5-android-client.md#2026-12-03-a5-macruntime-启动凭证读取回归测试)。
 - 测试提交 `1717785`。当前启动 Host 验收仍须在 09:30–18:00、隔离并核验无 `connections.json` 的 HOME 中进行；A5.4/A5.5 production Host 门槛保持开放。
+
+## 2026-12-03 A5 Host 停止时的配对查询回归
+
+- 设置面板 12 秒 fake-timer 用例确认 Host 停止时不会调用 `pendingRequests()` / `pairedDevices()`；`mac_host_settings_panel_test.dart` 6/6 通过，定向 analyze 无问题。此为 fake control 回归，不等于真实 Keychain 访问观测。详见[A5 Host 停止状态配对查询回归](android-a5-android-client.md#2026-12-03-a5-host-停止状态配对查询回归)。
+- 提交 `98e8bda`。生产 Host/Keychain 与 Android WSS 只读业务验收仍开放。

@@ -1049,3 +1049,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 在 `app/test/mac_runtime_test.dart` 增加两项：空数据目录启动时 fake `CredentialStore.read` 次数为 0；已保存且 `hasCredential=true` 的 MCP 连接在 `MacRuntime.open()` 水合时读取对应 fake 凭证，并仅向本机 HTTP fixture 发送 `Bearer fixture-token`。fixture 返回 401，测试确认连接以 unavailable 收尾。
 - `nice -n 19 flutter test --no-pub --reporter expanded test/mac_runtime_test.dart` 18/18 通过；`dart analyze test/mac_runtime_test.dart` 无问题；`git diff --check` 通过。提交 `1717785`（`补充启动凭证读取回归测试`）。
 - 此测试使用内存 fake store 和 loopback HTTP server，不调用真实 macOS Keychain，也不启动 App、Host、LAN 或设备。它验证 MacRuntime 的条件性读取与 transport 顺序，但不实测 `flutter_secure_storage` 的系统弹窗、访问控制或用户数据。A5.4/A5.5 仍开放。
+
+## 2026-12-03 A5 Host 停止状态配对查询回归
+
+- `mac_host_settings_panel_test.dart` 新增“Host 停止时不查询配对数据”用例：挂载真实设置面板并让 4 秒周期刷新经过 12 秒，断言 Host 仍停止，`pendingRequests()` 和 `pairedDevices()` 均未被调用。该保护可避免 Host 停止期间 UI 自动触发其 Keychain-backed pairing store。
+- `nice -n 19 flutter test --no-pub --reporter expanded test/mac_host_settings_panel_test.dart` 6/6 通过；`dart analyze test/mac_host_settings_panel_test.dart` 无问题；`git diff --check` 通过。提交 `98e8bda`（`验证 Host 停止时不查询配对数据`）。
+- 用例使用 fake Host/pairing control，不调用真实 Keychain、App、Host 或网络。结合上一节的 MacRuntime 测试，验证范围是启动水合的 fake credential-store 条件和 Host 停止面板不访问 pairing-control；真实 Keychain prompt/ACL 与 production WSS 仍未验收。
