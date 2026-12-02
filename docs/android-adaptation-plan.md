@@ -979,3 +979,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 将 `.debug_line` 的文件索引解析到具体源码行后，36 个 NDK sysroot/builtin 路径候选中只有 `ctype.h` 与 `bits/stdlib_inlines.h` 含行记录：分别为 203 和 2 条，分布于 4 个 line-table offset。205 个地址均位于 DSO `.text` 段；其余 34 个候选无行记录。
 - NDK r30 当前 `ctype.h` 候选文本与 6 个非零行号对应；`bits/stdlib_inlines.h` 在 r30 缺失，只能与 NDK r28.2 同路径文件的两行文本比较。DWARF 不含源文件校验和，因此不能证明当前安装文件字节是构建输入，也不能单独证明源码语句对机器码的贡献或确定许可/NOTICE 归属。细节见[DWARF 源路径证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md#decoded-source-location-rows-for-ndk-candidates)和[路径清单](android-a3-node26.14.0-libcxx-dwarf-include-path-inventory.json)。`libc++_shared.so` 及 A3.6/A4.7 许可 gate 继续 unresolved；CycloneDX 不新增许可表达式。
 - 本轮仅重新解码本地 DWARF、核对同路径文本和更新文档；未运行测试或构建，未访问 Keychain/密码、手机/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A3.6 Node 26.14.0 Gradle JNI 隔离打包核对
+
+- 隔离副本以 Node 26.14.0 头文件、候选 `libnode.so`、NDK r30 `libc++_shared.so` 和现有 JNI shim 完成离线 `:nodeprobe:assembleDebug`。APK SHA-256 为 `3826e00c0988750bddff3a184fcdfc9a9cea2e27d1a0e498453b068b23b26acf`；打包的 JNI shim、`libnode.so` 与 `libc++_shared.so` 的所有 ELF `PT_LOAD` 均为 16 KB 对齐，所需 `__hash_memory` 符号由包内 r30 libc++ 导出。此项只验证隔离 Gradle Debug JNI 打包，不是可运行的完整 Node/npm 探针或产品集成；APK 仅由 debug key v2 签名。
+- `useLegacyPackaging=true` 将 APK 内 `.so` ZIP 条目压缩并在安装时提取；本结果不证明 ZIP 原位 16 KB 对齐。未做动态加载、Node/npm/CLI 启动、产品 Release/AAB/正式签名或 4 KB/16 KB 设备运行。许可证闭包、A3.6/A4.7 及产品 npm/CLI gate 继续开放。详细配置、哈希和限制见[Node26 Gradle 打包核验](android-node26-gradle-packaging-verification.md)。
+- 本轮只把已有隔离构建报告纳入主计划，没有重跑构建；未访问 Keychain/密码、手机/ADB、Host、LAN 或 UI。
