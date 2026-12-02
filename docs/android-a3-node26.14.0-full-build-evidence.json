@@ -535,7 +535,7 @@
   "hostGeneratorObjectComparison": {
     "sourceMap": {
       "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
-      "sha256": "3476218c8323961b08cc3473346f29189155f310077f40375a3162c49187b7af",
+      "sha256": "762c147e36641f2e850b24ef61ed8dc4396701859c3c4b5dd1ccfa8dbad3a815",
       "mappedHostObjectCount": 2172
     },
     "freshTree": "/private/tmp/aggregate-node26.14.0-full-build-patched-2026-12-02/node-v26.14.0",
@@ -570,15 +570,15 @@
     "perFileManifest": {
       "path": "docs/android-a3-node26.14.0-full-build-host-object-comparison.jsonl",
       "lineCount": 2172,
-      "sizeBytes": 2247764,
-      "sha256": "32822ae27eff81bce67e3a201d52d1de358d35275f273db00418895c3fcb04bf"
+      "sizeBytes": 2324310,
+      "sha256": "54911feac3b68a5e01091a25e4819d3c2c0e1c7a3dbff244ea917629c281dd9c"
     },
     "result": "All mapped host object executable __text bytes and their text relocation records match. The 188 whole-file differences are limited to path-bearing __cstring and/or DWARF sections; all 152 changed __cstring sections become byte-identical after normalizing the two observed build roots."
   },
   "hostGeneratorArchiveComparison": {
     "sourceMap": {
       "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
-      "sha256": "3476218c8323961b08cc3473346f29189155f310077f40375a3162c49187b7af",
+      "sha256": "762c147e36641f2e850b24ef61ed8dc4396701859c3c4b5dd1ccfa8dbad3a815",
       "mappedArchiveCount": 13,
       "candidateObjectMemberCount": 2153
     },

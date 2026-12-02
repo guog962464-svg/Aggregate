@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 
-FORMAT = "aggregate-node-generator-tool-source-map-v1"
+FORMAT = "aggregate-node-generator-tool-source-map-v2"
 GENERATOR_TOOLS = (
     "gen-regexp-special-case",
     "genccode",
@@ -30,6 +30,32 @@ GENERATOR_TOOLS = (
     "node_js2c",
     "torque",
 )
+SOURCE_FILE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".C", ".m", ".mm", ".s", ".S", ".asm"}
+OPTIONS_WITH_VALUES = {
+    "-D",
+    "-I",
+    "-MF",
+    "-MQ",
+    "-MT",
+    "-U",
+    "-Xassembler",
+    "-Xclang",
+    "-Xlinker",
+    "-Xpreprocessor",
+    "-arch",
+    "-fmodule-file",
+    "-imacros",
+    "-include",
+    "-isystem",
+    "-isysroot",
+    "-iquote",
+    "-o",
+    "-stdlib",
+    "-target",
+    "-x",
+    "--sysroot",
+    "--target",
+}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -168,6 +194,34 @@ def command_from_depfile(text: str) -> str:
     raise ValueError("compiler depfile has no recorded command")
 
 
+def source_operand_from_command(command: str, build_root: Path) -> Path:
+    """Resolve the single translation-unit operand from a recorded compile command."""
+    argv = shlex.split(command)
+    if not argv:
+        raise ValueError("empty compiler command")
+    source_operands: list[str] = []
+    skip_next = False
+    for argument in argv[1:]:
+        if skip_next:
+            skip_next = False
+            continue
+        if argument in OPTIONS_WITH_VALUES:
+            skip_next = True
+            continue
+        if argument.startswith("-"):
+            continue
+        if Path(argument).suffix in SOURCE_FILE_SUFFIXES:
+            source_operands.append(argument)
+    if len(source_operands) != 1:
+        raise ValueError(
+            f"expected one compiler source operand, found {len(source_operands)}: {source_operands[:5]}"
+        )
+    source = Path(source_operands[0])
+    if not source.is_absolute():
+        source = build_root / "out" / source
+    return source.resolve(strict=True)
+
+
 def preprocessing_argv(command: str) -> list[str]:
     original = shlex.split(command)
     if not original:
@@ -242,18 +296,19 @@ def scan_object(
     dependencies = sorted(set(result_dependencies := dependencies_from_make_output(result.stdout)))
     if not dependencies:
         raise ValueError(f"empty compiler dependency set: {object_path}")
-    source = Path(dependencies[0])
-    if not source.is_absolute():
-        source = (build_root / "out" / source).resolve(strict=True)
+    source = source_operand_from_command(command, build_root)
+    first_dependency = Path(dependencies[0])
+    if not first_dependency.is_absolute():
+        first_dependency = (build_root / "out" / first_dependency).resolve(strict=True)
     else:
-        source = source.resolve(strict=True)
-    if not source.is_file():
-        raise ValueError(f"first compiler dependency is not a source file: {source}")
+        first_dependency = first_dependency.resolve(strict=True)
     record = {
         "objectPath": display_path(object_path, build_root),
         "objectSha256": sha256_file(object_path),
         "sourcePath": display_path(source, build_root),
         "sourceSha256": sha256_file(source),
+        "firstPreprocessorDependencyPath": display_path(first_dependency, build_root),
+        "firstPreprocessorDependencySha256": sha256_file(first_dependency),
         "depfileSha256": sha256_bytes(depfile_text.encode()),
         "compilerCommandSha256": sha256_bytes(command.encode()),
         "compilerPath": str(compiler),
@@ -264,6 +319,62 @@ def scan_object(
         if progress[0] % 100 == 0 or progress[0] == total:
             print(f"[{progress[0]}/{total}] host objects complete", file=sys.stderr, flush=True)
     return record, dependencies, command, compiler
+
+
+def refresh_compile_source_paths(source_map_path: Path, build_root: Path) -> dict[str, Any]:
+    """Upgrade a v1 map's source fields from the recorded compile commands."""
+    source_map = json.loads(source_map_path.read_text(encoding="utf-8"))
+    if source_map.get("format") != "aggregate-node-generator-tool-source-map-v1":
+        raise ValueError(f"expected generator-tool source map v1: {source_map_path}")
+    recorded_root = Path(source_map["buildTree"]["sourceRootAtObservation"]).resolve()
+    if recorded_root != build_root.resolve():
+        raise ValueError(f"build root mismatch: {recorded_root} != {build_root.resolve()}")
+
+    object_rows = source_map.get("hostObjects", [])
+    if not object_rows:
+        raise ValueError("source map has no host objects")
+    unique_sources: set[str] = set()
+    for row in object_rows:
+        object_path = build_root / row["objectPath"].removeprefix("build/")
+        object_path = object_path.resolve(strict=True)
+        if sha256_file(object_path) != row["objectSha256"]:
+            raise ValueError(f"host object hash mismatch: {row['objectPath']}")
+        depfile = depfile_for_object(build_root, object_path)
+        command, depfile_text = object_command(depfile, object_path)
+        if sha256_bytes(depfile_text.encode()) != row["depfileSha256"]:
+            raise ValueError(f"host object depfile hash mismatch: {row['objectPath']}")
+        if sha256_bytes(command.encode()) != row["compilerCommandSha256"]:
+            raise ValueError(f"host object compiler command hash mismatch: {row['objectPath']}")
+
+        first_dependency = Path(row["sourcePath"])
+        if row["sourcePath"].startswith("source/"):
+            first_dependency = build_root / row["sourcePath"].removeprefix("source/")
+        elif row["sourcePath"].startswith("build/"):
+            first_dependency = build_root / row["sourcePath"].removeprefix("build/")
+        elif row["sourcePath"].startswith("external/"):
+            first_dependency = Path("/") / row["sourcePath"].removeprefix("external/")
+        first_dependency = first_dependency.resolve(strict=True)
+        if sha256_file(first_dependency) != row["sourceSha256"]:
+            raise ValueError(f"legacy first-dependency hash mismatch: {row['objectPath']}")
+
+        compile_source = source_operand_from_command(command, build_root)
+        compile_source_path = display_path(compile_source, build_root)
+        compile_source_sha = sha256_file(compile_source)
+        row["firstPreprocessorDependencyPath"] = row.pop("sourcePath")
+        row["firstPreprocessorDependencySha256"] = row.pop("sourceSha256")
+        row["sourcePath"] = compile_source_path
+        row["sourceSha256"] = compile_source_sha
+        unique_sources.add(compile_source_path)
+
+    source_map["format"] = FORMAT
+    source_map["coverage"]["uniqueCompileSourcePathCount"] = len(unique_sources)
+    source_map["coverage"]["everyHostObjectHasOneCompileSourceOperand"] = True
+    source_map["coverage"]["sourcePathSemantics"] = (
+        "sourcePath/sourceSha256 bind the translation-unit operand in the recorded compiler command; "
+        "the previous first preprocessor dependency is retained separately"
+    )
+    source_map["coverage"]["sourcePathRowsRevalidatedFromRecordedCommands"] = len(object_rows)
+    return source_map
 
 
 def canonical_dependency(token: str, build_root: Path) -> tuple[str, Path]:
@@ -499,6 +610,13 @@ def build_map(
             "generatorToolCount": len(tools),
             "generatorTools": [tool["name"] for tool in tools],
             "uniqueHostObjectCount": len(object_rows),
+            "uniqueCompileSourcePathCount": len({row["sourcePath"] for row in object_rows}),
+            "everyHostObjectHasOneCompileSourceOperand": len(object_rows) == len(unique_objects),
+            "sourcePathSemantics": (
+                "sourcePath/sourceSha256 bind the translation-unit operand in the recorded compiler command; "
+                "the first preprocessor dependency is retained separately"
+            ),
+            "sourcePathRowsRevalidatedFromRecordedCommands": len(object_rows),
             "hostArchiveCount": len(archive_records),
             "hostArchiveMemberCount": sum(record["memberCount"] for record in archive_records.values()),
             "allArchiveMembersMatchListedObjectBytes": all(
@@ -529,12 +647,20 @@ def build_map(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-root", type=Path, required=True)
-    parser.add_argument("--generated-source-map", type=Path, required=True)
+    parser.add_argument("--generated-source-map", type=Path)
+    parser.add_argument("--upgrade-source-map-v1", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=2)
     args = parser.parse_args()
     try:
-        result = build_map(args.build_root, args.generated_source_map, args.jobs)
+        if args.upgrade_source_map_v1:
+            if args.generated_source_map:
+                parser.error("--generated-source-map cannot be combined with --upgrade-source-map-v1")
+            result = refresh_compile_source_paths(args.upgrade_source_map_v1, args.build_root)
+        else:
+            if not args.generated_source_map:
+                parser.error("--generated-source-map is required unless --upgrade-source-map-v1 is used")
+            result = build_map(args.build_root, args.generated_source_map, args.jobs)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     except Exception as error:  # noqa: BLE001 - CLI reports one actionable failure.

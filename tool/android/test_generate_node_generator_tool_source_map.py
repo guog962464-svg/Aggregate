@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +77,86 @@ class CompilerInputCommandTest(unittest.TestCase):
             GENERATOR.dependencies_from_make_output(output),
             ["src/main.cc", "include/My Header.h", "/sdk/stdio.h"],
         )
+
+    def test_source_operand_ignores_include_and_output_option_values(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "node"
+            source = root / "out/src/main.cc"
+            source.parent.mkdir(parents=True)
+            source.write_text("int main() {}\n")
+            command = (
+                "/usr/bin/clang++ -o out/result.cc -include include/forced.cc "
+                "-I include/path.cc -D GENERATED=macro.cc -MMD -MF deps/result.cc.d "
+                "-c src/main.cc"
+            )
+
+            actual = GENERATOR.source_operand_from_command(command, root)
+
+        self.assertEqual(actual, source.resolve())
+
+    def test_source_operand_rejects_multiple_translation_units(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "node"
+            for relative in ("src/first.cc", "src/second.cc"):
+                source = root / "out" / relative
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text("int value;\n")
+            command = "/usr/bin/clang++ -c src/first.cc src/second.cc"
+
+            with self.assertRaisesRegex(ValueError, "expected one compiler source operand"):
+                GENERATOR.source_operand_from_command(command, root)
+
+    def test_v1_source_path_is_preserved_as_first_dependency_during_upgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "node"
+            source = root / "out/src/main.cc"
+            first_dependency = root / "include/forced.cc"
+            object_path = root / "out/Release/obj.host/test/src/main.o"
+            for path, content in (
+                (source, b"int main() {}\n"),
+                (first_dependency, b"inline int forced;\n"),
+                (object_path, b"object bytes"),
+            ):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            absolute_object = object_path.resolve()
+            depfile = GENERATOR.depfile_for_object(root, absolute_object)
+            command = (
+                f"/usr/bin/clang++ -o {absolute_object} -include ../include/forced.cc "
+                "-MMD -MF deps/main.o.d -c src/main.cc"
+            )
+            depfile_text = f"{absolute_object}: src/main.cc ../include/forced.cc\ncmd_test := {command}\n"
+            depfile.parent.mkdir(parents=True, exist_ok=True)
+            depfile.write_text(depfile_text)
+            source_map_path = Path(directory) / "source-map-v1.json"
+            source_map_path.write_text(
+                json.dumps(
+                    {
+                        "format": "aggregate-node-generator-tool-source-map-v1",
+                        "buildTree": {"sourceRootAtObservation": str(root)},
+                        "coverage": {},
+                        "hostObjects": [
+                            {
+                                "objectPath": "build/out/Release/obj.host/test/src/main.o",
+                                "objectSha256": GENERATOR.sha256_file(object_path),
+                                "sourcePath": "source/include/forced.cc",
+                                "sourceSha256": GENERATOR.sha256_file(first_dependency),
+                                "depfileSha256": GENERATOR.sha256_bytes(depfile_text.encode()),
+                                "compilerCommandSha256": GENERATOR.sha256_bytes(command.encode()),
+                            }
+                        ],
+                    }
+                )
+            )
+
+            upgraded = GENERATOR.refresh_compile_source_paths(source_map_path, root)
+
+        row = upgraded["hostObjects"][0]
+        self.assertEqual(upgraded["format"], "aggregate-node-generator-tool-source-map-v2")
+        self.assertEqual(row["sourcePath"], "build/out/src/main.cc")
+        self.assertEqual(row["firstPreprocessorDependencyPath"], "source/include/forced.cc")
+        self.assertEqual(row["sourceSha256"], GENERATOR.sha256_bytes(b"int main() {}\n"))
+        self.assertEqual(upgraded["coverage"]["sourcePathRowsRevalidatedFromRecordedCommands"], 1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,73 @@
+{
+  "format": "aggregate-node-generator-tool-source-path-correction-v1",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "architecture": "arm64-v8a",
+    "apiLevel": 24
+  },
+  "correction": {
+    "oldMapFormat": "aggregate-node-generator-tool-source-map-v1",
+    "newMapFormat": "aggregate-node-generator-tool-source-map-v2",
+    "oldSourcePathSemantics": "First sorted dependency emitted by clang -M; may be a header rather than the translation unit.",
+    "newSourcePathSemantics": "The unique translation-unit source operand from the recorded compiler command.",
+    "preservedOldFields": [
+      "firstPreprocessorDependencyPath",
+      "firstPreprocessorDependencySha256"
+    ]
+  },
+  "counts": {
+    "hostObjects": 2172,
+    "sourceRowsCorrected": 2116,
+    "sourceRowsAlreadyMatching": 56,
+    "uniqueCompileSourcePaths": 2172,
+    "sourceNamespacePaths": 1668,
+    "buildNamespacePaths": 504,
+    "dependencyInventoryFiles": 6456,
+    "allCompileSourcesPresentInDependencyInventory": true,
+    "archiveCount": 13,
+    "archiveMemberMappings": 2153,
+    "archiveRecordsAndMemberMappingsChanged": false
+  },
+  "revalidation": {
+    "objectHashesChecked": 2172,
+    "depfileHashesChecked": 2172,
+    "compilerCommandHashesChecked": 2172,
+    "everyObjectHasExactlyOneSourceOperand": true,
+    "allSourcePathsAndHashesMatchDependencyInventory": true,
+    "comparisonRows": 2172,
+    "comparisonFieldsUpdated": [
+      "sourcePath",
+      "sourceSha256"
+    ],
+    "otherComparisonFieldsUnchanged": true,
+    "objectOrArchiveRebuilt": false
+  },
+  "artifacts": {
+    "sourceMapV1": {
+      "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
+      "sha256": "3476218c8323961b08cc3473346f29189155f310077f40375a3162c49187b7af",
+      "supersededFieldSemantics": true
+    },
+    "sourceMapV2": {
+      "path": "docs/android-a3-node26.14.0-generator-tool-source-map.json",
+      "sha256": "762c147e36641f2e850b24ef61ed8dc4396701859c3c4b5dd1ccfa8dbad3a815",
+      "sizeBytes": 4979375
+    },
+    "hostObjectComparison": {
+      "path": "docs/android-a3-node26.14.0-full-build-host-object-comparison.jsonl",
+      "sha256": "54911feac3b68a5e01091a25e4819d3c2c0e1c7a3dbff244ea917629c281dd9c",
+      "sizeBytes": 2324310
+    },
+    "fullBuildEvidence": {
+      "path": "docs/android-a3-node26.14.0-full-build-evidence.json",
+      "sha256": "1e46aaf83161351879895eae13c5f01f5e2130557daabb26765d9cedad57fdf1"
+    }
+  },
+  "limits": [
+    "No host object or archive rebuild was performed.",
+    "No original Linux release-build attestation is established.",
+    "No SPDX allocation, license applicability, NOTICE completeness, or legal conclusion is made.",
+    "Python runtime/import closure, NDK implicit archive command provenance, product integration/signing, and physical 16 KB runtime remain open.",
+    "A3.6 and A4.7 remain open."
+  ]
+}
