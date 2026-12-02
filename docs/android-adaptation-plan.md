@@ -1028,3 +1028,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 当前 CycloneDX 的 28 个源码组件 ID 均恰好对应许可候选表一行；39 个静态归档和 1 个直接对象节点均映射至已知源码组件，28/28 源码组件都出现在依赖图中，所有 BOM dependency refs/targets 均有效。Node runtime 有 41 个直接依赖，其中单独的 `libc++_shared.so` 没有源码边，仍维持 unresolved。
 - 该脚本只核对现有 70-component/42-node BOM 与许可表的 ID/依赖结构，未验证新的上游二进制、源映射或许可适用性，不构成许可闭包/法律审核；0 个 component licenses、`composition=incomplete` 保持不变。详细范围见 [许可研究记录的结构复核](android-a3-node26.14.0-license-research.md#2026-12-02-package-only-bom-组件与许可研究表覆盖复核)。A3.6/A4.7、正式来源证明、产品集成/签名及 16 KB 真机门槛继续开放。
+
+## 2026-12-02 A8 current HEAD `930be5e` 产品输入连续性核对
+
+- 从 A8 静态 Release/4 KB 真机验收提交 `9d5a4434c452b05dc7752a93fc399a1989a27b19` 到当前提交 `930be5e29e64ac1995251e2ae27cae3012964dbc`，`app/lib`、`app/android`、应用 manifests 和已提交 lockfile 无差异；后续提交只改 Android 测试/文档。此前产物继续对应当前**已提交产品输入**。
+- 当前工作区另有未提交 `pubspec.lock` 修改（SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`），而 A8 构建使用提交版 lock SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；脏 lockfile 不在既有 APK/AAB 与冷启动证据范围内。未重建或操作设备。详见 [A8 验收连续性记录](android-a8-acceptance.md#2026-12-02-current-head-930be5e-a8-committed-input-continuity)。正式签名和 16 KB 实机门槛仍开放。
