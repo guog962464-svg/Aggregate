@@ -957,3 +957,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 对 NDK r30 arm64 原始 `libc++_shared.so` 的 175 个 DWARF line table、2,929 个文件条目归一化后得到 372 个路径根：74 个 libcxx 源、24 个 libcxxabi 源、220 个暂存 C++ 头路径、31 个 NDK sysroot 路径、5 个 Clang builtin 路径，以及 18 个其他路径（17 个 LLVM libc 源和 `<stdin>`）。17 个 libc 源路径都映射到 pinned Android LLVM commit 的精确归档成员，哈希与 Apache-2.0 WITH LLVM-exception 头部已核对；220 个暂存 C++ 头名称中 219 个按路径匹配 libcxx/include，另 1 个匹配 libcxxabi/include/cxxabi.h，哈希与头部标记细节见[DWARF 路径证据](android-a3-node26.14.0-libcxx-dwarf-license-provenance.md)。31 个 sysroot 与 5 个 Clang builtin 路径未在本补充中哈希。
 - line-table 路径只记录调试信息引用，不能证明机器码来源、完整源码/NOTICE 闭包或原始构建证明。`libc++_shared.so` 继续 unresolved；不新增 CycloneDX 许可字段，70 个组件、42 个 dependency nodes、0 个 component licenses、`composition=incomplete` 状态不变；A3.6/A4.7 发布与 npm/CLI gate 保持开放。本轮只作静态文档和证据校核，未运行测试或构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A4.7 Android runtime 执行边界代码核对
+
+- `createRuntimePort()` 在 Android 选择 `AndroidRuntimePort`；该端没有本地 `Process`/Node/npm 执行入口。终端调用只接受配对 Host 的 CLI 连接并发送 `terminal.open` RPC。Host dispatcher 统一先检查 `authorization.isAuthorized`，Host 授权策略对 `terminal.*` 要求 `HostGrantScope.terminal`；实际命令由 MacRuntime 以 `Process.start(runInShell: false)` 在 Host 运行。
+- 产品 Android `:app` 仅在显式 `a3Probe=true` 时依赖 `:nodebridge` 的 `debugImplementation`；Gradle settings 也只在该 flag 下纳入独立 `:nodeprobe`/`:nodebridge` 探针模块。普通产品 Release 配置不集成 Node runtime。生产固定 JavaScript allowlist 仍为空；A3.6 通过前不开放本地 JS，A5/A6 Host 流程未完成前不把远程 npm/CLI 作为已交付能力。
+- 本次是代码/构建配置静态核对，未运行 Android Release 构建或真机流程；不改变 ADR 0003，不关闭 A3.6/A4.7。
