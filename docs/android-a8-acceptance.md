@@ -494,3 +494,9 @@ The current-main 4 KB test-signed Release cold start is accepted for this device
 - `git diff --quiet 56d0bbf..4852ed9 -- app pubspec.yaml pubspec.lock` exited 0: the committed app tree, product/build inputs, and dependency manifests are unchanged from the 2026-12-01 A8 Release/4 KB acceptance commit. The intermediate `669f6fd` and current `4852ed9` commits only add A3.6/A8 documentation. The existing Release APK/AAB static 16 KB checks and isolated `.integration` 4 KB cold-start evidence therefore still describe the current committed product input.
 - This is a source-identity continuity check, not a new build, install, or phone run. The working tree has uncommitted test/design/lockfile edits; they are excluded from the committed-input comparison. No Keychain, Android device, or accessibility test was used.
 - Formal product signing and a 16 KB physical-device run remain open. This source-identity result does not certify those gates.
+
+## 2026-12-02 current HEAD `db5f4bf` A8 product-input continuity check
+
+- Compared committed product inputs from A8 baseline `56d0bbf` to current HEAD `db5f4bfe96a6e8959ec106cc978d0e81a2f4c786`: `git diff --name-status 56d0bbf..HEAD -- app/lib app/android app/pubspec.yaml app/pubspec.lock pubspec.yaml pubspec.lock` returned no paths. The committed changes under `app/` since that baseline are test files only; the working-tree `pubspec.lock` edit is uncommitted and excluded. The existing arm64 Release APK/AAB static 16 KB checks and isolated 4 KB cold-start result therefore still apply to the current committed product source and dependency manifests.
+- This is a read-only source-input comparison, not a new build, package install, or device run. No Keychain, Host, LAN, or accessibility tests were used.
+- Formal product signing and physical 16 KB runtime remain open; this continuity check does not close either release gate.

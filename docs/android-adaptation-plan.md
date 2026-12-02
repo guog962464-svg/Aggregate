@@ -1001,3 +1001,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - LGE AN10 / Android 15 / API 35 / 4 KB 页真机运行隔离 NodeProbe APK（SHA-256 `5cd58831a0f531d9681082657cd16343085aef09c0ef7b17a4dff4129673cdd2`）。仅含固定 `probe.js` 与三个 arm64 DSO；JNI shim、Node 26.14.0 `libnode.so`、NDK r30 `libc++_shared.so` 的所有 `PT_LOAD` 均为 16 KB 对齐。
 - `ProbeActivity` 的 `a3-fixed` 路径成功调用 `node::Start`；JS 返回 `version=v26.14.0`，完成 app-private 文件写/读及手机 `127.0.0.1` 临时 HTTP 请求，事件记录含 `network-ok` 与 `A3_NODE_PROBE_READY`。证明这个精确 Node26/r30 配对 APK 可在该 4 KB 真机加载并运行固定 smoke，不代表产品集成或通用 CLI/npm。
 - 验收后 force-stop 并卸载隔离包；确认包已移除且原前台 `com.cbdn.news` 恢复。未访问 Keychain、Host identity、配对授权、LAN/Host 或账号；未安装 npm 包或执行 CLI。16 KB 真机、完整 runtime/signal-chain、正式签名和 A3.6/A4.7 发布 gate 仍开放。完整哈希、结果与限制见[Node26 Gradle 打包与 4 KB 运行报告](android-node26-gradle-packaging-verification.md#2026-12-02-4-kb-device-runtime-smoke-follow-up)。
+
+## 2026-12-02 晚间 A5/A7 当前连接状态回读
+
+- 晚间只读检查 LGE AN10 上的普通 Aggregate 包：工作台正常显示；“连接”页为空，提示“还没有连接。添加一个连接开始使用。”；“设置”页未见 Host 记录入口。检查后已返回工作台，没有新建连接/配对或改动应用和设备状态，也没有访问 Keychain、Host 或 LAN。截图见[普通包连接页空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
+- 这次回读不能解释为何当前 UI 未列出连接，与同日较早的已保存 Host WSS 重连记录并存；不推翻此前那次有明确包/Host/授权边界的通过结果。当前没有可直接用于 Host 离线 UI 验收的已保存 Host，因此 A5.4/A5.5 与 A7.6 production Host 错误态继续开放；允许访问 Keychain 后先复核连接持久化，再继续真机错误态矩阵。
+- A8 输入连续性另见 [A8 当前提交产品输入回读](android-a8-acceptance.md#2026-12-02-current-head-db5f4bf-a8-product-input-continuity-check)。

@@ -944,3 +944,9 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **fixture 范围：**使用临时测试证书、隔离 HOME/MacRuntime data、fake Node/npm/mpv/ncm-cli 和 MCP 服务；Android 测试断言覆盖配对/setup、CLI 权限、TUI PTY、HTTP/stdio MCP 与断开/重连流程。Netease/CLI/MCP 均为 fixture；不含真实网易云登录/播放，也不是 production Host。runner 清理日志和 fixture 目录，因此本次仅记录终态 PASS，不保留可复核的单项计数。没有调用 macOS Keychain。
 - **清理与设备状态：**runner 已移除 `io.github.guog962464.aggregate.integration` 及其 test package、删除 ADB reverse、结束 Mac fixture；普通 `io.github.guog962464.aggregate` 包仍安装。随后重新启动普通 Aggregate；它当前全屏显示，原双应用分屏未自动恢复，News task 保留但隐藏。`47321–47323` 无 listener。没有操作生产 grant、真实账号、NodeProbe/testnode、系统设置或权限。
 - **验收边界：**本次刷新了当前 checkout 的隔离 direct-LAN、实体 Keystore、WSS 与合成业务链路证据；不能替代 production Host/Keychain、真实账号/CLI 配置、生产签名或 16 KB 设备运行。A5.4/A5.5 仍开放。
+
+## 2026-12-02 晚间普通包连接页当前状态回读
+
+- 在 LGE AN10 / Android 15 / API 35 上，只读检查仍安装的普通 Aggregate 产品包。从工作台打开“连接”页后，显示空状态“还没有连接。添加一个连接开始使用。”；“设置”页只显示外观和快捷操作，本次未见 Host 记录入口。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
+- 未点击添加连接、未读取或复制邀请、未启动配对/连接、未修改应用数据或设备设置，也未调用 macOS Keychain、生产 Host、LAN 或 NodeProbe。检查后已返回“工作台”。
+- 该现场 UI 状态与本文前述已保存 Host WSS 重连记录中的“手机记录保留”不同。此次观察不能说明差异原因，也不推翻先前基于其当时包、Host 和配对记录完成的历史成功；需在允许访问 Keychain 的时段后，按只读步骤复查普通包当前连接持久化，并在建立已知 Host 记录后继续生产 Host 离线/错误态验收。A5.4/A5.5 仍开放。

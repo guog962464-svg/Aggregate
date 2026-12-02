@@ -297,3 +297,8 @@ flowchart LR
 - LGE AN10 / Android 15 / API 35 / arm64，屏幕 1312×2848，density override 476。系统稳定显示 Aggregate task 47412（`[0,0][1312,1417]`）与 News task 47408（`[0,1431][1312,2848]`），两者均 visible/multi-window。
 - 从 Aggregate 内容区 `(656,1120)` 上滑到 `(656,500)` 后，空状态完整文案“还没有连接。添加第一个 HTTP MCP，功能会出现在这里。”及“添加 HTTP MCP”按钮均显示在固定底部导航栏上方，News 同时保持在下窗格。随后从 `(656,500)` 下滑回 `(656,1120)`，截图确认工作台回到顶部。按钮未点击，没有改连接数据或设备设置。
 - 证据截图 `/private/tmp/aggregate-a7-short-pane-content-swipe.png` 与 `/private/tmp/aggregate-a7-short-pane-restored.png` 留在临时目录，未入库。该结果关闭短窗内容滚动与操作可达性实机子项；连同此前的窗口 resize 和短窗 Widget 覆盖，该布局路径通过。A7.6 总体验收仍未完成：计划第 5 项要求的真实错误 Token、Host 离线、Node 不可用等端到端情景目前由测试桩/既有集成测试覆盖，尚未在实体设备的 production WSS Host 流程中完成，并需补齐对应实机截图。该项不涉及无障碍测试，也不改变 16 KB 设备运行或 A3.6/A5 发布门槛。
+
+### 2026-12-02 A7.6 晚间 Host 离线场景前置状态
+
+- 晚间只读检查普通 Aggregate 包的“连接”页，界面显示“还没有连接。添加一个连接开始使用。”；设置页未见 Host 记录入口。未新建连接、配对或改动设备/应用状态，之后已回到工作台。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
+- 当前 UI 没有可选择的已保存 Host，因而本次不能执行“已有 Host 离线”场景；这不是 Host 离线错误页通过或失败的证据。它与较早已保存 Host 重连的历史记录存在状态差异，原因未查明。A7.6 的 production Host 错误态及截图仍待补验；A5 记录保留了这次普通包状态回读的细节。
