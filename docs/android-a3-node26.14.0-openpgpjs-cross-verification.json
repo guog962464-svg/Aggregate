@@ -1,0 +1,52 @@
+{
+  "format": "aggregate-node-release-key-cross-verification/v1",
+  "checkedAt": "2026-12-02T10:59:51.583Z",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "sourceArchive": "node-v26.14.0.tar.xz",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "sourceArchiveBytes": 63487460,
+    "signedManifest": "SHASUMS256.txt.asc",
+    "signedManifestSha256": "48194048f71a75ba15426ae73aa9a59a62e9744525b686c14540828bdf365553"
+  },
+  "key": {
+    "fileSha256": "5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a",
+    "primaryFingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+    "signerKeyId": "20B1A390B168D356",
+    "primaryKeyValidAtCheckTime": true,
+    "expiration": "infinity",
+    "userSelfSignatures": {
+      "valid": 2,
+      "total": 2
+    },
+    "signerKeyUsableAtCheckTime": true,
+    "certificateRevocationCheckPassed": true
+  },
+  "releaseSignature": {
+    "cleartextSignatureValid": true,
+    "verifiedSignerKeyId": "20B1A390B168D356",
+    "signerFingerprintMatchesExpected": true
+  },
+  "archiveChecksum": {
+    "manifestSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "computedSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "match": true
+  },
+  "verifier": {
+    "name": "OpenPGP.js",
+    "version": "6.3.3",
+    "nodeVersion": "v24.14.1",
+    "npmPackageTarball": "https://registry.npmjs.org/openpgp/-/openpgp-6.3.3.tgz",
+    "npmDistIntegrity": "sha512-W0foQI+Zb7/TCy7Z50gqZejYe3oJkiZJ9OSV4ImuRT8MmoKOJhtAMvRm6w9STlyYluLiuezG7+0Qdqbcmmx7ig==",
+    "isolation": "/private/tmp/aggregate-openpgp-tool-2026-12-02",
+    "npmLifecycleScriptsDisabled": true,
+    "systemPackagesChanged": false,
+    "keychainAccessed": false
+  },
+  "limitations": [
+    "The revocation and validity result applies to the supplied key certificate at the check time; no external keyserver or later revocation channel was queried.",
+    "This does not establish ownertrust, third-party identity authentication, Node release authorization independently of Node's published active-key list, or local GnuPG disabled-key state.",
+    "The OpenPGP.js npm package was run from its registry distribution with recorded npm integrity; a separate source-to-registry build attestation was not performed.",
+    "This verifies the source archive signature and checksum only. It does not attest the Android build, licenses, CycloneDX completeness, product integration/signing, or runtime behavior."
+  ]
+}

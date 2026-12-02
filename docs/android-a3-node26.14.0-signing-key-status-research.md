@@ -21,3 +21,15 @@
 ## 检索反馈
 
 查询了当前 Aggregate 的 26.14.0 签名验证记录与项目索引；沿用的既有结论是“PGPy 验证了发行清单签名，但未检查自签名、吊销或禁用状态”。本报告把这项边界与 Node 官方 active-key 声明分开表述；没有从官方清单推导完整信任链有效。
+
+## 2026-12-02 OpenPGP.js 独立复核
+
+为补足上述 PGPy 0.6.0 的 self-signature 限制，在 `/private/tmp/aggregate-openpgp-tool-2026-12-02` 使用 Node v24.14.1 隔离安装 OpenPGP.js 6.3.3；npm lifecycle scripts 禁用，包 integrity 为 `sha512-W0foQI+Zb7/TCy7Z50gqZejYe3oJkiZJ9OSV4ImuRT8MmoKOJhtAMvRm6w9STlyYluLiuezG7+0Qdqbcmmx7ig==`。未安装系统软件，未访问 Keychain。
+
+- 复核对象仍是 `/private/tmp/node26-release-key-5BE8A3F6C8A5C01D106C0AD820B1A390B168D356.asc`，SHA-256 `5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a`。计算出的 fingerprint 为 `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`。
+- OpenPGP.js `verifyPrimaryKey` 在 `2026-12-02T10:59:51.583Z` 接受此 primary certificate；`getExpirationTime()` 返回 `Infinity`。`verifyAllUsers()` 对 2 个 user ID self-certification 全部返回有效。`getSigningKey(20B1A390B168D356)` 在该时点解析到有效 primary signing key。
+- 使用同一实现验证 Node 官方 `SHASUMS256.txt.asc` cleartext signature，结果有效且 signer 为 `20B1A390B168D356`。签名清单中的 `node-v26.14.0.tar.xz` SHA-256 与本地 63,487,460-byte 归档一致：`41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`。
+- OpenPGP.js 官方 `Key` API 文档说明 `verifyPrimaryKey` 检查 revocation signatures、expiration 和 valid self-signature，`verifyAllUsers` 检查 user self-certifications；工具版本来源为 [OpenPGP.js v6.3.3 release](https://github.com/openpgpjs/openpgpjs/releases/tag/v6.3.3)，包来源与 integrity 可由 [npm package](https://www.npmjs.com/package/openpgp/v/6.3.3) 回读。本次运行的逐项输入/输出见[独立复核 JSON](android-a3-node26.14.0-openpgpjs-cross-verification.json)。
+- 结论限于该固定公钥文件和检查时点：该证书的 self-signatures、过期及证书内 revocation 检查由第二个实现通过；没有查询额外 keyserver/撤销发布渠道，没有验证 ownertrust、第三方身份认证或本机 GPG keyring disabled 状态。Node 官方 active-key 列表仍是该 fingerprint 获得 Node 发布授权的依据，而不是本地密码学运行本身。OpenPGP.js npm 包与源码的发布构建对应关系也未独立证明。
+
+这一复核补足了公钥自签名和证书内吊销状态的第二实现证据，但不改变 Node Android 候选的 SPDX/NOTICE unresolved、法律复核、正式构建证明、产品 Release 集成/签名及 4 KB/16 KB 设备门槛；A3.6/A4.7 和产品 npm/CLI gate 继续开放。
