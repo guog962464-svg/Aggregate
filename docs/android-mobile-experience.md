@@ -227,7 +227,7 @@ flowchart LR
 - 真机：LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 页，安装新 APK 后启动；依次打开执行设备选择、HTTP MCP 配置页，在名称字段输入长英文连接名并拉起系统 IME，底部测试/保存按钮仍高于键盘。之后丢弃未保存草稿。临时把系统字体从 100% 调到 150%，页面可读且无裁切；已恢复 100%。临时切换浅色/深色模式截图后恢复深色。未启用模拟器。
 - 全量 Flutter 测试 189 项、`flutter analyze --no-pub`、格式和 diff 检查通过；Android arm64 Debug APK、macOS Debug app 构建与 Build Tools 36.0.0 `zipalign -c -P 16 4` 检查通过。真实设备未配置 production WSS Host，故错误 Token/Host 离线/Node 缺失由测试桩与 HTTP/Host 运行时集成测试覆盖，未在真机连接真实服务；没有实际进入 Android 多窗口，分屏布局以 900dp 双栏窗口和其余窗口约束进行 Widget 测试。
 - 真机截图： [功能页深色](screenshots/android-a7.6/01-functions-dark.png)、[执行设备选择深色](screenshots/android-a7.6/02-target-selection-dark.png)、[连接配置深色](screenshots/android-a7.6/03-connection-form-dark.png)、[长名称与 IME 深色](screenshots/android-a7.6/04-long-name-ime-dark.png)、[连接页浅色](screenshots/android-a7.6/05-connections-light.png)、[150% 字体深色](screenshots/android-a7.6/06-large-font-dark.png)、[150% 字体浅色](screenshots/android-a7.6/07-large-font-light.png)。
-- 2026-12-02 分屏尺寸变化：LGE-AN10 / Android 15 / API 35，物理分辨率 1312×2848、density 476。基线时 Aggregate task 47407 bounds 约为 `[0,0–1312,1417]`，News task 47381 bounds 约为 `[0,1431–1312,2848]`，两者均 visible/multi-window。拖动 divider 后 News 上边界移至 y=1667，Aggregate 窗高从 1417px 增至 1653px，两任务仍 visible/multi-window；恢复 divider 后 News 起始 y=1462。Aggregate 搜索、筛选与固定底栏随窗口变化正常；基线首屏未见空状态，较高窗口截图可见空状态。源码显示空状态在搜索/筛选后，工作台通过 `SingleChildScrollView` 展示内容，没有按窗口高度隐藏空状态的逻辑。这与短窗内容位于首屏以下相符。新增 [短窗 Widget 测试](../app/test/android_workspace_short_pane_test.dart)，使用 1312×1417 物理视口、DPR 2.976、约 24dp 顶部 viewPadding（状态栏近似模拟，设备实际 Flutter inset 未回读）、64dp AppBar 和 80dp NavigationBar：原有场景使用默认 localDesktop features，确认“添加 CLI”从视口外滚入并可点击；新增 HTTP-only 场景传入 `RuntimeFeatures.httpOnly`，断言精确文案“还没有连接。添加第一个 HTTP MCP，功能会出现在这里。”，上滑后“添加 HTTP MCP”进入视口且点击回调为 `ConnectionKind.mcpHttp`。在项目 `AggregateTheme` 下，同一测试文件定向运行 3/3 通过。1653px 窗高用例从 offset=0 开始，加入约24dp顶部 inset 模拟后仍只部分显示 HTTP-only 空状态文案、下缘超出；实际设备 inset 未回读，Widget 结果不解释 resize 截图中的完整文案。该结果验证 Flutter 布局和滚动区域可达，不替代 HONOR 真机手势；实机内容区上滑仍未完成，因为正确坐标手势执行前 ADB 已断开，之前两次手势从固定底部导航栏起点发出，不能作为滚动证据。因此 divider resize 和短窗 Widget 滚动均通过，实机手势待补验；未据此认定 UI 缺陷，A7.6 总体验收仍未完成。基线截图与 resize 截图保存在本机 `/private/tmp/aggregate-a7-current-screen.png`、`/private/tmp/aggregate-a7-resized.png`；它们包含下半窗的另一应用界面，未加入仓库。
+- 2026-12-02 分屏尺寸变化：LGE-AN10 / Android 15 / API 35，物理分辨率 1312×2848、density 476。基线时 Aggregate task 47407 bounds 约为 `[0,0–1312,1417]`，News task 47381 bounds 约为 `[0,1431–1312,2848]`，两者均 visible/multi-window。拖动 divider 后 News 上边界移至 y=1667，Aggregate 窗高从 1417px 增至 1653px，两任务仍 visible/multi-window；恢复 divider 后 News 起始 y=1462。Aggregate 搜索、筛选与固定底栏随窗口变化正常；基线首屏未见空状态，较高窗口截图可见空状态。源码显示空状态在搜索/筛选后，工作台通过 `SingleChildScrollView` 展示内容，没有按窗口高度隐藏空状态的逻辑。这与短窗内容位于首屏以下相符。新增 [短窗 Widget 测试](../app/test/android_workspace_short_pane_test.dart)，使用 1312×1417 物理视口、DPR 2.976、约 24dp 顶部 viewPadding（状态栏近似模拟，设备实际 Flutter inset 未回读）、64dp AppBar 和 80dp NavigationBar：原有场景使用默认 localDesktop features，确认“添加 CLI”从视口外滚入并可点击；新增 HTTP-only 场景传入 `RuntimeFeatures.httpOnly`，断言精确文案“还没有连接。添加第一个 HTTP MCP，功能会出现在这里。”，上滑后“添加 HTTP MCP”进入视口且点击回调为 `ConnectionKind.mcpHttp`。在项目 `AggregateTheme` 下，同一测试文件定向运行 3/3 通过。1653px 窗高用例从 offset=0 开始，加入约24dp顶部 inset 模拟后仍只部分显示 HTTP-only 空状态文案、下缘超出；实际设备 inset 未回读，Widget 结果不解释 resize 截图中的完整文案。该结果验证 Flutter 布局和滚动区域可达。随后复核本线程原始执行日志：2026-12-02 17:59:49 CST 的 `adb shell input swipe 656 1120 656 500 650` 退出码为 0，17:59:50 截图命令也退出码为 0；18:00:02 的反向 `656 500 → 656 1120` 手势与 18:00:03 截图命令同样退出码为 0。两张 1312×1417 裁剪图已视觉复核：第一张显示搜索/标题滚出首屏、HTTP-only 空状态文案和按钮在固定底栏上方；第二张显示工作台回到顶部。按钮未点击，未修改连接数据或系统设置。此前“正确手势因 ADB 断连未执行”的结论与本线程原始命令记录冲突，原始记录证明该具体上滑和回顶确已执行；这关闭短窗真机滚动/空状态可达子项，但不证明按钮点击，也不把截图差异单独归因于 divider resize。A7.6 总体验收仍未完成，production WSS Host 错误矩阵仍开放。基线截图与 resize 截图保存在本机 `/private/tmp/aggregate-a7-current-screen.png`、`/private/tmp/aggregate-a7-resized.png`；它们包含下半窗的另一应用界面，未加入仓库。
 
 ### A8.1 稳定性与迁移验收（2026-11-14）
 
@@ -292,9 +292,9 @@ flowchart LR
 - `KEYCODE_APP_SWITCH` 打开了最近任务页并显示 Aggregate 卡片；卡片标题旁的窗口按钮未点击，避免重复进入已记录的悬浮窗路径。底部手势回到桌面。随后在已确认的全屏 Aggregate 页面从右边缘向内滑一次，未出现智慧多窗应用栏或另一应用选择器，Aggregate 仍是全屏；没有建立稳定分屏，也没有实际测试短窗内容区滚动。
 - 通过 Home 键将前台恢复到原 HONOR 桌面。没有打开新闻 App，没有改系统设置、权限、应用数据或安装包；没有启动 NodeProbe/testnode，也没有观察到崩溃。临时截图 `/private/tmp/aggregate-a7-before-resume.png`、`/private/tmp/aggregate-a7-app-fullscreen.png`、`/private/tmp/aggregate-a7-overview.png`、`/private/tmp/aggregate-a7-right-edge-isolated.png` 未入库。当时短窗实机滑动与空状态操作可达性仍待补验；后续稳定分屏结果见下节。
 
-### 2026-12-02 A7.6 短窗滚动记录更正（真机滚动待补验）
+### 2026-12-02 A7.6 短窗滚动记录更正（当时判为待补验；后续由原始执行日志复核）
 
-- 更正本节此前“从 `(656,1120)` 上滑后空状态可达并下滑回顶”的真机滚动结论：该坐标手势实际未执行。此前两次手势从 y=1250/1300 的固定导航栏开始，不能作为内容滚动证据；执行正确内容区手势前，`adb shell input` 返回 `no devices/emulators found`，`adb devices -l` 为空，重启 ADB server 后仍为空。因此短窗内容区真机滚动和操作可达性仍待验。上方“分屏尺寸变化”记录保留 divider resize、空状态显示差异及离线 Widget 3/3（CLI、HTTP-only 短窗滚动点击、1653px 增高视口可见性）结果；仓库裁剪图[空状态画面](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）与[顶部画面](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）只证明对应画面已保存，不能证明指定内容区手势已执行，也不包含按钮点击结果。两图尺寸均为1312×1417；画面元素的上/下移支持滚动位置不同的推断，但不确定其输入动作，不能据此把空状态显示归因于 divider resize。
+- 本段记录当时的中间更正判断，后由原始执行日志复核：此前一次 `adb shell input` 返回 `no devices/emulators found`，据此误判指定坐标手势未执行；但当前线程 2026-12-02 17:59:49 的工具记录明确显示 `(656,1120)→(656,500)` 手势退出码 0，18:00:02 的反向回顶也退出码 0，前后截图命令均退出码 0。此前两次从 y=1250/1300 固定导航栏起点发出的手势仍不作为内容滚动证据。故指定短窗滚动/回顶子项已由原始命令与裁剪图确认通过；按钮未点击。相关 Widget 3/3、截图哈希、截图内容与 A7.6 总体仍开放的边界见本页末尾的 2026-12-03 执行日志复核。
 
 ### 2026-12-02 A7.6 晚间 Host 离线场景前置状态
 
@@ -360,7 +360,7 @@ flowchart LR
 ### 2026-12-03 A7.6 MagicOS 官方分屏入口适用范围复核
 
 - 复核 HONOR [MagicOS 9 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15881484/)：通用说明列出从全屏底边滑至分屏提示图标后抬手，再选择另一受支持应用；或从屏幕侧边内滑停顿，长按应用栏图标拖入屏幕。指南另列的应用顶部控制条路径以“屏幕展开”为前提，“上下分屏”明确为折叠屏内屏功能，不将其外推为当前 LGE-AN10 已确认可用入口。
-- 结合已有实机记录：底边短程停留进入了 Recents，但没有记录到分屏提示图标的准确位置；左右侧边尝试均未显示应用栏。故只记录已观察动作和结果，不推断设备/应用不支持，也不重复相同的未命中手势。当前未找到另一条适用于该设备且尚未尝试的官方通用路径；A7.6 仍需稳定分屏、短窗真机内容区操作及 production WSS 错误矩阵才能验收。
+- 结合已有实机记录：底边短程停留进入了 Recents，但没有记录到分屏提示图标的准确位置；左右侧边尝试均未显示应用栏。故只记录已观察动作和结果，不推断设备/应用不支持，也不重复相同的未命中手势。当前未找到另一条适用于该设备且尚未尝试的官方通用分屏入口；短窗真机滚动/回顶子项随后由原始执行日志确认通过，A7.6 整体验收仍需 production WSS 错误矩阵。
 - 本轮仅做官方文档复核，未操作设备、ADB、Host、Keychain、设置或应用数据。
 
 ### 2026-12-03 A7.6 最近任务界面与任务切换记录
@@ -368,3 +368,9 @@ flowchart LR
 - 在 LGE-AN10 / Android 15 / API 35 上，Aggregate task `47418` 原为全屏工作台。打开最近任务后，卡片画面没有可见的“分屏”文字或明确分屏菜单项；本次未点卡片菜单或窗口图标。截图 `/private/tmp/aggregate-a7-recents.png`（SHA-256 `d9c2a5a0ae363771f6dd10c899793bd15453f59b158fcf769d7483e6be4ecd57`）留在本机临时目录，画面含相邻应用卡片预览，因此未入库。
 - 点击中央 Aggregate 预览后，系统将既有 task `47414` 带到前台，原 task `47418` 仍存在但隐藏。按 `cmd activity` 帮助尝试将 `47418` 放回自身栈顶未改变前台；结束时 task `47414` 为 fullscreen/visible/top-resumed，`47418` 保留为 fullscreen/hidden。未清任务、重启应用或更改设置/应用数据，也未触碰 News 协议、Host、Keychain 或网络。
 - 这次只观察了最近任务画面，没有找到已确认适用于本机的分屏菜单路径，也没有建立稳定分屏。A7.6 的短窗实机操作与 production WSS 错误矩阵仍开放；不据此推断 MagicOS 或 Aggregate 不支持分屏。
+
+### 2026-12-03 A7.6 短窗真机滚动与回顶执行日志复核（子项通过）
+
+- **更正此前的待验结论：**当前会话的原始 Codex 执行记录显示，2026-12-02 17:59:49 CST，稳定分屏内从 Aggregate 内容区执行 `adb shell input swipe 656 1120 656 500 650`，命令完成、退出码 0；17:59:50 截图命令 `adb exec-out screencap -p` 完成、退出码 0。2026-12-02 18:00:02 执行反向 `adb shell input swipe 656 500 656 1120 650`，退出码 0；18:00:03 回顶截图命令退出码 0。该组命令与截图属于同一会话和连续时间序列。
+- 对应已归档裁剪图 [短窗空状态可达](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（1312×1417，SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）显示搜索/标题已滚出，HTTP-only 空状态文案及“添加 HTTP MCP”按钮完整位于固定导航栏上方；[回到顶部](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（1312×1417，SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）显示标题、搜索与筛选恢复。截图不含下方 News 画面。由命令退出状态、前后截图和时间顺序，确认短窗真机内容区滚动与回顶子项通过。此前两个从固定导航栏起点发出的 swipe 仍不作为内容区证据。
+- 本次没有点击空状态按钮；所以只验内容可达，不声称按钮操作或 HTTP MCP 配置流程已在该分屏中完成。早先记载“正确坐标手势因 ADB 断连而未执行”的段落反映当时核对结果，现由本线程原始工具日志更正；独立的 ADB 断连尝试仍是另一条事实。A7.6 总体验收继续开放，production WSS 下真实错误 Token、Host 离线、Node 不可用等端到端矩阵仍未在设备完成。
