@@ -452,7 +452,6 @@ final class AndroidHostPairingClient {
   }) async {
     _validateInvitationCurrent(invitation);
     _validateDisplayName(displayName);
-    final device = await _loadDeviceIdentity();
     final socketAndIterator = await _connect(
       AndroidHostTarget.fromInvitation(invitation),
     );
@@ -460,6 +459,7 @@ final class AndroidHostPairingClient {
     final iterator = socketAndIterator.$2;
     final requestId = _newId('pair');
     try {
+      final device = await _loadDeviceIdentity();
       final timestampSeconds = now().toUtc().millisecondsSinceEpoch ~/ 1000;
       final proof = HostPairingProtocol.pairingProof(
         hostId: invitation.hostId,
@@ -525,13 +525,13 @@ final class AndroidHostPairingClient {
     AndroidHostTarget target,
   ) async {
     _validateTarget(target);
-    final device = await _loadDeviceIdentity();
     final connection = await _connect(target);
     final socket = connection.$1;
     final iterator = connection.$2;
     AndroidHostAuthenticatedSession? session;
     var handedOff = false;
     try {
+      final device = await _loadDeviceIdentity();
       final beginId = _newId('auth');
       socket.send(
         jsonEncode({

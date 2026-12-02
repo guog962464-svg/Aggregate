@@ -96,6 +96,43 @@ void main() {
     });
   });
 
+  test('does not load device identity until WSS is established', () async {
+    for (final failure in [
+      AndroidHostPairingFailure.hostUnavailable,
+      AndroidHostPairingFailure.tlsPinMismatch,
+    ]) {
+      final identity = _FakeIdentity();
+      final connector = _FakeConnector(
+        connectFailure: AndroidHostPairingException(failure),
+      );
+      final client = AndroidHostPairingClient(
+        identity: identity,
+        connector: connector,
+        now: () => _now,
+      );
+      final invitation = _invitation();
+      final expectedFailure = throwsA(
+        isA<AndroidHostPairingException>().having(
+          (error) => error.failure,
+          'failure',
+          failure,
+        ),
+      );
+
+      await expectLater(
+        client.requestPairing(invitation: invitation, displayName: '测试手机'),
+        expectedFailure,
+      );
+      await expectLater(
+        client.authenticate(AndroidHostTarget.fromInvitation(invitation)),
+        expectedFailure,
+      );
+
+      expect(identity.loadCount, 0);
+      expect(connector.sockets, isEmpty);
+    }
+  });
+
   test(
     'requests pairing, authenticates and signs subsequent RPC calls',
     () async {
@@ -415,6 +452,7 @@ final class _FakeIdentity implements AndroidHostIdentityPort {
   );
 
   int rotationCount = 0;
+  int loadCount = 0;
 
   Uint8List get _publicKey => Uint8List.fromList(
     List<int>.generate(91, (index) => index + 1 + rotationCount),
@@ -423,8 +461,13 @@ final class _FakeIdentity implements AndroidHostIdentityPort {
   String get _deviceId => HostPairingProtocol.deviceIdForPublicKey(_publicKey);
 
   @override
-  Future<AndroidHostPublicIdentity> loadOrCreate() async =>
-      AndroidHostPublicIdentity(deviceId: _deviceId, publicKeySpki: _publicKey);
+  Future<AndroidHostPublicIdentity> loadOrCreate() async {
+    loadCount++;
+    return AndroidHostPublicIdentity(
+      deviceId: _deviceId,
+      publicKeySpki: _publicKey,
+    );
+  }
 
   @override
   Future<AndroidHostPublicIdentity> rotate() async {
@@ -438,9 +481,10 @@ final class _FakeIdentity implements AndroidHostIdentityPort {
 }
 
 final class _FakeConnector implements AndroidHostSocketConnector {
-  _FakeConnector({this.pairingErrorCode});
+  _FakeConnector({this.pairingErrorCode, this.connectFailure});
 
   final int? pairingErrorCode;
+  final Object? connectFailure;
   final sockets = <_FakeSocket>[];
 
   @override
@@ -450,6 +494,7 @@ final class _FakeConnector implements AndroidHostSocketConnector {
   }) async {
     expect(uri.host, '192.168.1.20');
     expect(certificateSha256, _pin);
+    if (connectFailure != null) throw connectFailure!;
     final socket = _FakeSocket();
     if (pairingErrorCode != null) {
       socket.rpcErrorCodes['host.pair.request'] = pairingErrorCode!;

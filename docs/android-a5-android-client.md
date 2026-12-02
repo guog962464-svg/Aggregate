@@ -985,3 +985,11 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - 前后只读 app-private 回读中，`files/hosts.json` SHA-256 均为 `e720acb5d1c8d32f3756e8aea5c7f21e9e17ac91fba942e80c93d98c582d0045`；目录仍只有 `activity.json`、`hosts.json`、`profileInstalled`，没有 `connections.json`。这直接确认普通包的真实 AndroidRuntime 启动路径从已保存 Host registry 水合并渲染离线卡片，同时说明工作台连接列表为空与 Host 元数据存在可以并存。
 - 没有请求配对、扫描/粘贴邀请、选择“连接 Mac Host”、旋转设备身份或发起 RPC；没有改数据/权限/系统设置。验收后已恢复原用户前台 `com.cbdn.news/com.zjonline.xsb.loginregister.activity.FirstOpenAppWebActivity`（task 47386）。本轮未触发 macOS Keychain；无障碍/TalkBack 未测试。
 - **验收边界：**普通包真实 UI 的 Host registry hydration 与离线卡片展示通过；不覆盖 production Host/WSS 不可达后的运行时错误、实际重连、A5.4 身份轮换/生产签名权限、A5.5 业务流程或 A7.6 完整错误矩阵。Android 16 KB 实机门槛仍开放。
+
+## 2026-12-02 A5 离线 Host 连接前的 Android 身份访问顺序
+
+- **触发与约束：**普通包的真实 Host 卡片显示离线；此前源码顺序会在 `AndroidHostPairingClient.authenticate()` 先调用 `_loadDeviceIdentity()`（Android Keystore MethodChannel），再尝试 WSS。用户明确规定每日 18:00 至次日 09:30（Asia/Shanghai）不申请钥匙串访问。本轮没有点击真实连接、调用 Android Keystore 或 macOS Keychain；Mac `47321` 无 listener，手机恢复在原新闻 task `47386`。
+- **实现：**`requestPairing()` 与 `authenticate()` 现在先连接并验证 pinned WSS/subprotocol，再在发送 `host.pair.request` 或 `host.auth.begin` 之前读取设备身份。若 WSS 连接失败，不读取身份；若身份加载失败，既有 `finally` 会关闭已建立的握手 socket。
+- **离线验证：**`android_host_pairing_client_test.dart` 的 fake connector 在 WSS 阶段分别注入 `hostUnavailable` 与 `tlsPinMismatch`，对 pairing 和 authenticate 两条路径断言 identity `loadCount` 均为 0，且未留下 socket。配对客户端文件 13/13 通过；与 `android_host_socket_connector_test.dart` 合跑 22/22（客户端 13、connector 9）通过。对修改的两个 Dart 文件执行 `dart analyze` 无问题。完整 `flutter analyze --no-pub` 仍被工作区已有且本轮未修改的 `app/tool/ui6_idle_frame_probe.dart:42,46` 两处 `defaultTargetPlatform` 未定义阻断。
+- **验收边界：**这是客户端调用顺序与 fake-based 回归结果，不是 Android Keystore/MethodChannel、真实离线 Host、production WSS、连接失败 UI 或真机错误态的验证。WSS 成功后仍会读取 Android Keystore 并继续配对/认证。A5.4/A5.5 与 A7.6 production 错误态仍开放；日常身份轮换、正式签名和 16 KB 真机也未因此验收。
+- **retrieval_feedback：**重读本日真实 Host 卡片离线快照、`AndroidHostManager._connectHost()` 和 `AndroidHostPairingClient` 当前调用顺序，并与 `AndroidHostDeviceIdentity` MethodChannel 实现核对；采用“连接动作会先访问 Android Keystore”的已验证发现，针对离线失败早退顺序修正，未把 fake test 扩大为平台密钥或 production Host 结论。
