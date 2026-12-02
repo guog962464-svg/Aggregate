@@ -1,0 +1,23 @@
+# Node v26.14.0 签名密钥状态研究
+
+核验日期：2026-12-02。对象是验证 Node v26.14.0 上游 `SHASUMS256.txt.asc` 时记录的 signer Key ID `20B1A390B168D356`，对应 primary fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`。本报告只说明 Node 官方公布的密钥授权状态及现有验证能证明的范围，不替代完整 OpenPGP 密钥状态或信任链审计。
+
+## 官方公布的状态
+
+[Node v26.14.0 README 的 Release keys 段](https://github.com/nodejs/node/blob/v26.14.0/README.md#release-keys)列出 Antoine du Hamel 的上述完整 fingerprint，并链接 Node 项目维护的 active-key keyring。[`nodejs/release-keys` README](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/README.md#L1-L24)在 `Active releasers keys` 区段列出同一密钥；随后将其他旧密钥单列为曾用于历史版本的密钥。本次通过 `git ls-remote` 回读，该仓库 `main` 在核验日指向 commit `481637f813e912c4aa3622d7964ab426c97b8e8d`；该 pinned README SHA-256 为 `caee8c460eee4240f17e11290032b71ee1a5ba06fdbc106db4b77d097b5cca49`。
+
+同一 commit 的[密钥库生成脚本](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/generate-gpg-dir.sh#L262-L273)从 README 的 active 区段导入密钥并复制出 `gpg-only-active-keys`，再把 retired 区段导入完整 keyring。README 说明 active-only keyring 用于验证未来发布签名。当前 Node 官方原始公钥文件 SHA-256 为 `5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a`；active-only `pubring.kbx` SHA-256 为 `140f2ad5260fd62773b6243ce8e1d3009645d558f121b8262c55e383dc285932`。原始公钥和该 keyring 均来自上述固定 commit：[公钥文件](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/keys/5BE8A3F6C8A5C01D106C0AD820B1A390B168D356.asc)、[active-only keyring](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/gpg-only-active-keys/pubring.kbx)。
+
+因此，可以确认截至核验日，**Node 官方发布流程把该 fingerprint 列为 active releaser key**。单独出现在仓库的 `keys.list` 只能确认它在密钥集合中，不能表示 active 状态；这里的状态结论依据 README 的 active/retired 分区及生成脚本，而非只看该清单。
+
+## 密码学验证与限制
+
+既有[发布签名验证记录](android-a3-node26.14.0-release-signature-verification.json)记载：隔离环境中的 PGPy 0.6.0 对 Node 官方 [`v26.14.0/SHASUMS256.txt.asc`](https://nodejs.org/dist/v26.14.0/SHASUMS256.txt.asc) cleartext 签名验证成功，签名 Key ID 为 `20B1A390B168D356`，其 fingerprint 与 Node 官方列表相符；清单内源码 tarball 的 SHA-256 也与本机归档一致。此次研究从固定 commit 重新取得的公钥文件哈希与该验证记录一致。
+
+现有验证**不证明密钥的完整 OpenPGP 状态或信任链**。验证记录明确注明 PGPy 0.6.0 不验证 key self-signatures、revocations 或 disabled-key flags。本次运行环境没有 `gpg`/`gpg2`，因此没有用另一实现重新导入完整 Node keyring 并做自签名、吊销、禁用状态检查。官方 active 列表是 Node 对发布授权状态的当前声明；它本身不是“密钥未被吊销”的独立密码学证明。即使数学签名验证通过，也只证明该密钥材料对应的私钥签过清单；将密钥归属于特定个人及 Node 发布权限，仍依赖 Node 官方对 fingerprint 的发布和信任。
+
+对该固定版本 ASCII-armored 公钥的结构解析观察到 UID certification 与 subkey-binding 签名，未观察到 revocation-class 签名包。这仅描述该文件中实际包含的 packet：不能排除其他渠道、未随文件提供或该快照之后发布的吊销信息，也没有验证所见签名的密码学有效性。未验证 OpenPGP ownertrust/web-of-trust、个人身份、密钥自签名有效性、吊销证书有效性或 disabled 状态。未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+
+## 检索反馈
+
+查询了当前 Aggregate 的 26.14.0 签名验证记录与项目索引；沿用的既有结论是“PGPy 验证了发行清单签名，但未检查自签名、吊销或禁用状态”。本报告把这项边界与 Node 官方 active-key 声明分开表述；没有从官方清单推导完整信任链有效。

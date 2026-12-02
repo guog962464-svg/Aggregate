@@ -871,3 +871,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - Mac `en0=192.168.8.4`，LGE AN10 `wlan0=192.168.8.7/24`，实时地址同属 `192.168.8.0/24`。本次只读取 IP，未做 ping 或 TCP 探测；Mac `47321/47322/47323` 均无 listener。
 - Release Aggregate 进程仍在运行，但 `agent-desktop list-windows` 与 `list-surfaces` 均为空。尝试 `open -g` 后仍未显示窗口，当前前台应用仍为 ChatGPT。为不切换用户当前页面，本次没有激活 Aggregate，也没有触发 Host、Keychain、邀请、配对或 RPC。
 - **阶段状态：**本次只确认同网段地址和当前无 Host listener，不代表直连 TCP/WSS 通过。A5.4/A5.5 继续开放；待 Aggregate 设置窗口可在不抢占前台的情况下被语义控制后，继续生产 Host 启动及限定只读 RPC 验收。
+
+## 2026-12-02 A5 Release Host startup and Bonjour discovery (11:30–11:35 Asia/Shanghai)
+
+- **Production Host:** the existing Release app process PID 11391 started Host from the Mac Host settings panel; the panel showed “运行中”. At 11:35, `lsof` showed `192.168.8.4:47321` listening and no listener on `47322/47323`. `dns-sd -B _aggregate-host._tcp local.` discovered `_aggregate-host._tcp.local.` instance `Aggregate-93cc2b18` on interface index 15.
+- **Keychain and identity:** no Keychain authorization dialog was visible during this start. No identity value, ACL, certificate pin, or pairing grant was read or changed by this task; successful service startup does not establish persistent ACL configuration.
+- **UI launch cleanup:** an initial `agent-desktop launch --activate` by bundle ID returned `APP_UNRESPONSIVE` and started a second Debug Aggregate process (PID 26552). The Debug instance was verified by its exact bundle path and gracefully terminated via `NSRunningApplication`; afterward only Release PID 11391 remained. The Release app was brought forward for the Host action; ChatGPT was frontmost at the later 11:35 readback.
+- **Uncovered:** this step did not use the Android device, create an invitation/grant, pair, or call `host.hello` / `connection.list`. The 11:20 IP read had Mac `192.168.8.4` and phone `192.168.8.7/24`; no fresh phone address or TCP probe was performed during this Host start. A5.4/A5.5 remain open; Host was still running at 11:35 for the next authorized read-only pairing step.
