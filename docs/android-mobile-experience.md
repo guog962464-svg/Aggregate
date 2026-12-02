@@ -302,3 +302,9 @@ flowchart LR
 
 - 晚间只读检查普通 Aggregate 包的“连接”页，界面显示“还没有连接。添加一个连接开始使用。”；设置页未见 Host 记录入口。未新建连接、配对或改动设备/应用状态，之后已回到工作台。连接页截图见 [晚间空状态](screenshots/android-a7.6/10-evening-empty-connections.png)。
 - 当前 UI 没有可选择的已保存 Host，因而本次不能执行“已有 Host 离线”场景；这不是 Host 离线错误页通过或失败的证据。它与较早已保存 Host 重连的历史记录存在状态差异，原因未查明。A7.6 的 production Host 错误态及截图仍待补验；A5 记录保留了这次普通包状态回读的细节。
+
+### 2026-12-02 18:48 A7.6 调用页 Widget 回归复核
+
+- 在提交 `ed2448eb6067ef71b7478bae2b8243dfc0103653` 上运行 `flutter test --no-pub --reporter expanded test/capability_run_page_test.dart --plain-name 'invalid token, offline Host, and unavailable Node show recovery'`，目标错误恢复用例 1/1 通过；随后整份调用页文件 10/10 通过，其中 9 项为运行页、键盘、目标及错误恢复回归。
+- 整份文件还包含 `mobile themes keep body text at accessible contrast` 对比度测试；该用例属于无障碍专项，因整文件运行被意外一并执行。按用户 2026-11-20 决定，无障碍专项不属于本版本验收；此用例结果不计入验收证据，后续不再运行无障碍专项测试。
+- 这只是 Flutter Widget 测试，不能替代 Android production WSS Host 端到端错误状态或实机截图。A7.6 总体验收仍开放。未改源码、未操作手机/ADB、Host、LAN 或 Keychain；工作树中原有无关改动未纳入。
