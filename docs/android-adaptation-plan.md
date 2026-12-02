@@ -894,3 +894,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 已核对若干直接例外：ieee754.cc 映射到 fdlibm 许可文本，assembler.cc 映射到 Strongtalk BSD-3-Clause 范围，Inspector Protocol 的 9 个源路径有其目录许可文本。两项 mksnapshot snapshot 输出有 generator action 绑定，但生成输出的完整许可证祖先尚未闭合。
 - 六个 V8 归档仍为 unresolved，不能把根 LICENSE 的条件性范围或个别源文件许可提升为整个组件表达式。28 个源码组件维持 23 个完整候选、Node 部分候选和 4 个 unresolved，package-only 的 libc++_shared.so 另 unresolved；70 项 CycloneDX 仍无 licenses 字段且 composition=incomplete。未改静态基础清单、下游哈希绑定或 BOM；A3.6/A4.7 不关闭，产品 npm/CLI 不解锁。
 - 详细映射见[独立 V8 许可范围证据](android-a3-node26.14.0-v8-license-scope-followup.json)。本轮只读本机候选源、对象映射和生成源映射并更新文档；未运行测试或构建，未访问钥匙串、密码、手机/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A3.6 NDK 隐式 runtime 保留对象许可范围补核
+
+- Candidate libnode 的 link map 为 compiler-rt 记录 55 个带输出段的归档成员，映射到 16 个唯一源文件；libunwind 记录 5 个带输出段成员，映射到 5 个唯一源文件。21/21 源哈希与 pinned LLVM map 相符，21/21 源文件头观察到 Apache-2.0 WITH LLVM-exception。
+- 两份 pinned LICENSE.TXT 同时包含 Apache/LLVM exception 总声明和对应 library 的 NCSA/MIT dual-license 段落。NDK r30 的 NOTICE.toolchain 逐字节匹配已安装包文件并明确写出 compiler_rt dual-license 段落；其全文没有 libunwind 字样。以上文本和文件头还不足以决定二进制归档适用表达式，两个 NDK runtime 组件仍 unresolved。
+- 静态归档成员关联依据固定 CMake 规则及精确成员名；NDK 未提供原始逐成员编译命令/source-object manifest，独立重建也不是 formal attestation。未改变 70 项 incomplete CycloneDX；许可闭包、法律复核、正式构建证明和发布验收仍开放。
+- 逐文件哈希和成员清单见[NDK runtime 许可范围补充](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)。本轮仅做本机静态读取与文档更新，无测试、构建、钥匙串、密码、手机/ADB、Host、LAN 或 UI 操作。

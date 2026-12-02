@@ -1,0 +1,379 @@
+{
+  "format": "aggregate-node26-ndk-runtime-retained-license-scope-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "ndkSourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94",
+    "llvmProjectCommit": "9f872551d3c681d06fd303b36f16ed5c274735eb"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "ndkRuntimeSourceMap": {
+      "path": "android-a3-node26.14.0-ndk-runtime-source-map.json",
+      "sha256": "bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b"
+    },
+    "archiveRebuildEvidence": {
+      "path": "android-a3-node26.14.0-ndk-archive-rebuild-evidence.json",
+      "sha256": "b23f6dcd520a4743d363bd190113ae6a9af7668512653a30e0f5eb70fb92562e"
+    },
+    "archiveRebuildCommandEvidence": {
+      "path": "android-a3-node26.14.0-ndk-archive-rebuild-command-evidence.jsonl",
+      "sha256": "410b2be584b1fb3a049a1749fcfdd1ea94d8bf186738863108383ed4f42239b3"
+    }
+  },
+  "linkedArchiveScope": {
+    "libunwind": {
+      "archive": "libunwind.a",
+      "archiveSha256": "bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab",
+      "archiveMemberCount": 9,
+      "linkedMembersWithOutputSection": 5,
+      "uniqueLinkedSourceFiles": 5,
+      "memberSourceMappingBasisCounts": {
+        "exact-source-basename": 5
+      },
+      "sourceFiles": [
+        {
+          "sourcePath": "libunwind/src/UnwindLevel1-gcc-ext.c",
+          "sourceSha256": "3bed106de18fec9d1c52cb7bc3d5db89d3225252f3c0312597d159edbbd6e802",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "UnwindLevel1-gcc-ext.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "libunwind/src/UnwindLevel1.c",
+          "sourceSha256": "4d746588dab061195fa298c28d4a907de9de0c825d96b9ad0e564ef5065ad436",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "UnwindLevel1.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "libunwind/src/UnwindRegistersRestore.S",
+          "sourceSha256": "5d1ffe85229fec0842ad2cddf6bb2e07cc1390aad527ab4811e4d63b28307376",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "UnwindRegistersRestore.S.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "libunwind/src/UnwindRegistersSave.S",
+          "sourceSha256": "cbdd7fa392d29c5a4987db8c84fa4f9f4e69d2d3c38224bba1d1a71649b086ad",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "UnwindRegistersSave.S.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "libunwind/src/libunwind.cpp",
+          "sourceSha256": "0be28214f509a9301f7745b20b8f5e0667a9bd4f42ecf946dd7ee5dcec40b0d1",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "libunwind.cpp.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        }
+      ]
+    },
+    "compiler-rt": {
+      "archive": "libclang_rt.builtins-aarch64-android.a",
+      "archiveSha256": "7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632",
+      "archiveMemberCount": 287,
+      "linkedMembersWithOutputSection": 55,
+      "uniqueLinkedSourceFiles": 16,
+      "memberSourceMappingBasisCounts": {
+        "exact-source-basename": 15,
+        "cmake-generated-outline-atomic-copy": 40
+      },
+      "sourceFiles": [
+        {
+          "sourcePath": "compiler-rt/lib/builtins/aarch64/fp_mode.c",
+          "sourceSha256": "17850b3a2e6f20c20e91927e4aca19b7b87f29f3f5ffb5fa5e6ab197d73d9351",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "fp_mode.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/aarch64/lse.S",
+          "sourceSha256": "5fd4c206fae16dd1ffac0de729df51d02c5ba1b697188963f443cf2454b044da",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "outline_atomic_cas1_1.S.o",
+            "outline_atomic_cas1_4.S.o",
+            "outline_atomic_cas2_1.S.o",
+            "outline_atomic_cas4_1.S.o",
+            "outline_atomic_cas4_2.S.o",
+            "outline_atomic_cas4_3.S.o",
+            "outline_atomic_cas4_4.S.o",
+            "outline_atomic_cas8_1.S.o",
+            "outline_atomic_cas8_2.S.o",
+            "outline_atomic_cas8_3.S.o",
+            "outline_atomic_cas8_4.S.o",
+            "outline_atomic_ldadd4_1.S.o",
+            "outline_atomic_ldadd4_3.S.o",
+            "outline_atomic_ldadd4_4.S.o",
+            "outline_atomic_ldadd8_1.S.o",
+            "outline_atomic_ldadd8_2.S.o",
+            "outline_atomic_ldadd8_3.S.o",
+            "outline_atomic_ldadd8_4.S.o",
+            "outline_atomic_ldclr1_1.S.o",
+            "outline_atomic_ldclr1_4.S.o",
+            "outline_atomic_ldclr4_1.S.o",
+            "outline_atomic_ldclr4_3.S.o",
+            "outline_atomic_ldclr8_1.S.o",
+            "outline_atomic_ldclr8_4.S.o",
+            "outline_atomic_ldeor8_4.S.o",
+            "outline_atomic_ldset1_1.S.o",
+            "outline_atomic_ldset1_4.S.o",
+            "outline_atomic_ldset4_1.S.o",
+            "outline_atomic_ldset8_1.S.o",
+            "outline_atomic_ldset8_3.S.o",
+            "outline_atomic_ldset8_4.S.o",
+            "outline_atomic_swp1_1.S.o",
+            "outline_atomic_swp1_2.S.o",
+            "outline_atomic_swp1_3.S.o",
+            "outline_atomic_swp1_4.S.o",
+            "outline_atomic_swp4_1.S.o",
+            "outline_atomic_swp4_3.S.o",
+            "outline_atomic_swp4_4.S.o",
+            "outline_atomic_swp8_1.S.o",
+            "outline_atomic_swp8_4.S.o"
+          ],
+          "mappingBasisCounts": {
+            "cmake-generated-outline-atomic-copy": 40
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/addtf3.c",
+          "sourceSha256": "b23037fd20a30845a5c19414659ac2820de33a5ea4abf65c2aceaa8ba94fd102",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "addtf3.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/clear_cache.c",
+          "sourceSha256": "148fb1f4c64079a1a1e713cf0addeeeafd2089bc936cc1c49bc7b6a69c86a927",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "clear_cache.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/clzti2.c",
+          "sourceSha256": "70c9c2896ae9282850e9b6425dab8bc53c3ef68bef5f0ff2f8fd7bef4434fd79",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "clzti2.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/comparetf2.c",
+          "sourceSha256": "4656413b5b87c11855a053a55f1c1fb8c483c1b6c5183b5e70ba1ca6e939819d",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "comparetf2.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/cpu_model/aarch64.c",
+          "sourceSha256": "391602b889d67462490c6d1d33cc5d1af6ab59d08de13eadd8c89dec03623c3d",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "aarch64.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/fixtfdi.c",
+          "sourceSha256": "f3beb07a867f62ae6867eded8ef8f36a70251da2c40049390fa3cea88ad3a062",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "fixtfdi.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/fixunstfdi.c",
+          "sourceSha256": "ff89c13b098b55aed90473cde432df5b3009e867558c9fa9a6fd3789fc5b0e6d",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "fixunstfdi.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/floatsitf.c",
+          "sourceSha256": "b0227a97e438ae8b0f2d61b979379446dd9bfbcb252a1e8073938b4ac89e2649",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "floatsitf.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/floattidf.c",
+          "sourceSha256": "6e676a5f03ae29781b3978ab6b7510317d896b929fcda5084d2fe4b650999491",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "floattidf.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/floatunditf.c",
+          "sourceSha256": "24a32bf0ac8589d0c0c2fb68c01d94cb24d3e580648da7374013d82a08c6ceaa",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "floatunditf.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/subtf3.c",
+          "sourceSha256": "e68ff5c165411378b63779937f24ac7b7b9e15d76387187e3fd5e1673e946600",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "subtf3.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/udivmodti4.c",
+          "sourceSha256": "2cfaca7399d1392c92ec4dd6458da22933b4ad2e0cd58769f22b52be98116760",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "udivmodti4.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/udivti3.c",
+          "sourceSha256": "c0b20f06f6e0e8a6b5423ca6674cf0c57219d07554f6f35c9ecc36bf28915355",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "udivti3.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        },
+        {
+          "sourcePath": "compiler-rt/lib/builtins/umodti3.c",
+          "sourceSha256": "3d88088419d87b486858a4bf54ff08209944ae526c77b8dc5e0c0b6b8001c1e9",
+          "spdxHeaderObservation": "Apache-2.0 WITH LLVM-exception",
+          "linkedArchiveMembers": [
+            "umodti3.c.o"
+          ],
+          "mappingBasisCounts": {
+            "exact-source-basename": 1
+          }
+        }
+      ]
+    }
+  },
+  "licenseTextEvidence": {
+    "compiler-rt": {
+      "path": "compiler-rt/LICENSE.TXT",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "officialPinnedUrl": "https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/compiler-rt/LICENSE.TXT",
+      "officialGitilesBytesMatchLocal": true,
+      "topLevelDeclaration": "The LLVM Project is under Apache License 2.0 with LLVM Exceptions.",
+      "legacyDualLicenseDeclarationLine": 240,
+      "legacyDualLicenseDeclaration": "compiler_rt library is dual licensed under University of Illinois/NCSA BSD-Like license and MIT; users may choose either.",
+      "scopeObservation": "The same pinned license file contains both declarations. Retained source headers alone do not resolve how these statements apply to the NDK archive."
+    },
+    "libunwind": {
+      "path": "libunwind/LICENSE.TXT",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "officialPinnedUrl": "https://android.googlesource.com/toolchain/llvm-project/+/9f872551d3c681d06fd303b36f16ed5c274735eb/libunwind/LICENSE.TXT",
+      "officialGitilesBytesMatchLocal": true,
+      "sourceMapContainsLicenseFile": true,
+      "topLevelDeclaration": "The LLVM Project is under Apache License 2.0 with LLVM Exceptions.",
+      "legacyDualLicenseDeclarationLine": 240,
+      "legacyDualLicenseDeclaration": "libunwind library is dual licensed under University of Illinois/NCSA BSD-Like license and MIT; users may choose either.",
+      "scopeObservation": "The same pinned license file contains both declarations; all five retained source headers carry Apache-2.0 WITH LLVM-exception."
+    }
+  },
+  "ndkNoticeEvidence": {
+    "path": "NOTICE.toolchain",
+    "sha256": "6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617",
+    "officialR30GitilesUrl": "https://android.googlesource.com/toolchain/prebuilts/ndk/r30/+/refs/heads/androidx-main/NOTICE.toolchain",
+    "officialGitilesBytesMatchLocal": true,
+    "literalMentions": {
+      "compiler_rt": 1,
+      "libunwind": 0
+    },
+    "installedToolchainNoticePath": "toolchains/llvm/prebuilt/darwin-x86_64/NOTICE",
+    "installedToolchainNoticeSha256": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+    "ndkRootNoticePath": "NOTICE",
+    "ndkRootNoticeSha256": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58"
+  },
+  "disposition": {
+    "compilerRt": "unresolved",
+    "libunwind": "unresolved",
+    "spdxExpressionsAssigned": false,
+    "reason": "All mapped retained source files have Apache-2.0 WITH LLVM-exception SPDX headers, while each pinned component LICENSE.TXT also carries a library-specific NCSA/MIT dual-license statement; the NDK toolchain NOTICE independently repeats the compiler_rt dual-license statement. This evidence does not determine the legally applicable archive expression or notice set.",
+    "legalReviewRequired": true,
+    "cycloneDxUpdated": false
+  },
+  "scopeAndLimitations": [
+    "This covers only archive members marked as having output sections in the candidate libnode linker map: 55 compiler-rt rows and 5 libunwind rows.",
+    "Source associations use pinned LLVM CMake selection rules, exact source basenames and the generated outline-atomic copy rule; the NDK package does not provide original per-member compile commands or a source-object manifest.",
+    "The independent archive rebuild and its command evidence are not the original NDK build commands or a formal build attestation.",
+    "Source SPDX headers and LICENSE.TXT text are observations, not a legal opinion or proof that every header, dependency or archive byte has the same scope.",
+    "The static-link inventory, NDK source map and CycloneDX remain unchanged; the package-only BOM remains 70 components, has zero component licenses fields, and has composition=incomplete."
+  ]
+}
