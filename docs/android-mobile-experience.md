@@ -344,3 +344,9 @@ flowchart LR
 - 只读确认 LGE-AN10 在线且 Aggregate「设置」页全屏后，执行一次 `adb shell input swipe 656 2828 656 1450 450`。手势后回到 HONOR Launcher，没有出现半分屏提示，也没有选择/启动第二个应用；设备留在桌面并停止操作。
 - HONOR MagicOS 9 官方指南说明需从底边滑至分屏提示图标后抬手进入半分屏，再选择另一个支持分屏的应用。此次中心轨迹没有记录到提示图标的准确位置，因此只能记为“本次手势未建立分屏”，不能据此断言设备或应用不支持分屏。详见[官方智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15872561/)。
 - 前后截图留在本机临时目录 `/private/tmp/aggregate-a7-bottom-entry-before.png` 与 `/private/tmp/aggregate-a7-bottom-entry-after.png`，未纳入仓库。未触碰 News 首次使用协议、未修改系统设置或应用数据。A7.6 总体验收、稳定分屏内短窗真机滚动及 production WSS Host 错误矩阵仍开放。
+
+### 2026-12-03 A7.6 MagicOS 左侧多窗栏入口单次尝试
+
+- 在 LGE-AN10 / Android 15 / API 35 上只读确认 Aggregate task `47418` 全屏、前台位于“功能”页；执行一次左侧慢速内滑 `adb shell input touchscreen swipe 2 1420 210 1420 1200`。屏幕仍显示 Aggregate 工作台，task 保持 `visible=true, mode=fullscreen`，未出现智慧多窗应用栏或第二任务。截图 `/private/tmp/aggregate-a76-multiwindow-dock.png`（1312×2848，SHA-256 `6a23de79fafebce5ca4b3fff5be6833bf3af00f76a0725d5001f474e03fb2a4c`）只保留在本机临时目录。
+- HONOR [MagicOS 智慧多窗指南](https://www.honor.com/cn/support/content/zh-cn15869119/)描述从侧边内滑并停留以打开应用栏。本次 ADB 慢速滑动没有单独的终点驻留，因此只记录为“这次左侧入口尝试未打开应用栏”，不能据此认定设备或应用不支持分屏，也不声称完整复现了官方长停留手势。
+- 随后停止设备输入；未启动第二应用、触碰 News 协议、修改设置/应用数据或访问 Host/Keystore。A7.6 稳定分屏中的短窗真机滚动，以及 production WSS Host 错误矩阵仍未验收。
