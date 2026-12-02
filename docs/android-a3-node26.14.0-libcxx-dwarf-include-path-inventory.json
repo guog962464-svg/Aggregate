@@ -138,6 +138,11 @@
         "other_text_markers": [
           "auto-generated header"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "no-recognized-grant-block-in-first-12KiB",
+        "text_category": null,
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -161,6 +166,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -184,6 +194,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -207,6 +222,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -246,6 +266,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -269,6 +294,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -292,6 +322,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -315,6 +350,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -338,6 +378,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -361,6 +406,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -384,6 +434,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -407,6 +462,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -430,6 +490,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -449,6 +514,11 @@
         "other_text_markers": [
           "Apache 2 license header"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "Apache-2.0 grant text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -468,6 +538,11 @@
         "other_text_markers": [
           "permission-to-use notice"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "Sun permission-to-use text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -491,6 +566,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -514,6 +594,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -536,6 +621,11 @@
           "redistribution conditions",
           "BSD-3 name-use condition"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -559,6 +649,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -582,6 +677,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -605,6 +705,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -628,6 +733,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -647,6 +757,11 @@
         "other_text_markers": [
           "Apache 2 license header"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "Apache-2.0 grant text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -670,6 +785,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -697,6 +817,11 @@
           "redistribution conditions",
           "BSD-3 name-use condition"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -720,6 +845,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -743,6 +873,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -766,6 +901,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -789,6 +929,11 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     },
     {
@@ -812,7 +957,26 @@
         "other_text_markers": [
           "redistribution conditions"
         ]
+      },
+      "sysroot_NOTICE_text_observation": {
+        "status": "normalized-grant-body-text-found-in-notice",
+        "text_category": "BSD-style grant/disclaimer text",
+        "scope": "text occurrence only; does not associate the NOTICE text with this path or prove source/build identity"
       }
     }
-  ]
+  ],
+  "sysroot_NOTICE_text_audit": {
+    "notice_path": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/NOTICE",
+    "notice_size_bytes": 472407,
+    "notice_sha256": "0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8",
+    "method": "For each of the 30 present same-relative-path sysroot header candidates, scan its first 12 KiB, extract the first recognizable Apache grant, BSD-style redistribution/disclaimer, or Sun permission block, remove C-comment decoration and decorative separator lines, collapse whitespace, and search for the normalized body anywhere in the complete installed sysroot NOTICE.",
+    "observations": {
+      "bsd_style_text_matches": 26,
+      "apache_2_0_text_matches": 2,
+      "sun_permission_text_matches": 1,
+      "no_recognized_grant_block_in_prefix": 1
+    },
+    "unmatched_header_path": "out/sysroots/ndk/arm64/usr/include/asm-generic/posix_types.h",
+    "limit": "Text presence in the bundled NOTICE does not establish which file it covers; no file-to-notice scope map or source/build provenance is inferred."
+  }
 }
