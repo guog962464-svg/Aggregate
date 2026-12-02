@@ -858,6 +858,13 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 28 个源码组件当前为 23 个完整表达式候选、4 个 unresolved，Node 混合来源组件另仅对 Node 自有代码有 MIT 候选；`libc++_shared.so` 仍另 unresolved。70 组件 CycloneDX 不变，0 个 `licenses` 字段、`composition=incomplete`。A3.6/A4.7 继续开放，npm/CLI 不因此解锁。
 - 仅核对本机源码、对象与编译输入清单及 Node v26.14.0 上游 LICENSE/README/GYP 文件；未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
 
+## 2026-12-02 A3.6 NDK cpufeatures 许可冲突复核
+
+- `libzlib.a(cpu-features.o)` 的静态映射绑定到 NDK r30 `sources/android/cpufeatures/cpu-features.c`；compile-input inventory 含其 `cpu-features.h`。源码和头文件各自的哈希均已与本机 NDK 30.0.16248370 核对。
+- 文件头仅含源码与二进制再分发两项条件及免责声明，属于 BSD-2-Clause 风格；同目录 `NOTICE` 明示 Apache-2.0。现有证据不能确定 Apache NOTICE 是额外授权、总括声明还是打包级 notice，故 cpufeatures 仍 unresolved，不写 `OR`/`AND` 组合。详见[独立冲突证据](android-a3-node26.14.0-cpufeatures-license-conflict-followup.json)。
+- NDK 自带 README 将库标为 legacy-only；[Android NDK CPU features 指南](https://developer.android.com/ndk/guides/cpu-features)当前标注 deprecated 并称未来 NDK 会移除。该信息提示后续维护时应评估迁移，但不说明当前 Node 26.14.0 候选构建失效；本次未改运行时或重新构建。
+- 组件总数与计数不变：23 个完整源码组件级候选、Node 部分候选、4 个 unresolved；CycloneDX 仍不完整。未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+
 ## 2026-12-02 A8 当前提交输入连续性核验
 
 - 将当前 HEAD `4852ed9` 与 2026-12-01 已做 Release 静态和 4 KB 冷启动验收的 `56d0bbf` 比较，`app/`、根 `pubspec.yaml` 和 `pubspec.lock` 无差异；中间提交 `669f6fd` 与 `4852ed9` 均只改文档。既有 APK/AAB 静态 16 KB 检查和 4 KB 冷启动证据可沿用于当前**已提交产品输入**。

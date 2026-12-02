@@ -1,0 +1,83 @@
+{
+  "format": "aggregate-node26-ndk-cpufeatures-license-conflict-followup/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkVersion": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "compileInputInventory": {
+      "path": "android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    }
+  },
+  "ndkPackageIdentity": {
+    "sourcePropertiesPath": "source.properties",
+    "sourcePropertiesSha256": "e73b7dc557cea2da9212c09ee1795434957d62e63b7550eef69fd1887a355d94"
+  },
+  "linkedSource": {
+    "sourceComponentId": "ndk_cpufeatures",
+    "archive": "libzlib.a",
+    "archiveMember": "cpu-features.o",
+    "objectSha256": "ca2545635dcb9ef29c9eb647873060017f5d2f4c15fade44973959c6be22997b",
+    "archiveMemberPayloadEqualsObjectBytes": true,
+    "sourcePath": "sources/android/cpufeatures/cpu-features.c",
+    "sourceSha256": "1b8a88eb7d3a5437d17e12475539398d3e1c5eef13d85941679841254af0a8f5",
+    "compileInputHeader": {
+      "path": "source/deps/android/cpu-features.h",
+      "sha256": "f4989fabece7ea538e3c1272dca47f8a9a4423a87c79a1344a2611e884cb7319"
+    }
+  },
+  "licenseEvidence": [
+    {
+      "path": "sources/android/cpufeatures/NOTICE",
+      "sha256": "c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49",
+      "textScope": "Apache License 2.0"
+    },
+    {
+      "path": "sources/android/cpufeatures/cpu-features.c",
+      "sha256": "1b8a88eb7d3a5437d17e12475539398d3e1c5eef13d85941679841254af0a8f5",
+      "headerCandidate": "BSD-2-Clause",
+      "headerObservation": "Copyright line, source and binary redistribution conditions, and disclaimer; no separate no-endorsement condition observed."
+    },
+    {
+      "path": "sources/android/cpufeatures/cpu-features.h",
+      "sha256": "f4989fabece7ea538e3c1272dca47f8a9a4423a87c79a1344a2611e884cb7319",
+      "headerCandidate": "BSD-2-Clause",
+      "headerObservation": "Copyright line, source and binary redistribution conditions, and disclaimer; no separate no-endorsement condition observed."
+    },
+    {
+      "path": "sources/android/cpufeatures/README.md",
+      "sha256": "b5f1cbbc92710740bd61658270da781446add4dbadf07c5a9a25b1a2b297a751",
+      "maintenanceObservation": "Describes the library as legacy support and points users to google/cpu_features for a maintained library."
+    }
+  ],
+  "officialDocumentation": {
+    "androidNdkCpuFeaturesGuide": "https://developer.android.com/ndk/guides/cpu-features",
+    "observedStatus": "The current Android NDK guide labels cpufeatures deprecated and says it will be removed in a future NDK release. This is a maintenance signal, not a finding that the recorded Node 26.14.0 build is broken."
+  },
+  "disposition": {
+    "status": "unresolved",
+    "reason": "The mapped source/header carry BSD-2-Clause-style terms while the colocated package NOTICE contains Apache-2.0 terms; current evidence does not establish whether the NOTICE is an additional grant, an umbrella declaration, or a packaging-level notice for these exact files.",
+    "noCompositeExpressionAssigned": true,
+    "legalReviewRequired": true
+  },
+  "scopeAndLimitations": [
+    "The source mapping covers the single cpufeatures object retained in the Android static-link map; it does not close all sources in the mixed libzlib.a archive.",
+    "No legal conclusion or SPDX expression is assigned to the cpufeatures component.",
+    "The base static-link inventory and downstream maps/BOM were left unchanged to preserve their committed hash bindings."
+  ]
+}
