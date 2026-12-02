@@ -925,3 +925,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - Android 官方 [NDK 下载页](https://developer.android.com/ndk/downloads) 将 r30 标为 `30.0.16248370`，Linux ZIP 为 738,633,529 bytes、SHA-1 `5107f898313790e449e87eee2183d9a20602dee9`。Google Gitiles 的 `ndk-r30/clang-r574158c` Linux-host LLVM prebuilt 中，compiler-rt 与 libunwind 归档的 Git blob ID 分别为 `e99c33e8785c9fef39391b8e413d64d364b84b44`、`4632b174e9b3c25c40ca099aa060c5c523446eb1`；本机 Darwin-host NDK 对应文件逐字节核验后 Git blob ID 和 SHA-256 都匹配。
 - 该 prebuilt 的 `BUILD_INFO` 固定 LLVM 源 manifest、容器摘要及 dispatch 命令，但 `proof_build=false`；记录列出的 `multiple.intoto.jsonl` 和 `logs/build.log` 内容没有通过已检查的无凭据入口取回。现有材料证明的是候选归档与官方 Gitiles prebuilt 文件身份一致，不证明最终 `android-ndk-r30-linux.zip` 的组成/打包构建或这两个归档的签名 attestation。完整字段和逐文件值见[NDK r30 发布溯源报告](android-a3-node26.14.0-ndk-release-provenance-research.md)。
 - A3.6/A4.7 及发布门槛继续开放；不以 ZIP 下载页 SHA-1、Git blob 身份或本机独立重建替代原始构建证明。未下载大型 NDK ZIP、未使用凭据、未运行测试/构建，未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-02 A3.6 compiler-rt 保留源码与许可文本并置复核
+
+- 当前候选 link map 的 55 个 compiler-rt retained archive member labels 映射到 16 个唯一的 pinned LLVM source files：15 个 basename 映射和 40 个 outline-atomic `lse.S` 变体；16/16 源哈希与 source map 一致，头部均标 `Apache-2.0 WITH LLVM-exception`。归档 hash、对象行和源路径交叉核对通过。
+- 同一 pinned `compiler-rt/LICENSE.TXT` 既有 LLVM Apache-2.0 WITH LLVM-exception 总声明，也包含 compiler_rt 的 NCSA/MIT 双许可；NDK r30 `NOTICE.toolchain` 再次列出组件级 NCSA/MIT 可选声明。官方材料没有把这些许可文本的适用范围绑定到这组 archive/member hash，故不推导单一 SPDX 表达式、不写法律结论；`ndk_compiler_rt` 继续 unresolved。详见[compiler-rt 源码与许可范围补充](android-a3-node26.14.0-compiler-rt-license-source-followup.md)及[运行库保留范围证据](android-a3-node26.14.0-ndk-runtime-retained-license-scope-followup.json)。
+- 这一步只补齐源映射和官方许可文字的审阅路径，不改变 NDK runtime/BOM 表达式或 A3.6/A4.7 结论；license/NOTICE 闭包和法律复核仍开放。未构建/测试、未访问 Keychain、密码、设备/ADB、Host、LAN 或 UI。
