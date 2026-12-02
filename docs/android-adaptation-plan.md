@@ -1085,3 +1085,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - `android_host_pairing_client_test.dart` 的 `does not load device identity until WSS is established` 用例另行定向复跑 1/1 通过：对 `hostUnavailable` 与 `tlsPinMismatch` 两种 connector 失败，分别验证 `requestPairing` 和 `authenticate` 都保持 fake identity `loadCount == 0`。这是客户端调用顺序的 fake seam 验证；真实 TLS pin mismatch 由独立本机 TLS fixture 测试覆盖，不代表 production Host 或 Keychain 验收。
 - 测试使用 fake/in-memory identity、临时 store、sandbox setup 和本机 loopback WSS fixture；不会调用 macOS Keychain 或 Android Keystore。错误 Token、Host 离线和 Node 不可用 Widget 用例向 fake Runtime 注入失败事件。它们验证 Dart/Widget 错误映射和本地协议实现，不是已安装 Android App 到 production WSS Host 的端到端结果。
 - A5.4/A5.5 仍需真实 production Host 配对与完整业务 RPC 流程；A7.6 仍需 production Host 错误 Token、Host 离线与 Node 缺失情景的设备走查和截图。无障碍专项仍按用户决定排除；本轮未访问 Keychain、设备/ADB、Host、LAN 或 UI，也未运行模拟器。
+
+## 2026-12-03 A3.6 Node 发布密钥公开状态补核
+
+- Node `release-keys` 固定提交 `481637f813e912c4aa3622d7964ab426c97b8e8d` 仍在 active releaser 区段列出 fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`；Node v26.14.0 release 页面把 tag 标为 Verified，签名 Key ID 为 `20B1A390B168D356`。这是 Node 官方发布资料对授权状态的声明，不等于全球吊销检查。
+- `keys.openpgp.org` 在 2026-12-03 01:23（Asia/Shanghai）的单次 fingerprint 查询返回一份公钥材料；对该响应仅做 packet 类型扫描，没有观察到撤销类 signature packet。响应与 Node 官方 key 文件字节不同，且 keyserver 查询及未见 packet 不能证明全球不存在撤销。当前 PATH 未找到 `gpg`、`gpg2` 或 `sq`，本机 GnuPG disabled 状态仍未知。
+- 详细输入、响应哈希与限制见[发布密钥状态补充核验](android-a3-node26.14.0-release-key-current-status-2026-12-03.md)及[签名密钥研究](android-a3-node26.14.0-signing-key-status-research.md)。本项只补充公开状态证据，不改变 Node 26.14.0 源码签名验证结果；A3.6 的许可/NOTICE、正式构建证明、产品集成/签名和 16 KB 真机门槛继续开放。本轮未访问 Keychain、设备/ADB、Host 或 LAN。
