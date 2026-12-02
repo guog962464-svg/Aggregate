@@ -907,3 +907,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 506 个 V8 生成源码哈希全部匹配，5 个生成 action 的 347 个声明输入哈希全部匹配。 343 个源文件输入最近的 LICENSE 分布为 V8 根许可 330 个、Inspector Protocol 12 个、Python builtins 1 个；postmortem 脚本自带 BSD 三条件文本。495 个 Torque 输出对应 245 个 `.tq` 输入，其中 244 个含 V8 BSD-style 头；另有 `third_party/v8/builtins/array-sort.tq` 明示 Python Software Foundation 版权，邻近 LICENSE 含 PSF License Version 2。登记 `Python-2.0` 为该源文件范围候选，待法务核对。
 - 同名 Torque 输出分别映射至 `libv8_base_without_compiler.a(array-sort-tq.o)` 与 `libv8_initializers.a(array-sort-tq-csa.o)`，归档成员 payload 与对象一致。但源到输出证据是 generator action 级关联，不是逐源 provenance attestation；V8 六个归档的整体许可仍 unresolved，CycloneDX 不变且 incomplete。A3.6/A4.7 和 Node/npm/CLI gate 继续开放。
 - 逐项证据见[V8 生成许可祖先补充](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)。本轮仅做静态读取/哈希核验和文档更新，无测试、构建、钥匙串、密码、手机/ADB、Host、LAN 或 UI 操作。
+
+
+## 2026-12-02 A3.6 V8 直接链接源码头部范围盘点
+
+- `deps/v8/src/` 965/965 个对象表源哈希匹配；957 个头部指向 BSD-style LICENSE，6 个直接含 BSD-3 三条件，另有 Strongtalk `assembler.cc` 与 fdlibm `ieee754.cc` 各 1 个。证据明细见[V8 直接源码头部盘点](android-a3-node26.14.0-v8-linked-src-header-audit.json)。
+- 这只覆盖直接链接源码头部，根 LICENSE 的条件性范围、506 个生成输出、其余第三方许可/NOTICE 归属仍未闭合；V8 保持 unresolved，CycloneDX incomplete，不解锁 npm/CLI。
+- 本轮只做静态文件/映射核验，无构建、测试、Keychain、密码、设备、Host、LAN 或 UI 操作。

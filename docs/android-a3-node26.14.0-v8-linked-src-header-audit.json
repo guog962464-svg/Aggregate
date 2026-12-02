@@ -1,0 +1,142 @@
+{
+  "format": "aggregate-node26-v8-linked-src-header-audit/v1",
+  "verificationDate": "2026-12-02",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "packagedLibnodeSha256": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "packageOnlyApkSha256": "2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7"
+  },
+  "basis": {
+    "staticLinkInventory": {
+      "path": "android-a3-node26.14.0-static-link-inventory.json",
+      "sha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+    },
+    "staticLinkObjects": {
+      "path": "android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "priorV8ScopeSupplement": {
+      "path": "android-a3-node26.14.0-v8-license-scope-followup.json",
+      "sha256": "48b17239bb76b9dac971da74171c55d5626bc14eab6ab6e8e2a5b9b87eb86498"
+    },
+    "generatedSourceMap": {
+      "path": "android-a3-node26.14.0-generated-source-map.json",
+      "sha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+    }
+  },
+  "directLinkedSourceAudit": {
+    "uniqueV8SrcPaths": 965,
+    "sourceHashesMatchingObjectMap": 965,
+    "sourceHashMismatches": 0,
+    "headerPrefixBytesScanned": 12000,
+    "headerCategories": {
+      "V8 root BSD-style pointer": 957,
+      "explicit BSD-3 terms": 6,
+      "Strongtalk": 1,
+      "fdlibm": 1,
+      "unclassified": 0
+    },
+    "spdxIdentifierMarkerCount": 0,
+    "licenseFiles": {
+      "v8Root": "deps/v8/LICENSE",
+      "v8RootSha256": "6ab33af8774a0f396ee3aeeb761e3229057682d6f9fa7f572e390c2cb3a6e509",
+      "strongtalk": "deps/v8/LICENSE.strongtalk",
+      "strongtalkSha256": "6a585a9f466654abc8fc0829d56b1bc987e3a073d31faa03bba37d33640a23cd",
+      "fdlibm": "deps/v8/LICENSE.fdlibm",
+      "fdlibmSha256": "e7115e18444dae09d17f361ddc365fb1d342640fe500796209c63f7c80dfae10"
+    },
+    "exceptionAndFullTextExamples": [
+      {
+        "sourcePath": "deps/v8/src/ast/ast-value-factory.cc",
+        "sourceSha256": "6f24cd2a167f86f8eb6b2f2d449a8ea402626d560cc183104d59165b0ff8b946",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "ast-value-factory.o",
+        "objectSha256": "619b5c383c21b79e1b792708c9fe417c2b30343391663d118a58467a900ba3fd",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/codegen/assembler.cc",
+        "sourceSha256": "f53af297f5989c6703b3572335fe241aa6841fcb3317982b1574b1e4c52e43f4",
+        "headerClass": "Strongtalk",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "assembler.o",
+        "objectSha256": "851fec6a7cc5b63f32cf99ff3927442e2b8b3b5601d6c2bdd1719c24d1befa79",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/diagnostics/perf-jit.cc",
+        "sourceSha256": "7f22531be9e01b7d64e81479528ee1320f37cd2b50d42b427f18b1d802968ac7",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "perf-jit.o",
+        "objectSha256": "c0ea92e3986dc1cf316b06ea1f2814c650ad663ff95f4dda53254203a60d10bd",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/inspector/injected-script.cc",
+        "sourceSha256": "1d70dee06f0c9e909add1c2c21258327524669067659fce5c6ac5dbe97024e6b",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "injected-script.o",
+        "objectSha256": "e125be5a4f02adde782f806dd53bfabe5f8a737c8e02269685a219a24bb2879d",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/inspector/v8-inspector-impl.cc",
+        "sourceSha256": "77e2be61f82ee432bfdc4b87d8fff8aed8a2d64e79571b8b7cbfbed1178f7440",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "v8-inspector-impl.o",
+        "objectSha256": "5bd91971655e1b5581ad87ab95a05edce736ca1a1292c5604bd172de2a71fe04",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/inspector/v8-runtime-agent-impl.cc",
+        "sourceSha256": "2c98c10cfced1e2495c931d2d414ec82fa2b43394846704d5fd6f6633c6836dd",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "v8-runtime-agent-impl.o",
+        "objectSha256": "7a979f30ff26591290a487f254053f5e69c6ea398cd752f496cf4a468c29f3b1",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/codegen/arm64/assembler-arm64.cc",
+        "sourceSha256": "c0057218da0719b7e63cfc496dff3bc7a5b6fd7a6548b5387fdae4b467db008b",
+        "headerClass": "explicit BSD-3 terms",
+        "archive": "libv8_base_without_compiler.a",
+        "memberName": "assembler-arm64.o",
+        "objectSha256": "57b1433e1fc9c191e3c0f7d65cb1367deeff0b54d0e27df06e9cfe4d0c259a6d",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      },
+      {
+        "sourcePath": "deps/v8/src/base/ieee754.cc",
+        "sourceSha256": "badd30a2643ed785dcfbbce42f95c2522ccea3605cd39e2933467688aae1de14",
+        "headerClass": "fdlibm",
+        "archive": "libv8_libbase.a",
+        "memberName": "ieee754.o",
+        "objectSha256": "e1605063e5d87b9ebe8d4a84996fbf291e5b2081ed3f7ce523a483b300f98e4e",
+        "archiveMemberPayloadEqualsObjectBytes": true
+      }
+    ]
+  },
+  "officialSources": {
+    "v8RootLicense": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/LICENSE",
+    "strongtalkLicense": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/LICENSE.strongtalk",
+    "fdlibmLicense": "https://github.com/nodejs/node/blob/v26.14.0/deps/v8/LICENSE.fdlibm"
+  },
+  "disposition": {
+    "wholeV8ComponentStatus": "unresolved",
+    "wholeV8SpdxExpression": null,
+    "reason": "The direct deps/v8/src sources now have a header-category inventory, but source header markers and the conditional root license do not close header/NOTICE ancestry for all linked files. The six-archive group also contains third-party sources and generated outputs whose derivation/licensing scope is incomplete."
+  },
+  "scopeAndLimitations": [
+    "Header scan is limited to the first 12,000 bytes of each mapped direct source file.",
+    "957 entries contain the literal BSD-style license pointer; this is a header observation, not a legal determination that the root license covers every source.",
+    "The 6 explicit BSD-3 term examples, Strongtalk source and fdlibm source are file-level observations; no expression is assigned to the whole V8 component.",
+    "No static inventory, APK-bound CycloneDX, generated-source map or source file was changed."
+  ]
+}
