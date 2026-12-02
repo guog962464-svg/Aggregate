@@ -149,3 +149,10 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 
 - Torque action 的 246/246 声明输入哈希与来源 inventory 相符，包含 245 个 `.tq` 输入和 1 个 fresh host executable。候选 Makefile 哈希及 action 模板吻合记录；fresh generator Makefile 整体 SHA 不同，但仅对 8 个独立 `mkdir -p` 参数排序后命令一致，1,245 个声明输出路径也完全匹配。此结果补充生成动作输入/命令来源核验，不证明原始 Linux release 环境、正式 attestation、独占生成来源或许可证适用性；V8 SPDX/license/NOTICE 及法律复核保持 unresolved，CycloneDX 不变。详见 [V8 replay cross-check](android-a3-node26.14.0-v8-generated-output-replay-hash-followup-2026-12-02.md)。
 - 本轮只读解析与哈希计算，未运行构建/测试，未访问 Keychain、设备/ADB、Host、LAN 或 UI。
+
+## 2026-12-03 V8 mksnapshot 重放哈希差异补核
+
+- generated-source map 的 baseline `mksnapshot` SHA-256 `5de278c8cde1dddfde0fecf8afc634aed6cb91d40651bae43751d633fffa2e90` 在 12/01 原隔离 static tree 中找回并匹配；12/02 candidate-config replay binary 为 `2544241b23b335e32aedca6bedbea6715926769a63ee09ecf5c8adabf4b9a07d`。两者均为 64,383,624 bytes。两树记载相同 Node source archive SHA；`v8.gyp`、`deps/uv/uv.gyp`、`config.gypi`、`mksnapshot.host.mk` 与 `mksnapshot.o` 哈希均相同。
+- 两树共有 2,191 个 host object 路径，188 个整体对象哈希不同；逐 section 对比仅见构建路径相关 `__cstring` 与 DWARF section 差异，对象 `__text` section 无差异。最终二进制都含各自构建根下 Torque 生成文件路径；125,469 个 `T/t` text symbol 的地址/类型相同，但最终 `__TEXT,__text` section SHA 仍不同。
+- 结合 [host object comparison](android-a3-node26.14.0-full-build-host-object-comparison.jsonl) 与 [relocation attribution](android-a3-node26.14.0-mksnapshot-relocation-attribution.jsonl)，此次将旧记录的“原因未知”缩小为绝对构建根相关字符串、DWARF 和最终链接布局差异。保留最终 executable section 非字节一致的事实，不声称语义等价、bit-identical replay 或原始 Linux release provenance。既有 506/506 generated-source 输出匹配结果不变。
+- 本轮只读现有隔离 build trees、Mach-O sections/symbols、DWARF 和 map；没有构建/测试，没有访问 Keychain、设备/ADB、Host、LAN 或 UI。许可证/NOTICE、正式 build attestation、产品集成/签名及 16 KB 真机验收仍开放。
