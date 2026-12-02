@@ -1136,3 +1136,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - `git diff --name-status 9d5a4434c452b05dc7752a93fc399a1989a27b19..d0d317eb6dbcba2661818644ae990fdfa66c1baa -- app/lib app/android app/pubspec.yaml app/pubspec.lock pubspec.yaml pubspec.lock` 返回空；已提交的 app 源码、Android 构建配置、清单、workspace manifests 与锁文件与 2026-12-02 Release 静态构建和隔离 4 KB 冷启动输入一致。可沿用 [A8 Release 静态复验](android-a8-acceptance.md#2026-12-02-current-head-ff9bfa5-a8-arm64-release-rebuild-and-16-kb-static-recheck) 与 [4 KB 冷启动记录](android-a8-acceptance.md#2026-12-02-current-head-9d5a443-isolated-release-4-kb-cold-start-recheck) 的有限证据范围。
 - 工作区根 `pubspec.lock` 仍有未提交改动，SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`；已提交锁文件 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。该脏文件不属于已构建输入，也不在连续性结论内。
 - 本轮只做提交输入连续性核对，未重建、安装或运行产物。正式产品签名和 16 KB 实体设备运行仍开放；未访问 Keychain、Host、手机或 ADB。
+
+## 2026-12-03 A5 当前源码 Mac Host ad-hoc Release 构建准备
+
+- 在提交 `75cb814b6ce1a157198172c49afefa4966352c3b` 的 detached worktree 中，锁定依赖后完成 universal macOS Release build；app 采用 ad-hoc signature、无 Team ID，签名验证通过，详情和产物 SHA-256 见[A5 当前源码 Host 构建记录](android-a5-android-client.md#2026-12-03-a5-当前源码-mac-host-ad-hoc-release-构建准备)。这是当前源码 Host 验证候选，不是正式签名 Release。
+- 静态调用链显示 app/Host 对象创建和钥匙串 MethodChannel 注册不读取身份；只有明确启动 Host 才进入 `loadOrCreate()`。此次未启动 app 或 Host、未访问 Keychain、设备/ADB、LAN 或 UI。
+- 当前源码 Host production WSS/RPC 和 Keychain 身份读取仍待验证；A5.4/A5.5 不因此关闭，正式签名及 16 KB 实机门槛继续开放。按 18:00–09:30 Asia/Shanghai 静默规则，Host 启动需在 09:30 后进行。
