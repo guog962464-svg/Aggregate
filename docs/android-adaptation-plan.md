@@ -1,6 +1,6 @@
 # Aggregate Android 适配规划
 
-> 2026-12-02 下午 A5 生产只读链路补验：普通 Android 产品包（`0.3.7`/versionCode 8）经邀请携带的直连 WSS endpoint 完成只读配对；Mac UI 确认码匹配并批准后新增一个 read-only grant，Android 配对握手的 `host.hello` 成功，连接页显示 Host 连接。连接页初始化还自动发出只读 `capability.search`，所以本轮不应描述为只调用 `connection.list`。本次未验证 Android NSD。Mac 运行的 Release executable 是 2026-11-23 旧构建（SHA-256 `77256f65cf6036cc003627cd910c7ebedfcb03954a31e9100eabce23318e1b4e`），不等于当前 HEAD 构建；未出现 Keychain 提示或输入密码。Host 已停止且端口关闭，新增 grant 与手机保存记录保留。A5.4/A5.5 仍未完成，详见 [A5 真机记录](android-a5-android-client.md)。
+> 2026-12-02 下午 A5 生产直连/NSD 补验：普通 Android 产品包（`0.3.7`/versionCode 8）先经邀请携带的 WSS endpoint 完成只读配对；之后把手机保存记录中的 endpoint 临时改为未监听端口 `47323`，重启 App 并从已保存 Host 执行“连接”。Android NSD 发现 Host 后，认证成功，UI 显示在线，保存 endpoint 自动回到实际 `192.168.8.4:47321`；若仅走缓存回退端口则不可能成功，因此证明本次 Android NSD 返回并使用了匹配的 Host 地址。配对时 Mac UI 确认码匹配且批准了一个 read-only grant；首次打开连接页还自动发出只读 `capability.search`，不能描述为只调用 `connection.list`。Mac 运行的 Release executable 是 2026-11-23 旧构建（SHA-256 `77256f65cf6036cc003627cd910c7ebedfcb03954a31e9100eabce23318e1b4e`），不是当前 HEAD 构建。无 Keychain 提示/密码输入；Host 已停止、端口关闭，grant 和正确手机记录保留，Mac 与手机原前台均已恢复。A5.4/A5.5 仍未完成，详见 [A5 真机记录](android-a5-android-client.md)。
 
 > 2026-12-02 11:35 A5 Release Host 状态更新：Release Aggregate PID 11391 的 Host 已启动，UI 显示“运行中”；本机 `192.168.8.4:47321` 正在监听，`47322/47323` 无 listener。`dns-sd -B _aggregate-host._tcp local.` 于 11:32 发现 `Aggregate-93cc2b18`。没有可见钥匙串弹窗，也没有检查/修改 identity ACL。设备侧未操作，未生成新 grant、邀请、配对或 RPC；A5.4/A5.5 仍开放，Host 当前保持运行，等待继续只读配对验收。
 >
