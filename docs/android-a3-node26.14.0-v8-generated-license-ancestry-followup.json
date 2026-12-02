@@ -52,6 +52,47 @@
       "torqueInputFiles": 245,
       "torqueInputsWithV8BSDStyleHeader": 244,
       "torqueInputsWithPythonSoftwareFoundationCopyright": 1
+    },
+    "declaredSourceInputLicenseRoots": {
+      "uniqueSourceInputs": 343,
+      "sourceHashesMatchingManifest": 343,
+      "hashMismatches": 0,
+      "nearestLicensePathCounts": {
+        "deps/v8/LICENSE": 330,
+        "deps/v8/third_party/inspector_protocol/LICENSE": 12,
+        "deps/v8/third_party/v8/builtins/LICENSE": 1
+      },
+      "byAction": {
+        "run_torque_action": {
+          "sourceFiles": 245,
+          "nearestLicensePathCounts": {
+            "deps/v8/LICENSE": 244,
+            "deps/v8/third_party/v8/builtins/LICENSE": 1
+          },
+          "headerObservations": {
+            "v8BSDStyle": 244,
+            "pythonSoftwareFoundationCopyright": 1
+          }
+        },
+        "protocol_generated_sources": {
+          "sourceFiles": 14,
+          "nearestLicensePathCounts": {
+            "deps/v8/LICENSE": 2,
+            "deps/v8/third_party/inspector_protocol/LICENSE": 12
+          }
+        },
+        "gen-postmortem-metadata": {
+          "sourceFiles": 84,
+          "nearestLicensePathCounts": {
+            "deps/v8/LICENSE": 84
+          },
+          "headerObservations": {
+            "v8BSDStyle": 83,
+            "fullBSDConditionsInGeneratorScript": 1
+          }
+        }
+      },
+      "method": "For every source/ input declared by the five V8 generator actions, hash the file against generated-source-map declaredInputFiles and walk parent directories to the nearest LICENSE file."
     }
   },
   "pythonTimSortSource": {

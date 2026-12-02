@@ -106,7 +106,8 @@
 
 ## 2026-12-02 V8 Torque 生成代码中的 Python TimSort 许可祖先补核
 
-- 506 个 V8 生成源码路径均与 generated-source map 哈希相符；5 个 V8 generator action 的 347 个直接声明输入均与 map 中文件哈希相符。495 个 Torque 输出对应 245 个 `.tq` 输入，其中 244 个含 V8 BSD-style 头标记；另一个输入 `deps/v8/third_party/v8/builtins/array-sort.tq` 标有 Python Software Foundation 版权，并指向 CPython TimSort 实现。相邻 `LICENSE`（SHA-256 `b9a6d9320b8f2693e8d41e496ce56caadacaddcca9be2a64a61749278f425cf2`）含 Python Software Foundation License Version 2 条款；SPDX 标识符对照为 `Python-2.0`。
+- 506 个 V8 生成源码路径均与 generated-source map 哈希相符；5 个 V8 generator action 的 347 个直接声明输入均与 map 中文件哈希相符。
+- 343 个唯一 source/ 输入路径均哈希匹配；逐路径查找最近父级 `LICENSE` 后，330 个指向 `deps/v8/LICENSE`、12 个指向 `deps/v8/third_party/inspector_protocol/LICENSE`、1 个指向 Python builtins LICENSE。postmortem generator 脚本本身含完整 BSD 三条件和免责声明。这只记录输入目录/文本证据，不把它直接扩展为生成二进制的完整许可结论。495 个 Torque 输出对应 245 个 `.tq` 输入，其中 244 个含 V8 BSD-style 头标记；另一个输入 `deps/v8/third_party/v8/builtins/array-sort.tq` 标有 Python Software Foundation 版权，并指向 CPython TimSort 实现。相邻 `LICENSE`（SHA-256 `b9a6d9320b8f2693e8d41e496ce56caadacaddcca9be2a64a61749278f425cf2`）含 Python Software Foundation License Version 2 条款；SPDX 标识符对照为 `Python-2.0`。
 - Torque map 记录 `array-sort.tq` 为 action 输入，并列出同名生成输出。静态对象映射将 `array-sort-tq.cc` 绑定到 `libv8_base_without_compiler.a(array-sort-tq.o)`，将 481,598 字节的 `array-sort-tq-csa.cc` 绑定到 `libv8_initializers.a(array-sort-tq-csa.o)`；两个归档成员 payload 均与对象字节一致。generator 文件给出 action 级输入/输出和对象映射，未提供独立逐输入到逐输出的 provenance attestation，因此只把 `Python-2.0` 记为源文件范围候选，待法务审查。
 - 已新增[独立 JSON 补充](android-a3-node26.14.0-v8-generated-license-ancestry-followup.json)并更新本报告。V8 六个归档整体仍 unresolved；未分配组件 SPDX、未改变静态清单或 70 项 CycloneDX（0 个 `licenses` 字段、`composition=incomplete`），不表示 NOTICE 闭包或法律审查完成。A3.6/A4.7 继续开放，Node/npm/CLI 生产 gate 不变。
 - 校验 4 个基础清单哈希、506/506 输出哈希、347 个 generator 输入哈希、Python 源和许可文本哈希、两条对象/归档成员映射及文件大小；`git diff --check` 通过。未运行构建或测试，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
