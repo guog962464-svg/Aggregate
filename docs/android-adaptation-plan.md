@@ -1282,3 +1282,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 在 detached worktree `/private/tmp/aggregate-a8-analyze-2b33fc6`、提交 `2b33fc637a22d3f9cee8d6ab828b7f9d99dd974c` 中，从 `app/` 离线执行 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 成功；随后 `flutter analyze --no-pub` 使用 Flutter 3.47.8 退出码 0，结果 `No issues found!`。
 - workspace 根 `pubspec.lock` SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。隔离 worktree 的 tracked 状态干净并已移除；共享树的 macOS 用户文件、探针及未提交锁变更不在检查范围。
 - 该结果仅覆盖提交版 Flutter 包的静态分析，不是测试套件、APK/AAB 构建或设备运行结果。本轮未访问 Keychain/Keystore、Host、LAN、设备/ADB，也未运行无障碍检查。正式产品签名与 16 KB 真机运行继续开放。
+
+
+## 2026-12-03 A3.6 Node Python 生成输入与固定源码归档交叉核对
+
+- 重算固定 Node v26.14.0 源码归档 SHA-256 为 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`，与闭包清单记录一致。将 49 个 Python 导入的 Node 源文件和 3 个未列入 GYP declared inputs 的直接脚本，与归档内对应文件逐项比较；仅移除构建树路径额外带有的 `source/` 前缀。52 个唯一普通文件条目全部存在且 SHA-256 全部匹配。
+- 三个直接脚本为 `tools/icu/icutrim.py`、`deps/v8/tools/run.py`、`deps/inspector_protocol/convert_protocol_to_json.py`；49 个其余条目是导入的 Node 源模块。逐项路径、action ID 与哈希见[结构化交叉核对证据](android-a3-node26.14.0-python-source-tar-crosscheck-2026-12-03.json)，文件 SHA-256 `414b92f286601138b6f862538b6deccdeb8ff1f1e6125bf4316f15a453278c3c`。
+- 此结果将现有候选构建树中的这些源文件哈希连到固定官方源码归档的确切成员；它们仍不是 GYP 声明输入。该核对不能证明历史 Linux 构建执行时使用的完整树，也未闭合 Python/framework、macOS 外部系统库、hermetic configure/build 或签名构建证明。140 个 Python framework imports 不属于 Node 归档，本轮未交叉核对。A3.6/A4.7 来源与发布门槛仍开放。本轮只读归档散列，未 build/test、访问钥匙串、设备/ADB、Host、LAN 或 UI。详见[运行时来源研究](android-a3-runtime-research.md#2026-12-03-node-26140-python-source-archive-byte-cross-check)。

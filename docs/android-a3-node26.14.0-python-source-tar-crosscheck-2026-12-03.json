@@ -1,0 +1,512 @@
+{
+  "format": "aggregate-node-python-source-tar-crosscheck/v1",
+  "checkedDate": "2026-12-03",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "sourceArchivePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0.tar.xz"
+  },
+  "inputEvidence": {
+    "generatorImportClosurePath": "docs/android-a3-node26.14.0-python-generator-import-closure.json",
+    "generatorImportClosureSha256": "4c0428cb7a3f636f51d4f3a00b40b9a14b861ee587adb1589c633c9d4efdd265",
+    "sourceMapPath": "docs/android-a3-node26.14.0-generated-source-map.json",
+    "sourceMapSha256": "29c6ebcc13210d64a64724be1b697d869982ace79fb39cdb7f954b121e92383e"
+  },
+  "method": "Stream the fixed xz source tar once; candidate build-tree paths under source/ are mapped to the same paths below the node-v26.14.0 archive root; compare each tar-member SHA-256 with the existing generator import-closure/direct-script record.",
+  "summary": {
+    "pythonSourceImportsMissingFromDeclaredInputs": 49,
+    "directScriptsMissingFromDeclaredInputs": 3,
+    "uniquePathsChecked": 52,
+    "archiveMembersFound": 52,
+    "hashMatches": 52,
+    "missingMembers": 0,
+    "nonRegularMembers": 0,
+    "mismatches": 0
+  },
+  "entries": [
+    {
+      "kind": "direct_script_missing_from_declared_gyp_inputs",
+      "actionId": "8b9c06a33eaf6abb725f",
+      "actionName": "convert_node_protocol_to_json",
+      "buildTreePath": "source/deps/inspector_protocol/convert_protocol_to_json.py",
+      "archivePath": "node-v26.14.0/deps/inspector_protocol/convert_protocol_to_json.py",
+      "recordedSha256": "f67804b7ec6701c8b9413c460173cbcec23c350daf3d97938da8fbf1fe314bb2",
+      "commandTemplateSha256": "f208d7b6113b597b4b8cfb44bc7887b4a05b19e7f7ef07bdb0b53a38405c8de8",
+      "archiveMemberFound": true,
+      "archiveSha256": "f67804b7ec6701c8b9413c460173cbcec23c350daf3d97938da8fbf1fe314bb2",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/inspector_protocol/pdl.py",
+      "archivePath": "node-v26.14.0/deps/inspector_protocol/pdl.py",
+      "recordedSha256": "bf9ea3b8680f3009a7ac8f402d511dfd019a13889cc420b3542cc379800a4a67",
+      "archiveMemberFound": true,
+      "archiveSha256": "bf9ea3b8680f3009a7ac8f402d511dfd019a13889cc420b3542cc379800a4a67",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/inspector_protocol/pdl.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/inspector_protocol/pdl.py",
+      "recordedSha256": "398d8eb1a4bf2ef6b29422582e7f939835042b83816e635180a4b4760800f942",
+      "archiveMemberFound": true,
+      "archiveSha256": "398d8eb1a4bf2ef6b29422582e7f939835042b83816e635180a4b4760800f942",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/__init__.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/__init__.py",
+      "recordedSha256": "f2f19db83f32b70803e860d2aa961cda6dda53e4fb3ca38075dbd55e01abfc5b",
+      "archiveMemberFound": true,
+      "archiveSha256": "f2f19db83f32b70803e860d2aa961cda6dda53e4fb3ca38075dbd55e01abfc5b",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/_identifier.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/_identifier.py",
+      "recordedSha256": "ff361cb4d2b346a964fe6bab4cd973ae3bb514524bed56bf223aaa77b8a2da55",
+      "archiveMemberFound": true,
+      "archiveSha256": "ff361cb4d2b346a964fe6bab4cd973ae3bb514524bed56bf223aaa77b8a2da55",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/async_utils.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/async_utils.py",
+      "recordedSha256": "74795b4de6b114fb40390118386621fcf1dc0d3d2bb0369424014397fd17b538",
+      "archiveMemberFound": true,
+      "archiveSha256": "74795b4de6b114fb40390118386621fcf1dc0d3d2bb0369424014397fd17b538",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/bccache.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/bccache.py",
+      "recordedSha256": "9a1cf9c6d2f109c1d101ae7a6b33a1a612007b5f6ed707b4a2389f34c0a50e2a",
+      "archiveMemberFound": true,
+      "archiveSha256": "9a1cf9c6d2f109c1d101ae7a6b33a1a612007b5f6ed707b4a2389f34c0a50e2a",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/compiler.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/compiler.py",
+      "recordedSha256": "1acf8df13849ece58ae3eade2a83bc5a1d595f3f79315a6104a3557fbe6a06bf",
+      "archiveMemberFound": true,
+      "archiveSha256": "1acf8df13849ece58ae3eade2a83bc5a1d595f3f79315a6104a3557fbe6a06bf",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/defaults.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/defaults.py",
+      "recordedSha256": "6e805c4b0efc87e969db461b697489b2a900236b8dfe60ff4ed0b27697aae705",
+      "archiveMemberFound": true,
+      "archiveSha256": "6e805c4b0efc87e969db461b697489b2a900236b8dfe60ff4ed0b27697aae705",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/environment.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/environment.py",
+      "recordedSha256": "51f9f1c3515ebb92200e367848bda9a994e0fad7be7181ad313f8a63bb035ea7",
+      "archiveMemberFound": true,
+      "archiveSha256": "51f9f1c3515ebb92200e367848bda9a994e0fad7be7181ad313f8a63bb035ea7",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/exceptions.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/exceptions.py",
+      "recordedSha256": "8a81de1eb5b009635a5d7d629c798755b96f73885a3bb017b230a9dc67d6bf1d",
+      "archiveMemberFound": true,
+      "archiveSha256": "8a81de1eb5b009635a5d7d629c798755b96f73885a3bb017b230a9dc67d6bf1d",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/ext.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/ext.py",
+      "recordedSha256": "8afaf73fb2ca6dd7625c355ecf6d047e570edead9a1d0c33f4ffcf81618756a1",
+      "archiveMemberFound": true,
+      "archiveSha256": "8afaf73fb2ca6dd7625c355ecf6d047e570edead9a1d0c33f4ffcf81618756a1",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/filters.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/filters.py",
+      "recordedSha256": "f63b3557e876465c96f742212e20462ccd94fa4e920b2d85e015143200772bd4",
+      "archiveMemberFound": true,
+      "archiveSha256": "f63b3557e876465c96f742212e20462ccd94fa4e920b2d85e015143200772bd4",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/idtracking.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/idtracking.py",
+      "recordedSha256": "19f36669d8abe280c02d5c739f70cbf582278490ebebd79b5de036ca07ee0860",
+      "archiveMemberFound": true,
+      "archiveSha256": "19f36669d8abe280c02d5c739f70cbf582278490ebebd79b5de036ca07ee0860",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/lexer.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/lexer.py",
+      "recordedSha256": "0d6da75fdce4fba316a7ae584766eaaa3d31a82bcbb43faef4d593f009c54714",
+      "archiveMemberFound": true,
+      "archiveSha256": "0d6da75fdce4fba316a7ae584766eaaa3d31a82bcbb43faef4d593f009c54714",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/loaders.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/loaders.py",
+      "recordedSha256": "05fa6d7ef4d5a4295477e95e3241dccddc8f358173a7f9fb3ca389f7c8b21ce8",
+      "archiveMemberFound": true,
+      "archiveSha256": "05fa6d7ef4d5a4295477e95e3241dccddc8f358173a7f9fb3ca389f7c8b21ce8",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/nodes.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/nodes.py",
+      "recordedSha256": "8b7e063d10197b15cc4fa6f0b9fe52132bdd992f9b442cbd28c8f03793baa639",
+      "archiveMemberFound": true,
+      "archiveSha256": "8b7e063d10197b15cc4fa6f0b9fe52132bdd992f9b442cbd28c8f03793baa639",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/optimizer.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/optimizer.py",
+      "recordedSha256": "b4790cc17c5f6646df0352a62dcaa604c49acfb44b22fbc8b6b25c3e85d3c83f",
+      "archiveMemberFound": true,
+      "archiveSha256": "b4790cc17c5f6646df0352a62dcaa604c49acfb44b22fbc8b6b25c3e85d3c83f",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/parser.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/parser.py",
+      "recordedSha256": "9c777e0c51db8b282f7da3ed9bdadc4172428591bb0cfb167e212ca9fc0a7ab6",
+      "archiveMemberFound": true,
+      "archiveSha256": "9c777e0c51db8b282f7da3ed9bdadc4172428591bb0cfb167e212ca9fc0a7ab6",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/runtime.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/runtime.py",
+      "recordedSha256": "e42983e418db109c5288335314178a09aabca94e1a603dafeaad8496ec84c66b",
+      "archiveMemberFound": true,
+      "archiveSha256": "e42983e418db109c5288335314178a09aabca94e1a603dafeaad8496ec84c66b",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/tests.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/tests.py",
+      "recordedSha256": "026e59e8b99faf65da1ff9e921f249f0c757b56b1b2e33142d926e953023df41",
+      "archiveMemberFound": true,
+      "archiveSha256": "026e59e8b99faf65da1ff9e921f249f0c757b56b1b2e33142d926e953023df41",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/utils.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/utils.py",
+      "recordedSha256": "bbd8d7112c469fc01364d5689709a48d456ee1203eb4b815d16ecf7127cf7dd4",
+      "archiveMemberFound": true,
+      "archiveSha256": "bbd8d7112c469fc01364d5689709a48d456ee1203eb4b815d16ecf7127cf7dd4",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/jinja2/visitor.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/jinja2/visitor.py",
+      "recordedSha256": "307d780bacaadb81bf295b56ce3c1a23b5a0d783c2248625596d64a64c586a4d",
+      "archiveMemberFound": true,
+      "archiveSha256": "307d780bacaadb81bf295b56ce3c1a23b5a0d783c2248625596d64a64c586a4d",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/markupsafe/__init__.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/markupsafe/__init__.py",
+      "recordedSha256": "b98b095c79722af63d623213ce7a568f765b95f1b12272ee8f0696deaaf5d559",
+      "archiveMemberFound": true,
+      "archiveSha256": "b98b095c79722af63d623213ce7a568f765b95f1b12272ee8f0696deaaf5d559",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/markupsafe/_compat.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/markupsafe/_compat.py",
+      "recordedSha256": "a86fd60f3ae33ac1e22b854baa11b4554f8548c3ccfc37bdd8d69796cece26fe",
+      "archiveMemberFound": true,
+      "archiveSha256": "a86fd60f3ae33ac1e22b854baa11b4554f8548c3ccfc37bdd8d69796cece26fe",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/deps/v8/third_party/markupsafe/_native.py",
+      "archivePath": "node-v26.14.0/deps/v8/third_party/markupsafe/_native.py",
+      "recordedSha256": "136527d72b0e7fec38e5dd7c6028fc51e953e543fb56dfff22e14f609ed8448b",
+      "archiveMemberFound": true,
+      "archiveSha256": "136527d72b0e7fec38e5dd7c6028fc51e953e543fb56dfff22e14f609ed8448b",
+      "hashMatches": true
+    },
+    {
+      "kind": "direct_script_missing_from_declared_gyp_inputs",
+      "actionId": "31b1ddef68179a25cae5",
+      "actionName": "run_gen-regexp-special-case_action",
+      "buildTreePath": "source/deps/v8/tools/run.py",
+      "archivePath": "node-v26.14.0/deps/v8/tools/run.py",
+      "recordedSha256": "76c9bd9c3bdae23ab13572056b9d320f3b2298e015bd3f5f1c7bf6265c0be67a",
+      "commandTemplateSha256": "17fcc02d2c7867100af27dac11a18a36763ddcc6c1ed69dbb572c41649a54c4f",
+      "archiveMemberFound": true,
+      "archiveSha256": "76c9bd9c3bdae23ab13572056b9d320f3b2298e015bd3f5f1c7bf6265c0be67a",
+      "hashMatches": true
+    },
+    {
+      "kind": "direct_script_missing_from_declared_gyp_inputs",
+      "actionId": "136896355b5707f7a1d3",
+      "actionName": "icutrim",
+      "buildTreePath": "source/tools/icu/icutrim.py",
+      "archivePath": "node-v26.14.0/tools/icu/icutrim.py",
+      "recordedSha256": "22733aeea2af746e6f9a8105dee8e9cdf5e68d35a918801caa7cccc23a97a663",
+      "commandTemplateSha256": "0889de6d209f385daa40caefa93b976716181f2c0705a94235de03f2f42a6822",
+      "archiveMemberFound": true,
+      "archiveSha256": "22733aeea2af746e6f9a8105dee8e9cdf5e68d35a918801caa7cccc23a97a663",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/__init__.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/__init__.py",
+      "recordedSha256": "c491e368ca32e75fca5e7d707f4732b07ead51489f531642c1239f709184619c",
+      "archiveMemberFound": true,
+      "archiveSha256": "c491e368ca32e75fca5e7d707f4732b07ead51489f531642c1239f709184619c",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/_compat.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/_compat.py",
+      "recordedSha256": "c4feb4084e50afc15361c0c4d5fe78b5b64b286bccc189a5e3ef13ed0e0a1bd9",
+      "archiveMemberFound": true,
+      "archiveSha256": "c4feb4084e50afc15361c0c4d5fe78b5b64b286bccc189a5e3ef13ed0e0a1bd9",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/asyncfilters.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/asyncfilters.py",
+      "recordedSha256": "7130cfbeb4bc1e9fc8930b19d66f5a7ff96be671f2b30eee4dae605743666551",
+      "archiveMemberFound": true,
+      "archiveSha256": "7130cfbeb4bc1e9fc8930b19d66f5a7ff96be671f2b30eee4dae605743666551",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/asyncsupport.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/asyncsupport.py",
+      "recordedSha256": "504ad0dd89532da4a315bf783f83159f4f3e6950fd8c9c6dcb62557cc45bfb53",
+      "archiveMemberFound": true,
+      "archiveSha256": "504ad0dd89532da4a315bf783f83159f4f3e6950fd8c9c6dcb62557cc45bfb53",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/bccache.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/bccache.py",
+      "recordedSha256": "9d095dc7465160034cc9fbce8a146860529295475de6f2644bb063c4dc253993",
+      "archiveMemberFound": true,
+      "archiveSha256": "9d095dc7465160034cc9fbce8a146860529295475de6f2644bb063c4dc253993",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/compiler.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/compiler.py",
+      "recordedSha256": "06a0b953a27139b49185b9724ff6ba4e9e46b44539cf7512d5ae232d06b1c60a",
+      "archiveMemberFound": true,
+      "archiveSha256": "06a0b953a27139b49185b9724ff6ba4e9e46b44539cf7512d5ae232d06b1c60a",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/defaults.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/defaults.py",
+      "recordedSha256": "126fbde619ac27121e9c3099141d584af7fd08d85ef6b066cad377c94ac17160",
+      "archiveMemberFound": true,
+      "archiveSha256": "126fbde619ac27121e9c3099141d584af7fd08d85ef6b066cad377c94ac17160",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/environment.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/environment.py",
+      "recordedSha256": "56790092ac3c25b8d972de2d0321e5a41ae46b6bea07e679f1100ffb7d8fd596",
+      "archiveMemberFound": true,
+      "archiveSha256": "56790092ac3c25b8d972de2d0321e5a41ae46b6bea07e679f1100ffb7d8fd596",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/exceptions.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/exceptions.py",
+      "recordedSha256": "fd18fe3558bdf10e808848d840eb0ff1d10876ee40966447cdc48d38f7568b1e",
+      "archiveMemberFound": true,
+      "archiveSha256": "fd18fe3558bdf10e808848d840eb0ff1d10876ee40966447cdc48d38f7568b1e",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/ext.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/ext.py",
+      "recordedSha256": "6ad310c9d102f3ab4dd7352c750887c392f9705eb69c36ea1ae7b6e588aedcde",
+      "archiveMemberFound": true,
+      "archiveSha256": "6ad310c9d102f3ab4dd7352c750887c392f9705eb69c36ea1ae7b6e588aedcde",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/filters.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/filters.py",
+      "recordedSha256": "c8e00993432c1fefe0102d22d14e8dc1e55085bb58682fae13cc6cc0714b178c",
+      "archiveMemberFound": true,
+      "archiveSha256": "c8e00993432c1fefe0102d22d14e8dc1e55085bb58682fae13cc6cc0714b178c",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/idtracking.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/idtracking.py",
+      "recordedSha256": "d866c34b322f180ac40462e4a2f2e4a847e6631996b047fc737419c0ce2e36cc",
+      "archiveMemberFound": true,
+      "archiveSha256": "d866c34b322f180ac40462e4a2f2e4a847e6631996b047fc737419c0ce2e36cc",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/lexer.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/lexer.py",
+      "recordedSha256": "c9210fa1777583bc118ecbb0db7ba2992ea79063796aaad8c1c38ac426953014",
+      "archiveMemberFound": true,
+      "archiveSha256": "c9210fa1777583bc118ecbb0db7ba2992ea79063796aaad8c1c38ac426953014",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/loaders.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/loaders.py",
+      "recordedSha256": "c624ee51128010e6f2ca6d2753c3c2217bbf429f1f9f4009e682000d4526fb94",
+      "archiveMemberFound": true,
+      "archiveSha256": "c624ee51128010e6f2ca6d2753c3c2217bbf429f1f9f4009e682000d4526fb94",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/nodes.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/nodes.py",
+      "recordedSha256": "2f5d0bfe74037ee6cb84edd78e917dab3e3a1528767252feddee3da205653260",
+      "archiveMemberFound": true,
+      "archiveSha256": "2f5d0bfe74037ee6cb84edd78e917dab3e3a1528767252feddee3da205653260",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/optimizer.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/optimizer.py",
+      "recordedSha256": "32c765140089d0545d3ed8e608076dec943d486ad715a0cd51ab25b1641a1b73",
+      "archiveMemberFound": true,
+      "archiveSha256": "32c765140089d0545d3ed8e608076dec943d486ad715a0cd51ab25b1641a1b73",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/parser.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/parser.py",
+      "recordedSha256": "94fcd311b7294d104bc3c8a2e8e6321311de0216992cc034e47a6fe2597750b9",
+      "archiveMemberFound": true,
+      "archiveSha256": "94fcd311b7294d104bc3c8a2e8e6321311de0216992cc034e47a6fe2597750b9",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/runtime.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/runtime.py",
+      "recordedSha256": "0c7743dfc3eaf208fbb96402e6eb09c961683562f7d7b03d02f5ce5bf08b077e",
+      "archiveMemberFound": true,
+      "archiveSha256": "0c7743dfc3eaf208fbb96402e6eb09c961683562f7d7b03d02f5ce5bf08b077e",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/tests.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/tests.py",
+      "recordedSha256": "869be3fbbf497c96205879982e0084f9df1521cd2982d59a088c507aca7fa04a",
+      "archiveMemberFound": true,
+      "archiveSha256": "869be3fbbf497c96205879982e0084f9df1521cd2982d59a088c507aca7fa04a",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/utils.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/utils.py",
+      "recordedSha256": "ab6e15ba9199a2d43eb8ecab27109a5ed0d68590b5460b101bb91c7668dc9364",
+      "archiveMemberFound": true,
+      "archiveSha256": "ab6e15ba9199a2d43eb8ecab27109a5ed0d68590b5460b101bb91c7668dc9364",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/jinja2/visitor.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/jinja2/visitor.py",
+      "recordedSha256": "243d47d5c00d036f49727b457cde5f3f2a90c41e1b238c02d3407365af971e4b",
+      "archiveMemberFound": true,
+      "archiveSha256": "243d47d5c00d036f49727b457cde5f3f2a90c41e1b238c02d3407365af971e4b",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/markupsafe/__init__.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/markupsafe/__init__.py",
+      "recordedSha256": "77daf1ccaf469417696b6ef0a893e605099beaebeafb7b48e7d7200bf7db9f99",
+      "archiveMemberFound": true,
+      "archiveSha256": "77daf1ccaf469417696b6ef0a893e605099beaebeafb7b48e7d7200bf7db9f99",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/markupsafe/_compat.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/markupsafe/_compat.py",
+      "recordedSha256": "a86fd60f3ae33ac1e22b854baa11b4554f8548c3ccfc37bdd8d69796cece26fe",
+      "archiveMemberFound": true,
+      "archiveSha256": "a86fd60f3ae33ac1e22b854baa11b4554f8548c3ccfc37bdd8d69796cece26fe",
+      "hashMatches": true
+    },
+    {
+      "kind": "python_source_import_missing_from_declared_gyp_inputs",
+      "buildTreePath": "source/tools/inspector_protocol/markupsafe/_native.py",
+      "archivePath": "node-v26.14.0/tools/inspector_protocol/markupsafe/_native.py",
+      "recordedSha256": "136527d72b0e7fec38e5dd7c6028fc51e953e543fb56dfff22e14f609ed8448b",
+      "archiveMemberFound": true,
+      "archiveSha256": "136527d72b0e7fec38e5dd7c6028fc51e953e543fb56dfff22e14f609ed8448b",
+      "hashMatches": true
+    }
+  ],
+  "limits": [
+    "This ties the recorded candidate source-file hashes to exact members of the fixed Node source archive; it does not make those files declared GYP inputs.",
+    "It does not prove the historical Linux build executed with this exact source tree, establish hermetic configure/build provenance, hash the Python framework or external system libraries, or produce a signed build attestation.",
+    "The 140 Python framework imports are outside the Node source archive and were not part of this 52-file cross-check."
+  ]
+}
