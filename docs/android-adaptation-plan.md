@@ -1423,3 +1423,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 在现有 Node 26.14.0 候选树中复核 `libuvwasi.a` 全部 9 个对象：对象 SHA、`.o.d` SHA 与预期目标规则均匹配清单；NDK r30 `llvm-ar` 返回的 9 个 thin archive 成员按序与对象字节一致。
 - 九个 `-MMD` 规则包含 106 条本地依赖路径引用和 27 个唯一 uvwasi/libuv 输入。27/27 哈希同时匹配 compile-input inventory、候选树和固定 Node 源 tar。libuv 侧的 6 个实际头均带 Joyent MIT 通知；`LICENSE-extra` 列举的 BSD `tree.h` 与 ISC `src/inet.c` 不在这九个对象的 depfile 中。
 - 这只细化 uvwasi 的源码/直接头文件范围：MIT 仍是该源码范围候选，不由此推出完整归档、DSO 或 APK 表达式，也不证明头代码被复制或保留。CycloneDX 未改；法律/NOTICE、干净构建来源和 A3.6 发布门槛仍开放。详见[逐对象与逐路径报告](android-a3-node26.14.0-uvwasi-libuv-header-scope-followup-2026-12-03.md)及[机器可读证据](android-a3-node26.14.0-uvwasi-libuv-header-scope-followup-2026-12-03.json)，SHA-256 `3019d80371a019fbda4af41be57db23b43a315a5c7edd6246c4bc9e8ec13a6d9`。未 build/test 或访问设备/ADB、Host、LAN、Keychain/Keystore、UI。
+
+## 2026-12-03 A8 当前 HEAD `b5b69b7` 产品输入连续性
+
+- 只读比较 A8 Release/4 KB 冷启动基线 `ec06803` 至当前提交 `b5b69b7`：`app/lib`、`app/android`、应用/工作区清单、`packages` 和提交版锁文件差异为空；两端根 `pubspec.lock` SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+- 因此沿用 `ec06803` 已记录的无签名 Release APK/AAB 静态 16 KB 检查、全 Flutter analyze 与隔离 `.integration` 4 KB 冷启动结果。本轮没有重建、测试或操作设备；正式签名、16 KB 真机与 production Host 仍未验收。共享工作区未提交锁及 macOS 设计/探针改动排除在连续性比较之外。
