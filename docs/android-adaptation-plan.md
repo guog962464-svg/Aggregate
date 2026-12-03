@@ -1194,6 +1194,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - **`supersedes`：**本计划此前“真机短窗滚动待补验”的当前状态判断。2026-12-02 对该判断的更正所依据的 ADB 断连属于另一轮尝试；本线程 rollout 执行记录显示指定坐标实际执行成功。
 - 原始命令记录显示：2026-12-02 17:59:49 CST，稳定分屏内 Aggregate 内容区 `adb shell input swipe 656 1120 656 500 650` 完成、exit 0；17:59:50 截图完成、exit 0。18:00:02 执行反向 `656 500 → 656 1120`，exit 0；18:00:03 回顶截图完成、exit 0。截图对应 `docs/screenshots/android-a7.6/11-short-pane-empty-state-visible.png` 与 `12-short-pane-restored-to-top.png`，其 SHA-256 和画面内容见[手机体验记录](android-mobile-experience.md#2026-12-03-a76-短窗真机滚动与回顶执行日志复核子项通过)。
 - 因此，divider resize 和短窗真机滚动/回顶子项均通过；按钮没有被点击，分屏中的 HTTP MCP 配置流程仍未验证。A7.6 不能整体勾选：production WSS Host 下真实错误 Token、Host 离线、Node 不可用等端到端矩阵及截图仍缺。无障碍专项按用户决定排除。
+- 覆盖范围细分见[A5/A7 fixture 验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)：现有 loopback HTTP fixture 已验证连接添加/刷新及草稿预检中的 401/403、错误诊断和 token 脱敏；运行页的 `authenticationRequired`/离线/Node 缺失 Widget 用例直接由 fake runtime 注入。它们不覆盖已连接 Host 的 WSS `run.invoke` 错误映射，也不能代替 production Host 实机矩阵。
 
 ## 2026-12-03 A8 当前 HEAD `02d0565` 产品输入连续性
 

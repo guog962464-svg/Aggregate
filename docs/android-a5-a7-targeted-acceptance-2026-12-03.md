@@ -38,6 +38,19 @@ An exploratory unrestricted run used an incomplete file filter and included `acc
 
 No emulator, device/ADB, Keychain, production Host, or LAN service was used for these runs.
 
+## 2026-12-03 A7.6 HTTP and WSS error-fixture coverage
+
+| Evidence | What the fixture verifies | Boundary |
+| --- | --- | --- |
+| `mac_runtime_test.dart:821-856` — `HTTP auth failures give safe repair steps` | A loopback HTTP server returns 401 and 403 during `addConnection`/`refreshConnection`; the runtime reports unavailable with authentication/permission diagnostics and does not expose the test token. A 200 response with a non-MCP body is reported as protocol-incompatible. | Connection setup/refresh over HTTP; not an already-connected Host WSS `run.invoke`. |
+| `android_http_runtime_test.dart:481-505` | A loopback HTTP 401 makes `testConnectionSetup` non-saveable, gives an authentication diagnostic, and redacts the token; the enclosing test confirms no connection/credential record is persisted. | Android HTTP setup probe; not production Host or post-connection WSS invocation. |
+| `connection_setup_runtime_test.dart:164-187` | A Mac HTTP draft probe sends its temporary Bearer token, reports 401 as authentication failure, redacts the token, and does not persist a failed draft. | Draft setup probe only; not a saved connection's later RPC. |
+| `capability_run_page_test.dart:511-553` — `invalid token, offline Host, and unavailable Node show recovery` | A fake runtime emits `authenticationRequired`, `connectionFailed`, or `executableMissing`; the Widget verifies recovery text and no framework exception. | Direct event injection tests UI wording; it does not establish how a real HTTP/WSS/Host error is mapped into those events. |
+
+The current runtime paths preserve the distinction between a request known not to have been dispatched and a call whose result may be unknown. `AndroidRuntimePort` reports an unconnected Host before `run.invoke` as `connectionFailed`; after dispatch, a missing response or transport interruption can be `outcomeUnknown`. Its MCP `result.isError` path is `protocolError`. Mac `MacRuntime._runMcp` likewise maps `result.isError` to `protocolError`, while timeout or an exception from `callTool` becomes `outcomeUnknown`; connection diagnostics may be refreshed separately. These paths do not make the Widget's directly injected `authenticationRequired` event proof of real call-time 401 handling.
+
+Therefore the existing fixtures should be counted as HTTP setup/refresh authentication evidence and recovery-copy coverage. They do not close A7.6's production WSS `run.invoke` error walkthrough, real Host offline/Node-unavailable end-to-end scenarios, or required device screenshots. Post-dispatch failures must retain the unknown-result safety boundary unless an explicit response proves otherwise.
+
 ## 2026-12-03 committed-checkout non-accessibility regression
 
 - **Baseline:** detached worktree `/private/tmp/aggregate-current-flutter-regression-2026-12-03` at commit `ce3a07a9f557e021f17661fb0f8c8ae2d756a428`. Dependency restoration with `PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile` succeeded; the root `pubspec.lock` SHA-256 remained `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`. The main worktree's uncommitted changes were not included.
