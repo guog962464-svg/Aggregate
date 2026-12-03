@@ -1,0 +1,482 @@
+{
+  "format": "aggregate-a3-node26-libffi-source-scope-followup-v1",
+  "scope": "Only the Node v26.14.0 Android arm64/API24 libffi.a direct build/source scope. Evidence is not a final SPDX assertion or legal approval.",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "sourceArchive": {
+    "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0.tar.xz",
+    "sha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "matchesCompileInputInventory": true
+  },
+  "buildTree": {
+    "kind": "existing patched Node source/build tree; not a clean rebuild",
+    "sourceRootAtObservation": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b"
+  },
+  "inventories": {
+    "compileInputInventoryPath": "android-a3-node26.14.0-compile-input-inventory.json",
+    "compileInputInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+    "staticLinkObjectsPath": "android-a3-node26.14.0-static-link-objects.jsonl",
+    "staticLinkObjectsSha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d",
+    "staticLinkInventoryPath": "android-a3-node-static-link-inventory.json",
+    "staticLinkInventorySha256": "3c421635ae447ba072059101d9ade8b9d2205d7381994d61c58a3123df0a32ca",
+    "linkMapSha256": "191743b8111c001610a8372356eaf82ddef1c2f9a529fdddd1cabcaeeef28722"
+  },
+  "archive": {
+    "path": "out/Release/obj.target/deps/libffi/libffi.a",
+    "kind": "thin archive",
+    "sha256": "2133bd98e9997fd1bb3255b59f7f8f00d4b89537283c4f5160a0b27b8d2fcb46",
+    "sizeBytes": 3240,
+    "memberCount": 9,
+    "memberSequenceEncoding": "llvm-ar t output joined by LF without trailing LF",
+    "memberSequenceSha256": "79a2f0779da470ade80da26532c4103c32a636ad3fc7002f8b9c19013e5419b4",
+    "memberNames": [
+      "closures.o",
+      "debug.o",
+      "java_raw_api.o",
+      "prep_cif.o",
+      "raw_api.o",
+      "tramp.o",
+      "types.o",
+      "ffi.o",
+      "sysv.o"
+    ],
+    "mapOutputSectionRows": 23
+  },
+  "summary": {
+    "objects": 9,
+    "objectHashesMatchCompileAndStaticInventories": 9,
+    "depfileHashesMatchCompileInventory": 9,
+    "archivePayloadsEqualObjects": 9,
+    "uniqueMapLabels": 9,
+    "mapOutputSectionRows": 23,
+    "directSourceOrHeaderInputs": 13,
+    "directSourceInputsMatchFixedNodeTar": 13,
+    "sourceInputsWithSameNormalizedMitGrant": 13,
+    "sourceInputsWithSpdx": 0,
+    "generatedCompilerInputs": 3,
+    "generatedHeadersExactlyReproducedInMemory": 3
+  },
+  "licenseEvidence": {
+    "libffiLicense": {
+      "path": "deps/libffi/LICENSE",
+      "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c",
+      "sizeBytes": 1132,
+      "spdxIdentifierPresent": false,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "sourceHeaderNormalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "matchesNormalizedDirectSourceGrant": true
+    },
+    "buildToolsLicense": {
+      "path": "deps/libffi/LICENSE-BUILDTOOLS",
+      "sha256": "e67978cd18816c0cb7d29aaaacde7b7447402c2fb321a051698890a8eaedda94",
+      "sizeBytes": 18698,
+      "scopedTextSummary": "Describes selected non-library build/test tools; names msvcc.sh, make_sunver.pl and testsuite/libffi.bhaible, with GPL-2.0 text explicitly applying to msvcc.sh and testsuite code.",
+      "namedToolsAppearAsArchiveMembersOrDirectCompileInputs": false,
+      "doesNotResolveGeneratorScriptLicense": true
+    },
+    "generatorScript": {
+      "path": "deps/libffi/generate-headers.py",
+      "sha256": "841a278ea3a59869742467b701c2641242658a4300f75f283dd4ceb18c4ab096",
+      "spdxIdentifierPresent": false,
+      "explicitLocalLicenseHeaderPresent": false
+    },
+    "gypFile": {
+      "path": "deps/libffi/libffi.gyp",
+      "sha256": "20bbadd3bdba5e33db65c4e083ea5390473f73e242dca81c91b3f292cf32b85e"
+    }
+  },
+  "gypHeaderGeneration": {
+    "actionName": "generate_libffi_headers",
+    "actionInputPaths": [
+      "deps/libffi/generate-headers.py",
+      "deps/libffi/include/ffi.h.in",
+      "deps/libffi/src/aarch64/ffitarget.h",
+      "deps/libffi/src/arm/ffitarget.h",
+      "deps/libffi/src/loongarch/ffitarget.h",
+      "deps/libffi/src/mips/ffitarget.h",
+      "deps/libffi/src/powerpc/ffitarget.h",
+      "deps/libffi/src/riscv/ffitarget.h",
+      "deps/libffi/src/x86/ffitarget.h"
+    ],
+    "actionInputHashes": [
+      {
+        "path": "deps/libffi/generate-headers.py",
+        "sha256": "841a278ea3a59869742467b701c2641242658a4300f75f283dd4ceb18c4ab096",
+        "fixedNodeTarMemberSha256": "841a278ea3a59869742467b701c2641242658a4300f75f283dd4ceb18c4ab096",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/include/ffi.h.in",
+        "sha256": "decd0f2f39008aedf424f54a5f15f32328cd9a5c4384c7d4a347a244f5da4705",
+        "fixedNodeTarMemberSha256": "decd0f2f39008aedf424f54a5f15f32328cd9a5c4384c7d4a347a244f5da4705",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/aarch64/ffitarget.h",
+        "sha256": "ca1c2f5b66fac019373a031b4c47acd67f508ac43a0f18fe620bb5890a26d50e",
+        "fixedNodeTarMemberSha256": "ca1c2f5b66fac019373a031b4c47acd67f508ac43a0f18fe620bb5890a26d50e",
+        "selectedForArm64": true
+      },
+      {
+        "path": "deps/libffi/src/arm/ffitarget.h",
+        "sha256": "6e8478a81677d0a7da1f22b8ad05b256d0598bf7810e13612aab5ffd83bae9a6",
+        "fixedNodeTarMemberSha256": "6e8478a81677d0a7da1f22b8ad05b256d0598bf7810e13612aab5ffd83bae9a6",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/loongarch/ffitarget.h",
+        "sha256": "0cdf3b97a18a64bda10b800fb46710c4cdf8e1a1ad7d2ca1da44cfe229f1cb83",
+        "fixedNodeTarMemberSha256": "0cdf3b97a18a64bda10b800fb46710c4cdf8e1a1ad7d2ca1da44cfe229f1cb83",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/mips/ffitarget.h",
+        "sha256": "52adbbabacc89de1c9dbf3fc307fa1fec4b4d34d501968045097fea21571bd7d",
+        "fixedNodeTarMemberSha256": "52adbbabacc89de1c9dbf3fc307fa1fec4b4d34d501968045097fea21571bd7d",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/powerpc/ffitarget.h",
+        "sha256": "6121a1d5a7d49ce8b03df555d17253ae737736bc342dfe990546304baf876ab9",
+        "fixedNodeTarMemberSha256": "6121a1d5a7d49ce8b03df555d17253ae737736bc342dfe990546304baf876ab9",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/riscv/ffitarget.h",
+        "sha256": "4b0d565f79c8aa647cd15675b7f8b30b6ff865caec76a7dc4372a1cf8884f1d9",
+        "fixedNodeTarMemberSha256": "4b0d565f79c8aa647cd15675b7f8b30b6ff865caec76a7dc4372a1cf8884f1d9",
+        "selectedForArm64": false
+      },
+      {
+        "path": "deps/libffi/src/x86/ffitarget.h",
+        "sha256": "0fbd9298a33dddf98467d739c6245a5415d9ec6132564cb36b7ae4069ff04a1b",
+        "fixedNodeTarMemberSha256": "0fbd9298a33dddf98467d739c6245a5415d9ec6132564cb36b7ae4069ff04a1b",
+        "selectedForArm64": false
+      }
+    ],
+    "targetSelection": {
+      "normalizedArch": "arm64",
+      "libffiTarget": "AARCH64",
+      "targetHeaderDirectory": "aarch64",
+      "selectedTargetHeader": "deps/libffi/src/aarch64/ffitarget.h",
+      "osBranchesCompared": [
+        "android",
+        "linux"
+      ],
+      "bothBranchesMatchExistingOutputs": true,
+      "originalGypInvocationOsArgumentObserved": false
+    },
+    "outputs": [
+      {
+        "path": "out/Release/obj/gen/libffi/ffi.h",
+        "sha256": "3e34056b78377d1e2331a15b3758ad790dd2c9a06d1d5ca63fa98a9d33ba06b7",
+        "sizeBytes": 16188,
+        "exactInMemoryReplay": true,
+        "replayMechanism": "render_ffi_header(template substitutions)",
+        "containsMitGrantText": true,
+        "spdxIdentifierPresent": false
+      },
+      {
+        "path": "out/Release/obj/gen/libffi/fficonfig.h",
+        "sha256": "bd92c120e484cecee925728a38312f48af2bd5f6818814672eed522a235b0747",
+        "sizeBytes": 905,
+        "exactInMemoryReplay": true,
+        "replayMechanism": "render_fficonfig(macros)",
+        "containsMitGrantText": false,
+        "spdxIdentifierPresent": false
+      },
+      {
+        "path": "out/Release/obj/gen/libffi/ffitarget.h",
+        "sha256": "ca1c2f5b66fac019373a031b4c47acd67f508ac43a0f18fe620bb5890a26d50e",
+        "sizeBytes": 2997,
+        "exactInMemoryReplay": true,
+        "replayMechanism": "copy selected AArch64 target header",
+        "containsMitGrantText": true,
+        "spdxIdentifierPresent": false
+      }
+    ]
+  },
+  "directInputs": [
+    {
+      "path": "deps/libffi/include/ffi_cfi.h",
+      "kind": "source-or-header",
+      "sha256": "13ed26eeafad029ec04b802bea0d86c68a1a09c0a71b90ee69992c4cfbc8d310",
+      "fixedNodeTarMemberSha256": "13ed26eeafad029ec04b802bea0d86c68a1a09c0a71b90ee69992c4cfbc8d310",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/include/ffi_common.h",
+      "kind": "source-or-header",
+      "sha256": "1d8090956e934992f1505a21b11de69ff6cc43e0e1e4f31dc2e20b156fc5f297",
+      "fixedNodeTarMemberSha256": "1d8090956e934992f1505a21b11de69ff6cc43e0e1e4f31dc2e20b156fc5f297",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/include/tramp.h",
+      "kind": "source-or-header",
+      "sha256": "ef20dace99925672167a5f3b3898299d462ace170f0b90ca47fd36b30cfc7fbf",
+      "fixedNodeTarMemberSha256": "ef20dace99925672167a5f3b3898299d462ace170f0b90ca47fd36b30cfc7fbf",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/aarch64/ffi.c",
+      "kind": "source-or-header",
+      "sha256": "6cb999516a85c94de18f7dbc0c746e8c15d89bc8974553c7270d0e20b674e4dc",
+      "fixedNodeTarMemberSha256": "6cb999516a85c94de18f7dbc0c746e8c15d89bc8974553c7270d0e20b674e4dc",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/aarch64/internal.h",
+      "kind": "source-or-header",
+      "sha256": "6d335424d7a7364e884dad2e9af24f58086d32e716677f2f36b092f31cf43afb",
+      "fixedNodeTarMemberSha256": "6d335424d7a7364e884dad2e9af24f58086d32e716677f2f36b092f31cf43afb",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/aarch64/sysv.S",
+      "kind": "source-or-header",
+      "sha256": "5bcd3da436bcbb69974c9da20b870232e3517b7e509fcbe47827283b88d91576",
+      "fixedNodeTarMemberSha256": "5bcd3da436bcbb69974c9da20b870232e3517b7e509fcbe47827283b88d91576",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/closures.c",
+      "kind": "source-or-header",
+      "sha256": "0c7d404a66e62154077a08966f21016793a75ad1fcd0be2b3fe814d93c3efcb6",
+      "fixedNodeTarMemberSha256": "0c7d404a66e62154077a08966f21016793a75ad1fcd0be2b3fe814d93c3efcb6",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/debug.c",
+      "kind": "source-or-header",
+      "sha256": "218f5578f5eaf268e94e3f75f3d768f89f3222ee1a061c46d26dec59e3b8f898",
+      "fixedNodeTarMemberSha256": "218f5578f5eaf268e94e3f75f3d768f89f3222ee1a061c46d26dec59e3b8f898",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/java_raw_api.c",
+      "kind": "source-or-header",
+      "sha256": "e8efc8c19d002c8df36c63c0f1b1b010cfd607f2de28442d4c1318a91ac9f34c",
+      "fixedNodeTarMemberSha256": "e8efc8c19d002c8df36c63c0f1b1b010cfd607f2de28442d4c1318a91ac9f34c",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/prep_cif.c",
+      "kind": "source-or-header",
+      "sha256": "37431a8b5f848007c5a80465b76a06eb6ce0d6485bd5c5480d7609dde852a230",
+      "fixedNodeTarMemberSha256": "37431a8b5f848007c5a80465b76a06eb6ce0d6485bd5c5480d7609dde852a230",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/raw_api.c",
+      "kind": "source-or-header",
+      "sha256": "9da2f31d073dba9451714082f2c14d45de0512b7b9d945865c78d2b8f033a9fe",
+      "fixedNodeTarMemberSha256": "9da2f31d073dba9451714082f2c14d45de0512b7b9d945865c78d2b8f033a9fe",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/tramp.c",
+      "kind": "source-or-header",
+      "sha256": "803ae4e289003cbd38659dad39bf15cfdfc06a18406cf9f8f7d190b703d942d0",
+      "fixedNodeTarMemberSha256": "803ae4e289003cbd38659dad39bf15cfdfc06a18406cf9f8f7d190b703d942d0",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "deps/libffi/src/types.c",
+      "kind": "source-or-header",
+      "sha256": "74d640cf0c9668a08b148e22dd1ee180364ac8a4f5be0c2d2675c03568586277",
+      "fixedNodeTarMemberSha256": "74d640cf0c9668a08b148e22dd1ee180364ac8a4f5be0c2d2675c03568586277",
+      "matchesInventory": true,
+      "containsNormalizedMitGrantText": true,
+      "normalizedGrantSha256": "deb14771bb9ecc2c160a342accbad0d4a9865c4031f94ffbb43fa21a2ae1ac99",
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "out/Release/obj/gen/libffi/ffi.h",
+      "kind": "generated-build-input",
+      "sha256": "3e34056b78377d1e2331a15b3758ad790dd2c9a06d1d5ca63fa98a9d33ba06b7",
+      "matchesInventory": true,
+      "fixedNodeTarMember": null,
+      "licenseHeaderPresent": true,
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "out/Release/obj/gen/libffi/fficonfig.h",
+      "kind": "generated-build-input",
+      "sha256": "bd92c120e484cecee925728a38312f48af2bd5f6818814672eed522a235b0747",
+      "matchesInventory": true,
+      "fixedNodeTarMember": null,
+      "licenseHeaderPresent": false,
+      "spdxIdentifierPresent": false
+    },
+    {
+      "path": "out/Release/obj/gen/libffi/ffitarget.h",
+      "kind": "generated-build-input",
+      "sha256": "ca1c2f5b66fac019373a031b4c47acd67f508ac43a0f18fe620bb5890a26d50e",
+      "matchesInventory": true,
+      "fixedNodeTarMember": null,
+      "licenseHeaderPresent": true,
+      "spdxIdentifierPresent": false
+    }
+  ],
+  "objects": [
+    {
+      "archiveOrdinal": 1,
+      "member": "closures.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/closures.o",
+      "objectSha256": "8cbfc56ed2dbc398f6ecda9aee9d8359c4c915686f559b6b57e7789c861f344b",
+      "sourcePath": "deps/libffi/src/closures.c",
+      "sourceSha256": "0c7d404a66e62154077a08966f21016793a75ad1fcd0be2b3fe814d93c3efcb6",
+      "depfileSha256": "ef4d35963f03e61b6f3b4b1fd0707fa06bb9f3fce436bfd999ee2259e7193914",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 2,
+      "member": "debug.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/debug.o",
+      "objectSha256": "37fe1ee65de59beec96138a6a41b8796d915f93b5cc4a84cc0f4a19e6e7102db",
+      "sourcePath": "deps/libffi/src/debug.c",
+      "sourceSha256": "218f5578f5eaf268e94e3f75f3d768f89f3222ee1a061c46d26dec59e3b8f898",
+      "depfileSha256": "7ade481b866a150ba0f21289f7d6f785df6e13abc064a9153543dd832fb486da",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 3,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 3,
+      "member": "java_raw_api.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/java_raw_api.o",
+      "objectSha256": "30a32810af0d6f023d200855faf48e603ef73b554e8569506c6102dc6867e5d7",
+      "sourcePath": "deps/libffi/src/java_raw_api.c",
+      "sourceSha256": "e8efc8c19d002c8df36c63c0f1b1b010cfd607f2de28442d4c1318a91ac9f34c",
+      "depfileSha256": "6210f7f1b9dadd4ba446c8ee738bc9a816a6dd79091d977a9c3f24d0ec08c2cf",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 4,
+      "member": "prep_cif.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/prep_cif.o",
+      "objectSha256": "4ab0d68b1cf0eee94ad1c4724f9380b9750ab4baf96dcc8c8d9a76908315a04a",
+      "sourcePath": "deps/libffi/src/prep_cif.c",
+      "sourceSha256": "37431a8b5f848007c5a80465b76a06eb6ce0d6485bd5c5480d7609dde852a230",
+      "depfileSha256": "92e92fde7ec8367180ed231ca802cfa0d37516eb58567e37f1cbae9da0e01a2a",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 5,
+      "member": "raw_api.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/raw_api.o",
+      "objectSha256": "b237d4fbd0240587430f56c86f51ff891516a051ab0071c50c2e58ee3a8db0ec",
+      "sourcePath": "deps/libffi/src/raw_api.c",
+      "sourceSha256": "9da2f31d073dba9451714082f2c14d45de0512b7b9d945865c78d2b8f033a9fe",
+      "depfileSha256": "575da1c91ac0fe481d3b0a71e3dd684ec5818bbd6ece3248180f141e427ed607",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 6,
+      "member": "tramp.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/tramp.o",
+      "objectSha256": "4579988665ffdd93c3b3ffc17086b7246ee0cbaff1c4e4ca04976deb3445aa16",
+      "sourcePath": "deps/libffi/src/tramp.c",
+      "sourceSha256": "803ae4e289003cbd38659dad39bf15cfdfc06a18406cf9f8f7d190b703d942d0",
+      "depfileSha256": "ec69b3b10703c84d08af6484657d213556fa878de7a4b2991d0a2a4d68111bd2",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 7,
+      "member": "types.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/types.o",
+      "objectSha256": "6496e714ab74b2c37b0c6f62aa64e33603f0f9ebfa2aaf741db9a906dc27ccae",
+      "sourcePath": "deps/libffi/src/types.c",
+      "sourceSha256": "74d640cf0c9668a08b148e22dd1ee180364ac8a4f5be0c2d2675c03568586277",
+      "depfileSha256": "1d36bc25956551e6b961bade823ccf9338e18864296fcf169d378c9654a46cf4",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 5,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 8,
+      "member": "ffi.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/aarch64/ffi.o",
+      "objectSha256": "191d7869e587bd13fd22dd675b1d3200101a3367cb38f97813519f4ba5067d80",
+      "sourcePath": "deps/libffi/src/aarch64/ffi.c",
+      "sourceSha256": "6cb999516a85c94de18f7dbc0c746e8c15d89bc8974553c7270d0e20b674e4dc",
+      "depfileSha256": "e6d8286cee38923b067d31fcaeab034a1f867680a4eff6517dab7aafad1ef58f",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 3,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 9,
+      "member": "sysv.o",
+      "objectPath": "out/Release/obj.target/libffi/deps/libffi/src/aarch64/sysv.o",
+      "objectSha256": "834dec118f706713d46ddcdb061281d94e17889745c4740f277cb8b6cbdaddb6",
+      "sourcePath": "deps/libffi/src/aarch64/sysv.S",
+      "sourceSha256": "5bcd3da436bcbb69974c9da20b870232e3517b7e509fcbe47827283b88d91576",
+      "depfileSha256": "f5f58aeca61922496088a5136a5bf22022a02e98be05e6cd27a22bcc72c60786",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapOutputSectionRowsForLabel": 2,
+      "mapLabelSharedBySameNameEntries": false
+    }
+  ],
+  "limitations": [
+    "Compile-input dependencies here are the local libffi subset from the existing -MMD inventory; system headers are not closed by this report.",
+    "The Python generator has no SPDX/license header in the checked source file; this report does not infer a grant or SPDX expression for it.",
+    "Generated fficonfig.h has no license header and is reproduced as configuration macros; its component attribution is not legally decided here.",
+    "The candidate build tree is pre-existing and patched, not a clean source rebuild or signed build attestation.",
+    "No upstream repository-object/import history, final libnode.so retention, NOTICE delivery/applicability, or legal approval is established.",
+    "CycloneDX/BOM is unchanged; A3.6 release gates remain open."
+  ]
+}

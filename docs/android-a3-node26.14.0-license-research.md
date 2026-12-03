@@ -296,3 +296,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 
 - 对 `libcares.a` 的 91 个直接对象逐一核对保存的 `.o.d` 哈希和主规则，从中提取 131 个唯一 `deps/cares/**` 编译输入。它们与编译输入清单、固定 Node 源码树和源 tar 131/131 匹配；40 个头文件均有 MIT 标记/授权文字，限定扫描未发现其他指定许可标记。五个 Node→c-ares 跨根头也在此集合内。
 - 该范围补充不覆盖 `-MMD` 排除的 system headers，也不解决 BSD-3-Clause `ares_sortaddrinfo.c`、`ares_math.c` 片段归属、NOTICE 适用性或最终组件表达式。c-ares whole-component 仍 unresolved，BOM 不变。详见 [c-ares 编译头范围补核](android-a3-node26.14.0-cares-linked-header-scope-followup-2026-12-03.md)，报告 SHA-256 `d71fb21d0a779119c09f0cfd23c55705febde948185cd079b39bc8b1c0458c4f`。
+
+## 2026-12-04 A3.6 libffi 直接源码与生成头范围补核
+
+- 固定 Node 26.14.0 候选 `libffi.a` 有 9 个 thin-archive 成员；对象、depfile 与成员 payload 均 9/9 匹配。compile-input 清单列出 13 个源码/头输入和 3 个生成头；13/13 固定 Node tar 源文件匹配，且都有与 `deps/libffi/LICENSE` 同文的 MIT grant。生成器在内存中精确重现三个目标头。
+- MIT 只保留为这批直接源码的范围候选。生成脚本和生成的 `fficonfig.h` 没有明确 SPDX/许可头，系统头、最终 DSO 保留、NOTICE/法律和 clean-build 来源仍未关闭；不据此赋 whole-component SPDX，CycloneDX 未改。
+- 逐对象、输入/生成头和许可边界见[libffi 范围报告](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.md)与[机器清单](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.json)，JSON SHA-256 `2a10430c6f5f23726f54a745041a14154b5c77b9d9ca5cf0cdc60cf13b4836d9`。本轮未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI；A3.6 继续开放。

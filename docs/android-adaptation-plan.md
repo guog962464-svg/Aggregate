@@ -1452,3 +1452,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 固定 Node 26.14.0 arm64/API 24 候选 `libcrdtp.a` 有 9 个对象；对象、depfile 哈希及 NDK r30 `llvm-ar p` 取得的 9/9 payload 与候选树匹配。对象表 9 个唯一 map label 合计 83 条输出 section。9 个 `-MMD` depfile 共 49 条本地引用、22 个唯一源/头文件；22/22 匹配 compile-input inventory、固定 Node 树和源码 tar。
 - 22 个直接输入均引用根 `deps/inspector_protocol/LICENSE` 的 BSD-style 声明，没有 SPDX 标识。随树 `README.node` 声明 BSD 与 upstream revision，但该 revision 的 Git 对象/源码导入关系本轮未独立验证。保留 BSD-3-Clause 直接源码范围候选，不推导 whole-component SPDX；V8 中另一份副本、系统/生成输入、NOTICE/法律范围仍开放。
 - 逐项证据见[报告](android-a3-node26.14.0-inspector-protocol-source-scope-followup-2026-12-04.md)及[机器清单](android-a3-node26.14.0-inspector-protocol-source-scope-followup-2026-12-04.json)，JSON SHA-256 `ac60461fede4585f0c636100b9e2e715f7443a8628a5773a5a3241c3ecdd5435`。CycloneDX 未改；A3.6 未关闭。本轮未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-04 A3.6 libffi 直接源码与生成头范围补核
+
+- 固定 Node 26.14.0 arm64-v8a/API 24 的 `libffi.a` 含 9 个成员；对象、depfile 和 thin-archive payload 9/9 匹配。13 个直接源码/头输入匹配固定 Node tar，另有 3 个生成头；内存生成回放与候选输出精确一致。该项只加强 MIT 源码范围证据，不作 whole-component SPDX 或法律批准。
+- `fficonfig.h` 和 `generate-headers.py` 没有明确 SPDX/许可头，系统头、最终 DSO 保留、NOTICE/法律和构建 provenance 仍未闭合。CycloneDX 未改；A3.6、正式签名和 16 KB 实体设备发布门槛仍开放。详见 [libffi 范围报告](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.md) 与[机器清单](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.json)，JSON SHA-256 `2a10430c6f5f23726f54a745041a14154b5c77b9d9ca5cf0cdc60cf13b4836d9`。未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
