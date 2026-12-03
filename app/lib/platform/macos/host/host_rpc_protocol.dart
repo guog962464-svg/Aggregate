@@ -635,6 +635,33 @@ abstract final class HostRpcCodec {
     return Map.unmodifiable(json);
   }
 
+  /// Returns a bounded JSON-RPC correlation ID without asserting that the
+  /// request is valid or authenticated. This is only for correlating an error
+  /// when session authentication fails before [decodeRequest] can run.
+  static String? correlationIdForUnauthenticatedPayload(String text) {
+    if (utf8.encode(text).length > hostRpcMaxFrameBytes ||
+        _exceedsJsonDepth(text)) {
+      return null;
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
+    if (_hasDuplicateJsonKeys(text) ||
+        decoded is! Map ||
+        decoded.keys.any((key) => key is! String)) {
+      return null;
+    }
+    final json = decoded.cast<String, Object?>();
+    final id = json['id'];
+    if (json['jsonrpc'] != '2.0' || id is! String || !_validRpcId(id)) {
+      return null;
+    }
+    return id;
+  }
+
   static HostRpcRequest decodeRequest(String text) {
     if (utf8.encode(text).length > hostRpcMaxFrameBytes) {
       throw const HostRpcProtocolException(HostRpcErrorCode.payloadTooLarge);

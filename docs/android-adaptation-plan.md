@@ -1353,3 +1353,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - Node 26.14.0 固定树与 NDK r30 的 8,760 项 compile-input inventory 全部重哈希匹配。词面扫查补出 libuv idna/queue 的 ISC 风格来源，以及 OpenSSL ARIA/ChaCha、V8 rapidhash secret、Node hash 的来源提示；depfile/对象映射已记录。
 - 本次不赋予新的 SPDX、不改 CycloneDX。内容只证明固定输入中的文字与依赖路径，不证明代码保留、完整许可表达式或 NOTICE 履行；A3.6 legal/NOTICE、正式构建来源、签名发布门槛仍开放。见[扫描报告](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.md)、[逐路径 JSON](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json)（SHA-256 `a7337c522a094d12b76127ad91fcb86119b01da1f5fed5af30d2614fd7373534`）。未运行 build/test 或访问设备、ADB、Host、LAN、Keychain/Keystore、UI。
+
+## 2026-12-03 A7.6 loopback WSS 过期会话错误映射
+
+- 在本机 loopback TLS/WSS fixture 中将 Host 会话空闲时钟推进 31 秒，验证过期会话的 RPC 错误到达 Android `RuntimePort`，显示认证恢复提示且不调用 Host runtime。测试期间发现 Host 认证在解码 RPC payload 前拒绝过期会话，因响应缺少 request ID 而使 Android 客户端等到超时；现由有长度、JSON 深度、重复键及 ID 格式限制的辅助解析仅提取错误关联 ID。此 ID 不用于授权、请求执行或跳过后续验签。
+- 同时保持 Android HostManager 在 socket 关闭后保留明确的 `authenticationInvalid`、`versionIncompatible` 或 `outcomeUnknown` 状态，并继续调度重连，避免用随后的 transport close 覆盖明确诊断。
+- A7 相关四个测试文件合计 44/44 通过，三份实现与四份测试文件 `dart analyze` 无问题，相关文件格式与 diff 检查通过，根锁 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。详见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-03-a76-loopback-expired-session-response)。
+- 这只验证合成会话过期的 loopback fixture，不是无效设备令牌、production Host、真实 Node、Keystore/Keychain、设备 UI 或截图验收；A5.4/A5.5 与 A7.6 production Host 矩阵仍开放。

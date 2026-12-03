@@ -758,6 +758,7 @@ final class HostWssTransport
     String frame,
   ) async {
     HostRpcRequest? rpcRequest;
+    String? untrustedRequestId;
     try {
       final envelopeJson = HostRpcCodec.decodeStrictObject(frame, const {
         'hostId',
@@ -785,6 +786,9 @@ final class HostWssTransport
         nonce: envelopeJson['nonce']! as String,
         payload: envelopeJson['payload']! as String,
         signatureDer: base64Decode(envelopeJson['signatureDer']! as String),
+      );
+      untrustedRequestId = HostRpcCodec.correlationIdForUnauthenticatedPayload(
+        envelope.payload,
       );
       final authenticated = await _services!.pairing.authenticateRequest(
         envelope,
@@ -846,11 +850,15 @@ final class HostWssTransport
             ),
       );
     } on HostRpcProtocolException catch (error) {
-      _sendError(context.socket, error.requestId ?? rpcRequest?.id, error.code);
+      _sendError(
+        context.socket,
+        error.requestId ?? rpcRequest?.id ?? untrustedRequestId,
+        error.code,
+      );
     } on HostPairingException catch (error) {
       _sendError(
         context.socket,
-        rpcRequest?.id,
+        rpcRequest?.id ?? untrustedRequestId,
         _rpcErrorForPairing(error.error),
       );
       if (error.error == HostPairingError.unauthorized ||
