@@ -1731,7 +1731,7 @@
       "sourceExample": "deps/cares/src/lib/ares_addrinfo2hostent.c",
       "offeredByResearch": "MIT",
       "status": "partial-source-evidence",
-      "finding": "根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；另有公有领域 snippets。",
+      "finding": "根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；ares_math.c 的 Stanford 公有领域代码候选仅映射到 32-bit round-up、32-bit power-of-two De Bruijn lookup 与 byte popcount table 范围；64-bit 扩展来源未定。",
       "archives": [
         "libcares.a"
       ],
@@ -2603,7 +2603,7 @@
         },
         {
           "path": "deps/cares/src/lib/util/ares_math.c",
-          "lines": "30-31",
+          "lines": "30-31; 33-58; 83-101; 150-159",
           "sha256": "fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007",
           "binding": {
             "kind": "direct",
@@ -2613,7 +2613,51 @@
             "matchesSourceMap": true
           }
         }
-      ]
+      ],
+      "publicDomainSnippetReview": {
+        "supplementalReport": "docs/android-a3-node26.14.0-cares-public-domain-snippets-followup-2026-12-03.md",
+        "supplementalReportSha256": "471b68b293fc9ad90bedaf0b9665bdb99e60a99d8a5226af154a3d0c22c82c71",
+        "retrievedOn": "2026-12-03",
+        "fixedSourceFile": "deps/cares/src/lib/util/ares_math.c",
+        "sourceSha256": "fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007",
+        "upstreamCaresTag": "v1.34.9",
+        "upstreamFileUrl": "https://raw.githubusercontent.com/c-ares/c-ares/v1.34.9/src/lib/util/ares_math.c",
+        "upstreamFileSha256": "fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007",
+        "upstreamBytesMatch": true,
+        "snippetSourceUrl": "https://graphics.stanford.edu/~seander/bithacks.html",
+        "snippetSourceScope": "Page states that individual code snippets are public domain unless otherwise noted; the aggregate collection and descriptions are copyrighted.",
+        "mappedRanges": [
+          {
+            "nodeLines": "33-44",
+            "upstreamSection": "Round up to the next highest power of 2",
+            "upstreamLines": "1222-1232",
+            "scope": "32-bit shift/OR propagation sequence; variable renamed and c-ares wrapper/context excluded."
+          },
+          {
+            "nodeLines": "85-88,97",
+            "upstreamSection": "Find integer log base 2 with multiply and lookup, power-of-two-only form",
+            "upstreamLines": "986-993",
+            "scope": "tab32 and 0x077CB531 lookup; observed c-ares caller passes ares_round_up_pow2 output."
+          },
+          {
+            "nodeLines": "150-159",
+            "upstreamSection": "Counting bits set by lookup table",
+            "upstreamLines": "310-318",
+            "scope": "B2/B4/B6 recurrence and table initializer adapted to one-byte input."
+          }
+        ],
+        "unmappedRanges": [
+          {
+            "nodeLines": "46-58",
+            "scope": "64-bit extension of the round-up algorithm not found on cited page."
+          },
+          {
+            "nodeLines": "89-94,100",
+            "scope": "64-bit table and multiplier not found on cited page."
+          }
+        ],
+        "conclusion": "Source-range candidates only. No SPDX expression is assigned to ares_math.o or the c-ares component; whole-component license and notice review remains unresolved."
+      }
     },
     {
       "componentId": "highway",
