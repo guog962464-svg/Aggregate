@@ -259,3 +259,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 
 - `libhistogram.a` 清单只有一个 member `hdr_histogram.o`，对象侧车与 compile-input inventory 的单条记录一致；源 `deps/histogram/src/hdr_histogram.c` SHA-256 与固定 Node tar 和解压树相符。对象、归档、depfile 哈希与边界见 [HdrHistogram scope report](android-a3-node26.14.0-histogram-license-scope-followup-2026-12-03.md)。
 - 源文件头指向 public domain/CC0，`LICENSE.txt` 同时提供 BSD-2-Clause 选项。保留现有 `CC0-1.0 OR BSD-2-Clause` 候选，但不推定实际发行选择或完整组件表达式；逐对象头文件闭包、NOTICE/法律复核和 CycloneDX 仍未闭合。
+
+## 2026-12-03 Node 26.14.0 full-target depfile cross-root scan
+
+- The expanded audit scanned the saved `.o.d` sidecar for all 3,654 target objects, rather than only the 1,960 objects whose source roots were in the 23-candidate table. All depfile hashes and expected object target rules matched. It found 32 source-component-to-candidate-root pairs, including core Node/V8 references to vendor headers that were outside the previous candidate-only scan.
+- The audit JSON records 3,770 object/pair associations, 145,476 repeated depfile path references, 652 pair/path associations and 429 distinct cross-root paths. Every distinct path SHA matched both the 8,760-input compile inventory and the observed source tree. Largest edges include V8→Abseil (1,213 objects), V8→ICU (1,020), V8→simdutf (997), Node→OpenSSL (175) and Node→libuv (187). See [full-target depfile cross-root report](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.md) and [machine-readable details](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.json); JSON SHA-256 `3e21f320d7ea2fbb09cfd7ab5ff782b75c0730f3f062a28321cf4e9a7861884a`.
+- This remains a compiler-input path audit: saved `.o.d` files use `-MMD` and omit system headers; it does not establish copied inline code, final DSO retention, complete expression/NOTICE scope, generator closure or legal approval. CycloneDX is unchanged and A3.6 remains open.

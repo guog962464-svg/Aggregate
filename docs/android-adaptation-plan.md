@@ -1331,3 +1331,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - merve.o 的编译命令启用 MERVE_USE_SIMDUTF，并实际依赖 simdutf.h；该合并头含 BSD 三条件许可段。merve 的 MIT 保持为自有源码候选，不代表对象/归档完整表达式。nbytes 的已记录 Node 源依赖为 nbytes.cpp 与 nbytes.h，MIT 只保留为源码范围候选。
 - 对许可候选表中 23 个组件的 1,960 条对象 depfile 按记录 SHA 回配后，确认跨根编译输入包括 ada/merve→simdutf、ncrypto→OpenSSL、OpenSSL→Brotli/zlib/zstd、uvwasi→libuv；这是路径筛查，不证明代码保留或许可表达式，也不闭合系统/生成头文件。
 - 未改 BOM，也不作最终 SPDX/NOTICE 或法律结论。完整预处理/系统头闭包和最终二进制许可范围仍开放，A3.6 未完成。详见 [merve/simdutf 输入范围补核](android-a3-node26.14.0-merve-simdutf-include-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
+
+## 2026-12-03 A3.6 全部目标对象 depfile 跨组件范围扫描
+
+- 将此前仅覆盖 23 个候选源码根中 1,960 个对象的 `.o.d` 扫描扩展到全部 3,654 个目标对象。3,654/3,654 depfile SHA 与预期目标规则匹配；识别 32 个来源组件→候选组件路径关系、3,770 个对象/组件配对、145,476 个重复 depfile 路径引用及 429 条跨根唯一路径；429/429 路径哈希与 compile-input inventory 和固定源码树一致。
+- 扩展结果纳入 Node/V8 核心对象的第三方头文件输入，例如 V8→Abseil/ICU/simdutf、Node→OpenSSL/libuv。它只补充头文件路径审阅线索，不证明源码拷贝、机器码保留或许可表达式。报告见 [跨根扫描记录](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.md) 与 [逐路径 JSON](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.json)；JSON SHA-256 `3e21f320d7ea2fbb09cfd7ab5ff782b75c0730f3f062a28321cf4e9a7861884a`。
+- `.o.d` 由 `-MMD` 生成且不含系统头；系统头见独立 8,760 输入清单。此扫描不闭合 generator 或 NDK 隐式归档，也不改变 CycloneDX；许可/NOTICE/法律、正式构建证明与发布门槛仍开放。未运行构建、测试、设备/ADB、Host、LAN、Keychain/Keystore 或 UI。
