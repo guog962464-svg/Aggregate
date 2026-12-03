@@ -1061,3 +1061,11 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - `mac_host_settings_panel_test.dart` 新增“Host 停止时不查询配对数据”用例：挂载真实设置面板并让 4 秒周期刷新经过 12 秒，断言 Host 仍停止，`pendingRequests()` 和 `pairedDevices()` 均未被调用。该保护可避免 Host 停止期间 UI 自动触发其 Keychain-backed pairing store。
 - `nice -n 19 flutter test --no-pub --reporter expanded test/mac_host_settings_panel_test.dart` 6/6 通过；`dart analyze test/mac_host_settings_panel_test.dart` 无问题；`git diff --check` 通过。提交 `98e8bda`（`验证 Host 停止时不查询配对数据`）。
 - 用例使用 fake Host/pairing control，不调用真实 Keychain、App、Host 或网络。结合上一节的 MacRuntime 测试，验证范围是启动水合的 fake credential-store 条件和 Host 停止面板不访问 pairing-control；真实 Keychain prompt/ACL 与 production WSS 仍未验收。
+
+
+## 2026-12-03 A5 当前源码 Host 非激活启动预检
+
+- **候选与启动：**在每日 09:30 Asia/Shanghai 钥匙串静默时段结束后，对现有当前源码 ad-hoc Release 候选执行 `open -g /private/tmp/aggregate-a5-current-host-nosign-2026-12-03/DerivedData/Build/Products/Release/Aggregate.app`。主可执行 SHA-256 为 `9e9fc3eed98f4a72d909652e5ace3910ff696dcc8b44c5215c2c6008a6f4b601`，与既有构建记录一致；`codesign --verify --deep --strict` 通过。进程 PID 66912 启动成功，未使用 `--activate`。
+- **实际结果：**启动初期 `list-windows` 短暂读到一个未聚焦的 Aggregate 窗口；之后窗口变为不可见/不可访问，`agent-desktop snapshot --app Aggregate` 返回 `WINDOW_NOT_FOUND`。桌面焦点仍在用户使用的其它应用，因此没有强制激活窗口。没有找到 Host 控件、没有点击“启动 Host”，`47321–47323` 均无 listener，也没有配对/RPC。
+- **清理与边界：**本次未出现钥匙串提示、未访问 Keychain/Android Keystore；用 `agent-desktop close-app Aggregate` 优雅关闭本轮启动的 PID 66912，验证该进程已退出、Host 端口无 listener，原桌面焦点未切换。此记录说明非激活启动无法完成 Host UI 操作，不代表 Host 身份读取或服务启动失败；A5.4/A5.5 生产验收未增加通过项。
+- 后续仍需在不打断用户当前桌面操作的前提下获得可访问的 Host 窗口，然后按既有只读授权尝试启动/配对；Keychain 若出现请求，使用用户已提供的密码。
