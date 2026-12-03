@@ -1199,3 +1199,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 只读比较确认，从 4 KB 冷启动基线 `9d5a443`、16 KB 静态 Release 构建基线 `3bc9b74` 到 `02d0565`，`app/lib`、`app/android`、app/workspace manifest 与提交版依赖锁均无差异；已有有限证据仍对应当前已提交产品输入。详细哈希和范围见[A8 产品输入连续性记录](android-a8-acceptance.md#2026-12-03-current-head-02d0565-a8-product-input-continuity)。
 - 提交版根 `pubspec.lock` SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；工作区未提交锁 SHA-256 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500` 被排除。该项未重建或运行设备，不能外推为正式签名或 16 KB 真机通过；A8 发布门槛保持开放。
+
+## 2026-12-03 A5.4 隔离身份轮换真机子项
+
+- 当前 A5.4 记录包含 LGE AN10 实机运行 `integration_test/android_host_setup_e2e_test.dart` 的证据：`.integration` 包轮换 Android Keystore 身份，观察到新 `deviceId`，再对 LAN WSS fixture 完成第二次配对/签名握手。复核从记录基线 `b6dda3e` 到当前 HEAD `57de36b`，集成测试、runner 和 Android Kotlin Keystore bridge 均无提交差异，因此该有限结果仍适用于当前源码。
+- 这只关闭隔离包真实 Keystore 轮换和新身份 fixture 握手子项，不覆盖普通产品包身份、生产 Mac grant 撤销、轮换失败回滚、production Host 或正式签名 Release。A5.4/A5.5 整体仍开放。详情见 [A5.4 身份轮换覆盖记录](android-a5-android-client.md#2026-12-03-a54-当前-checkout-身份轮换覆盖澄清)。
