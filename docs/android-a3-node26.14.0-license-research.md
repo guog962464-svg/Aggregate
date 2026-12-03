@@ -340,3 +340,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 
 - 固定 Node 26.14.0 `deps/zstd` 的版本与官方 Meta Zstandard v1.5.7 标签一致；26 个直接源输入、对象记录与归档成员顺序对应，报告记录 26/26 源文件及对象哈希匹配。Node 包内 BSD `LICENSE` 和 `lib/common/debug.c` 与该固定上游 tag 文件一致；Node 包没有上游 GPLv2 `COPYING`，更新脚本只拷入 `lib` 和 `LICENSE`。
 - `debug.c` 明示 BSD-style 与 GPLv2 可选。打包/更新事实支持 BSD-3-Clause 作为直接源范围候选，但没有查到 Node 的正式许可选项记录；不据此裁定 whole-component SPDX、NOTICE 或法律结论。CycloneDX 未改，A3.6 继续开放。详见[Zstandard 来源范围补核](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，SHA-256 `274df2dcbeb140bf1c03c9f22ff1b4fb68733e7211744461cd2beb08ffd0a256`。
+
+## 2026-12-04 A3.6 Ada / IDNA 表生成来源补充
+
+- Node v26.14.0 的 Ada updater 从 Ada GitHub release 获取版本化 `singleheader.zip` 并核验归档哈希，另取 `LICENSE-MIT`；固定包与 Ada v4.0.0 的发布物对应关系见既有来源记录。该脚本描述依赖更新路径，不是 Node 发布构建 attestation。
+- 固定的 ada-url/idna 历史快照包含 IDNA mapping、标识符表生成器和压缩表打包器，但 packer 明确保留当时没有 generator 的旧 normalization、Bidi 与 combining 段。后续上游 PR #100 的维护者说明旧 normalization 表为 Unicode 15（来自 UniLib），旧 Bidi/combining 表为 Unicode 13，并增加 Unicode 17 重生成器。既有内容重放与这些版本线索一致，但不证明固定 Node 发布构建实际使用的输入字节或命令。
+- UniLib 精确仓库/修订、旧表初始生成动作及适用许可仍未绑定到 Node 构建；不据此确定 Ada 整组件 SPDX、NOTICE 或法律结论，CycloneDX 未改。详见[Ada / IDNA Unicode 表来源追溯](android-a3-node26.14.0-ada-unicode-table-provenance-followup-2026-12-04.md)，SHA-256 `befb50f80a5eada0b8a85bd7cac1dec086d452d1225c92259027e8f7a8d107ac`。A3.6 继续开放。

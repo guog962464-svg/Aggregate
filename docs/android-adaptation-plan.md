@@ -1492,3 +1492,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node 包中 26 个 Zstandard 直接源文件与官方 v1.5.7 tag 一致；根 BSD LICENSE 和 `debug.c` 均匹配上游。`debug.c` 明示 BSD/GPLv2 可选，Node updater 只导入 `lib` 与 `LICENSE`、不带 `COPYING`，支持 BSD-3-Clause 直接源码范围候选，但没有 Node 正式许可选择记录。
 - 不据此给出 whole-component SPDX/NOTICE 或法律结论。完整许可选择、NOTICE、最终 DSO 保留、构建 provenance 与 A3.6 发布门槛继续开放。详见[Zstandard 来源范围报告](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，SHA-256 `274df2dcbeb140bf1c03c9f22ff1b4fb68733e7211744461cd2beb08ffd0a256`。
+
+## 2026-12-04 A3.6 Ada / IDNA 表来源补充
+
+- Node 的 Ada updater 下载 Ada release `singleheader.zip` 并验证归档哈希，之后单独取得 `LICENSE-MIT`；这是依赖更新方式，不是固定 Node 发布构建的 provenance 证明。
+- 上游固定 IDNA 快照保留旧 normalization、Bidi、combining 表 blob，没有对应 generator；后续维护者说明旧 normalization 表为 Unicode 15（来自 UniLib），旧 Bidi/combining 表为 Unicode 13，并新增 Unicode 17 生成器。已有表内容重建与该版本说明相符，但没有证明 Node 构建实际读取的数据文件、哈希和命令。
+- UniLib 的精确来源、旧表生成过程、许可适用范围、组件级 SPDX/NOTICE 仍未闭合；CycloneDX 未改，A3.6 保持开放。详见[Ada / IDNA 表来源报告](android-a3-node26.14.0-ada-unicode-table-provenance-followup-2026-12-04.md)，SHA-256 `befb50f80a5eada0b8a85bd7cac1dec086d452d1225c92259027e8f7a8d107ac`。
