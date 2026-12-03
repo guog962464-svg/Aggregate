@@ -1,0 +1,45 @@
+# Node 26.14.0 固定源码的 SPDX 候选第二人复核
+
+从修改前的 23 项候选表出发，11 项在已核源码范围可保留候选，1 项仅能表示明文可选择的分支，11 项观察到需要缩小范围或复核的来源。所有记录都保留法律复核待办、BOM incomplete。
+
+## 逐组件结论
+
+| 组件 ID | 原候选 | 当前证据范围 | 直接源对象数 | 证据及例外 |
+|---|---|---|---:|---|
+| abseil | `Apache-2.0` | 部分证据；完整表达式待定 | 110 | Apache 根声明可核。cctz 的 tzfile.h 单独声明公有领域且没有给出许可证标识；不推断 CC0。 `deps/v8/third_party/abseil-cpp/LICENSE`、`deps/v8/third_party/abseil-cpp/README.chromium:4`、`deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h:8-9` |
+| ada | `MIT` | 部分证据；完整表达式待定 | 1 | MIT 根文本可核。ada.o 读取 ada.h，其内嵌的 tl::expected 附 CC0-1.0 dedication。 `deps/ada/LICENSE-MIT`、`deps/ada/ada.cpp:3`、`deps/ada/ada.h:1992-2007` |
+| brotli | `MIT` | 可保留源码候选 | 35 | 根 MIT 文本与链接源码中的 MIT 声明一致。 `deps/brotli/LICENSE`、`deps/brotli/c/common/constants.c:1-4` |
+| cares | `MIT` | 部分证据；完整表达式待定 | 91 | 根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；另有公有领域 snippets。 `deps/cares/LICENSE.md`、`deps/cares/src/lib/ares_sortaddrinfo.c:3-36`、`deps/cares/src/lib/inet_net_pton.c:2-16`、`deps/cares/src/lib/inet_ntop.c:2-18`、`deps/cares/src/lib/util/ares_math.c:30-31` |
+| highway | `Apache-2.0` | 部分证据；完整表达式待定 | 7 | README 声明 Apache。abort.cc 的两个独立 SPDX 标记没有写 AND 或 OR；不得猜测连接词。 `deps/v8/third_party/highway/LICENSE`、`deps/v8/third_party/highway/README.chromium:8-9`、`deps/v8/third_party/highway/src/hwy/abort.cc:1-4`、`deps/v8/third_party/highway/src/hwy/abort.h:1-4` |
+| histogram | `CC0-1.0 OR BSD-2-Clause` | 可保留源码候选 | 1 | 根文本明示另提供 BSD 二条款作为选择，直链实现亦明确指向 CC0 1.0。 `deps/histogram/LICENSE.txt`、`deps/histogram/LICENSE.txt:1-14`、`deps/histogram/src/hdr_histogram.c:1-5` |
+| icu | `Unicode-3.0` | 部分证据；完整表达式待定 | 457 | 根 LICENSE 第 41 行明列 Unicode-3.0；45 行起列第三方条款。直接归档源含 double-conversion 三条 BSD 条款和 punycode 独立授权；其余 LICENSE 段落需逐项归属。 `deps/icu-small/LICENSE`、`deps/icu-small/LICENSE:41-50`、`deps/icu-small/source/i18n/double-conversion-bignum-dtoa.cpp:1-22`、`deps/icu-small/source/common/punycode.cpp:19-37` |
+| inspector_protocol | `BSD-3-Clause` | 可保留源码候选 | 9 | 独立 Chromium 三条件文本与直接归档源的 BSD-style 指示相符。 `deps/inspector_protocol/LICENSE`、`deps/inspector_protocol/crdtp/cbor.cc:1-3`、`deps/inspector_protocol/LICENSE:3-15` |
+| libffi | `MIT` | 可保留源码候选 | 9 | 独立 MIT 正文与 C/汇编头一致。构建工具清单与该 9 条链接记录分离。同目录 dlmalloc.c 没有列入该次编译输入，单凭目录存在不增添 CC0。 `deps/libffi/LICENSE`、`deps/libffi/src/prep_cif.c:6-23`、`deps/libffi/src/aarch64/sysv.S:3-19`、`deps/libffi/LICENSE-BUILDTOOLS:1-9` |
+| llhttp | `MIT` | 可保留源码候选 | 3 | README 明确 MIT；两份许可不同的 copyright 行均保留。三个直接源归入本组件。 `deps/llhttp/LICENSE`、`deps/llhttp/LICENSE-MIT`、`deps/llhttp/README.md:482-484`、`deps/llhttp/src/api.c:1-4` |
+| merve | `MIT` | 可保留源码候选 | 1 | 目录内独立许可是 MIT；合并翻译单元来自该目录，单个成员。 `deps/merve/LICENSE-MIT`、`deps/merve/merve.cpp:1-4` |
+| nbytes | `MIT` | 可保留源码候选 | 1 | 目录内独立许可是 MIT，nbytes.cpp 与其头文件归入该组件。 `deps/nbytes/LICENSE`、`deps/nbytes/src/nbytes.cpp:1-4` |
+| ncrypto | `MIT` | 可保留源码候选 | 2 | 仅限 ncrypto 自有源码的推断。README 说明是 Node 内部 crypto 实现，Node 根 LICENSE 49–52 行给出外部库例外。ncrypto 无独立许可，不覆盖 OpenSSL。 `LICENSE`、`deps/ncrypto/README.md:1-5`、`deps/ncrypto/ncrypto.cc:1-3`、`deps/ncrypto/engine.cc:1-3`、`LICENSE:49-52` |
+| nghttp2 | `MIT` | 可保留源码候选 | 26 | 目录 COPYING 给出 MIT，归档中的 sfparse.c 同时含组件及另一作者的 MIT 文本，需要保留两份归属。 `deps/nghttp2/COPYING`、`deps/nghttp2/lib/sfparse.c:4-22`、`deps/nghttp2/lib/sfparse.c:770-790` |
+| openssl | `Apache-2.0` | 部分证据；完整表达式待定 | 1097 | README 声明 Apache。siphash.c 含参考实现的 CC0，aes_core.c 标注公有领域，LPdir_unix.c 给出另一可选授权；rbtree.c 又明确记载作者同意 OpenSSL 按 Apache 分发，不能从 BSD 关键词一概推导 AND。 `deps/openssl/openssl/LICENSE.txt`、`deps/openssl/openssl/README.md:169-173`、`deps/openssl/openssl/crypto/siphash/siphash.c:10-23`、`deps/openssl/openssl/crypto/aes/aes_core.c:13-24`、`deps/openssl/openssl/crypto/LPdir_unix.c:4-24`、`deps/openssl/openssl/crypto/rbtree/rbtree.c:12-19` |
+| simdjson | `Apache-2.0` | 部分证据；完整表达式待定 | 1 | 合并 .cpp 明选 Boost-1.0（SPDX BSL-1.0），还含多选许可和三条 BSD 条款。根 Apache 仅覆盖部分证据。 `deps/simdjson/LICENSE`、`deps/simdjson/simdjson.cpp:3601-3606`、`deps/simdjson/simdjson.cpp:4789-4791`、`deps/simdjson/simdjson.cpp:12817-12832` |
+| simdutf | `MIT` | 部分证据；完整表达式待定 | 1 | 根声明 MIT，simdutf.o 的 .h 内嵌 PyTorch 来源并附三条 BSD 条款；.cpp 有 Fuchsia Apache 来源说明。 `deps/v8/third_party/simdutf/LICENSE`、`deps/v8/third_party/simdutf/README.chromium:7-8`、`deps/v8/third_party/simdutf/simdutf.h:802-837`、`deps/v8/third_party/simdutf/simdutf.cpp:13153` |
+| sqlite | `blessing` | 部分证据；完整表达式待定 | 1 | 合并文件和独立 .h 可见 blessing。内嵌 printf.c 在自身头部仅声明公有领域，未给出 SPDX ID 或 blessing。证据支持 blessing 文件/段落候选；该观察不构成附加限制或另一个许可证 ID。 `deps/sqlite/sqlite3.c`、`deps/sqlite/sqlite3.h`、`deps/sqlite/sqlite3.c:31-40`、`deps/sqlite/sqlite3.h:1-10`、`deps/sqlite/sqlite3.c:32727-32732` |
+| uv | `MIT AND BSD-2-Clause AND ISC` | 可保留源码候选 | 36 | 根许可、LICENSE-extra 的 tree.h/inet.c 明确对应，编译输入 tree.h、直接源 inet.c 及另外的 ISC 风格输入可核。 `deps/uv/LICENSE`、`deps/uv/LICENSE-extra`、`deps/uv/LICENSE-extra:27-36`、`deps/uv/include/uv/tree.h:1-19`、`deps/uv/src/inet.c:1-17`、`deps/uv/src/heap-inl.h:1-12` |
+| uvwasi | `MIT` | 可保留源码候选 | 9 | 目录 MIT 文本和 9 条该目录源码映射对应，外部 libuv 的独立归属另计。 `deps/uvwasi/LICENSE`、`deps/uvwasi/src/clocks.c:1-5` |
+| v8_zlib | `Zlib` | 部分证据；完整表达式待定 | 17 | README 与 Zlib 文本可核；直接编入的 Chromium compression_utils_portable.cc 指向 Chromium 仓库 BSD-style 许可。不要把 README 的 Zlib 归到全组件。 `deps/v8/third_party/zlib/LICENSE`、`deps/v8/third_party/zlib/README.chromium:10-11`、`deps/v8/third_party/zlib/google/compression_utils_portable.cc:1-6`、`deps/v8/third_party/zlib/zlib.h:1-20` |
+| zlib | `Zlib` | 部分证据；完整表达式待定 | 19 | 同样存在直接编入的 Chromium BSD-style adler32_simd.c；单列的 NDK cpufeatures 另行审查。 `deps/zlib/LICENSE`、`deps/zlib/README.chromium:10-11`、`deps/zlib/adler32_simd.c:1-6` |
+| zstd | `BSD-3-Clause` | 可选分支；完整表达式待定 | 26 | 根 BSD 三条款与 debug.c 明文提供的 BSD 分支相符。debug.c 同时允许选择 GPLv2；BSD 可作可选分支，实际选择、完整表达式和 GPL 精确标识另审。 `deps/zstd/LICENSE`、`deps/zstd/LICENSE:7-20`、`deps/zstd/lib/common/debug.c:9-12` |
+
+## 输入和核对方法
+
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-license-research.md` SHA-256 `9c97a910c4b85b57312b54ce14ebabad498f681f47cbe65d49ee54fde53e1617`
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-static-link-inventory.json` SHA-256 `9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-static-link-objects.jsonl` SHA-256 `26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d`
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-compile-input-inventory.json` SHA-256 `a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e`
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-uv-license-scope-followup.json` SHA-256 `f153403819dbd248fb0360e71556ca235570fb08ca3e0215602aa629fa460bd8`
+- `/private/tmp/aggregate-a8-macos-test-rerun-9487a6c/docs/android-a3-node26.14.0-ncrypto-license-scope-followup.json` SHA-256 `65071eb8e096d8d8ad6fad25b89175f177f69083618a7fc1bcba10d43f955a16`
+- 固定源归档 `/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0.tar.xz` SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`。全部 72 个选定源码、许可证与元数据路径也直接对照 tar 成员字节，均与本地源码树相同。
+- 对照修改前静态清单的 38 个许可证证据行均匹配；23 项的 1960 条直接对象记录的源文件 SHA-256 全部匹配。检查各组件同根的已记录预处理输入及直接源码（共 3474 个按组件计数的不同路径）；单个头文件是否被该组件对象读取以 .o.d 再核。
+- 每个对象的源码路径、哈希和 archive member 绑定，关键证据行、整文件 SHA-256 及适用的 .o.d 哈希详见同目录 audit.json。Python 标准库扫描 SHA-256、完整直接源码及同根预处理输入的授权文字，并人工核对上下文、许可授予和选择分支。可原地用 `PYTHONDONTWRITEBYTECODE=1 python3 scan.py` 和 `PYTHONDONTWRITEBYTECODE=1 python3 audit.py` 重跑。
+- 对应 BOM 时应按修改前 sourceComponents[].id 对接到源码组件。多个组件可能进入同一 archive；不按 archive 名一对一复制表达式。Node 根 MIT 只及自有代码，V8、NDK cpufeatures、compiler-rt、libunwind 仍待解决；libc++_shared.so 是另一个 runtime。未读取或验证正在编辑的 CycloneDX，以其当前文件和统计为未知。
+- 组件候选仅限列明源码，第三方来源文字、预处理输入及机器码之间不建立权利判定或发货选择。未核全部跨根依赖、生成过程、对象中具体代码存留、许可证随包交付或 NOTICE。对公有领域单独说明，未将该说明折算为 SPDX ID。未作法律结论。
