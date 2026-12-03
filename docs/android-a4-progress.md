@@ -152,3 +152,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 
 - `cd app && flutter test test/android_runtime_port_test.dart` passed 7/7. The tests verify that Android's local connection adapter set contains only `mcp-http`, local `ConnectionSpec.cli` is rejected, and paired Host CLI capabilities retain Host execution identity through listing, invocation and failure paths.
 - This is a Flutter fake/runtime-port regression check; it does not test a phone, production Host, product Node/npm package, or 16 KB runtime. It confirms the existing A4.7 boundary in code and does not close A3.6 build/provenance/license gates or A5/A6 delivery gates.
+
+## 2026-12-03 Node 26.14.0 npm and JSON5 CLI 4 KB smoke
+
+- 在隔离 Debug NodeProbe APK（SHA-256 `eff811bbd5162eca0271a1c91eb8ddedfe2297604620dde12af658730f73a53c`）中，Node v26.14.0 启动 npm 12.2.2；`version` 返回 12.2.2。固定 registry install 安装 `supports-color@7.2.0` 与传递依赖 `has-flag@4.0.0`，npm 退出码 0，lock entries 有 registry URL 与 SHA-512 integrity，且可从 app-private workspace 加载；此动作使用 `--ignore-scripts`。JSON5 2.2.3 固定 bin `--version` 退出码 0，输出 `2.2.3\n`。
+- LGE AN10 / Android 15 / API 35 / 4 KB 页。APK 的 JNI shim、Node、r30 libc++ 与单独 CLI launcher 的 `PT_LOAD` 均为 `0x4000`；四个 `.so` 条目按 legacy packaging 压缩。测试包已卸载，Aggregate 主界面恢复。
+- 这是单个已固定 npm 包和一条 JSON5 CLI 命令的隔离真机样本，不代表通用 npm、任意生命周期脚本、任意 CLI/TUI、产品 Flutter 集成、Release 签名或 16 KB 真机支持；A4.7 的产品边界以及 A3.6/A4 发布门槛均未改变。最初少带 `libnode_cli.so` 的 APK 被服务预检拒绝，未执行 npm，不计入运行结果。完整构建/DSO/设备证据见 [Node 26.14.0 Gradle NodeProbe 报告](android-node26-gradle-packaging-verification.md#2026-12-03-node-26-npm-and-json5-cli-on-4-kb-device)。

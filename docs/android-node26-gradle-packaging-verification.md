@@ -66,3 +66,20 @@ The expanded fixed `a3-fixed` action then completed with exit code 0 in 421 ms. 
 Afterward the probe was force-stopped and uninstalled successfully. `dumpsys activity` showed the prior `io.github.guog962464.aggregate/.MainActivity` task 47418 resumed again; `pm path` returned no path for the probe package. No crash was reported by either probe action. No Keychain, Android Keystore, Host pairing, external LAN service, npm install/lifecycle script, or CLI executable was used. The only network check was the probe's local `127.0.0.1` HTTP request.
 
 This closes only the fixed Node 26 Debug probe's 4 KB dynamic-loading/runtime smoke. It does not establish 16 KB device behavior, product Release integration, general Node/npm/CLI support, production signing, release provenance, or A3.6 license closure. The Android product's accepted ADR 0003 boundary remains unchanged.
+
+## 2026-12-03 Node 26 npm and JSON5 CLI on 4 KB device
+
+The isolated NodeProbe project was extended with the checked-in npm 12.2.2 and JSON5 2.2.3 A4 assets. The first APK omitted `libnode_cli.so`; `NodeProbeService.ensureNodeCommandAliases()` rejected it before any npm action ran. That attempt is not runtime evidence. I then compiled the existing `app/android/nodeprobe/native/node_launcher.cpp` against the Node 26.14.0 headers, the candidate `libnode.so`, and NDK r30, and rebuilt the isolated APK offline. The launcher uses `$ORIGIN` RUNPATH and has three `PT_LOAD` segments aligned to `0x4000`.
+
+The final Debug APK is 37,332,951 bytes, SHA-256 `eff811bbd5162eca0271a1c91eb8ddedfe2297604620dde12af658730f73a53c`. `:nodeprobe:assembleDebug` succeeded; APK v2 debug-signature verification passed. It contains the arm64 JNI shim, `libnode.so`, NDK r30 `libc++_shared.so`, `libnode_cli.so`, the pinned npm assets, and JSON5 source/bin assets. Each of the four native libraries has all `PT_LOAD` alignments at `0x4000`; the native ZIP entries are compressed due to legacy packaging, so this does not claim ZIP in-place 16 KB alignment.
+
+| APK DSO | Bytes | SHA-256 | `PT_LOAD` alignment |
+| --- | ---: | --- | --- |
+| `libaggregate_node_probe.so` | 1,179,368 | `454c5a37ccc4a0e70cd5156385d9f6d64ab9fa013f8d0d159e480c671a02b747` | all `0x4000` |
+| `libc++_shared.so` | 1,423,696 | `b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f` | all `0x4000` |
+| `libnode.so` | 87,183,792 | `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5` | all `0x4000` |
+| `libnode_cli.so` | 4,704 | `184bd23294e5af4b27fa16a5756ad8b7c797bc39f02734ac5f2b1c5e4d88578a` | all `0x4000` |
+
+On LGE AN10 / Android 15 / API 35 with `PAGE_SIZE=4096`, the isolated package was absent before install. Node v26.14.0 ran npm 12.2.2 `version` successfully, then the fixed `install` action fetched `supports-color@7.2.0` and `has-flag@4.0.0` from registry.npmjs.org. npm exited 0; the app-private lock entries contained registry URLs and SHA-512 integrity values, and the installed package loaded from the workspace. The action uses `--ignore-scripts`; no lifecycle script was run. The JSON5 2.2.3 bin's fixed `--version` invocation exited 0, wrote `2.2.3\n`, and emitted a `ready` event with Node v26.14.0.
+
+The probe was force-stopped and uninstalled; the package was absent afterward and Aggregate's prior `MainActivity` was restored to the foreground. The verification did not clear logcat, touch product data, access Keychain/Android Keystore, start a Host, or pair a device. This is one fixed npm install and one fixed JSON5 CLI command in a temporary Debug probe. It does not establish arbitrary package/lifecycle/CLI compatibility, product Flutter integration, Release signing, source/legal closure, or physical 16 KB runtime behavior; ADR 0003 and the A3.6/A4 release gates remain unchanged.
