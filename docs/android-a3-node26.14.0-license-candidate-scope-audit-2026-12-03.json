@@ -286,7 +286,7 @@
       "sourceExample": "deps/v8/third_party/abseil-cpp/absl/base/internal/cycleclock.cc",
       "offeredByResearch": "Apache-2.0",
       "status": "partial-source-evidence",
-      "finding": "Apache 根声明可核。cctz 的 tzfile.h 单独声明公有领域且没有给出许可证标识；不推断 CC0。",
+      "finding": "Node DEPS 固定 Chromium Abseil 包装仓库 commit 6d5ac0f7d3f0af5d13b78044fc31c793aa3549f8，而 README.chromium 指向独立 Abseil repository revision 6d8e1a5cf00d6a6b26069b0baf0dd9b855a17459。110 个直接源路径与对象清单哈希匹配；cctz tzfile.h 有 public-domain 声明且字节匹配 README 指定版本，但没有 CC0/SPDX 标识。完整头依赖、patch/tree provenance、最终链接保留与 NOTICE 仍 unresolved。详见 docs/android-a3-node26.14.0-abseil-cctz-license-scope-followup-2026-12-03.md。",
       "archives": [
         "libabseil.a"
       ],
