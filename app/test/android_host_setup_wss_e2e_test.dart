@@ -573,6 +573,72 @@ void main() {
     },
   );
 
+  test(
+    'expired WSS session keeps an unacknowledged run outcome unknown',
+    () async {
+      final boundedClient = AndroidHostPairingClient(
+        identity: fixtureIdentity,
+        random: Random(37),
+        rpcTimeout: const Duration(seconds: 2),
+      );
+      final paired = await _pairAndroidRuntime(
+        directory: directory,
+        transport: transport,
+        client: boundedClient,
+        services: services,
+        deviceId: deviceId,
+        displayName: 'Android WSS expired-session uncertainty fixture',
+        disableReconnect: true,
+      );
+      try {
+        final capabilities = await paired.runtime.searchCapabilities(
+          const SearchQuery('Node unavailable'),
+        );
+        expect(capabilities, hasLength(1));
+
+        hostNow = hostNow.add(const Duration(seconds: 31));
+        await expectLater(
+          paired.manager.call(hostId, 'host.status', const {}),
+          throwsA(
+            isA<AndroidHostRpcException>().having(
+              (error) => error.code,
+              'code',
+              -32013,
+            ),
+          ),
+        );
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.authenticationInvalid,
+        );
+
+        final handle = await paired.runtime.invoke(
+          capabilities.single.id,
+          const {},
+        );
+        final terminal = await paired.runtime
+            .watchRun(handle.id)
+            .firstWhere(
+              (event) =>
+                  event.state == RunState.failed ||
+                  event.state == RunState.outcomeUnknown,
+            )
+            .timeout(const Duration(seconds: 5));
+
+        expect(terminal.state, RunState.outcomeUnknown);
+        expect(terminal.failure?.code, RuntimeErrorCode.outcomeUnknown);
+        expect(terminal.failure?.message, contains('结果未知'));
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.outcomeUnknown,
+        );
+        expect(nodeRuntime.invokeCount, 0);
+      } finally {
+        await paired.runtime.dispose();
+      }
+    },
+  );
+
   test('expired WSS session reconnects for a subsequent RPC', () async {
     final paired = await _pairAndroidRuntime(
       directory: directory,
