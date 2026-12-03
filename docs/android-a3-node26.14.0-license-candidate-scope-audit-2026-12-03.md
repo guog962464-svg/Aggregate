@@ -9,7 +9,7 @@
 | abseil | `Apache-2.0` | 部分证据；完整表达式待定 | 110 | Apache 根声明可核。cctz 的 tzfile.h 单独声明公有领域且没有给出许可证标识；不推断 CC0。 `deps/v8/third_party/abseil-cpp/LICENSE`、`deps/v8/third_party/abseil-cpp/README.chromium:4`、`deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h:8-9` |
 | ada | `MIT` | 部分证据；完整表达式待定 | 1 | MIT 根文本可核。ada.o 读取 ada.h，其内嵌的 tl::expected 附 CC0-1.0 dedication。 `deps/ada/LICENSE-MIT`、`deps/ada/ada.cpp:3`、`deps/ada/ada.h:1992-2007` |
 | brotli | `MIT` | 可保留源码候选 | 35 | 根 MIT 文本与链接源码中的 MIT 声明一致。 `deps/brotli/LICENSE`、`deps/brotli/c/common/constants.c:1-4` |
-| cares | `MIT` | 部分证据；完整表达式待定 | 91 | 根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；另有公有领域 snippets。 `deps/cares/LICENSE.md`、`deps/cares/src/lib/ares_sortaddrinfo.c:3-36`、`deps/cares/src/lib/inet_net_pton.c:2-16`、`deps/cares/src/lib/inet_ntop.c:2-18`、`deps/cares/src/lib/util/ares_math.c:30-31` |
+| cares | `MIT` | MIT / BSD-3-Clause 源码线索；组件及通知范围待复核 | 91 | 91 个 archive source 均与 inventory 哈希匹配；90 个源码显式标 `SPDX-License-Identifier: MIT`，1 个 Bionic 来源 `ares_sortaddrinfo.c` 标 BSD-3-Clause。两份 ISC 风格授权文字文件（`inet_net_pton.c`、`inet_ntop.c`）也各显式标 MIT；`ares_math.c` 提及 public-domain snippets。仍需检查共享头文件及完整通知范围，不能给整个组件定最终表达式。 `deps/cares/LICENSE.md`、`deps/cares/src/lib/ares_sortaddrinfo.c:3-36`、`deps/cares/src/lib/inet_net_pton.c:2-18`、`deps/cares/src/lib/inet_ntop.c:2-17`、`deps/cares/src/lib/util/ares_math.c:24-31` |
 | highway | `Apache-2.0` | 部分证据；完整表达式待定 | 7 | README 声明 Apache。abort.cc 的两个独立 SPDX 标记没有写 AND 或 OR；不得猜测连接词。 `deps/v8/third_party/highway/LICENSE`、`deps/v8/third_party/highway/README.chromium:8-9`、`deps/v8/third_party/highway/src/hwy/abort.cc:1-4`、`deps/v8/third_party/highway/src/hwy/abort.h:1-4` |
 | histogram | `CC0-1.0 OR BSD-2-Clause` | 可保留源码候选 | 1 | 根文本明示另提供 BSD 二条款作为选择，直链实现亦明确指向 CC0 1.0。 `deps/histogram/LICENSE.txt`、`deps/histogram/LICENSE.txt:1-14`、`deps/histogram/src/hdr_histogram.c:1-5` |
 | icu | `Unicode-3.0` | 部分证据；完整表达式待定 | 457 | 根 LICENSE 第 41 行明列 Unicode-3.0；45 行起列第三方条款。直接归档源含 double-conversion 三条 BSD 条款和 punycode 独立授权；其余 LICENSE 段落需逐项归属。 `deps/icu-small/LICENSE`、`deps/icu-small/LICENSE:41-50`、`deps/icu-small/source/i18n/double-conversion-bignum-dtoa.cpp:1-22`、`deps/icu-small/source/common/punycode.cpp:19-37` |
@@ -35,6 +35,13 @@
 - 固定 Node v26.14.0 源归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622` 的成员列表包含 `deps/zstd/LICENSE` 与 `tools/dep_updaters/update-zstd.sh`，不包含 `deps/zstd/COPYING`。本地解包树与归档哈希记录一致；BSD license 文件 SHA-256 为 `7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8`，`debug.c` 为 `7ab1ea104acf3243fc1cd4e6d2514046f1dfc1101c7c676145c8da080e8c24ca`，Node updater 为 `38caa8eb9b5097be4572a904eb87d8c50a7fa132cfaac0abfdd1077fad3ab65c`。
 - Node updater 从上游版本化 tarball 下载后调用 SHA-256 校验，删除现有 vendored zstd 树，再移入上游 `lib`、`LICENSE`、GN/GYP 文件；脚本没有移入 `COPYING`。`debug.c` 自身说明可在 BSD root LICENSE 与 GPLv2 COPYING 之间选择；`zstd.gyp` 把 `lib/common/debug.c` 纳入 `libzstd.a`。静态链接 inventory 中 26 个 `libzstd.a` 成员对应 26 个唯一 zstd 源文件，源 SHA 全部匹配记录，其中 `debug.o` 对应上述 `debug.c`。
 - 因此，本审计将 `BSD-3-Clause` 记为 Node v26.14.0 vendored zstd 的源码范围候选，替代原表“实际发行选择未知”的描述；这是基于 Node 导入流程与固定源码归档内容的证据判断，不是 Node 对最终二进制许可选择的明文声明。GPL 选项没有被认定为已选；本项不代表法律批准或整个 Node DSO/产品包的完整 SPDX。未修改 CycloneDX，BOM、NOTICE 交付与 A3.6 法律门槛继续开放。
+
+## 2026-12-03 c-ares direct-source license scope follow-up
+
+- 固定 Node v26.14.0 源码的静态链接 inventory 列出 `libcares.a` 91 个 archive member，对应 91 个唯一直接源码路径。本轮在固定源码树重算 91/91 SHA-256，均与 inventory 记录一致。
+- 90 个源文件显式标为 MIT：87 个包含 MIT License 头部文本，另有 3 个文件通过 SPDX MIT 标记；其中 `inet_net_pton.c` 与 `inet_ntop.c` 的 grant 文本采用 ISC 风格措辞，但各自 SPDX 标为 MIT。唯一直接 BSD 标记是 `ares_sortaddrinfo.c`，注明源自 Android Bionic 并含 BSD-3-Clause 正文。`ares_math.c` 自身标 MIT，同时说明使用 public-domain snippets；该注释没有标出具体 snippet 边界或独立 SPDX identifier。
+- 代表输入哈希：`deps/cares/LICENSE.md` `460f5e768fda3752ca2169a95df062578a10fb126bfd65f3b9b1a1bed2f84807`；`ares_sortaddrinfo.c` `92dc5f95fde4f47e387541a83eef426c48642dd4014226496c354bdfadd396ee`；`inet_net_pton.c` `6ca38e3f4c1dd7446c23c72344181697dcce54300a2b5b752eb7856b0a8e0b8c`；`inet_ntop.c` `a7627bdf345bba7fa320a54e4fc4c6480b30cf9cf2f47396790d18bb341da538`；`ares_math.c` `fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007`。
+- 这比原候选表的三条例外路径提供更完整的直接 archive-source 计数，但不覆盖编译器包含的共享头文件、完整 notice 文件集合，也不作 MIT/BSD/public-domain 的最终组件级法律表达式判断。`cares` 与 package-only CycloneDX 的 license 闭包保持 unresolved；未修改 BOM。
 
 ## 输入和核对方法
 

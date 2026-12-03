@@ -1209,3 +1209,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node v26.14.0 源码归档的 zstd vendoring script 会校验上游 tarball 后只导入 `lib` 与 BSD `LICENSE`，归档不含 GPL `COPYING`；链接清单中 26 个 `libzstd.a` 对象对应的 26 个源文件哈希均匹配记录，包含明示可选 BSD/GPLv2 的 `debug.c`。这些材料支持把 `BSD-3-Clause` 记为 Node 维护源码树的 zstd 源码范围候选，但不是对最终二进制许可选择的明文声明；仍待法律复核，不把它写入 CycloneDX 为最终表达式。
 - 这项补充不关闭 A3.6：其他混合来源行、Node/V8/NDK runtime 的许可与 NOTICE 交付、构建证明和完整 BOM 仍未解决。证据与哈希详见 [Node 26.14.0 SPDX 候选范围复核](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md#2026-12-03-zstd-bsd-source-candidate-evidence-follow-up) 与[许可研究摘要](android-a3-node26.14.0-license-research.md)。
+
+## 2026-12-03 A3.6 c-ares 直接 archive-source 范围补充
+
+- 固定 Node v26.14.0 inventory 中 `libcares.a` 的 91 个对象对应 91 个唯一源路径；本轮 91/91 文件哈希匹配。90 个直接源文件标 MIT，`ares_sortaddrinfo.c` 标 BSD-3-Clause；两份 ISC 风格授权正文文件同时显式标 MIT，`ares_math.c` 另提及 public-domain snippets。
+- 这只是直接源码范围复核，仍未覆盖共享头文件和完整 NOTICE 适用范围，不把 `MIT AND BSD-3-Clause` 写成最终 SPDX，也不修改 CycloneDX。A3.6 许可/法律/NOTICE/构建来源与正式发布门槛继续开放。详见 [c-ares 范围审计](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md#2026-12-03-c-ares-direct-source-license-scope-follow-up)。
