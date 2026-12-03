@@ -289,4 +289,5 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 ## 2026-12-03 A3.6 cpufeatures 根 NOTICE 聚合语义
 
 - 固定 `platform/ndk` 源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f` 将 cpufeatures 注册为 `PackageModule`。继承到的 `src/NOTICE` 默认值和 `NoticeGroup.BASE` 会由 `create_notice_file` 聚合写入 `$NDK/NOTICE`；模块目录也按原样安装。这确认了该 NDK 构建模型的模块级 NOTICE 处理路径。
-- 该证据不把 Apache-2.0 逐文件映射到保留的 C/H 文件。该构建源码提交未绑定为 NDK r30 发布包的精确构建输入，因此 Node 26.14.0 / NDK r30 的 cpufeatures 表达式仍未解决；不赋 SPDX、不更改 BOM。见[范围报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。
+- 官方 `ndk-r30` tag peeled commit `c0a0a3e6712eeb645090766058cda091da0fdf70` 中复核到相同模型；其 `NOTICE`、C、H 文件分别与本机 NDK 30.0.16248370 字节相同，根 `NOTICE` 也含目录 NOTICE 完整原文。这加强了源码版本线索与安装包内容对应，但仍不是发布构建 attestation。
+- 这些证据不把 Apache-2.0 逐文件映射到保留的 C/H 文件。Node 26.14.0 / NDK r30 的 cpufeatures 表达式仍未解决；不赋 SPDX、不更改 BOM。见[范围报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。

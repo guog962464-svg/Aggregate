@@ -54,17 +54,18 @@ Android NDK 官方下载页列出 r30 版本 `30.0.16248370`。本机安装目�
 
 ## Follow-up (2026-12-03)：NDK 根 NOTICE 聚合语义
 
-对既有固定 NDK 构建源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f` 重新逐行核对后，能够更精确描述它如何处理 cpufeatures NOTICE：
+此前已在较早构建源码快照中核对 NOTICE 聚合模型。本次进一步解析官方 `ndk-r30` Git tag：`git ls-remote` 返回 tag object `20b998816b3103ec8a2b0cd00191b8ff40cfa9bb`，peeled commit 为 `c0a0a3e6712eeb645090766058cda091da0fdf70`。该精确 tag 快照给出更强的 r30 来源线索：
 
-- [`ndk/checkbuild.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L1089) 将 `CpuFeatures` 定义为 `PackageModule`，`src` 是 `sources/android/cpufeatures`，类中没有覆盖 `notice`、`notices`、`notice_group` 或 `no_notice`。
-- [`ndk/builds.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/builds.py#L93) 的基类默认 `notice_group=BASE`、`no_notice=False`，`notices` 产出该模块的 `notice`；`PackageModule.default_notice_path()` 默认指向 `src/NOTICE`，并以未变换目录方式安装（同文件 [369–386 行](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/builds.py#L369-L386)）。
-- [`create_notice_file`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L1997-L2015) 遍历 `ALL_MODULES` 并收集同组模块的 notice；构建流程把 `NoticeGroup.BASE` 写到 `$NDK/NOTICE`（同文件 [2441–2444 行](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L2441-L2444)）。
+- [`ndk/checkbuild.py`](https://android.googlesource.com/platform/ndk/+/c0a0a3e6712eeb645090766058cda091da0fdf70/ndk/checkbuild.py#L1132-L1137) 将 `CpuFeatures` 定义为 `PackageModule`，`src` 是 `sources/android/cpufeatures`，类中没有覆盖 notice 属性。文件 SHA-256 为 `aaf08dbbd9e9c84f7cad94600de5993011f1cac8982ead4fdc77a00e1e49dc1a`。
+- [`ndk/builds.py`](https://android.googlesource.com/platform/ndk/+/c0a0a3e6712eeb645090766058cda091da0fdf70/ndk/builds.py#L89-L124) 显示默认 `no_notice=False`、`notice_group=BASE`，初始化时从 `default_notice_path()` 填入 notice；`PackageModule.default_notice_path()` 返回 `src/NOTICE`，目录原样安装（同文件 [365–382 行](https://android.googlesource.com/platform/ndk/+/c0a0a3e6712eeb645090766058cda091da0fdf70/ndk/builds.py#L365-L382)）。文件 SHA-256 为 `fb14f509d97d8b8b3cbefc9e34c999369aa26377b5eb56ae22691a6e07546991`。
+- [`create_notice_file`](https://android.googlesource.com/platform/ndk/+/c0a0a3e6712eeb645090766058cda091da0fdf70/ndk/checkbuild.py#L2036-L2055) 收集同组模块 notice；构建流程把 `NoticeGroup.BASE` 写到 `$NDK/NOTICE`（同文件 [2412–2415 行](https://android.googlesource.com/platform/ndk/+/c0a0a3e6712eeb645090766058cda091da0fdf70/ndk/checkbuild.py#L2412-L2415)）。
+- `ndk-r30` tag 下的 `sources/android/cpufeatures/NOTICE`、`cpu-features.c`、`cpu-features.h` SHA-256 分别为 `c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49`、`1b8a88eb7d3a5437d17e12475539398d3e1c5eef13d85941679841254af0a8f5`、`f4989fabece7ea538e3c1272dca47f8a9a4423a87c79a1344a2611e884cb7319`，均与本机 NDK `30.0.16248370` 文件逐字节相同。本机 `$NDK/NOTICE` SHA-256 为 `a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58`，并包含这份 577 字节目录 NOTICE 的完整原文。
 
-这证明该固定 NDK 构建源码快照把 cpufeatures 同目录 NOTICE 当作模块 notice，并汇入 NDK 根 NOTICE；它是包/模块级 NOTICE 处理证据，不是把 Apache-2.0 逐项映射到 `cpu-features.c/.h` 的文件级许可声明。NDK r30 的本机 `source.properties`、NOTICE、C 和 H 哈希与既有固定 r30 文件身份一致，但当前证据没有把上述 `platform/ndk` 构建源码提交绑定为 NDK r30 发布构建的精确源版本。因此，这条新增证据不关闭 r30 的范围问题：C/H 仍带 BSD-2-Clause 风格头部，Apache NOTICE 与其适用关系及组合方式仍 unresolved；不分配 SPDX、不更改 BOM。
+这将结论从旧构建快照推进到官方 `ndk-r30` 源标签，并确认三项组件文件与安装版完全相同、安装包根 NOTICE 实际包含该文本。它仍不是 NDK 30.0.16248370 发布构建的 provenance/attestation；根 NOTICE 汇集也不说明 Apache 文本如何适用于 C/H 或与文件头部并存。C/H 仍带 BSD-2-Clause 风格头部，文件级表达式继续 unresolved；不分配 SPDX、不更改 BOM。
 
 **2026-12-02 retrieval_feedback：**查询 Aggregate 项目知识索引与 2026-12-02 项目 note 中的 `A3.6`、`cpufeatures`、`NOTICE`；采用当天 note 中 A3.6 来源/许可门槛仍开放的总体状态，没有找到 cpufeatures 范围裁定。通过官方 Gitiles 固定 r30 raw endpoint 比较六项本机/官方 NDK 文件字节；另核对上述固定 `platform/ndk` 和 `platform/prebuilts/ndk` 提交以及 r23→r25 更新 diff。此前 `+log` 文件级历史请求仍为 HTTP 401；此次找到的旧构建差异仅补充模块级线索，不等同于 r30 文件历史。
 
-**2026-12-03 retrieval_feedback：**回读当前 A3.6 cpufeatures 记录和固定 `platform/ndk` 构建源码提交，核对模块 notice 默认值、聚合组与根 NOTICE 输出路径；没有把该构建源码快照误记为 NDK r30 发布构建输入，也没有据此改变 unresolved 状态或 BOM。
+**2026-12-03 retrieval_feedback：**回读当前 A3.6 cpufeatures 记录，解析官方 `ndk-r30` tag peeled commit，并从固定 Gitiles 内容复核模块 notice 默认值、聚合组、根 NOTICE 输出路径和三个组件文件哈希；与本机 NDK 30.0.16248370 逐字节比较。没有把 tag/本地文件匹配夸大为发布构建 attestation，也没有改变 unresolved 状态或 BOM。
 
 ## 证据与解释边界
 

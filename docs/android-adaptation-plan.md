@@ -1035,6 +1035,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 复核固定 `platform/ndk` 构建源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f`：`CpuFeatures` 是 `PackageModule`，未覆盖 notice 属性；基类把 `src/NOTICE` 作为模块 notice、归入 `NoticeGroup.BASE`，构建器将该组聚合写入 `$NDK/NOTICE`。这确认了该构建源码快照的模块级 notice 收集路径。
 - 它不把 Apache-2.0 文本逐文件分配到 `cpu-features.c/.h`；该构建源码提交也没有绑定为 NDK r30 发布包的精确构建版本。当前 Node 26.14.0 / NDK r30 的 C/H BSD-2-Clause 风格头部与同目录 Apache NOTICE 关系仍 unresolved，不赋 SPDX、不改 CycloneDX。细节见[cpufeatures NOTICE 范围核验](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。
 
+## 2026-12-03 A3.6 cpufeatures NDK r30 来源标签对照
+
+- 官方 `ndk-r30` Git tag peeled commit `c0a0a3e6712eeb645090766058cda091da0fdf70` 中，`CpuFeatures` 仍是 `PackageModule`，同目录 NOTICE 默认进入 `NoticeGroup.BASE` 并由构建器聚合至根 NOTICE。tag 内 `NOTICE`、`cpu-features.c`、`cpu-features.h` 与本机 NDK 30.0.16248370 三文件逐字节匹配；本机 `$NDK/NOTICE` 也包含同目录 NOTICE 的完整文本。
+- tag 与安装版字节对应进一步确认包级 NOTICE 收集，但不能证明 SDK 发布二进制由该确切 tag 构建，也没有把 Apache-2.0 逐文件分配到 C/H。cpufeatures 文件级表达式仍 unresolved，不赋 SPDX、不改 CycloneDX；细节及哈希见[范围核验报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。
+
 ## 2026-12-02 A3.6 package-only BOM 许可表与依赖图覆盖核对
 
 - 当前 CycloneDX 的 28 个源码组件 ID 均恰好对应许可候选表一行；39 个静态归档和 1 个直接对象节点均映射至已知源码组件，28/28 源码组件都出现在依赖图中，所有 BOM dependency refs/targets 均有效。Node runtime 有 41 个直接依赖，其中单独的 `libc++_shared.so` 没有源码边，仍维持 unresolved。
