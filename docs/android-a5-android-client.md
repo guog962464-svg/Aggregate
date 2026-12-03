@@ -1038,6 +1038,12 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **钥匙串调用边界：**静态核对 `MainFlutterWindow` 只注册 `aggregate/host_identity` MethodChannel；`LocalRuntimePort.live` 构造 Host 与延迟 `loadServices` 闭包；`HostWssTransport.start()` 才执行 `loadServices()` 并调用 `HostTlsIdentityStore.loadOrCreate()`。设置面板的 `initState` 在 Host 非运行时不刷新配对信息，显式“启动 Host”按钮才调用 `hostControl.start()`；身份轮换还需通过二次确认。因此构建阶段和 Host 停止状态下的普通 app 启动没有触发该身份查询的代码路径。
 - **本轮边界与后续：**此次只构建、核验签名元数据及读源码；没有启动 app/Host、访问 Keychain、Android Keystore、手机/ADB、LAN 或 UI。按用户设定的 Asia/Shanghai 18:00–09:30 静默时段，后续 Host 启动留待 09:30 后再执行。当前源码 Host 的身份读取挂起、production WSS 业务 RPC、正式签名及 A5.4/A5.5 验收仍开放。
 
+## 2026-12-03 A5 当前 HEAD `5ce06f2` Host 输入连续性
+
+- 只读 `git diff --name-status 75cb814..5ce06f2` 核对 `app/lib`、`app/macos`、app/workspace manifests 和提交版锁文件，结果为空；已构建的 ad-hoc Host 候选与当前已提交产品输入一致。当前工作区根 `pubspec.lock` 仍有未提交变化，不在该 detached worktree build 输入内。
+- 重新读取候选主可执行文件 SHA-256 `9e9fc3eed98f4a72d909652e5ace3910ff696dcc8b44c5215c2c6008a6f4b601`，`codesign --verify --deep --strict` 通过；元数据仍是 bundle ID `io.github.guog962464.aggregate`、ad-hoc signature、无 Team ID。此次只核验现有产物，没有重建、启动 app/Host 或访问 Keychain。
+- 这仅证明当前提交输入与本地 Host 验证候选连续，不证明正式签名、Host 身份读取、WSS/RPC 成功或 Android 业务闭环。后续需在 09:30–18:00 使用隔离 HOME/data directory 明确启动并验证；A5.4/A5.5 仍开放。
+
 ## 2026-12-03 A5 当前源码 App 启动时的 MCP 凭证 Keychain 路径
 
 - **源码调用链：**`main()` 调用 `createRuntimePort()`；macOS 分支进入 `LocalRuntimePort.createLive()`，以 `KeychainCredentialStore` 打开 `MacRuntime`。`MacRuntime._load()` 读取用户数据目录的已保存连接，并逐条调用 `_refreshConnection(..., verifyLogin: false)`。对 `hasCredential == true` 且配置没有内嵌 `authToken` 的 MCP 连接，`_refreshMcp()` 会在建立 MCP transport 前调用 `_credentials.read(entry.id)`；生产 store 将该读取委托给 `flutter_secure_storage` 的 macOS Keychain。故“没有显式启动 Host”只能说明不会触发 Host TLS identity 的 `loadOrCreate()`，不能概括为 App 启动不访问 Keychain。

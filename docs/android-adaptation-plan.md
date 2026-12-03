@@ -1150,6 +1150,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 在提交 `75cb814b6ce1a157198172c49afefa4966352c3b` 的 detached worktree 中，锁定依赖后完成 universal macOS Release build；app 采用 ad-hoc signature、无 Team ID，签名验证通过，详情和产物 SHA-256 见[A5 当前源码 Host 构建记录](android-a5-android-client.md#2026-12-03-a5-当前源码-mac-host-ad-hoc-release-构建准备)。这是当前源码 Host 验证候选，不是正式签名 Release。
 - 静态调用链显示 app/Host 对象创建和钥匙串 MethodChannel 注册不读取身份；只有明确启动 Host 才进入 `loadOrCreate()`。此次未启动 app 或 Host、未访问 Keychain、设备/ADB、LAN 或 UI。
+- `75cb814..5ce06f2` 的 `app/lib`、`app/macos`、manifest 与提交锁输入无差异；现有主 executable hash `9e9fc3eed98f4a72d909652e5ace3910ff696dcc8b44c5215c2c6008a6f4b601` 及 ad-hoc `codesign` 校验已重新读取。详情见[A5 Host 输入连续性](android-a5-android-client.md#2026-12-03-a5-当前-head-5ce06f2-host-输入连续性)。这仍不是启动、Keychain、production WSS 或签名发布验收。
 - 当前源码 Host production WSS/RPC 和 Keychain 身份读取仍待验证；A5.4/A5.5 不因此关闭，正式签名及 16 KB 实机门槛继续开放。按 18:00–09:30 Asia/Shanghai 静默规则，Host 启动需在 09:30 后进行。
 
 ## 2026-12-03 A7.6 MagicOS 官方入口适用范围复核
