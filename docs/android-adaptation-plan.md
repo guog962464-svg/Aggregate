@@ -883,7 +883,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - `libzlib.a(cpu-features.o)` 的静态映射绑定到 NDK r30 `sources/android/cpufeatures/cpu-features.c`；compile-input inventory 含其 `cpu-features.h`。源码和头文件各自的哈希均已与本机 NDK 30.0.16248370 核对。
 - 文件头仅含源码与二进制再分发两项条件及免责声明，属于 BSD-2-Clause 风格；同目录 `NOTICE` 明示 Apache-2.0。现有证据不能确定 Apache NOTICE 是额外授权、总括声明还是打包级 notice，故 cpufeatures 仍 unresolved，不写 `OR`/`AND` 组合。详见[独立冲突证据](android-a3-node26.14.0-cpufeatures-license-conflict-followup.json)。
 - NDK 自带 README 将库标为 legacy-only；[Android NDK CPU features 指南](https://developer.android.com/ndk/guides/cpu-features)当前标注 deprecated 并称未来 NDK 会移除。该信息提示后续维护时应评估迁移，但不说明当前 Node 26.14.0 候选构建失效；本次未改运行时或重新构建。
-- 组件总数与计数不变：23 个完整源码组件级候选、Node 部分候选、4 个 unresolved；CycloneDX 仍不完整。未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
+- **历史候选计数（已被 2026-12-03 链接输入范围复核取代）：**当时记录的“23 个完整源码组件候选、4 个 unresolved”按许可文本候选表计数，并未证明全部链接输入和通知范围。当前候选/未决口径见[范围审计](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md)：11 项为所列源码范围候选、11 项需补充/确认来源、1 项实际发行选择未知。CycloneDX 仍为 70 个组件、42 个依赖节点、0 个 `licenses` 字段且 `composition=incomplete`；未运行测试或构建，未访问 Keychain、密码、手机/ADB、Host、LAN 或 UI。
 
 ## 2026-12-02 A8 当前提交输入连续性核验
 
