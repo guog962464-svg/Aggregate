@@ -1537,3 +1537,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从 Release/4 KB 冷启动基线 `ec0680374c000f66cc818aabaa099d22bb096e7a` 到当前已提交 HEAD `3e45926a15186a2681fe2b04640856f48a28e586`，`app/lib`、`app/android`、应用/工作区清单与锁文件、`packages` 的 scoped diff 为空；区间中的 WSS 测试和 Android 文档变化不属于已交付产品输入。
 - 提交版 workspace 根 `pubspec.lock` 两端 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。工作区未提交的根锁（`9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`）及 macOS 设计/探针更改排除在外。
 - 仅沿用既有未签名 arm64 Release APK/AAB 静态 16 KB 检查、Flutter 分析和隔离测试签名 `.integration` 4 KB 冷启动证据；本次未重建、重测、安装或运行设备。正式签名和 16 KB 真机仍未验收，也不能据此推断 production Host 行为。A3.6、A5.4/A5.5 与 A7.6 保持开放。
+
+## 2026-12-04 A3.6 compiler-rt 上游许可政策补核
+
+- LLVM 官方 Developer Policy（页面标注 2026-12-03 更新）说明运行库 `compiler_rt` 同时存在 Apache-2.0 WITH LLVM-exception 新许可和旧 UIUC/NCSA、MIT 运行库许可选择，并描述 2024-06-01 的贡献许可切换边界。该政策补充了项目级许可背景，但页面可变且未将选项映射到候选 NDK 归档的保留对象/源码修订，不能据此定稿 SPDX 或 NOTICE。
+- `ndk_compiler_rt` 继续保持 unresolved；CycloneDX 未改，A3.6 的法律/NOTICE、构建 provenance、正式签名和 16 KB 真机门槛仍开放。详见[compiler-rt 来源与许可范围报告](android-a3-node26.14.0-compiler-rt-license-source-followup.md)，SHA-256 `1dc9bfaf06c8d0f892085324c4d1bed2c5c3f9c208c48eda4cdfc39d377ff110`。本轮仅做官方政策资料核对，无 build/test/设备/ADB/Host/LAN/Keychain/Keystore/UI 操作。
