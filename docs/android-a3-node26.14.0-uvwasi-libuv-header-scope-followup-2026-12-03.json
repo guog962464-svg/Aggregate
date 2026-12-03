@@ -1,0 +1,495 @@
+{
+  "candidate": {
+    "ndkRevision": "30.0.16248370",
+    "nodeVersion": "26.14.0",
+    "scope": "existing candidate build tree; this is not a clean rebuild"
+  },
+  "evidenceInputs": [
+    {
+      "path": "docs/android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    },
+    {
+      "path": "docs/android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    }
+  ],
+  "format": "aggregate-node-26.14.0-uvwasi-libuv-header-scope-followup-v1",
+  "licenseEvidence": {
+    "LICENSEExtraNamedFiles": [
+      {
+        "includedInDirectClosure": false,
+        "path": "deps/uv/include/uv/tree.h"
+      },
+      {
+        "includedInDirectClosure": false,
+        "path": "deps/uv/src/inet.c"
+      }
+    ],
+    "files": [
+      {
+        "path": "deps/uvwasi/LICENSE",
+        "sha256": "3a94b84af77767e64afdf5fc31d4196810c9717ce2ac2be089f06fec4bfc0e99",
+        "sizeBytes": 1085
+      },
+      {
+        "path": "deps/uv/LICENSE",
+        "sha256": "16de0c32b265cb7d46a6d3bd614f259dd4d693a5e26b3407b04aae8d73041f0c",
+        "sizeBytes": 1079
+      },
+      {
+        "path": "deps/uv/LICENSE-extra",
+        "sha256": "262c44bd2cdba037e6d2a82fba15f5800d292bc993a6f5d6b6ea487744d02836",
+        "sizeBytes": 1603
+      },
+      {
+        "path": "deps/uv/LICENSE-docs",
+        "sha256": "cce5d01fa4a83b794271bd2c28cffdf99afd43c803e6ddefddae39b591ea7448",
+        "sizeBytes": 18652
+      }
+    ],
+    "libuvHeadersWithInlineJoyentMitNotice": [
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv.h",
+        "sha256": "bb9ed99b80cd22c58361bffdfbb2aa7029ce0391cde616745c0072a6f3c03219"
+      },
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv/errno.h",
+        "sha256": "4242edf790e4569ef349026ab4c6e31093334ee5fc02b16ed7a0d9fbacdffd16"
+      },
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv/linux.h",
+        "sha256": "adce0ed0821c8466a87a0a4c9e0df9ea7e4a4b24d099c7d7ed196f72a13f669d"
+      },
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv/threadpool.h",
+        "sha256": "09ae41099af710289155be012df45c2fce04da6a02e813278b4558935e645938"
+      },
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv/unix.h",
+        "sha256": "06ccd9e0f3f312b610a7e7a8ff16596988e02796e7a0c81a62e29d5f6abe4613"
+      },
+      {
+        "containsJoyentMitNotice": true,
+        "path": "deps/uv/include/uv/version.h",
+        "sha256": "a859f2c21f7887d45b0372109ebc91759a6f8c408c7cbf2a12f9bbe579be403b"
+      }
+    ],
+    "licenseDocsIncludedAsCompileInput": false,
+    "limits": [
+      "This is dependency-path and text evidence, not a determination that header inclusion copies protectable code.",
+      "The -MMD sidecars omit system headers; the separate full compile-input inventory remains the broader input record.",
+      "Does not close component-level SPDX, final linked-code retention, NOTICE delivery, legal review, clean-build provenance, or the package license closure."
+    ]
+  },
+  "objects": [
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 1,
+      "depfileDependencyEntryCount": 10,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/clocks.o.d",
+      "depfileSha256": "899e31083f7595d5965bb13134fb5f2016a8314f7dbb50fefd1112b26171c1c5",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/clocks.c",
+        "source/deps/uvwasi/src/clocks.h",
+        "source/deps/uvwasi/src/uv_mapping.h"
+      ],
+      "memberName": "clocks.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/clocks.o",
+      "objectSha256": "31ee728410ea68230ac299ac62dd9f4ce5f6dcf055773610a4a3e424999c769b",
+      "sourcePath": "deps/uvwasi/src/clocks.c",
+      "sourceSha256": "b6429abfd66fd5fa0649b2e584f07811b6a31775de8a1e3a00f0051faf5292f5",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/clocks.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 2,
+      "depfileDependencyEntryCount": 15,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/fd_table.o.d",
+      "depfileSha256": "6ec53753e59289043fedb330939a93e42df13aeac9f05f63782bd544103bfdc6",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/uvwasi.h",
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/fd_table.c",
+        "source/deps/uvwasi/src/fd_table.h",
+        "source/deps/uvwasi/src/path_resolver.h",
+        "source/deps/uvwasi/src/uv_mapping.h",
+        "source/deps/uvwasi/src/uvwasi_alloc.h",
+        "source/deps/uvwasi/src/wasi_rights.h"
+      ],
+      "memberName": "fd_table.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/fd_table.o",
+      "objectSha256": "04d8ee82f430041c208e660d6a0aada1b65d370f551eef84ef5c8cc9ebb1eb6e",
+      "sourcePath": "deps/uvwasi/src/fd_table.c",
+      "sourceSha256": "d52a7426948ae0b9e1d637cecff27c5289691a3d3536b0748728ec4586bf5db7",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/fd_table.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 3,
+      "depfileDependencyEntryCount": 14,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/path_resolver.o.d",
+      "depfileSha256": "ed22608590c68c7e23307ca40bad513e60a04b9f007971ca45eed352154ad773",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/uvwasi.h",
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/fd_table.h",
+        "source/deps/uvwasi/src/path_resolver.c",
+        "source/deps/uvwasi/src/path_resolver.h",
+        "source/deps/uvwasi/src/uv_mapping.h",
+        "source/deps/uvwasi/src/uvwasi_alloc.h"
+      ],
+      "memberName": "path_resolver.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/path_resolver.o",
+      "objectSha256": "9f7b283474acda74dfcfd67d91295a68f99c443f59eaad6d336c1969118a2c33",
+      "sourcePath": "deps/uvwasi/src/path_resolver.c",
+      "sourceSha256": "debd6aba1f1e4356acb0be576318a0134d2eafa9bf378e021c82c5a25065fc4f",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/path_resolver.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 4,
+      "depfileDependencyEntryCount": 14,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/poll_oneoff.o.d",
+      "depfileSha256": "7acee1ac43fc73d1034723a196f27b664b7068a4eebc9dba74f5646e129b3e8f",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/uvwasi.h",
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/fd_table.h",
+        "source/deps/uvwasi/src/poll_oneoff.c",
+        "source/deps/uvwasi/src/poll_oneoff.h",
+        "source/deps/uvwasi/src/uv_mapping.h",
+        "source/deps/uvwasi/src/uvwasi_alloc.h"
+      ],
+      "memberName": "poll_oneoff.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/poll_oneoff.o",
+      "objectSha256": "54e6b5e544e7d9ff82ccc15f74b4a72b1b176295eb2058d63b35caf0759df831",
+      "sourcePath": "deps/uvwasi/src/poll_oneoff.c",
+      "sourceSha256": "918c00fbc6786dc57e914481dd64f32e19339b51cf6c96702e1508ec77411fc5",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/poll_oneoff.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 5,
+      "depfileDependencyEntryCount": 13,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/sync_helpers.o.d",
+      "depfileSha256": "893ef72232abf98fb217b2c0269f7d6d6415093ca47fb40c7ee72a850fdb7075",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/uvwasi.h",
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/sync_helpers.c",
+        "source/deps/uvwasi/src/sync_helpers.h",
+        "source/deps/uvwasi/src/uv_mapping.h",
+        "source/deps/uvwasi/src/uvwasi_alloc.h"
+      ],
+      "memberName": "sync_helpers.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/sync_helpers.o",
+      "objectSha256": "2debb6695d6f753bf65a649a1e351dc4c7fc6afeae19057fb8b543d860f10221",
+      "sourcePath": "deps/uvwasi/src/sync_helpers.c",
+      "sourceSha256": "b88632240e0dbb9f1aef63b95bff54267af3daaed98d872bd9410763b9cd9dad",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/sync_helpers.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 6,
+      "depfileDependencyEntryCount": 9,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/uv_mapping.o.d",
+      "depfileSha256": "6705ffcd4716437a4dd3c26ce2f24100117f7efa2d68093f0a173ad6341028cc",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/uv_mapping.c",
+        "source/deps/uvwasi/src/uv_mapping.h"
+      ],
+      "memberName": "uv_mapping.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/uv_mapping.o",
+      "objectSha256": "25abb40b8fe276933a063d8fa3aab2f1d96543e5d1a0559804df3fbd92e97736",
+      "sourcePath": "deps/uvwasi/src/uv_mapping.c",
+      "sourceSha256": "74d20bacde7d37882c175048b45c7eb3e31e4ca6c331cf40fc8fc7b991d0d528",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/uv_mapping.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 7,
+      "depfileDependencyEntryCount": 19,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/uvwasi.o.d",
+      "depfileSha256": "198a3577e6a3c83bc44b3ea77e3eee07476feb9281389a3c955a952a46fd52a3",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/uvwasi.h",
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/clocks.h",
+        "source/deps/uvwasi/src/debug.h",
+        "source/deps/uvwasi/src/fd_table.h",
+        "source/deps/uvwasi/src/path_resolver.h",
+        "source/deps/uvwasi/src/poll_oneoff.h",
+        "source/deps/uvwasi/src/sync_helpers.h",
+        "source/deps/uvwasi/src/uv_mapping.h",
+        "source/deps/uvwasi/src/uvwasi.c",
+        "source/deps/uvwasi/src/uvwasi_alloc.h",
+        "source/deps/uvwasi/src/wasi_rights.h"
+      ],
+      "memberName": "uvwasi.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/uvwasi.o",
+      "objectSha256": "a9b61eedbbf6bb6cc666bc7d56f29a4317696728ee57257db40e7df1af8237d2",
+      "sourcePath": "deps/uvwasi/src/uvwasi.c",
+      "sourceSha256": "09c420b22dc5f92daf773e42dda8fe0d839dcbad58b5aad046618c9b76cfa90c",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/uvwasi.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 8,
+      "depfileDependencyEntryCount": 9,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_rights.o.d",
+      "depfileSha256": "69b03934cb2da03fb3f0eaab31ccab9882cdf7a9aedb4737715dd7fe5c3683ea",
+      "localInputPaths": [
+        "source/deps/uv/include/uv.h",
+        "source/deps/uv/include/uv/errno.h",
+        "source/deps/uv/include/uv/linux.h",
+        "source/deps/uv/include/uv/threadpool.h",
+        "source/deps/uv/include/uv/unix.h",
+        "source/deps/uv/include/uv/version.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/wasi_rights.c",
+        "source/deps/uvwasi/src/wasi_rights.h"
+      ],
+      "memberName": "wasi_rights.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_rights.o",
+      "objectSha256": "dcff2a3f4810f1b81267ac696e7e1ab49989c34c3dce64e665953bfade7932db",
+      "sourcePath": "deps/uvwasi/src/wasi_rights.c",
+      "sourceSha256": "923b7e41e3c59f6217a5c7c6bfbde506d912790e237f2b089e5924a4ea329d43",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_rights.o"
+    },
+    {
+      "archiveMemberPayloadEqualsObject": true,
+      "archiveOrdinal": 9,
+      "depfileDependencyEntryCount": 3,
+      "depfilePath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_serdes.o.d",
+      "depfileSha256": "7d9f7c178fab66f63e1a777ca74393e93f5521413522967a4c324ad46254a07d",
+      "localInputPaths": [
+        "source/deps/uvwasi/include/wasi_serdes.h",
+        "source/deps/uvwasi/include/wasi_types.h",
+        "source/deps/uvwasi/src/wasi_serdes.c"
+      ],
+      "memberName": "wasi_serdes.o",
+      "objectPath": "out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_serdes.o",
+      "objectSha256": "dc4ebf7d7f21e31447a13d76aacc0f9c5b5a9c84c2dbdf7c2b52742c92c7bf2a",
+      "sourcePath": "deps/uvwasi/src/wasi_serdes.c",
+      "sourceSha256": "ba6f47aabd07ad5e54df7ff8f7fdb26eb2493f70fb230395376b3aaf98087ba3",
+      "thinArchiveMemberPath": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/uvwasi/deps/uvwasi/src/wasi_serdes.o"
+    }
+  ],
+  "observedArchive": {
+    "kind": "thin archive",
+    "llvmArPath": "/Users/guo/Library/Android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar",
+    "llvmArSha256": "022b8bc62d328cb1299e47602c27b8bf779329921294c9d1dbeeda12470fef44",
+    "memberCount": 9,
+    "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/deps/uvwasi/libuvwasi.a",
+    "sha256": "785bacc967713f4250b90decc4ecf0e7d4e2455efb63d9c6ca958ec1a0815b01"
+  },
+  "observedDate": "2026-12-03",
+  "sourceArchive": {
+    "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0.tar.xz",
+    "sha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "sizeBytes": 63487460
+  },
+  "summary": {
+    "archiveMemberPayloadsMatchingObjects": 9,
+    "archiveObjects": 9,
+    "depfileHashesAndTargetRulesMatchingCompileInventory": 9,
+    "depfileLocalInputOccurrences": 106,
+    "libuvHeaderInputs": 6,
+    "localInputHashesMatchingInventoryTreeAndSourceTar": 27,
+    "objectHashesMatchingCompileAndStaticInventories": 9,
+    "uniqueLocalInputs": 27,
+    "uvwasiLocalInputs": 21
+  },
+  "uniqueLocalInputs": [
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv.h",
+      "sha256": "bb9ed99b80cd22c58361bffdfbb2aa7029ce0391cde616745c0072a6f3c03219"
+    },
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv/errno.h",
+      "sha256": "4242edf790e4569ef349026ab4c6e31093334ee5fc02b16ed7a0d9fbacdffd16"
+    },
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv/linux.h",
+      "sha256": "adce0ed0821c8466a87a0a4c9e0df9ea7e4a4b24d099c7d7ed196f72a13f669d"
+    },
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv/threadpool.h",
+      "sha256": "09ae41099af710289155be012df45c2fce04da6a02e813278b4558935e645938"
+    },
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv/unix.h",
+      "sha256": "06ccd9e0f3f312b610a7e7a8ff16596988e02796e7a0c81a62e29d5f6abe4613"
+    },
+    {
+      "kind": "libuv-header",
+      "path": "source/deps/uv/include/uv/version.h",
+      "sha256": "a859f2c21f7887d45b0372109ebc91759a6f8c408c7cbf2a12f9bbe579be403b"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/include/uvwasi.h",
+      "sha256": "5103f54c5627dc198df9ccef6eb3d56124d16712bbb1c34baff1a793c81864d4"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/include/wasi_serdes.h",
+      "sha256": "b6ecc45ae4a63092dd76e7ae61f4c8a937d42ece9f6fe06c7f82e24e9433969c"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/include/wasi_types.h",
+      "sha256": "ad8ec1b5127eef0da8d7fdb66350698793ebbd555a88745c3c6aaa33bc07cbe9"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/clocks.c",
+      "sha256": "b6429abfd66fd5fa0649b2e584f07811b6a31775de8a1e3a00f0051faf5292f5"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/clocks.h",
+      "sha256": "3e055002c83faf39f1fd5e909782d6a5ace3c4de45039c1229fee5f7d9bbcb14"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/debug.h",
+      "sha256": "cf2edb22cd33a6b426480ef7c3b0f092e3cfa2eebd7495de2d45634a53ea085a"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/fd_table.c",
+      "sha256": "d52a7426948ae0b9e1d637cecff27c5289691a3d3536b0748728ec4586bf5db7"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/fd_table.h",
+      "sha256": "4f28a358fab449ecc71ee9515b27855e139ff84352f16836379e2c5a68f7df64"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/path_resolver.c",
+      "sha256": "debd6aba1f1e4356acb0be576318a0134d2eafa9bf378e021c82c5a25065fc4f"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/path_resolver.h",
+      "sha256": "92eaccd821a796cb79a2ca8d49193f315ea9dec393e7a80f939c989b0ea64520"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/poll_oneoff.c",
+      "sha256": "918c00fbc6786dc57e914481dd64f32e19339b51cf6c96702e1508ec77411fc5"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/poll_oneoff.h",
+      "sha256": "48ee0fc4b111852f1ec9c1129bcc4cd01c1533e5d260d275efdeb85c439c4b30"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/sync_helpers.c",
+      "sha256": "b88632240e0dbb9f1aef63b95bff54267af3daaed98d872bd9410763b9cd9dad"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/sync_helpers.h",
+      "sha256": "4a3772eaf8abd92d31d46a51f61f8283ab246d7024f195b9060b4eeca366708d"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/uv_mapping.c",
+      "sha256": "74d20bacde7d37882c175048b45c7eb3e31e4ca6c331cf40fc8fc7b991d0d528"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/uv_mapping.h",
+      "sha256": "48810c3225d452e24102be61c5521fa801d6117108b2545e09c56c6fb25a5076"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/uvwasi.c",
+      "sha256": "09c420b22dc5f92daf773e42dda8fe0d839dcbad58b5aad046618c9b76cfa90c"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/uvwasi_alloc.h",
+      "sha256": "213212fca58f3087d950faf27673619950c03401e1a55830d875055ffa4c0f5b"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/wasi_rights.c",
+      "sha256": "923b7e41e3c59f6217a5c7c6bfbde506d912790e237f2b089e5924a4ea329d43"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/wasi_rights.h",
+      "sha256": "61c418b5e671ec1e4dc076a79dfe37c2c24008ee74500c437dda0175372d1e76"
+    },
+    {
+      "kind": "uvwasi-source-or-header",
+      "path": "source/deps/uvwasi/src/wasi_serdes.c",
+      "sha256": "ba6f47aabd07ad5e54df7ff8f7fdb26eb2493f70fb230395376b3aaf98087ba3"
+    }
+  ]
+}
