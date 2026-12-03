@@ -12,6 +12,7 @@ This read-only check independently ties the merve and nbytes static archive memb
 - Static-link object sidecar: android-a3-node26.14.0-static-link-objects.jsonl, SHA-256 26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d.
 - Compile-input inventory: android-a3-node26.14.0-compile-input-inventory.json, SHA-256 a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e.
 - Static-link inventory: android-a3-node26.14.0-static-link-inventory.json, SHA-256 9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b.
+- Candidate-scope audit JSON: android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.json, SHA-256 a8a615c609550c8d8b97f9ffce53e104a9f1b7ff0686c7b5df5b100f87a16534.
 
 The extracted candidate tree is the recorded 2026-12-01 build tree, not a clean rebuild. For each thin archive, NDK r30 llvm-ar listed its one absolute-path member; llvm-ar pP printed that exact member payload. Payload bytes matched the recorded object file.
 
@@ -30,9 +31,11 @@ The extracted candidate tree is the recorded 2026-12-01 build tree, not a clean 
 
 ## Cross-component dependency scan
 
-Across 132 object rows in the 11 source-candidate components listed by the candidate-scope audit, every recorded depfile was found by its compile-input inventory SHA-256 and its object target was present. Among Node deps/ paths, the cross-component edges were merve to simdutf.h, ncrypto to OpenSSL headers, and uvwasi to libuv headers. The other eight candidate components had no cross-root deps/ path in their recorded object depfiles.
+Across all 1,960 object rows in the 23 source-root candidates listed by the candidate-scope audit, every recorded depfile matched exactly one file by its compile-input inventory SHA-256 and contained its expected object target. Cross-root dependencies among those candidate roots were ada (1 object) to simdutf.h; merve (1) to simdutf.h; ncrypto (2 objects) to 90 OpenSSL header paths; OpenSSL (3 objects) to 5 Brotli, 2 zlib, and 2 zstd header paths; and uvwasi (8 of 9 objects) to 6 libuv header paths. The other 18 candidate roots had no dependency path under another candidate root in their recorded depfiles.
 
-This is a targeted path-root scan of recorded Node dependency files. It is not a full system/generated-header closure, source-copy analysis, license choice, or legal conclusion; ncrypto, OpenSSL, uvwasi, and libuv retain their separately documented scope boundaries.
+For Ada, the ada.o depfile hash is ec9116fbb6d3d36dfbfaeb91dabd777241f91ab554277910615575fa3cd32de7, matching the compile-input inventory. The command defines ADA_USE_SIMDUTF=1; its dependency list includes ada.cpp, ada.h, and simdutf.h; and ada.cpp calls simdutf conversion APIs. The one member extracted from libada.a byte-matches ada.o. This confirms a compile-input edge in addition to the declared ada.gyp target dependency. simdutf.h has the same embedded BSD three-condition notice documented above.
+
+This is a targeted path-root scan of recorded Node dependency files. It is not a full system/generated-header closure, source-copy analysis, license choice, or legal conclusion; Ada, simdutf, ncrypto, OpenSSL, Brotli, zlib, zstd, uvwasi, and libuv retain their separately documented scope boundaries.
 
 ## Result and limits
 
