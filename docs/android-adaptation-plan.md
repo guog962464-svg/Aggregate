@@ -1487,3 +1487,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-04 A3.6 ICU 78.3 归档身份复核
 
 - Node 固定 ICU 78.3 源归档 SHA-256 已重算匹配；456 个 vendored 直接源与该官方归档逐字节一致，另一个链接源为生成数据 C 文件。此项不覆盖 ICU 数据生成输入、完整 SPDX/NOTICE/法律范围、最终 DSO 保留、干净构建证明或发布门槛。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)；A3.6 继续开放。
+
+## 2026-12-04 A3.6 Zstandard v1.5.7 来源范围复核
+
+- 固定 Node 包中 26 个 Zstandard 直接源文件与官方 v1.5.7 tag 一致；根 BSD LICENSE 和 `debug.c` 均匹配上游。`debug.c` 明示 BSD/GPLv2 可选，Node updater 只导入 `lib` 与 `LICENSE`、不带 `COPYING`，支持 BSD-3-Clause 直接源码范围候选，但没有 Node 正式许可选择记录。
+- 不据此给出 whole-component SPDX/NOTICE 或法律结论。完整许可选择、NOTICE、最终 DSO 保留、构建 provenance 与 A3.6 发布门槛继续开放。详见[Zstandard 来源范围报告](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，SHA-256 `274df2dcbeb140bf1c03c9f22ff1b4fb68733e7211744461cd2beb08ffd0a256`。
