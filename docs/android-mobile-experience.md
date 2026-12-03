@@ -388,3 +388,8 @@ flowchart LR
 - LGE-AN10 / Android 15 / API 35 / 1312×2848 / override density 476，ADB 在线。Aggregate task 全屏时，Recents 卡片窗口图标打开的是 freeform；点方框后恢复全屏。Recents 卡片长按回到 Aggregate 全屏。桌面 Aggregate 图标长按只显示“分享 / 应用信息 / 移除”，没有明确的分屏菜单项。
 - `monkey` 启动的 Aggregate task `47471` 最终为 fullscreen/hidden；未清任务或 force-stop。设备焦点已回 HONOR Launcher，ADB 仍在线并释放。截图 `/private/tmp/aggregate-a76-recents-longpress-result.png` 与 `/private/tmp/aggregate-a76-launcher-longpress-result.png` 留在本机临时目录，未入库。
 - 未选择 News、未触碰首次使用协议、未修改设置或应用数据，也未访问 Host/Keychain。此次仍未建立稳定双应用分屏；只记录本机入口结果，不推断 MagicOS 或 Aggregate 不支持分屏。A7.6 的 divider resize 与短窗内容滚动/回顶子项保持各自已记录状态；production WSS 错误矩阵及总体验收仍开放。
+
+### 2026-12-03 A7.6 expired Host session 运行态覆盖
+
+- `android_runtime_port_test.dart` 新增两个 Android Runtime fixture case：Host RPC `-32013` 在 `run.invoke` 前到达时呈现认证失效并停止订阅；在 `run.invoke` 已返回运行编号、`run.subscribe` 阶段到达时呈现“结果未知”，避免把已派发操作提示为可安全重跑。整份定向测试 9/9 通过，`flutter analyze --no-pub test/android_runtime_port_test.dart` 无问题。
+- 这是 Host manager fake 驱动的 Runtime 状态机覆盖，不是生产 WSS Token/握手验证，也没有真实 Host 或截图。真实 production WSS 错误 Token、Host 离线、Node 不可用设备矩阵及 A7.6 总体验收仍开放。

@@ -122,6 +122,78 @@ void main() {
   );
 
   test(
+    'expired Host session before invoke reports authentication failure',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-host-expired-before-invoke-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final manager = _FakeRemoteHostManager();
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        hostManager: manager,
+      );
+      addTearDown(runtime.dispose);
+
+      final capability = (await runtime.searchCapabilities(
+        const SearchQuery('search'),
+      )).single;
+      manager.rpcFailureMethod = 'run.invoke';
+      manager.rpcFailureCode = -32013;
+      manager.rpcFailureStatus = AndroidHostStatus.authenticationInvalid;
+
+      final handle = await runtime.invoke(capability.id, const {});
+      final result = await runtime
+          .watchRun(handle.id)
+          .firstWhere(
+            (event) =>
+                event.state == RunState.failed ||
+                event.state == RunState.outcomeUnknown,
+          );
+
+      expect(result.state, RunState.failed);
+      expect(result.failure?.code, RuntimeErrorCode.connectionFailed);
+      expect(result.failure?.message, contains('认证失效'));
+      expect(manager.methods, contains('run.invoke'));
+      expect(manager.methods, isNot(contains('run.subscribe')));
+    },
+  );
+
+  test('expired Host session after invoke keeps outcome unknown', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-android-host-expired-after-invoke-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final manager = _FakeRemoteHostManager();
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      hostManager: manager,
+    );
+    addTearDown(runtime.dispose);
+
+    final capability = (await runtime.searchCapabilities(
+      const SearchQuery('search'),
+    )).single;
+    manager.rpcFailureMethod = 'run.subscribe';
+    manager.rpcFailureCode = -32013;
+    manager.rpcFailureStatus = AndroidHostStatus.authenticationInvalid;
+
+    final handle = await runtime.invoke(capability.id, const {});
+    final result = await runtime
+        .watchRun(handle.id)
+        .firstWhere(
+          (event) =>
+              event.state == RunState.failed ||
+              event.state == RunState.outcomeUnknown,
+        );
+
+    expect(result.state, RunState.outcomeUnknown);
+    expect(result.failure?.code, RuntimeErrorCode.outcomeUnknown);
+    expect(result.failure?.message, contains('执行结果未知'));
+    expect(manager.methods, containsAll(['run.invoke', 'run.subscribe']));
+  });
+
+  test(
     'revoked Host authorization never reroutes a connection to Android',
     () async {
       final directory = await Directory.systemTemp.createTemp(
@@ -448,6 +520,9 @@ final class _FakeRemoteHostManager implements AndroidHostManagerPort {
   var failSetupSave = false;
   var invalidAdapterOptionalField = false;
   AndroidHostStatus status = AndroidHostStatus.online;
+  String? rpcFailureMethod;
+  int? rpcFailureCode;
+  AndroidHostStatus? rpcFailureStatus;
   Map<String, Object?>? lastInvocationCapability;
   Map<String, Object?>? lastSetupTestDraft;
   Map<String, Object?>? lastTerminalOpen;
@@ -494,6 +569,10 @@ final class _FakeRemoteHostManager implements AndroidHostManagerPort {
     expect(hostId, _hostId);
     methods.add(method);
     if (sideEffect) sideEffectCalls.add(method);
+    if (rpcFailureMethod == method) {
+      status = rpcFailureStatus ?? status;
+      throw AndroidHostRpcException(rpcFailureCode);
+    }
     switch (method) {
       case 'connection.list':
         return {

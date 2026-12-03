@@ -1308,3 +1308,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - The Python.org 3.15.2 macOS installer SHA-256 matches its release page. Across configure/generator imports and the recorded Python native-runtime closure, all 191 unique file paths match both the current Python.framework and the extracted installer payload; this includes the generated stdlib-info file and the Python executable/runtime libraries.
 - Per-path evidence is in [the Python macOS installer cross-check](android-a3-node26.14.0-python-macos-installer-crosscheck-2026-12-03.json), SHA-256 `4b66185e77adb2529d8a8a29fd3bfa6d09c8489934b9f0ebd72a2dbd6f5bef3c`. This is content identity for captured host inputs, not proof of installation history, package signature validation, original Node Linux build provenance, external system-library closure, legal/NOTICE completion or signed build attestation. A3.6/A4.7 remain open.
+
+## 2026-12-03 A7.6 expired Host session runtime mapping
+
+- Added two cases to `app/test/android_runtime_port_test.dart`. With the Host manager fixture reporting RPC `-32013` / `authenticationInvalid`, expiration before `run.invoke` yields a failed run with an authentication diagnostic and no `run.subscribe`; expiration after `run.invoke` returned a run ID but during `run.subscribe` yields `outcomeUnknown`, preserving the no-blind-retry rule.
+- The whole test file passed 9/9 with `flutter test --no-pub test/android_runtime_port_test.dart --reporter expanded`; targeted `flutter analyze --no-pub test/android_runtime_port_test.dart` reported no issues. The test uses an in-memory fake Host manager and exercises the Android runtime state machine; it does not exercise a production WSS token handshake, real Host, UI screenshots, or the complete A7.6 device matrix. A7.6 remains open.
+- No build, device/ADB, Host, LAN, Keychain/Keystore, or UI operation was used.
