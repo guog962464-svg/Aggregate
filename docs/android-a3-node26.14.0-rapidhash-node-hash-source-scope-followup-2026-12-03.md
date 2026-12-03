@@ -26,6 +26,12 @@
 
 该头文件是另一个对象的编译输入：`src/node_sockaddr.cc` → `libnode_base.a(node_sockaddr.o)`，侧车序号 80，对象 SHA-256 `02eac5d79c8b5c528d89f71938b78677bf0eb4b4da7b6c5e23222eec0250209d`，源 SHA-256 `a798d7d6bc77b448adade53af85b4d523fdd1c754a838dded7361cf5c0301cea`；对应 depfile SHA-256 `00279e05b30bf9a79c33980b55f8065ffedc2b62533127da946e443506678070`，清单标记其与 compile-command 对应。它是 `src/` 下的 Node 实现路径，不应与 `deps/v8/third_party/rapidhash-v8` 目录内的 V8 vendored 文件混成一条归档许可结论。
 
+### Node hash 文件的版本历史
+
+按 GitHub Node 仓库的 tag 范围文件历史查询（`path=src/node_hash.h&sha=v26.14.0`），返回的文件引入提交为 `56b941af4ab3b500c1960b575da406e6bc5f8848`，父提交为 `d4cec263c47664eb135b7c087d012313aabda7e0`。该提交新增 `src/node_hash.h`，同一提交也将头文件加入 `node.gyp` 并改动三个消费者；提交信息将变更描述为 QUIC hash 改进，并通过 trailer 指向 Node PR #62620。该提交中的 `src/node_hash.h` 原始字节 SHA-256、`v26.14.0` 标签下原始文件 SHA-256 和固定 Node 源包成员 SHA-256 均为 `4a65e0400ba78c8cbae0f0025263f930f58691e7e38973a744779d897c2a2dc8`。PR 分支提交 `4d06ebbac81bcc3669105ceee699581cf46da848` 中对应新增文件 patch 与该 tag 范围提交的新增文件 patch 文本 SHA-256 同为 `6d5f2989d2f366594bb322038d5821049a32e2bb1130afc9c8238ee76230d8fa`。
+
+Node 引入提交内的注释把实现描述为基于 rapidhash V3，并注明复用了 rapidhash 的读取策略和 secret 常数，且称核心混合函数与 wyhash 的 `wymum/wymix` 相同；这为 Node hash 的上游来源链增加了版本历史证据。该说明和 patch 身份不判定哪些表达式/常数构成受保护代码，也不证明完整依赖、Node 历史构建输入、NOTICE 适用范围或最终组件 SPDX。GitHub PR 的状态不作为本报告结论。
+
 ## 未决范围
 
 本次核实了固定源文件内容、供应商 README 记载、直接编译输入和对象侧车关系。没有做源码片段复制判定、预处理后许可归属、最终 `libnode.so` 代码保留、NOTICE 适用范围或法律结论；没有修改 CycloneDX/BOM。V8 与 Node hash 相关组件表达式保持未决。
@@ -37,5 +43,9 @@
 - [secret.h at pinned upstream revision](https://github.com/Nicoshev/rapidhash/blob/588978411df8683777429f729be5213eb1bfd5f3/secret.h)
 - [LICENSE at pinned upstream revision](https://github.com/Nicoshev/rapidhash/blob/588978411df8683777429f729be5213eb1bfd5f3/LICENSE)
 - [Node v26.14.0 node_hash.h](https://github.com/nodejs/node/blob/v26.14.0/src/node_hash.h)
+- [Node tag-scoped source introduction commit `56b941a`](https://github.com/nodejs/node/commit/56b941af4ab3b500c1960b575da406e6bc5f8848)
+- [Node PR #62620 branch commit `4d06eb`](https://github.com/nodejs/node/commit/4d06ebbac81bcc3669105ceee699581cf46da848)
+- [Node tag-scoped history API query](https://api.github.com/repos/nodejs/node/commits?path=src%2Fnode_hash.h&sha=v26.14.0&per_page=10)
+- [Node PR #62620](https://github.com/nodejs/node/pull/62620) (the commit trailer reference; this report does not infer PR merge status)
 
-本轮只读固定源码/清单并从上述 pinned upstream URL 读取原始文件以计算 SHA-256；未构建、测试或访问设备、ADB、Host、LAN、Keychain/Keystore 或 UI。
+本轮只读固定源码/清单，读取 pinned upstream 原始文件，并核对 GitHub tag 范围文件历史、引入提交与 PR patch 元数据；未构建、测试或访问设备、ADB、Host、LAN、Keychain/Keystore 或 UI。

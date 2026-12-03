@@ -1390,6 +1390,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 固定 Node 表 blob 与 PR 前的上游 blob 有字节对应；固定历史 `normalization_tables.cpp` 中六个 decomposition/composition 数组均与解压 blob 的对应节逐值一致。`composition_block` 的 6,168 个显式值按 C++ 聚合规则补 11,051 个零后同样吻合。另按上游表算法独立重建：`combining_flat` 与 Bidi 三表逐项匹配 Unicode 13.0 UCD，`ccc_index` 与 Unicode 15.0 UCD 生成结果逐字节相同；固定 `ccc_block` 解码的全部码点值与 Unicode 15.0 一致，附加的 256 零值行未被索引引用。固定打包脚本说明历史生成器/输入没有随 blob 保存，因此这些是内容对应而非 Node 构建 provenance。初版报告数组名/补零计数已更正；历史 UniLib 文件头标 MPL-2.0，但对当前表和发行物的适用范围仍未确定。
 - 固定 Node 构建实际使用的历史输入文件/版本哈希与生成步骤、UniLib 到 blob 的完整历史关系、Unicode/UniLib 通知义务及组件级 SPDX 仍未闭合；本轮内容重建不等于历史 build provenance 或法律结论，也不修改 CycloneDX。详见 [Ada 旧 Unicode 表来源补核](android-a3-node26.14.0-ada-legacy-table-source-followup-2026-12-03.md)。A3.6 继续开放。
 
+## 2026-12-03 A3.6 Node `node_hash.h` tag-scoped 来源历史
+
+- GitHub Node v26.14.0 tag 范围内 `src/node_hash.h` 的文件历史将该头文件关联到引入提交 `56b941af4ab3b500c1960b575da406e6bc5f8848`。该提交新增 `node_hash.h`、将其加入 `node.gyp` 并调整三个消费者；其提交注释称实现基于 rapidhash V3，使用 rapidhash 读取策略/secret 常数，并说明核心混合函数与 wyhash 相同。固定源码包、该提交和 v26.14.0 标签下的文件 SHA-256 均为 `4a65e0400ba78c8cbae0f0025263f930f58691e7e38973a744779d897c2a2dc8`。
+- 这是额外的版本历史/来源归属证据；它不判定复制代码的受保护范围、历史构建输入、NOTICE 适用范围或 SPDX 表达式。Node hash 和 V8 vendored rapidhash 仍分别审查，CycloneDX 未改。详见 [rapidhash / Node hash 来源范围补核](android-a3-node26.14.0-rapidhash-node-hash-source-scope-followup-2026-12-03.md)。A3.6 保持开放；本轮未构建、测试或访问 Keychain、设备/ADB、Host、LAN 或 UI。
+
 ## 2026-12-03 A8 当前 HEAD `9edd3a8` 产品输入连续性
 
 - 只读比较 Release/4 KB 冷启动基线 `ec06803` 到当前 HEAD `9edd3a8`：区间提交只涉及一个 WSS 测试文件和 Android 文档；`app/lib`、`app/android/app`、Android settings/build 配置、应用/工作区清单、`packages` 及提交版锁文件均无差异。
