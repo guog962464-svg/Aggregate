@@ -214,7 +214,7 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 
 - 固定 Node v26.14.0 tar 与 V8 `DEPS` 哈希已对照复核：归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`，DEPS SHA-256 `51a6d11bf330221f4581dd8e3212d123d23dc728a7a15506e37a2c6a33d635a7`。`DEPS` 指向 Google Highway `84379d1c73de9681b54fbe1c035a23c7bd5d272d`；同一 Node tar 的 `README.chromium` 列出另一个 revision `8295336dd70f1201d42c22ab5b0861de38cf8fbf`。本次只依据报告列出的七个 `.cc` 和 `abort.h` 做了来源映射，不把这当作整个目录与任一上游 revision 的等同证明。
 - 固定上游 README 声明 Apache 2/BSD-3 双许可，仓库同时提供两份许可全文。这为 `abort.cc` 与 `abort.h` 的双标记提供项目级选择依据；局部 `Apache-2.0 OR BSD-3-Clause` 仍是工作候选，不是完整 archive SPDX。报告与记录保留其余六个 `.cc` 的 Apache 文件级线索及未闭合的所有头文件/生成输入、实际发行选择、NOTICE 适用范围和法律审查。
-- 详细来源/哈希与限制见 [Highway source-scope follow-up](android-a3-node26.14.0-highway-license-scope-followup-2026-12-03.md)，报告 SHA-256 `8524a18058e3bdba3da6212598740ccb1e400eb7bb56f4844975e24b18927b41`。本次未改 CycloneDX/BOM；整项许可闭包仍开放。
+- 详细来源/哈希与限制见 [Highway source-scope follow-up](android-a3-node26.14.0-highway-license-scope-followup-2026-12-03.md)，仓库内报告 SHA-256 `1feef5c99c0c3f9ec5d32c29f5afab34949447b0a35b26f7049f2d15424d95f6`。本次未改 CycloneDX/BOM；整项许可闭包仍开放。
 
 ## 2026-12-03 Node 26.14.0 SQLite source-scope follow-up
 
@@ -229,7 +229,7 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 固定 Node tar SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`；Node V8 `DEPS` 固定 Chromium 的 Abseil 包装仓库提交 `6d5ac0f7d3f0af5d13b78044fc31c793aa3549f8`，而 `README.chromium` 指向独立 Abseil GitHub 仓库 revision `6d8e1a5cf00d6a6b26069b0baf0dd9b855a17459`。这两种版本标识属于不同仓库，不能混同；报告未证明 Node 包完整目录与任一提交逐字节一致。
 - 固定静态对象侧车中 `libabseil.a` 有 110 条 direct-source 记录、110 个不同源码路径；固定 tar 内 110/110 路径的 SHA 与侧车一致，且记录有 map output-section 行。该核验不重跑对象内容/链接映射，也不证明每个 section 最终保留；汇总 compile-input inventory 亦不能单独证明每个对象直接依赖 `tzfile.h`。
 - Node `tzfile.h` SHA-256 `e3c0262044c3b3abd222319f68a2b3f2beb8610fa90e5f97b89860490250e451` 与 README 所列 Abseil revision 同路径实时文件一致。该头第 8–9 行单独声明 public domain，但没有 CC0 或其他 SPDX 标识；`time_zone_info.cc/.h` 源级包含关系是来源线索，不自动把整个 cctz 或 Abseil 许可范围扩展/收缩。根 Apache 候选、该单文件声明、法律效力及组合表达式继续分开审查。
-- 详见 [Abseil/cctz source-scope follow-up](android-a3-node26.14.0-abseil-cctz-license-scope-followup-2026-12-03.md)，报告 SHA-256 `0365fbd980aeec180f94370572ec2eb7eb915a6f3991950f55f18ce5a24a95c4`。整组件的头文件/patch/tree provenance、NOTICE 及最终 SPDX/分发义务未闭合；CycloneDX/BOM 不变。
+- 详见 [Abseil/cctz source-scope follow-up](android-a3-node26.14.0-abseil-cctz-license-scope-followup-2026-12-03.md)，仓库内报告 SHA-256 `b0f809c18dc177a5c6934597c2eda831dbab01b4c0e526e0514eebf3d294ecb4`。整组件的头文件/patch/tree provenance、NOTICE 及最终 SPDX/分发义务未闭合；CycloneDX/BOM 不变。
 
 ## 2026-12-03 OpenSSL 3.5.9 source-scope follow-up
 
@@ -339,7 +339,7 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 ## 2026-12-04 A3.6 Zstandard v1.5.7 来源范围复核
 
 - 固定 Node 26.14.0 `deps/zstd` 的版本与官方 Meta Zstandard v1.5.7 标签一致；26 个直接源输入、对象记录与归档成员顺序对应，报告记录 26/26 源文件及对象哈希匹配。Node 包内 BSD `LICENSE` 和 `lib/common/debug.c` 与该固定上游 tag 文件一致；Node 包没有上游 GPLv2 `COPYING`，更新脚本只拷入 `lib` 和 `LICENSE`。
-- `debug.c` 明示 BSD-style 与 GPLv2 可选。打包/更新事实支持 BSD-3-Clause 作为直接源范围候选，但没有查到 Node 的正式许可选项记录；不据此裁定 whole-component SPDX、NOTICE 或法律结论。CycloneDX 未改，A3.6 继续开放。详见[Zstandard 来源范围补核](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，SHA-256 `274df2dcbeb140bf1c03c9f22ff1b4fb68733e7211744461cd2beb08ffd0a256`。
+- `debug.c` 明示 BSD-style 与 GPLv2 可选。打包/更新事实支持 BSD-3-Clause 作为直接源范围候选，但没有查到 Node 的正式许可选项记录；不据此裁定 whole-component SPDX、NOTICE 或法律结论。CycloneDX 未改，A3.6 继续开放。详见[Zstandard 来源范围补核](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，仓库内报告 SHA-256 `e817ca29863eebe33de98296e17020e55882684f93cad5e94dca310122a4ae40`。
 
 ## 2026-12-04 A3.6 Ada / IDNA 表生成来源补充
 
