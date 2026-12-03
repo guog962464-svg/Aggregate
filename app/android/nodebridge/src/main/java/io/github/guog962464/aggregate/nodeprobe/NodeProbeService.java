@@ -74,6 +74,7 @@ public final class NodeProbeService extends Service {
                 JSONObject detail = new JSONObject()
                         .put("packaged", true)
                         .put("protocol", 1)
+                        .put("applicationId", getPackageName())
                         .put("entrypoints", new JSONArray()
                                 .put("a3-fixed").put("a4-node-version").put("a4-user-package"))
                         .put("headerVersion", nativeHeaderVersion())

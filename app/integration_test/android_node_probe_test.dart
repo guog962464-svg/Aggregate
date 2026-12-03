@@ -67,6 +67,7 @@ void main() {
       expect(jsonDecode(capabilityEvent?['detail'] as String), {
         'packaged': true,
         'protocol': 1,
+        'applicationId': 'io.github.guog962464.aggregate.integration',
         'entrypoints': ['a3-fixed', 'a4-node-version', 'a4-user-package'],
         'headerVersion': 'v24.22.1',
         'npm': false,
@@ -183,6 +184,18 @@ void main() {
     'Android can install and invoke one trusted exact-version npm package',
     (tester) async {
       await tester.runAsync(() async {
+        final capabilities = await channel.invokeMethod<Map<Object?, Object?>>(
+          'capabilities',
+        );
+        expect(capabilities?['kind'], 10);
+        final advertised = jsonDecode(
+          capabilities?['detail'] as String,
+        ) as Map<String, dynamic>;
+        expect(
+          advertised['applicationId'],
+          'io.github.guog962464.aggregate.integration',
+        );
+
         final install = await channel.invokeMethod<Map<Object?, Object?>>(
           'runAllowlistedAction',
           {'action': 'npmInstallPackage', 'packageSpec': 'json5@2.2.3'},
