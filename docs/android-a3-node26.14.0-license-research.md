@@ -324,3 +324,14 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 固定 Node v26.14.0 tar 中的 `deps/brotli/c/enc/compress_fragment.c` 与 Brotli 官方 v1.2.1 固定提交文件字节一致。Brotli 2016-01-11 初次加入该实现时，源码已经有 MIT 标记和“改编自 Snappy CompressFragment”的注释。
 - 固定的 Snappy 2016-01-08 近时点主线仍有相同递增 skip/hash/match 扫描骨架；Snappy 版本使用 4-byte match 和 Snappy 输出标签，Brotli 改用 5-byte match 和 Brotli 命令输出。固定 Snappy 文件及同提交 `COPYING` 有 BSD-style 三条件声明。可见 2011 快照也已包含 CompressFragment 与递增扫描策略。
 - 注释使用移动的 `master` URL，无法证明 Brotli 作者实际使用的 Snappy revision/tag。以上只收窄到可核验的来源时间范围和许可文本：不据此确定复制表达范围、最终许可组合或 NOTICE 义务。保留已查 Brotli MIT 文件范围候选，whole-component SPDX 仍 unresolved；CycloneDX 未改。详见[来源追溯报告](android-a3-node26.14.0-brotli-snappy-lineage-followup-2026-12-04.md)，SHA-256 `60cef49c12d52ef65e04fa729f896eec47628f457a80cd4d668469f86d65d96e`。本轮未构建/测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-04 A3.6 Brotli 七个未检出许可标记的输入溯源
+
+- 固定 Node 26.14.0 源归档中的七个直接输入均与官方 Brotli `v1.2.1` commit `db24a98aed38a16de78cc05ca15cdd8dc2a0d92d` 文件逐字节一致；官方 README 指向 MIT，根 LICENSE 与 Node 包内 `deps/brotli/LICENSE` 逐字节相同，SHA-256 `3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94`。
+- 文件历史显示多个表头文件由 Brotli 文件中带 MIT 标记的源/头拆出；`context.c` 的表历史经过早期 Apache-2.0 头声明与后续 MIT/公有领域可选头声明，不能仅按当前仓库根文本推定其历史贡献范围。`matching_tag_mask.h` 的引入提交称其“similar to Swiss Tables”，但本轮没有确认是否复制实现内容；大型表的生成输入/完整来源也未闭合。
+- 这些证据支持文件身份与上游许可文本追溯，不裁定表数据或代码的最终表达式、whole-component SPDX、NOTICE/法律结论，也不证明最终 DSO 保留范围。CycloneDX 未改，Brotli whole-component 仍 unresolved。详见[七个输入历史补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)，SHA-256 `ba2b32b3d507fdb6d282bdc427b415f70aa6585378bc0061269340db55bb3f57`。
+
+## 2026-12-04 A3.6 ICU 78.3 上游源码归档复核
+
+- Node v26.14.0 固定 `tools/icu/current_ver.dep` 中记录的 ICU4C 78.3 官方源码归档，本轮下载后重算 SHA-256 为 `3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0`，与 Node pin 相符；Node 候选清单里的 456 个 ICU vendored 直接源文件与该官方归档逐字节一致。
+- 第 457 项为生成的 `icusmdt78_dat.c`，不属于上游源码归档；现有生成图记录了裁剪与 `genccode` 链，但本次没有独立重建 ICU 数据生成闭包。此项只关闭归档身份与 456 个直接源文件的上游字节对应，不关闭补丁/生成输入、whole-component SPDX、NOTICE/法律、最终 DSO 保留或正式构建 provenance。CycloneDX 未改。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)。

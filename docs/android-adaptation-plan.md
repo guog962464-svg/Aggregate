@@ -1478,3 +1478,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node 包中的 `compress_fragment.c` 与 Brotli v1.2.1 上游文件相同；Brotli 2016-01-11 首次公开的实现已有 MIT 标记和 Snappy 改编注释。其前最近可见的 Snappy 主线快照为 2016-01-08，源码含相似扫描结构及 BSD-style 三条件文本，但使用不同的匹配长度和输出编码。
 - Snappy 引用指向移动 `master`，真实 donor revision 无法确定。本证据不裁定复制范围、完整组件 SPDX 或 NOTICE；Brotli 整体许可审查仍开放，CycloneDX 未改。详见[来源追溯报告](android-a3-node26.14.0-brotli-snappy-lineage-followup-2026-12-04.md)，SHA-256 `60cef49c12d52ef65e04fa729f896eec47628f457a80cd4d668469f86d65d96e`。
+
+## 2026-12-04 A3.6 Brotli 七个未标记输入的上游历史边界
+
+- 七个未检出许可标记的直接输入均与固定 Brotli v1.2.1 commit 字节一致；上游 README 指向 MIT，根 LICENSE 与 Node 包内文件一致。历史显示多个表由带 MIT 标记文件拆分，但 `context.c` 有较早 Apache-2.0 头与后来 MIT/公有领域可选声明的历史；`matching_tag_mask.h` 的“similar to Swiss Tables”提交说明不足以判定复制关系。
+- 表生成输入、matching-tag 实现来源、完整贡献范围与最终分发义务仍未闭合。只将其作为来源和历史证据，不给 whole-component SPDX/NOTICE 或法律结论，CycloneDX 未改。详见[七个输入补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)；A3.6 继续开放。
+
+## 2026-12-04 A3.6 ICU 78.3 归档身份复核
+
+- Node 固定 ICU 78.3 源归档 SHA-256 已重算匹配；456 个 vendored 直接源与该官方归档逐字节一致，另一个链接源为生成数据 C 文件。此项不覆盖 ICU 数据生成输入、完整 SPDX/NOTICE/法律范围、最终 DSO 保留、干净构建证明或发布门槛。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)；A3.6 继续开放。
