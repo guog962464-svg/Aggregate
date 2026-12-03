@@ -1347,3 +1347,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 两个 ncrypto 对象的 `.o.d` SHA 与 compile-command 记录匹配，共有 166 次 OpenSSL 根路径引用、90 个唯一头文件输入；90/90 哈希匹配跨根清单、8,760 项 compile-input inventory 和固定 Node 源树。71 个头文件具 OpenSSL Project Authors 版权行及字面 Apache License 2.0 声明，19 个未命中这两类文字；90 个均无 SPDX 标识。
 - 这些是编译依赖路径，不证明头文件代码被复制或最终 DSO 保留；不推导 ncrypto/OpenSSL 完整 SPDX、NOTICE 或法律结论。CycloneDX 未改，A3.6 许可/NOTICE、法律、正式构建证明与签名发布门槛仍开放。详见 [OpenSSL 许可范围记录](android-a3-node26.14.0-openssl-3.5.9-source-scope-followup-2026-12-03.md)及[逐路径 JSON](android-a3-node26.14.0-ncrypto-openssl-header-input-audit-2026-12-03.json)，SHA-256 `c0287c66825885e5678fcaf86d69926c82ab7858d77e3a802491212d8426224a`。本轮未运行测试、构建或设备/Keychain/Host 操作。
+
+
+## 2026-12-03 A3.6 全编译输入许可标记核对
+
+- Node 26.14.0 固定树与 NDK r30 的 8,760 项 compile-input inventory 全部重哈希匹配。词面扫查补出 libuv idna/queue 的 ISC 风格来源，以及 OpenSSL ARIA/ChaCha、V8 rapidhash secret、Node hash 的来源提示；depfile/对象映射已记录。
+- 本次不赋予新的 SPDX、不改 CycloneDX。内容只证明固定输入中的文字与依赖路径，不证明代码保留、完整许可表达式或 NOTICE 履行；A3.6 legal/NOTICE、正式构建来源、签名发布门槛仍开放。见[扫描报告](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.md)、[逐路径 JSON](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json)（SHA-256 `a7337c522a094d12b76127ad91fcb86119b01da1f5fed5af30d2614fd7373534`）。未运行 build/test 或访问设备、ADB、Host、LAN、Keychain/Keystore、UI。

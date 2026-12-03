@@ -277,3 +277,10 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 两个 ncrypto 对象的 `.o.d` SHA 与 compile-command 记录匹配，共有 166 次 OpenSSL 根路径引用、90 个唯一头文件输入；90/90 路径哈希匹配跨根 depfile JSON、8,760 项 compile-input inventory 和固定 Node 源树。71 个头文件具 OpenSSL Project Authors 版权行及字面 Apache License 2.0 头部声明，19 个没有命中这两类文字；90 个均无 SPDX 标识。
 - 该 depfile 记录只证明编译依赖路径；不证明头文件内联代码进入/保留于对象或 DSO，也不据此推导 ncrypto/OpenSSL 完整 SPDX、NOTICE 适用或法律结论。原组件候选、CycloneDX 和发布门槛均未改变。
 - 逐路径证据见 [ncrypto/OpenSSL header-input JSON](android-a3-node26.14.0-ncrypto-openssl-header-input-audit-2026-12-03.json)，SHA-256 `c0287c66825885e5678fcaf86d69926c82ab7858d77e3a802491212d8426224a`；详细边界已并入 [OpenSSL 3.5.9 来源范围记录](android-a3-node26.14.0-openssl-3.5.9-source-scope-followup-2026-12-03.md)。未运行测试、构建或设备/Keychain/Host 操作。
+
+
+## 2026-12-03 A3.6 全编译输入许可文字扫查
+
+- 固定 Node 26.14.0/NDK r30 compile-input inventory 共 8,760 条依赖路径，逐文件重算 SHA-256 后 8,760/8,760 匹配，零缺失/不匹配。限定前 40 行词面扫描得到 14 个公有领域/CC0/Unlicense 文字命中和 4 个 libuv ISC 风格命中；其中 `idna.c`、`idna.h`、`queue.h` 是本次补出的 libuv 路径，相关目标 `.o.d` 哈希与 compile-command 行均匹配。
+- 新增的来源提示还包括 OpenSSL `aria.c` 的 public-domain 版本注释、`chacha_enc.c` 对 SUPERCOP/D. Bernstein 的归属说明、V8 rapidhash `secret.h` 的 Unlicense 文字，以及 Node `node_hash.h` 对 rapidhash/wyhash 的归属注释。它们分别关联到 `aria.o`、`chacha_enc.o`、`hash-seed.o`、`node_sockaddr.o`。这些词面/编译路径不是整个文件或组件的 SPDX 判定。
+- libuv 仍只有 `MIT AND BSD-2-Clause AND ISC` 源码范围候选；V8/OpenSSL 与 Node 组件表达式、NOTICE、代码保留和法律审查仍开放。CycloneDX 未改。逐路径行文、哈希、对象和 depfile 绑定见[全输入标记报告](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.md)与[JSON](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json)，JSON SHA-256 `a7337c522a094d12b76127ad91fcb86119b01da1f5fed5af30d2614fd7373534`。本轮未 build/test、访问设备/ADB、Host、LAN、Keychain/Keystore 或 UI。

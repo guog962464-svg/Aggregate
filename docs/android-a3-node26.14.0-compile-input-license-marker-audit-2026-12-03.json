@@ -1,0 +1,746 @@
+{
+  "format": "aggregate-node26-compile-input-license-marker-audit/v1",
+  "verificationDate": "2026-12-03",
+  "basis": {
+    "nodeSourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "nodeSnapshot": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0",
+    "compileInputInventory": "docs/android-a3-node26.14.0-compile-input-inventory.json",
+    "compileInputInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+    "inputRows": 8760,
+    "inputFileHashesVerified": 8760,
+    "inputHashMismatches": 0,
+    "ndkRevision": "30.0.16248370"
+  },
+  "method": {
+    "description": "Lexical scan of the first 40 lines of every source-or-generated, generated-build-input, and NDK package dependency path for public-domain/CC0/Unlicense phrases and of libuv source-root paths for the ISC-style permission sentence; exact hashes and matching target depfile/compile-command/static-object records were checked for listed observations.",
+    "notAnExhaustiveLicenseReview": true
+  },
+  "summary": {
+    "uniquePublicDomainCc0UnlicensePhrasePaths": 14,
+    "uniqueLibuvIscStylePhrasePaths": 4,
+    "newPathSpecificReviewObservations": [
+      "deps/uv/src/idna.c",
+      "deps/uv/src/idna.h",
+      "deps/uv/src/queue.h",
+      "deps/openssl/openssl/crypto/aria/aria.c",
+      "deps/openssl/openssl/crypto/chacha/chacha_enc.c",
+      "deps/v8/third_party/rapidhash-v8/secret.h",
+      "src/node_hash.h"
+    ]
+  },
+  "allPublicDomainCc0UnlicensePhraseHits": [
+    {
+      "path": "deps/cares/src/lib/util/ares_math.c",
+      "line": 30,
+      "text": "/* Uses public domain code snippets from",
+      "sha256": "fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007"
+    },
+    {
+      "path": "deps/histogram/include/hdr/hdr_histogram.h",
+      "line": 3,
+      "text": "* Written by Michael Barker and released to the public domain,",
+      "sha256": "b310368071ea66a06ead0c4ec6484de3a33fd684a771797622f222e2bc5f821b"
+    },
+    {
+      "path": "deps/histogram/src/hdr_atomic.h",
+      "line": 3,
+      "text": "* Written by Philip Orwig and released to the public domain,",
+      "sha256": "107ebeff765194ef15675cece0c776dfc43df3d92fc7d23b774dce23a1bdc57e"
+    },
+    {
+      "path": "deps/histogram/src/hdr_histogram.c",
+      "line": 3,
+      "text": "* Written by Michael Barker and released to the public domain,",
+      "sha256": "625d32b7c803a2dfa266346285adf4df7f01095e5c0989a38de0f323f116b083"
+    },
+    {
+      "path": "deps/histogram/src/hdr_malloc.h",
+      "line": 3,
+      "text": "* Written by Filipe Oliveira and released to the public domain,",
+      "sha256": "c0276a0f70647af8655486e9a657e527b6254c1f49671f64417d5080154291ae"
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/aes/aes_core.c",
+      "line": 21,
+      "text": "* This code is hereby placed in the public domain.",
+      "sha256": "a70bf52702b68dbd07c7ef376e88c5b926b1a99ccfb43bef1225a59e3ab98287"
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/aria/aria.c",
+      "line": 18,
+      "text": "* Public domain version is distributed above.",
+      "sha256": "0b3d584f0823ce98ec4bc36460c5a0e9fa3c50ac00b987f03d835bd9aef52361"
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/chacha/chacha_enc.c",
+      "line": 10,
+      "text": "/* Adapted from the public domain code by D. Bernstein from SUPERCOP. */",
+      "sha256": "6bff8a2e69892124567ebf1ca3905918240d25eae6e1728a514aea6603c2a660"
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/siphash/siphash.c",
+      "line": 18,
+      "text": "and related and neighboring rights to this software to the public domain",
+      "sha256": "c4ccb2e4b59c5cce86918cb5858a856dd0834ad245dafdb3716de9d740af7f32"
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "line": 8,
+      "text": "** This file is in the public domain, so clarified as of",
+      "sha256": "e3c0262044c3b3abd222319f68a2b3f2beb8610fa90e5f97b89860490250e451"
+    },
+    {
+      "path": "deps/v8/third_party/rapidhash-v8/secret.h",
+      "line": 2,
+      "text": "* This is free and unencumbered software released into the public domain.",
+      "sha256": "105f18fae2b46a2b0747c6618f782d30a3938f8031ba59c9d802c6bba59b8291"
+    },
+    {
+      "path": "deps/v8/third_party/siphash/halfsiphash.cc",
+      "line": 10,
+      "text": "* You should have received a copy of the CC0 Public Domain Dedication along",
+      "sha256": "6bf060c9846f521a8f8098b3ae09b4bd6cb870387f1616510f18ab344d657e19"
+    },
+    {
+      "path": "deps/v8/third_party/siphash/halfsiphash.h",
+      "line": 10,
+      "text": "* You should have received a copy of the CC0 Public Domain Dedication along",
+      "sha256": "af6adbcde89ab703a9d50c6bf106e2e5269110b2ae26cabddcebef12c2095701"
+    },
+    {
+      "path": "src/node_hash.h",
+      "line": 19,
+      "text": "//     Wang Yi — public domain (The Unlicense)",
+      "sha256": "4a65e0400ba78c8cbae0f0025263f930f58691e7e38973a744779d897c2a2dc8"
+    }
+  ],
+  "allLibuvIscStylePhraseHits": [
+    {
+      "path": "deps/uv/src/heap-inl.h",
+      "line": 3,
+      "text": "* Permission to use, copy, modify, and/or distribute this software for any",
+      "sha256": "e8dbafbe40150143a740e9b1aff03c4e623ebfe5d6b5e1834a09626a303ddbc2"
+    },
+    {
+      "path": "deps/uv/src/idna.c",
+      "line": 3,
+      "text": "* Permission to use, copy, modify, and/or distribute this software for any",
+      "sha256": "01da9dc1b716f1320089706ae8fe0998bc73e456ff5bb71f32704868152bc74c"
+    },
+    {
+      "path": "deps/uv/src/idna.h",
+      "line": 3,
+      "text": "* Permission to use, copy, modify, and/or distribute this software for any",
+      "sha256": "d72fc711db6309e6c6ec0fc777cb0bcbcfa3942262be25d315ac469db2787559"
+    },
+    {
+      "path": "deps/uv/src/queue.h",
+      "line": 3,
+      "text": "* Permission to use, copy, modify, and/or distribute this software for any",
+      "sha256": "abdeddeefb025fcdeff7737d4d465d89081ab2c3cc08a423c042ee2093b8695a"
+    }
+  ],
+  "newPathSpecificObservations": [
+    {
+      "path": "deps/uv/src/idna.c",
+      "noticeLines": "1-13",
+      "observation": "ISC-style permission and warranty text; this is the direct source for libuv.a(idna.o).",
+      "spdxAssigned": false
+    },
+    {
+      "path": "deps/uv/src/idna.h",
+      "noticeLines": "1-13",
+      "observation": "ISC-style permission and warranty text; target depfiles bind it to idna.o and getaddrinfo.o.",
+      "spdxAssigned": false
+    },
+    {
+      "path": "deps/uv/src/queue.h",
+      "noticeLines": "1-13",
+      "observation": "ISC-style permission and warranty text; target depfiles bind it to 32 libuv archive members.",
+      "spdxAssigned": false
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/aria/aria.c",
+      "noticeLine": "18",
+      "observation": "The source says a public-domain version is distributed above; the same file also has an OpenSSL Apache-2.0 source notice. This wording is recorded as a source-origin clue, not a whole-file license assignment.",
+      "spdxAssigned": false
+    },
+    {
+      "path": "deps/openssl/openssl/crypto/chacha/chacha_enc.c",
+      "noticeLine": "10",
+      "observation": "The source says it is adapted from D. Bernstein public-domain code from SUPERCOP; recorded as an attribution clue, not a whole-file license assignment.",
+      "spdxAssigned": false
+    },
+    {
+      "path": "deps/v8/third_party/rapidhash-v8/secret.h",
+      "noticeLines": "2-31",
+      "observation": "The header calls the software free and unencumbered, refers to the Unlicense, and attributes Wang Yi; sibling rapidhash-v8/LICENSE is BSD-2-Clause text. Keep path-specific scope for review.",
+      "siblingLicensePath": "deps/v8/third_party/rapidhash-v8/LICENSE",
+      "siblingLicenseSha256": "db672df7faf793fbe28b8074fdd10822363e1525816b45c9627754885de842b0",
+      "spdxAssigned": false
+    },
+    {
+      "path": "src/node_hash.h",
+      "noticeLines": "12-24",
+      "observation": "The Node header describes its hash implementation as based on rapidhash V3 and wyhash, names Wang Yi, and labels wyhash public domain (The Unlicense); attribution alone does not establish copied code or a file-wide license.",
+      "spdxAssigned": false
+    }
+  ],
+  "targetObjectBindings": {
+    "deps/openssl/openssl/crypto/aria/aria.c": [
+      {
+        "archive": "libopenssl.a",
+        "member": "aria.o",
+        "objectPath": "out/Release/obj.target/openssl/deps/openssl/openssl/crypto/aria/aria.o",
+        "objectSha256": "5aa3d641528ea0391962b50e9ddd7389df847d3b3e26e581942c46114f345092",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/openssl/openssl/crypto/aria/aria.c"
+        ],
+        "sourceSha256": "0b3d584f0823ce98ec4bc36460c5a0e9fa3c50ac00b987f03d835bd9aef52361",
+        "depfileSha256": "9e79d9ec95cd1a57d9b02749f70e79dea03f5da8c2f210f90cb72d26a09a357e",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/openssl/openssl/crypto/chacha/chacha_enc.c": [
+      {
+        "archive": "libopenssl.a",
+        "member": "chacha_enc.o",
+        "objectPath": "out/Release/obj.target/openssl/deps/openssl/openssl/crypto/chacha/chacha_enc.o",
+        "objectSha256": "3318d711d6e8ae79cfc963b6f6710925ec9a3d7f11739dbbfe991498fbb3c45a",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/openssl/openssl/crypto/chacha/chacha_enc.c"
+        ],
+        "sourceSha256": "6bff8a2e69892124567ebf1ca3905918240d25eae6e1728a514aea6603c2a660",
+        "depfileSha256": "56bea5ef24b6a59eb47a45e3ba504af1ca17b324e0f062c930e200901a7605dc",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/uv/src/heap-inl.h": [
+      {
+        "archive": "libuv.a",
+        "member": "timer.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/timer.o",
+        "objectSha256": "85d2de24ace3b5cfdfe49bc6e9a0e7491431bff052fdcc2373c8e906bfe7e9df",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/timer.c"
+        ],
+        "sourceSha256": "5a2326203a3ac21b16093e0928db393e00caf919c1ede5316ac7174b72daf217",
+        "depfileSha256": "0ed4dc15934532d4edf3331e9aede33cd09bdf311ab9d49993137b77bd06a7ed",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "loop.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/loop.o",
+        "objectSha256": "573fbc14660ef7c3ae0f04193d67f0e1c146adcc7eeafb473e14859796175133",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/loop.c"
+        ],
+        "sourceSha256": "2226f6b5747b90d9013238ac9de70d63dc084dce2fc60005af99412a4ee670e4",
+        "depfileSha256": "b43917e557f082d5952586a1580d53f96119e46f10b362afe48a49ddffa5814f",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/uv/src/idna.c": [
+      {
+        "archive": "libuv.a",
+        "member": "idna.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/idna.o",
+        "objectSha256": "4db279947f4a13a44c64361477cecf369b4055298516f913a8cfb057b03affe5",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/idna.c"
+        ],
+        "sourceSha256": "01da9dc1b716f1320089706ae8fe0998bc73e456ff5bb71f32704868152bc74c",
+        "depfileSha256": "b085a9e94fa8ec2611cd30bd79feb91cf28d242b61be7ee5c6a226ff1c2b2e52",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/uv/src/idna.h": [
+      {
+        "archive": "libuv.a",
+        "member": "idna.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/idna.o",
+        "objectSha256": "4db279947f4a13a44c64361477cecf369b4055298516f913a8cfb057b03affe5",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/idna.c"
+        ],
+        "sourceSha256": "01da9dc1b716f1320089706ae8fe0998bc73e456ff5bb71f32704868152bc74c",
+        "depfileSha256": "b085a9e94fa8ec2611cd30bd79feb91cf28d242b61be7ee5c6a226ff1c2b2e52",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "getaddrinfo.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/getaddrinfo.o",
+        "objectSha256": "d4e9f13459081dd0b5c572db87267cfaee530038ad27a04932294c34f884e393",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/getaddrinfo.c"
+        ],
+        "sourceSha256": "937dea83a24092bb80a7409e65f39c4bfd3fc8c8ed94deb7d80f9fbf13a740c4",
+        "depfileSha256": "10ef452d79baa3a84c138a02abc435e2205a578674d5ebf624b15c133633050e",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/uv/src/queue.h": [
+      {
+        "archive": "libuv.a",
+        "member": "fs-poll.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/fs-poll.o",
+        "objectSha256": "92366e444480290522e3da59772bd0c9eedb2c9d507b60596272f3bedbf883dd",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/fs-poll.c"
+        ],
+        "sourceSha256": "e4869036bc54bc5a881794ca6aac044c9c567361fff48dd7f02f3a4640e6d271",
+        "depfileSha256": "c7d883aad968a9194bfadfd16fcb23652785e9b20c17ab7d48b5bfd6f200707d",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "idna.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/idna.o",
+        "objectSha256": "4db279947f4a13a44c64361477cecf369b4055298516f913a8cfb057b03affe5",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/idna.c"
+        ],
+        "sourceSha256": "01da9dc1b716f1320089706ae8fe0998bc73e456ff5bb71f32704868152bc74c",
+        "depfileSha256": "b085a9e94fa8ec2611cd30bd79feb91cf28d242b61be7ee5c6a226ff1c2b2e52",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "inet.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/inet.o",
+        "objectSha256": "3c7e56a9a47c0d3686e99dde4f1fdabf0bf1d422c390052a8893d20c9c351014",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/inet.c"
+        ],
+        "sourceSha256": "5fedd5da664c70aa539ae0f0fa10b28ea092c892f9516e95cf1bb782016d52f2",
+        "depfileSha256": "ab384fa20f00e954c552b803f10f6d558d3cb5a91520435fd68fe7b3f2e7d6fd",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "random.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/random.o",
+        "objectSha256": "6f5b13760fc9ea3676d7fecd1d91cfe424a3229bb3bde241899340ceb1d704ef",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/random.c"
+        ],
+        "sourceSha256": "025d67c8249a9917964167ba17b325489e5fb8fbd26cff5f4eac6354e0cc5d4d",
+        "depfileSha256": "64a8633080dfcb840737d367e191454d0713860655a5e645a08387b33452718f",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "thread-common.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/thread-common.o",
+        "objectSha256": "d6bec9f9427c516de3d0c59b60479c7b0e83750ab22c9a39d3969ee0780cbfe3",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/thread-common.c"
+        ],
+        "sourceSha256": "0ce1ce99b53c1e453439fae0be62c417fca8a1850cd97be65ace5b36b306a7b9",
+        "depfileSha256": "08ac0a5ed8b54351af651ccb0d1b9a18bc4d2465dcadc94074e320fd5066d349",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "threadpool.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/threadpool.o",
+        "objectSha256": "5142929aef46432167e9901ee2f7bed856500f46bd90c08ad5f0eec43a08e781",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/threadpool.c"
+        ],
+        "sourceSha256": "28b4db439ee75e1bbb0661fcb1bf7619fd4414e69fb6e9bf348f6b887a7fcbe4",
+        "depfileSha256": "36fe4475ab46723ce95d639cca16425036df3efb45ed131d063c6baa34a70e70",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "timer.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/timer.o",
+        "objectSha256": "85d2de24ace3b5cfdfe49bc6e9a0e7491431bff052fdcc2373c8e906bfe7e9df",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/timer.c"
+        ],
+        "sourceSha256": "5a2326203a3ac21b16093e0928db393e00caf919c1ede5316ac7174b72daf217",
+        "depfileSha256": "0ed4dc15934532d4edf3331e9aede33cd09bdf311ab9d49993137b77bd06a7ed",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "async.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/async.o",
+        "objectSha256": "9aa378a63e1e55532223d6ac45ea88be15061c9c2a3c2a192d7214dc80fe520c",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/async.c"
+        ],
+        "sourceSha256": "36e631e4c64ed1102ee82a4aadb329abb0ffa1397058f149a90b606bd61bf199",
+        "depfileSha256": "cae383f81cbacab3d1967c6982062eb68f877a410cd711b62659f2f3fee106b3",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "core.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/core.o",
+        "objectSha256": "4b04cc4009e861b956dc3a6e8c10bf889ad1f0cd5dc72f19599fdc0ff9080ca2",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/core.c"
+        ],
+        "sourceSha256": "18bfd5f2045417f8ace5d76e222bf7441b31ead5fc2cbaf6225965e0afea8767",
+        "depfileSha256": "fb9a90c12abf979b1448f3c3053b66b5362877974519bcf751bb452d400ca7db",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "dl.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/dl.o",
+        "objectSha256": "b07705ff04a8f20a6f9cf96c8aef092c674b9f368b8b28792ec9475fe5b79e75",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/dl.c"
+        ],
+        "sourceSha256": "fe5d987911461b7f680474ee3886884a6f3325dff0a4bc038734a088ee227ff1",
+        "depfileSha256": "f0407886cd5816518693b9d65ee8290e5b29c48f513c2871d7d364f28f1bb5b9",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "fs.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/fs.o",
+        "objectSha256": "f951e5b3b9879dc1bde01bebae4b9bcb83d900a12c17a9683799ea2af885e579",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/fs.c"
+        ],
+        "sourceSha256": "895d46c60b30e12249ed6a6696a184fcc594fccaefb008ddb3a3b6a694f0388b",
+        "depfileSha256": "bd0f58d3cb828091ccf49c6dd1b622727b598cff16c5cc2f0dd9d147f5925bd5",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "getaddrinfo.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/getaddrinfo.o",
+        "objectSha256": "d4e9f13459081dd0b5c572db87267cfaee530038ad27a04932294c34f884e393",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/getaddrinfo.c"
+        ],
+        "sourceSha256": "937dea83a24092bb80a7409e65f39c4bfd3fc8c8ed94deb7d80f9fbf13a740c4",
+        "depfileSha256": "10ef452d79baa3a84c138a02abc435e2205a578674d5ebf624b15c133633050e",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "getnameinfo.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/getnameinfo.o",
+        "objectSha256": "d54ffe4601ab3f403b54a2a4053f6762b59ca3eab1e3354d7ed289988311777d",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/getnameinfo.c"
+        ],
+        "sourceSha256": "558b560c07b47db60cd04b182cbe10ced589753a904197a9120440fc23be61e5",
+        "depfileSha256": "5e644cbcef0172262538dec35da1fd3d76d7efb02389ebe9b67a61a38b46914f",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "linux.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/linux.o",
+        "objectSha256": "81593b7db6f91fce7f9a26c990364193a0f7c40c55f6ca1a7fc382bddee42504",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/linux.c"
+        ],
+        "sourceSha256": "215185d94697e05cd75ba9466bb9ea93076769a7767218d4183eaf0723ccf2d2",
+        "depfileSha256": "a635726b80c2a609e3a876522813885664350035fde5f235def9d29fe2b236b8",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "loop-watcher.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/loop-watcher.o",
+        "objectSha256": "92f8849763e13abcfe25707d8229269b095cc258fe020c614cd797c8963f1205",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/loop-watcher.c"
+        ],
+        "sourceSha256": "352e6272f340f424fba5ff6e28705b0b22c3a8903913d0ea6bbb6ba7c2293fb5",
+        "depfileSha256": "31fba50f00fe94ad68c8508803460b17a38e43ee98036a22f8f8929b428b3401",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "loop.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/loop.o",
+        "objectSha256": "573fbc14660ef7c3ae0f04193d67f0e1c146adcc7eeafb473e14859796175133",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/loop.c"
+        ],
+        "sourceSha256": "2226f6b5747b90d9013238ac9de70d63dc084dce2fc60005af99412a4ee670e4",
+        "depfileSha256": "b43917e557f082d5952586a1580d53f96119e46f10b362afe48a49ddffa5814f",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "pipe.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/pipe.o",
+        "objectSha256": "50e6791ad23a26d671e0951ec04180130f10d5e76f39c79fc51fccaeb3819637",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/pipe.c"
+        ],
+        "sourceSha256": "b338d8c1e72706281079aaf2ddbfb94512cef4dc2253c24b7af82a4f3f487b42",
+        "depfileSha256": "607ac4d6682f252066304fcf73223cc3abd179e36caf921d1f07838b15f50d2e",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "poll.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/poll.o",
+        "objectSha256": "470cddceb72d0be45c3006149102689ea0fe89ce8bebc0050dd64d5c5074eb49",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/poll.c"
+        ],
+        "sourceSha256": "1251826732affd254647829bb43bcdf5bc251915dac601b9eadea13f237b7c79",
+        "depfileSha256": "8b9735837c91dec0ce77cf993b8fc179657031c168420936d0c3c74dc3a5764b",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "process.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/process.o",
+        "objectSha256": "70eb388d7d4c0eca88511011849ba01e7d9913f27b46599fc518d0f59039ce7d",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/process.c"
+        ],
+        "sourceSha256": "e79f9bd90787011d59d9395f46658caca2ca01d1daad84c36e3b86eba50a4a52",
+        "depfileSha256": "cb6004eaec2a47965199d61d07e0f86ecd642e75fba17f9b5e992957d5777041",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "procfs-exepath.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/procfs-exepath.o",
+        "objectSha256": "17c8979370723f67cb21dbdbbb03765c7dbd6224ac542001a50f6e06a3f08800",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/procfs-exepath.c"
+        ],
+        "sourceSha256": "56136e384f79f6691f8cc2976cd01d0a02019802d4be619d7c91cb21d413ada6",
+        "depfileSha256": "07584c0d799430affdd97947265f6b07b243ba606bd56f5ebc357dd877fd5286",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "proctitle.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/proctitle.o",
+        "objectSha256": "af8c2f2d08987b519476312a48ddce6f4b7162e3a89d07f16d000e6087dee496",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/proctitle.c"
+        ],
+        "sourceSha256": "16ff3c208dcce3798dc80bf596828a93f6ac42b1732e1ba75c331dfa3e90fffe",
+        "depfileSha256": "defeff151cae516573238e311853978ddf4742c2ec017579cbbb4175af4ff0e2",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "random-devurandom.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/random-devurandom.o",
+        "objectSha256": "e5ce942df8a0b5303d994b8eefdcfb7453f0405545c724524508b0e7261c97a0",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/random-devurandom.c"
+        ],
+        "sourceSha256": "e774597ce4da739ad57317041aa0aaf00ae48b04f2359940188ab04475613420",
+        "depfileSha256": "b180d1e9f8ab277a8ae849415880e3f4622546031c6abd62d61e4f0dd5101e83",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "random-getentropy.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/random-getentropy.o",
+        "objectSha256": "6bc2ae0b91df11a7be1bd7f125e6e18098174e15978824c3290e0ed18ebab9c2",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/random-getentropy.c"
+        ],
+        "sourceSha256": "9bf7967967b6609810f42c72229edd086890864d4b78ed8c3269064a72769fe3",
+        "depfileSha256": "5fc0e467cbb72c3d559c31a45c5e711bcd55e4ccc37b3712ddf61a31ac808a24",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "random-getrandom.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/random-getrandom.o",
+        "objectSha256": "36f815522d0e877e6ad8cfd06fc0e512cc9abf1b50302c6fccbd8d7c806c937e",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/random-getrandom.c"
+        ],
+        "sourceSha256": "149b6b2b9b9213f1355651c618e17b4dd2599ccafa1619ac3a8d7916a471f2a5",
+        "depfileSha256": "b5bd4c1195e37b56b5bde975863ef1e3d061f3302083682898b9ef857df0bad0",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "random-sysctl-linux.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/random-sysctl-linux.o",
+        "objectSha256": "bd287bfacab31db0a59701d6968dff49964e14aba1e503940c47e6c88fb3fc82",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/random-sysctl-linux.c"
+        ],
+        "sourceSha256": "c5a344dfdd20029700c0686c3ca685e8e67931fa2a35d84b01b10b5a8ad812a0",
+        "depfileSha256": "e1eeda3eeb458979b89fa32b9f14ff659fd4e481f70d66e37eb01fafcdabbf1a",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "signal.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/signal.o",
+        "objectSha256": "dc19370f70717006aca5ab54986ef8b4c0bea520465234b8b8a75a972791b5f9",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/signal.c"
+        ],
+        "sourceSha256": "d6e74aa544ea4adfd57a6fbbf452f831a0fb3030873dd37e65205610174fbc94",
+        "depfileSha256": "78f4632d9720fea9a66cf0d15bb82172e272d1e5c4ba1233f82cbb5e422c0f1e",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "stream.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/stream.o",
+        "objectSha256": "6e19076a25d97bb15ce4e1ad3b6860d81217cfa2d6651e3b4bc21b4020a3fec3",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/stream.c"
+        ],
+        "sourceSha256": "736cd948a28acdb1544dd683becd78fb744e79de55562229da54923b20f41c7c",
+        "depfileSha256": "d4a2987990d0d1649feca8f1bba3a8a7e7e8dc96790f35baf08249ab5d335360",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "tcp.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/tcp.o",
+        "objectSha256": "a8d49aa1e70beacfa2fd7d910fdc21875a0b4862c4b7e9f90c4205745d428788",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/tcp.c"
+        ],
+        "sourceSha256": "ab401c3846448501842b4c5a1973beceab00955aebecbbc05e64b71472f19053",
+        "depfileSha256": "096abf6863c91727444bef477301161521075238a9f9be05dd66633152321432",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "thread.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/thread.o",
+        "objectSha256": "43a2da83f960e7e37fbcd9731570bee070bf2e17f03ae850a0c14e5716147a2b",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/thread.c"
+        ],
+        "sourceSha256": "ff6670ab46d110e819ec788d8bb52ce4ec9e571b005157497c887b625e0d9a29",
+        "depfileSha256": "0f9bb353de14b77bbd32cb64bf9986ca8f1f200bbec10f00b790f5f3c6c31525",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "tty.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/tty.o",
+        "objectSha256": "0a8cfdb591cd7a2a27debea36cfb8df2aa236889718fa80d3ba65f002602b7e2",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/tty.c"
+        ],
+        "sourceSha256": "65b98df1215c32ddd87e7b89e2d8d78c7e79a02e2bf4a53e1860f61d00bf431a",
+        "depfileSha256": "c3efcb1da5c5298a1134cd809993d36e6e96f06deda6db2924290b4e249e4370",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "udp.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/unix/udp.o",
+        "objectSha256": "81b4c27247990b3065e99d9b87c992c98a341fc0a3eaacdded6daae6d21dc702",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/unix/udp.c"
+        ],
+        "sourceSha256": "81c58307bb111bfd09cbfa91d206b4bf4d4179e422e2fc174ae88e111bbe36b1",
+        "depfileSha256": "7e57540090b56a483369e39749e582d9ceb22345970140102fd1550a2b728345",
+        "depfileMatchesCompileCommand": true
+      },
+      {
+        "archive": "libuv.a",
+        "member": "uv-common.o",
+        "objectPath": "out/Release/obj.target/libuv/deps/uv/src/uv-common.o",
+        "objectSha256": "e1554a77b936e8bed1103ebcc7755898fb4ae0d416884273812f857c6d53b87f",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/uv/src/uv-common.c"
+        ],
+        "sourceSha256": "252aba2acd1172375f07a4cb2ab3a278eaf3f63e5958506daa2892ba6e7af4bc",
+        "depfileSha256": "59a5ff5cafd286de0293b41a47aead29ed09620669437b40668ab1bbaec0cacc",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "deps/v8/third_party/rapidhash-v8/secret.h": [
+      {
+        "archive": "libv8_base_without_compiler.a",
+        "member": "hash-seed.o",
+        "objectPath": "out/Release/obj.target/v8_base_without_compiler/deps/v8/src/numbers/hash-seed.o",
+        "objectSha256": "b4754d909e0bd153ff0ea4a670fe86856f64208229ce72dbd25d24821a75562e",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "deps/v8/src/numbers/hash-seed.cc"
+        ],
+        "sourceSha256": "816b6dd7729d9dd07bb691f756e3c2b53851f656a6a80d09db044766a4f2e30d",
+        "depfileSha256": "1f93596d8d97da397b862bab0806195cbd2e2f32989a07a288d66a5e7f56066c",
+        "depfileMatchesCompileCommand": true
+      }
+    ],
+    "src/node_hash.h": [
+      {
+        "archive": "libnode_base.a",
+        "member": "node_sockaddr.o",
+        "objectPath": "out/Release/obj.target/node_base/src/node_sockaddr.o",
+        "objectSha256": "02eac5d79c8b5c528d89f71938b78677bf0eb4b4da7b6c5e23222eec0250209d",
+        "archiveMemberPayloadEqualsObjectBytes": true,
+        "sourcePaths": [
+          "src/node_sockaddr.cc"
+        ],
+        "sourceSha256": "a798d7d6bc77b448adade53af85b4d523fdd1c754a838dded7361cf5c0301cea",
+        "depfileSha256": "00279e05b30bf9a79c33980b55f8065ffedc2b62533127da946e443506678070",
+        "depfileMatchesCompileCommand": true
+      }
+    ]
+  },
+  "limitations": [
+    "A depfile entry proves a compiler-dependency path in the saved build; it does not prove how many bytes or instructions from a header were copied into an object, retained in the final DSO/APK, or require a particular notice.",
+    "A phrase in a source comment is not by itself a complete license expression or a legal conclusion.",
+    "The existing libuv MIT AND BSD-2-Clause AND ISC source-scope candidate remains provisional; this scan adds specific ISC-style paths and does not settle notice delivery or full expression.",
+    "The V8 and OpenSSL complete component expressions, NOTICE closure, CycloneDX license fields, and legal review remain open; no BOM field was changed."
+  ]
+}

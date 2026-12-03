@@ -70,5 +70,20 @@
     "The composite expression is a source-scoped candidate based on libuv's own LICENSE-extra mapping and the current Android source/object/input maps; it is not legal approval.",
     "This does not establish the license closure or notice delivery for all of libnode.so or the APK.",
     "The base static-link inventory and downstream maps/BOM were left unchanged to preserve their committed hash bindings."
-  ]
+  ],
+  "compileInputNoticeSweep": {
+    "report": "android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json",
+    "reportSha256": "a7337c522a094d12b76127ad91fcb86119b01da1f5fed5af30d2614fd7373534",
+    "compileInputInventory": "android-a3-node26.14.0-compile-input-inventory.json",
+    "compileInputInventorySha256": "a87aa734919f3e5f047a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+    "inputRowsVerified": 8760,
+    "inputHashMismatches": 0,
+    "additionalIscStylePaths": [
+      "deps/uv/src/idna.c",
+      "deps/uv/src/idna.h",
+      "deps/uv/src/queue.h"
+    ],
+    "confirmedPriorPath": "deps/uv/src/heap-inl.h",
+    "scopeNote": "This adds path and depfile evidence only; it does not alter the provisional source-scope expression or establish final binary retention, NOTICE delivery, or legal approval."
+  }
 }

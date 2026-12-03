@@ -17986,7 +17986,7 @@
       "sourceExample": "deps/uv/src/fs-poll.c",
       "offeredByResearch": "MIT AND BSD-2-Clause AND ISC",
       "status": "source-candidate",
-      "finding": "根许可、LICENSE-extra 的 tree.h/inet.c 明确对应，编译输入 tree.h、直接源 inet.c 及另外的 ISC 风格输入可核。",
+      "finding": "根许可、LICENSE-extra 的 tree.h/inet.c 明确对应；全输入标记扫描还将 ISC 风格文本定位到 heap-inl.h、idna.c、idna.h、queue.h。idna.c 对应 idna.o；其余依赖对象与哈希见全输入扫描 JSON。此为源码/编译输入范围候选。",
       "archives": [
         "libuv.a"
       ],
@@ -18379,6 +18379,41 @@
               "depfile": "out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/libuv/deps/uv/src/timer.o.d",
               "depfileSha256": "0ed4dc15934532d4edf3331e9aede33cd09bdf311ab9d49993137b77bd06a7ed"
             }
+          }
+        },
+        {
+          "path": "deps/uv/src/idna.c",
+          "lines": "1-13",
+          "sha256": "01da9dc1b716f1320089706ae8fe0998bc73e456ff5bb71f32704868152bc74c",
+          "binding": {
+            "kind": "direct",
+            "archive": "libuv.a",
+            "member": "idna.o",
+            "objectSha256": "4db279947f4a13a44c64361477cecf369b4055298516f913a8cfb057b03affe5"
+          }
+        },
+        {
+          "path": "deps/uv/src/idna.h",
+          "lines": "1-13",
+          "sha256": "d72fc711db6309e6c6ec0fc777cb0bcbcfa3942262be25d315ac469db2787559",
+          "binding": {
+            "kind": "preprocessor input",
+            "targetMembers": [
+              "idna.o",
+              "getaddrinfo.o"
+            ],
+            "depfileSha256MatchesCompileCommands": true
+          }
+        },
+        {
+          "path": "deps/uv/src/queue.h",
+          "lines": "1-13",
+          "sha256": "abdeddeefb025fcdeff7737d4d465d89081ab2c3cc08a423c042ee2093b8695a",
+          "binding": {
+            "kind": "preprocessor input",
+            "targetMemberCount": 32,
+            "depfileSha256MatchesCompileCommands": true,
+            "perTargetRows": "android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json"
           }
         }
       ]
