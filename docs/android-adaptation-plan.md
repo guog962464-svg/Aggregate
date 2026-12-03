@@ -1457,3 +1457,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node 26.14.0 arm64-v8a/API 24 的 `libffi.a` 含 9 个成员；对象、depfile 和 thin-archive payload 9/9 匹配。13 个直接源码/头输入匹配固定 Node tar，另有 3 个生成头；内存生成回放与候选输出精确一致。该项只加强 MIT 源码范围证据，不作 whole-component SPDX 或法律批准。
 - `fficonfig.h` 和 `generate-headers.py` 没有明确 SPDX/许可头，系统头、最终 DSO 保留、NOTICE/法律和构建 provenance 仍未闭合。CycloneDX 未改；A3.6、正式签名和 16 KB 实体设备发布门槛仍开放。详见 [libffi 范围报告](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.md) 与[机器清单](android-a3-node26.14.0-libffi-source-scope-followup-2026-12-04.json)，JSON SHA-256 `2a10430c6f5f23726f54a745041a14154b5c77b9d9ca5cf0cdc60cf13b4836d9`。未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-04 A3.6 nbytes 直接源码范围补核
+
+- 固定 Node v26.14.0 arm64-v8a/API 24 候选 `libnbytes.a` 单成员 `nbytes.o` 的对象哈希、depfile 哈希和 thin-archive payload 1/1 匹配；两份直接输入 `nbytes.cpp`/`nbytes.h` 及 `LICENSE`、README 与固定 Node tar/tree/inventory 一致。
+- MIT 仅保留为两份直接 nbytes 源文件的范围候选，whole-component SPDX、历史来源、系统头、最终 DSO 保留、NOTICE/法律和干净构建 provenance 仍未关闭。详情见[范围报告](android-a3-node26.14.0-nbytes-source-scope-followup-2026-12-04.md)，SHA-256 `bc35b387c512ed45b0fc11fa6ec245ee2ef0cf7882c9f81e9572c4fd9ddc6b74`。CycloneDX 未改；A3.6 继续开放。本轮未构建/测试或操作设备、ADB、Host/LAN、Keychain/Keystore/UI。
