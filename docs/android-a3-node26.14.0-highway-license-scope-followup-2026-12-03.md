@@ -46,3 +46,9 @@ curl -fsSL https://raw.githubusercontent.com/google/highway/84379d1c73de9681b54f
 ```
 
 link-map 的 section 行和 member 关联不证明每个文件的全部机器码在最终产物中保留；未做段到行级映射或完整片段审查。分发时实际选择、Apache NOTICE 的适用范围、BSD 版权与许可文本放置、文件到 NOTICE 的映射，以及完整工具链、头文件与生成输入闭包仍未证实。BOM 和其 license 字段未修改。未构建、测试、操作设备/ADB/Host/Keychain、提交或推送；报告在隔离快照中生成。知识检索采用项目既有候选表及 A3.6 note 的证据边界，针对固定版本差异补核，并未更新共享知识记录。
+
+## 2026-12-03 V8-object header marker follow-up
+
+The later full-target depfile scan found four V8 object depfiles referencing eleven Highway headers. Ten headers have literal SPDX markers; three contain both Apache-2.0 and BSD-3-Clause lines. Five c-ares API headers referenced by Node core objects also carry MIT markers. All 15 file hashes match the fixed cross-root, compile-input and SPDX-observation inventories. See [cross-root SPDX header intersection](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.md) and [JSON evidence](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.json), SHA-256 `8d4f753a8bff1fc916cd8da0b5e0ca5218bfee036b0040921002bbdd3bb0323a`.
+
+The additional headers are compile-input paths, not proof of code copying or DSO retention. The separate marker lines do not choose an SPDX expression. Highway/c-ares source closure, NOTICE applicability and legal review remain open; no BOM field changed.

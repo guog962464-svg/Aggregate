@@ -1,0 +1,299 @@
+{
+  "candidate": {
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "nodeVersion": "26.14.0",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "format": "aggregate-node-cross-root-spdx-header-intersection-v1",
+  "inputEvidence": [
+    {
+      "path": "docs/android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.json",
+      "sha256": "3e21f320d7ea2fbb09cfd7ab5ff782b75c0730f3f062a28321cf4e9a7861884a"
+    },
+    {
+      "path": "docs/android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    },
+    {
+      "path": "docs/android-a3-node26.14.0-spdx-header-observations.jsonl",
+      "sha256": "5959f3649d2a4605472737bdc8857ed4a739f8cf1f6a28d60994e89c72db3a07"
+    }
+  ],
+  "limits": [
+    "SPDX marker text in an included header is source-attribution evidence only; multiple independent marker lines are not interpreted as AND/OR or as a final SPDX expression.",
+    "A compiler depfile does not prove that inline code is copied into an object or retained in the final DSO.",
+    "This intersection does not complete component source provenance, NOTICE applicability, legal review or build attestation."
+  ],
+  "method": "Intersect the 429 distinct source paths in the verified full-target cross-root audit with the prior 8,760-input SPDX-marker observations. Require path SHA equality across the cross-root result, compile-input inventory and SPDX observation; no license-expression semantics are inferred.",
+  "observedAt": "2026-12-03 Asia/Shanghai",
+  "paths": [
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "cares",
+          "sourceComponentId": "node"
+        }
+      ],
+      "path": "deps/cares/include/ares.h",
+      "sha256": "25a857a3ee9c683b6d1243df37704602cbc3a049808aa1d61a84594472433544",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 25,
+          "text": "* SPDX-License-Identifier: MIT"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "cares",
+          "sourceComponentId": "node"
+        }
+      ],
+      "path": "deps/cares/include/ares_build.h",
+      "sha256": "20946d8795e823916b27eedd88e8b8c4e73ae2997d0483685f8b405a34c2bbf0",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 24,
+          "text": "* SPDX-License-Identifier: MIT"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "cares",
+          "sourceComponentId": "node"
+        }
+      ],
+      "path": "deps/cares/include/ares_dns_record.h",
+      "sha256": "cc41de979a7aa4c976edf831b7f3ff3481c56486f597adff730af498ffa0a51e",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 24,
+          "text": "* SPDX-License-Identifier: MIT"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "cares",
+          "sourceComponentId": "node"
+        }
+      ],
+      "path": "deps/cares/include/ares_nameser.h",
+      "sha256": "cbfd9edb0bad63cf7ec9d763f20b72417a266e0c70c00991bf3d975bf187c2c3",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 25,
+          "text": "* SPDX-License-Identifier: MIT"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "cares",
+          "sourceComponentId": "node"
+        }
+      ],
+      "path": "deps/cares/include/ares_version.h",
+      "sha256": "730d52c204f13529c679310293ae1e292a99df4300b643df44ab30063831b5f4",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 24,
+          "text": "* SPDX-License-Identifier: MIT"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/base.h",
+      "sha256": "bd81aefecebd589969d840776e7088ced8a2d5f14549b2086abd9dc26085ef11",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/detect_compiler_arch.h",
+      "sha256": "7fa1bcdef74628fcd176b1f5456513f5e26214c407603da59b62113e776381d4",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/detect_targets.h",
+      "sha256": "99bd9a623bb47eb7dd6fbb90cb52a392e509b73de0243d47101bf29b54a9440b",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/highway.h",
+      "sha256": "de01622abb3e9e85a07d24897daef408a30f7a1967bb0b01a57c1637d3c87f9d",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/ops/arm_neon-inl.h",
+      "sha256": "6ecdbd006233754a61d9dbfa753d3c00b148e5205be6a48ea168609581b37693",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 3,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        },
+        {
+          "lineNumber": 4,
+          "text": "// SPDX-License-Identifier: BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/ops/generic_ops-inl.h",
+      "sha256": "6938280308f169d47469b95e25aa291c298ef808d71ea8ffb9c3c730234f87b8",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 4,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        },
+        {
+          "lineNumber": 5,
+          "text": "// SPDX-License-Identifier: BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/ops/inside-inl.h",
+      "sha256": "c22abcaafe741459fc5c9456230af24f198e0bd24c3372540cf0248d62dd554e",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/ops/set_macros-inl.h",
+      "sha256": "8a550ce3a632917539475470e318c1e3a8a55b8dd9ff98b52597ee957469d99b",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 3,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        },
+        {
+          "lineNumber": 4,
+          "text": "// SPDX-License-Identifier: BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/ops/shared-inl.h",
+      "sha256": "c11dc45203d539ccda4037b8f7b3e49f11ff5de0c7a81e0547cceed36927f135",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    },
+    {
+      "depfileComponentEdges": [
+        {
+          "referencedCandidateRootComponentId": "highway",
+          "sourceComponentId": "v8"
+        }
+      ],
+      "path": "deps/v8/third_party/highway/src/hwy/targets.h",
+      "sha256": "27301595b3bea53b4580382188b7d997a734ec66212cb4752ee8538893bdf25d",
+      "spdxMarkerLines": [
+        {
+          "lineNumber": 2,
+          "text": "// SPDX-License-Identifier: Apache-2.0"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "cAresHeaderFilesWithMitMarker": 5,
+    "crossRootPathsWithSpdxMarkers": 15,
+    "crossRootSourcePaths": 429,
+    "crossRootSpdxPathShaMatches": 15,
+    "highwayApacheMarkerLines": 10,
+    "highwayBsd3MarkerLines": 3,
+    "highwayFilesWithBothApacheAndBsd3Markers": 3,
+    "highwayHeaderFilesWithAnyMarker": 10,
+    "markerLineCounts": {
+      "* SPDX-License-Identifier: MIT": 5,
+      "// SPDX-License-Identifier: Apache-2.0": 10,
+      "// SPDX-License-Identifier: BSD-3-Clause": 3
+    }
+  }
+}

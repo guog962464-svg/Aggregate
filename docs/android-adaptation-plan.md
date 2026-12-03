@@ -1337,3 +1337,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 将此前仅覆盖 23 个候选源码根中 1,960 个对象的 `.o.d` 扫描扩展到全部 3,654 个目标对象。3,654/3,654 depfile SHA 与预期目标规则匹配；识别 32 个来源组件→候选组件路径关系、3,770 个对象/组件配对、145,476 个重复 depfile 路径引用及 429 条跨根唯一路径；429/429 路径哈希与 compile-input inventory 和固定源码树一致。
 - 扩展结果纳入 Node/V8 核心对象的第三方头文件输入，例如 V8→Abseil/ICU/simdutf、Node→OpenSSL/libuv。它只补充头文件路径审阅线索，不证明源码拷贝、机器码保留或许可表达式。报告见 [跨根扫描记录](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.md) 与 [逐路径 JSON](android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.json)；JSON SHA-256 `3e21f320d7ea2fbb09cfd7ab5ff782b75c0730f3f062a28321cf4e9a7861884a`。
 - `.o.d` 由 `-MMD` 生成且不含系统头；系统头见独立 8,760 输入清单。此扫描不闭合 generator 或 NDK 隐式归档，也不改变 CycloneDX；许可/NOTICE/法律、正式构建证明与发布门槛仍开放。未运行构建、测试、设备/ADB、Host、LAN、Keychain/Keystore 或 UI。
+
+## 2026-12-03 A3.6 跨根编译头文件 SPDX 标记交集
+
+- 在全目标 depfile 识别的 429 条跨根路径中，有 15 个文件命中既有 SPDX 头部观察：Node 核心对象引用 5 个带 MIT 标记的 c-ares 头；4 个 V8 对象引用 11 个 Highway 头，其中 10 个带 SPDX 标记，7 个 Apache-2.0 标记，3 个同时带 BSD-3-Clause 标记。15/15 文件哈希与跨根扫描、8,760 输入清单和固定源码树一致。
+- 这只是头文件标记的来源提示；多条标记不能直接解释成 AND/OR，depfile 也不能证明内联代码被复制或最终 DSO 保留。Highway/c-ares 完整表达式与 NOTICE、法律复核仍未闭合，CycloneDX 未改。详见[交集记录](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.md)和[JSON](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.json)，SHA-256 `8d4f753a8bff1fc916cd8da0b5e0ca5218bfee036b0040921002bbdd3bb0323a`。
