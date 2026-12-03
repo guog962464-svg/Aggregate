@@ -1498,3 +1498,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - Node 的 Ada updater 下载 Ada release `singleheader.zip` 并验证归档哈希，之后单独取得 `LICENSE-MIT`；这是依赖更新方式，不是固定 Node 发布构建的 provenance 证明。
 - 上游固定 IDNA 快照保留旧 normalization、Bidi、combining 表 blob，没有对应 generator；后续维护者说明旧 normalization 表为 Unicode 15（来自 UniLib），旧 Bidi/combining 表为 Unicode 13，并新增 Unicode 17 生成器。已有表内容重建与该版本说明相符，但没有证明 Node 构建实际读取的数据文件、哈希和命令。
 - UniLib 的精确来源、旧表生成过程、许可适用范围、组件级 SPDX/NOTICE 仍未闭合；CycloneDX 未改，A3.6 保持开放。详见[Ada / IDNA 表来源报告](android-a3-node26.14.0-ada-unicode-table-provenance-followup-2026-12-04.md)，SHA-256 `befb50f80a5eada0b8a85bd7cac1dec086d452d1225c92259027e8f7a8d107ac`。
+
+## 2026-12-04 A8 当前提交产品输入延续复核
+
+- 从 Release/4 KB 冷启动基线 `ec0680374c000f66cc818aabaa099d22bb096e7a` 到当前提交 `86e46e0f36c946c04415377cbe8d59436921060d`，`app/lib`、`app/android`、应用/工作区清单、`packages` 与已提交锁文件的差异为空。区间中的 Android WSS 定向测试属于测试代码，不在产品输入范围内。
+- 提交版根 `pubspec.lock` 两端 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；工作区未提交的根锁和 macOS 设计/探针改动排除在外。仅延续此前记录的未签名 Release 静态 16 KB 检查、Flutter 分析和隔离 `.integration` 4 KB 冷启动结果；没有重建、重测或操作设备。正式签名与 16 KB 真机仍未验收。
