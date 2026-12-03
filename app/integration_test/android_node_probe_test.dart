@@ -198,33 +198,62 @@ void main() {
 
         final install = await channel.invokeMethod<Map<Object?, Object?>>(
           'runAllowlistedAction',
-          {'action': 'npmInstallPackage', 'packageSpec': 'json5@2.2.3'},
+          {'action': 'npmInstallPackage', 'packageSpec': 'semver@7.8.6'},
         );
         expect(install?['kind'], 3, reason: install?['detail'] as String?);
         expect(install?['exitCode'], 0, reason: install?['detail'] as String?);
         final installDetail =
             jsonDecode(install?['detail'] as String) as Map<String, dynamic>;
         expect(installDetail['promoted'], isTrue);
-        expect(installDetail['packageSpec'], 'json5@2.2.3');
-        expect(installDetail['packageVersion'], '2.2.3');
-        expect(installDetail['packageCliBins'], contains('json5'));
+        expect(installDetail['packageSpec'], 'semver@7.8.6');
+        expect(installDetail['packageVersion'], '7.8.6');
+        expect(installDetail['packageCliBins'], contains('semver'));
 
-        final cli = await channel.invokeMethod<Map<Object?, Object?>>(
+        final validCli = await channel.invokeMethod<Map<Object?, Object?>>(
           'runAllowlistedAction',
           {
             'action': 'runInstalledCli',
-            'bin': 'json5',
-            'arguments': ['--version'],
+            'bin': 'semver',
+            'arguments': ['7.8.6'],
           },
         );
-        expect(cli?['kind'], 3, reason: cli?['detail'] as String?);
-        expect(cli?['exitCode'], 0, reason: cli?['detail'] as String?);
-        final cliDetail =
-            jsonDecode(cli?['detail'] as String) as Map<String, dynamic>;
-        expect(cliDetail['packageSpec'], 'json5@2.2.3');
-        expect(cliDetail['packageVersion'], '2.2.3');
-        expect(cliDetail['bin'], 'json5');
-        expect(cliDetail['stdout'], '2.2.3\n');
+        expect(validCli?['kind'], 3, reason: validCli?['detail'] as String?);
+        expect(
+          validCli?['exitCode'],
+          0,
+          reason: validCli?['detail'] as String?,
+        );
+        final validCliDetail =
+            jsonDecode(validCli?['detail'] as String) as Map<String, dynamic>;
+        expect(validCliDetail['packageSpec'], 'semver@7.8.6');
+        expect(validCliDetail['packageVersion'], '7.8.6');
+        expect(validCliDetail['bin'], 'semver');
+        expect(validCliDetail['stdout'], '7.8.6\n');
+
+        final invalidCli = await channel.invokeMethod<Map<Object?, Object?>>(
+          'runAllowlistedAction',
+          {
+            'action': 'runInstalledCli',
+            'bin': 'semver',
+            'arguments': ['not-a-semver'],
+          },
+        );
+        expect(
+          invalidCli?['kind'],
+          3,
+          reason: invalidCli?['detail'] as String?,
+        );
+        expect(
+          invalidCli?['exitCode'],
+          1,
+          reason: invalidCli?['detail'] as String?,
+        );
+        expect(invalidCli?['processExitRecovered'], isTrue);
+        final invalidCliDetail =
+            jsonDecode(invalidCli?['detail'] as String) as Map<String, dynamic>;
+        expect(invalidCliDetail['packageSpec'], 'semver@7.8.6');
+        expect(invalidCliDetail['bin'], 'semver');
+        expect(invalidCliDetail['exitCode'], 1);
       });
     },
     skip: !enabled || !localNodeLabEnabled || !liveNpmTestEnabled,

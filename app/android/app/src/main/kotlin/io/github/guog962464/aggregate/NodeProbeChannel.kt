@@ -269,6 +269,7 @@ internal class NodeProbeChannel(
                 "exitCode" to result.getInt("exitCode"),
                 "elapsedMs" to 0L,
                 "errorCode" to null,
+                "processExitRecovered" to true,
             )
         } catch (_: Exception) {
             null
