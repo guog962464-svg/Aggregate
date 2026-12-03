@@ -15,6 +15,9 @@ import android.os.RemoteException
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 /** Debug-only transport to the isolated, one-shot Node experiment. */
 internal class NodeProbeChannel(
@@ -35,6 +38,8 @@ internal class NodeProbeChannel(
     private var command = 1
     private var entrypoint = "a3-fixed"
     private var npmAction: String? = null
+    private var packageSpec: String? = null
+    private var packageCliBin: String? = null
     private var cliArgsJson: String? = null
     private var profileRef: String? = null
     private var draftId: String? = null
@@ -80,6 +85,8 @@ internal class NodeProbeChannel(
         command = if (call.method == "capabilities") 9 else 1
         if (command == 1) {
             npmAction = null
+            packageSpec = null
+            packageCliBin = null
             cliArgsJson = null
             profileRef = null
             draftId = null
@@ -100,6 +107,39 @@ internal class NodeProbeChannel(
                     "npmInstallFixture" -> {
                         entrypoint = "a4-npm"
                         npmAction = "script-allowed-offline"
+                    }
+                    "npmInstallPackage" -> {
+                        val requestedSpec = call.argument<String>("packageSpec")
+                        if (!isPinnedPackageSpec(requestedSpec)) {
+                            result.error(
+                                "invalidArgument",
+                                "An exact npm package version is required",
+                                null,
+                            )
+                            return
+                        }
+                        entrypoint = "a4-user-package"
+                        npmAction = "install"
+                        packageSpec = requestedSpec
+                    }
+                    "runInstalledCli" -> {
+                        val requestedBin = call.argument<String>("bin")
+                        val rawArguments = call.argument<List<*>>("arguments")
+                        val arguments = rawArguments?.filterIsInstance<String>()
+                        if (!isValidPackageBin(requestedBin) ||
+                            rawArguments == null || arguments == null ||
+                            arguments.size != rawArguments.size ||
+                            arguments.size > 32 ||
+                            arguments.any { it.length > 2048 || it.contains('\u0000') } ||
+                            arguments.sumOf { it.length } > 8192
+                        ) {
+                            result.error("invalidArgument", "CLI command or arguments are invalid", null)
+                            return
+                        }
+                        entrypoint = "a4-user-package"
+                        npmAction = "run-cli"
+                        packageCliBin = requestedBin
+                        cliArgsJson = JSONArray(arguments).toString()
                     }
                     else -> {
                         result.error("invalidArgument", "Action is not in the fixed allowlist", null)
@@ -139,7 +179,12 @@ internal class NodeProbeChannel(
             }
             return
         }
-        val timeoutMs = if (command == 1) maxOf(15_000, delayMs + 15_000) else 15_000
+        val timeoutMs = when {
+            command != 1 -> 15_000
+            npmAction == "install" -> 180_000
+            npmAction == "run-cli" -> 60_000
+            else -> maxOf(15_000, delayMs + 15_000)
+        }
         handler.postDelayed({
             if (pending != null && requestId == id) {
                 finishError("timeout", "Node probe did not finish in ${timeoutMs / 1000} seconds")
@@ -159,6 +204,8 @@ internal class NodeProbeChannel(
             if (command == 1) {
                 putString("entrypoint", entrypoint)
                 if (npmAction != null) putString("npmAction", npmAction)
+                if (packageSpec != null) putString("packageSpec", packageSpec)
+                if (packageCliBin != null) putString("packageCliBin", packageCliBin)
                 if (cliArgsJson != null) putString("cliArgsJson", cliArgsJson)
                 if (profileRef != null) putString("profileRef", profileRef)
                 if (draftId != null) putString("draftId", draftId)
@@ -176,6 +223,12 @@ internal class NodeProbeChannel(
         remote = null
         val completed = terminal
         if (completed == null) {
+            val packageResult = readPackageResultAfterProcessExit()
+            if (packageResult != null) {
+                pending?.success(packageResult)
+                clear()
+                return
+            }
             finishError("outcomeUnknown", "Node process exited before returning a result")
         } else if (completed["kind"] == 3 || completed["kind"] == 10) {
             pending?.success(completed)
@@ -185,6 +238,42 @@ internal class NodeProbeChannel(
                 completed["errorCode"] as? String ?: "nodeFailure",
                 completed["detail"] as? String ?: "Node failed",
             )
+        }
+    }
+
+    /**
+     * `process.exit()` ends the isolated `:node` Android process. The JS entry
+     * point writes its terminal result first; recover it here after Binder death.
+     */
+    private fun readPackageResultAfterProcessExit(): Map<String, Any?>? {
+        if (entrypoint != "a4-user-package") return null
+        val output = File(context.filesDir, "a3-result.json")
+        return try {
+            if (!output.isFile) return null
+            val payload = output.readText(Charsets.UTF_8)
+            val result = JSONObject(payload)
+            if (result.optString("action") != npmAction ||
+                result.optInt("requestId", -1) != requestId ||
+                result.optString("generation") != generation ||
+                result.optInt("exitCode", Int.MIN_VALUE) == Int.MIN_VALUE
+            ) {
+                return null
+            }
+            if (npmAction == "install" && result.optString("packageSpec") != packageSpec) return null
+            if (npmAction == "run-cli" && result.optString("bin") != packageCliBin) return null
+            mapOf(
+                "kind" to 3,
+                "requestId" to requestId,
+                "generation" to generation,
+                "detail" to payload,
+                "exitCode" to result.getInt("exitCode"),
+                "elapsedMs" to 0L,
+                "errorCode" to null,
+            )
+        } catch (_: Exception) {
+            null
+        } finally {
+            if (output.exists()) output.delete()
         }
     }
 
@@ -215,6 +304,14 @@ internal class NodeProbeChannel(
         clear()
     }
 
+    private fun isPinnedPackageSpec(value: String?): Boolean =
+        value != null && value.length <= 256 && value.matches(
+            Regex("(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?"),
+        )
+
+    private fun isValidPackageBin(value: String?): Boolean =
+        value != null && value.matches(Regex("[a-z0-9][a-z0-9._-]{0,127}"))
+
     private fun clear() {
         pending = null
         terminal = null
@@ -225,6 +322,8 @@ internal class NodeProbeChannel(
         command = 1
         entrypoint = "a3-fixed"
         npmAction = null
+        packageSpec = null
+        packageCliBin = null
         cliArgsJson = null
         profileRef = null
         draftId = null

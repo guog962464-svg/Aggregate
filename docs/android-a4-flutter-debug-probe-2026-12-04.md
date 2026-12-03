@@ -2,9 +2,9 @@
 
 ## 目标与边界
 
-本阶段在隔离分支把现有 Debug-only NodeProbe 接入 Flutter，验证固定 Node/npm/CLI 版本检查和一个 APK 内置离线 npm 样例安装，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。它是原始“Android 本地 npm/CLI”目标的受限原型，不代表产品功能完成，也不改变 Android 本地 Node/npm/任意 CLI 尚未纳入普通产品 RuntimePort 的事实。
+本文先记录 2026-12-04 Debug NodeProbe 桥接初版：固定 Node/npm/CLI 版本检查和 APK 内置离线 npm 样例安装，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。后续受控用户包/JavaScript bin 扩展见本文末尾，不替代初版阶段的历史记录。本文全部内容仍是实验原型，不代表产品功能完成，也不改变 Android 本地 Node/npm/任意 CLI 尚未纳入普通产品 RuntimePort 的事实。
 
-新增实验面板仅在 Android Debug 且显式传入 `--dart-define=A4_LOCAL_NODE_LAB=true` 时进入设置页。Dart API 只接受 `nodeVersion`、`npmVersion`、`json5CliVersion`、`npmInstallFixture` 四个动作；原生端再把动作映射到固定入口和固定参数，不接受任意脚本、可执行文件、npm package spec 或 CLI 参数。新增 `a4-node-version` 入口的结果 JSON 只包含 `process.version`；为遵守现有探针协议，它仍写入 app-private 结果文件和事件日志。npm 安装动作仅安装 APK 内置的一个固定 fixture tarball，并以 `--offline` 和精确 `file:` 生命周期授权运行该 fixture；不开放用户选包或一般 npm install。此桥接不提供终端、TTY、stdio MCP 或任意 shell。
+初版实验面板仅在 Android Debug 且显式传入 `--dart-define=A4_LOCAL_NODE_LAB=true` 时进入设置页。初版 Dart API 只接受 `nodeVersion`、`npmVersion`、`json5CliVersion`、`npmInstallFixture` 四个动作；原生端再把动作映射到固定入口和固定参数，不接受用户 package spec 或 CLI 参数。新增 `a4-node-version` 入口的结果 JSON 只包含 `process.version`；为遵守现有探针协议，它仍写入 app-private 结果文件和事件日志。初版 npm 安装动作仅安装 APK 内置的一个固定 fixture tarball，并以 `--offline` 和精确 `file:` 生命周期授权运行该 fixture。该桥接不提供终端、TTY、stdio MCP 或任意 shell。
 
 ## 改动
 
@@ -38,7 +38,7 @@
 隔离 worktree 的构建输入不完整：NodeBridge 的 `.gitignore` 本地 DSO、`vendor/include/node` 和 A4 npm/JSON5 包资产未跟踪，本轮从主 checkout 复制到隔离树后构建。关键输入为 Node 24.22.1 `libnode.so` SHA-256 `fd0212ffe75fe0e4843642644deffc2658174a5a2bf3803fecab4e8fafec651b`、NDK r28.2 `libc++_shared.so` SHA-256 `ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2`，以及 `libnode_cli.so` SHA-256 `9ff877f4e718b07a5d4e8253a8a657fcce82827b6e777379c4fc2e88bef85413`。因此这不是干净 checkout/hermetic 构建，也没有升级到 Node 26.14.0 candidate。
 真机第一次运行 npm action 暴露两个隔离构建前置条件：普通 APK manifest 的 `extractNativeLibs=false`，NodeProbe 的 native 预检因 `libnode_cli.so` 无法作为 `nativeLibraryDir` 可执行文件而失败；随后只在显式设置 `aggregateIsolatedIntegration=true` 时增加 `useLegacyPackaging=true`；该属性会影响该隔离配置下构建的所有变体，普通产品构建不设置该属性。第二次执行通过 native 预检后发现 `.gitignore` 的 `a4-npm-manifest.json` 缺失；将主 checkout 中既有的 npm CLI、generated、JSON5 与 fixture assets 复制到隔离 worktree 后才通过。复制的 manifest/fixture SHA-256 分别为 `abdd52eb2d997d4f7f3f364a53dadc702fad8f1011a9d863994b38d736f871df`（npm）、`03b2a6d28633372991f94aeb0a4f0fbd16c54304fe3e3618232fe3df24f23e9a`（JSON5）、`0d219bd565ad021ca12b7cb34e18c8b565dfe16946edbe8b27f59b94c1b0759f`（install fixture）。这些本地忽略输入没有纳入 Git；干净 checkout 仍需按既有准备流程生成/获取它们。
 
-这只是原始 Android 本地 npm/CLI 产品目标的局部 Debug 桥接原型。是否据此调整产品范围或接受 Mac Host 远程执行仍待用户确认；本阶段不能代表本地 npm/CLI 目标完成。
+这只是原始 Android 本地 npm/CLI 目标的局部 Debug 实验。产品边界继续遵守已接受的 [ADR 0003](decisions/0003-android-local-execution.md)：正式 Android App 不提供用户安装 npm 包或运行任意 CLI；CLI/TUI/stdio MCP 由配对 Mac Host 执行。本实验不调整该决定，也不代表本地 npm/CLI 产品目标完成。
 
 本阶段通过 ADB 安装并运行了 `.integration` 隔离测试包；测试结束后包已卸载，未安装或替换普通 Aggregate 包，前台已回到 Launcher。未访问 macOS Keychain、Host 或 LAN，也未调用 Android 配对/身份接口；未使用模拟器。尚未验证 npm install/升级/回滚、任意 CLI、TTY/stdio、长期服务生命周期、其他 ABI、原生 addon、产品 Release 集成、正式签名、许可证/NOTICE/SBOM 闭包或 16 KB 真机运行。A3.6 与 A4 发布验收保持开放；本报告只记录 Debug 原型和 4 KB 定向桥接样本的边界。
 
@@ -50,3 +50,14 @@
 - 在同一 clean worktree 运行 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 成功，workspace 根锁 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。随后复跑 `nice -n 19 flutter test --no-pub --reporter expanded test/android_node_probe_client_test.dart test/android_node_runtime_lab_panel_test.dart`：6/6 通过；限定 integration/widget 文件的 `flutter analyze --no-pub` 无问题；两个准备脚本 `bash -n` 与 `git diff --check` 通过。
 - 当前保留的 `.integration` Debug APK 为 SHA-256 `23cde5b5faff0dd77a291eecd328481d0231d4122291dc8f4c67f35658305fdc`、126,904,354 bytes、applicationId `io.github.guog962464.aggregate.integration`；v2 Debug 签名验证与 `zipalign -c -P 16 4` 通过，包含 11 个 arm64 DSO。此 APK 的静态 ELF 对齐不是 16 KB 系统运行验收。生成的 NDK 根 `NOTICE` 随 prepare 脚本按 NDK 内容哈希校验并被打包；该文件与其他下载/生成 runtime assets 一样不纳入源码提交。
 - 本次 clean-preparation 结果更新并取代本报告此前“未从干净 checkout 准备资产”的阶段性限制；仍未证明跨环境 hermeticity 或上游完整 provenance。实验包已卸载、Launcher 已恢复；普通产品 Release/RuntimePort 未更改。正式签名、完整许可/NOTICE/SBOM、Node 26 候选集成及 16 KB 真机验收保持开放；原始本地 npm/CLI 产品目标没有因此完成。
+
+## 2026-12-04 Debug 指定 npm 包与 JavaScript bin 原型扩展
+
+- 在隔离分支 `codex/a4-local-npm-cli-20261204` 扩展 Debug 实验面板。仍须 Android Debug 构建并显式设置 `A4_LOCAL_NODE_LAB=true`；NodeBridge 仍只通过 `a3Probe` 构建开关进入 Debug APK，没有接入普通产品 RuntimePort。
+- 安装输入只接受 `name@精确版本` 或 `@scope/name@精确版本`，固定使用 `https://registry.npmjs.org/` 和随探针打包的 npm `12.2.2`。安装参数包含 `--ignore-scripts`、`--save-exact`、`--package-lock=true`、`--no-audit` 与 `--no-fund`；不接受 tag、URL、git spec、自定义 registry 或任意安装参数。安装仍需要网络，本轮没有执行真实 registry 下载。
+- npm 写入 app-private `files/a4-user-packages/.staging`。返回成功后再核对安装清单中的名称和版本，筛选包内 `.js`/`.cjs`/`.mjs` bin，并拒绝越出包目录的符号链接目标及大于 8 MiB 的入口。成功时先把 stage 目录 rename 到 `versions/`，再用同一目录中的 `active.json.next` rename 替换 `active.json`；npm 失败清理 stage 并保留旧活动指针。旧版本不会自动回收；没有 fsync、断电或强杀耐久性保证。
+- CLI 只允许运行当前活动包已登记的 bin；参数以字符串数组传递、不经过 shell，数量上限 32，单参数长度上限 2048，总长度上限 8192，并拒绝 NUL。stdout/stderr 合计最多返回 16 KiB。单次参数请求放在 app cache，Node 读入后立即 unlink；结果元数据不回显参数。CLI 若调用 `process.exit()`，探针先落结果，再终止独立 `:node` Android 服务进程；Flutter 侧以 action、request ID、generation 匹配该次结果后恢复返回值。未匹配的 Binder 断开仍作为结果未知处理。
+- `:node` 是同一 Android App UID 下的独立进程，不是隔离 UID 或 JS 安全沙箱。包安装忽略生命周期脚本，但被选中的 CLI 是实际执行的 JS 代码；它仍能访问该 App UID 的私有数据和应用权限。该功能只用于内部 Debug 实验，不应运行不信任包，也不是可分发的产品能力。
+- 验证：`node --test app/android/nodebridge/test/a4-user-package-probe.test.js` 1/1；Node asset 与测试 `node --check` 通过；Flutter NodeProbe client/panel 定向测试 9/9；五个 Dart 文件 `flutter analyze --no-pub` 无问题；Android `:app:compileDebugKotlin` 与 `:nodebridge:compileDebugJavaWithJavac` 成功。fixture 模拟 npm CLI，验证安全参数、成功晋升、失败保留旧指针、JS bin 参数/输出/退出码和 `process.exit()` 后代码不运行；不是实际 npm 下载测试。
+- arm64 Debug APK 构建 SHA-256 `def533278b4f23bf41d3dfe0422f012c2ef1885f781079342f014e20a8b97658`，大小 `201169066` bytes；v2 Debug 签名验证、`zipalign -c -P 16 4` 通过。APK 含 NodeProbe/JNI、npm `12.2.2` CLI 与用户包 probe。11 个 arm64 `.so` 的全部 `PT_LOAD` 均满足 `p_align >= 0x4000` 且 offset/vaddr 16 KB 同余；`libflutter.so` 和 `libVkLayer_khronos_validation.so` 使用 `0x10000`（64 KB）对齐，亦满足该静态条件。另一个不设置 probe 开关的普通 Release APK SHA-256 `8a56a98e5fc8ae79e3a006c3cff3252366a3862cdc58d27e4d2f5cf8309df765`，大小 `27847624` bytes；静态检查确认不含 NodeProbe DSO、assets 或 `:node` Service。该 Release 未签名。
+- 本轮没有安装/启动设备、模拟器或 Host，没有访问 Keychain，也没有执行真实 npm registry 安装。APK 签名与静态 ELF/APK 对齐结果不代表 4 KB 或 16 KB 系统运行验收。Node 24.22.1-0 与 NDK r28.2 的发布来源/许可证闭包、正式签名、真实 npm 安装/升级/回滚/超时清理、Android 设备上的 `process.exit()` Binder 恢复、原生 addon、其他 ABI、TTY/stdio、16 KB 真机仍开放；A4 与 A3.6 发布门槛不关闭。

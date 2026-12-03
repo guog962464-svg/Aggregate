@@ -9,7 +9,7 @@
 | Streamable HTTP MCP | Android 手机 | A2.6 曾在 LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机完成回环与外部 HTTPS 闭环；2026-11-20 又用公开只读 HTTPS MCP endpoint 验证当前 setup、发现及 `get_site_info` 调用。该 fixture 不代表用户生产服务，且本轮未切换 Wi-Fi。远程地址必须使用 HTTPS；不要把 Token 放进 URL。 |
 | Mac CLI、TUI、stdio MCP | 已配对的 Mac Host | Android 不在手机上启动这些命令。Mac 必须在线、Host 服务必须启动，且本次配对授权必须覆盖目标连接和操作。 |
 | 网易云 CLI 与音乐 | 配对 Mac Host | 账号配置、CLI 和播放由 Mac 持有；实际声音从 Mac 的音频输出设备播放。 |
-| Android 本机 Node/npm/任意 CLI | 不支持 | Node/npm 与固定样本仅用于独立 Debug 探针。用户不能在正式 Android App 中执行 `npm install`、任意 npm CLI、TUI 或 stdio Server。 |
+| Android 本机 Node/npm/任意 CLI | 正式产品不支持 | Debug 内部实验面板还可在显式 opt-in 下安装精确版本 npm 包并运行其 JS bin；该实验与正式 Android App 分离，不是产品能力，也没有独立 UID 沙箱。安装禁用 lifecycle scripts，但运行 bin 会执行 JS 代码；不要在实验面板中运行不信任包。正式 Android App 仍不提供 `npm install`、任意 npm CLI、TUI 或 stdio Server。 |
 
 手机界面按 Android 的连接、调用、活动和播放器场景组织；它和 macOS 共用 Flutter/Dart 产品代码、领域模型及运行契约。共享页面不代表两端具有相同的本机执行能力。
 

@@ -184,3 +184,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 从缺少 ignored 资产的独立 worktree 执行 Node 24.22.1-0/NDK r28.2、JSON5 2.2.3、npm 12.2.2 的准备流程；修复 `prepare_a4.sh` 对尚不存在 assets 目录的处理，并将本地离线 fixture tar 输出稳定为 SHA-256 `054e8f3418dc170cb83c68a1c6dc4ec849f23d5984463354f0368ba28d26ed18`（同一环境重复两次一致）。能力断言同步包含四个固定 action。
 - workspace 根锁 `pubspec.lock` 经 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 校验，SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；随后 NodeProbe Dart 定向测试 6/6 通过，相关 Flutter analyze 无问题，准备脚本语法与 `git diff --check` 通过。LGE AN10 / Android 15 / API 35 / `PAGE_SIZE=4096` 的 `.integration` Flutter integration test 1/1 通过；运行命令加 `--no-uninstall`，避免 Flutter 默认清理误针对未加后缀的普通 applicationId。当前保留包 SHA-256 `23cde5b5faff0dd77a291eecd328481d0231d4122291dc8f4c67f35658305fdc`，v2 Debug 签名和 16 KB 静态 zipalign 检查通过。NDK 根 NOTICE 由准备脚本校验并作为生成资产打包，但不提交生成文件。
 - 本项只证明固定离线样例的 clean-worktree 准备和 4 KB 真机集成；不同主机字节可复现、Node 26 集成、产品支持、完整许可/正式签名、16 KB 系统运行仍未验证。详见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-clean-checkout-准备与-4-kb-复验)。
+
+### 2026-12-04 Debug 指定 npm 包与 JavaScript bin 实验
+
+- 隔离分支 `codex/a4-local-npm-cli-20261204` 将 NodeProbe Debug 面板扩展为 `name@精确版本` / `@scope/name@精确版本` 安装，以及运行当前活动包登记的 JS bin。固定 npm registry 为 npm 官方 registry，安装禁用生命周期脚本；成功后以目录 rename 和 `active.json` rename 晋升，失败保留先前活动包。CLI argv 不经 shell，参数和输出都有界限，Node `process.exit()` 通过独立 `:node` 服务进程退出及结果文件恢复处理。
+- 这是同 UID、未隔离 JS sandbox 的 Debug 实验，不是 Android 产品本地 npm/任意 CLI 能力；已接受的 ADR 0003 和 Android 用户指南产品边界保持不变。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
+- 本轮未做真实 npm registry 下载或 Android 设备运行；Release APK 未签名。Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机，以及该原型在 Android 上遇到 `process.exit()` 后 Binder 结果恢复的运行时验收继续开放。

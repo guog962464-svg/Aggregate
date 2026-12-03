@@ -39,7 +39,8 @@ public final class NodeProbeService extends Service {
     public static final int CAPABILITIES_RESULT = 10;
     private static final String TAG = "A3NodeProbe";
 
-    private static native int nativeStart(String entry, String output, int delayMs, String events, boolean fail);
+    private static native int nativeStart(String entry, String output, int delayMs,
+            String events, boolean fail, String requestFilePath);
     private static native String nativeHeaderVersion();
 
     private final String generation = UUID.randomUUID().toString();
@@ -70,11 +71,24 @@ public final class NodeProbeService extends Service {
             int id = request.arg1;
             try {
                 System.loadLibrary("aggregate_node_probe");
-                String detail = "{\"packaged\":true,\"protocol\":1,\"entrypoints\":[\"a3-fixed\",\"a4-node-version\"],"
-                        + "\"headerVersion\":\"" + nativeHeaderVersion() + "\","
-                        + "\"npm\":false,\"cli\":false,\"profiles\":false,"
-                        + "\"probeActions\":[\"nodeVersion\",\"npmVersion\",\"json5CliVersion\",\"npmInstallFixture\"]}";
-                send(request.replyTo, CAPABILITIES_RESULT, detail, 0, 0, id);
+                JSONObject detail = new JSONObject()
+                        .put("packaged", true)
+                        .put("protocol", 1)
+                        .put("entrypoints", new JSONArray()
+                                .put("a3-fixed").put("a4-node-version").put("a4-user-package"))
+                        .put("headerVersion", nativeHeaderVersion())
+                        .put("npm", false)
+                        .put("cli", false)
+                        .put("profiles", false)
+                        .put("probeActions", new JSONArray()
+                                .put("nodeVersion").put("npmVersion").put("json5CliVersion")
+                                .put("npmInstallFixture").put("npmInstallPackage").put("runInstalledCli"));
+                JSONObject installedPackage = readInstalledPackageCapability();
+                if (installedPackage != null) {
+                    detail.put("installedPackageSpec", installedPackage.getString("packageSpec"));
+                    detail.put("packageCliBins", installedPackage.getJSONArray("packageCliBins"));
+                }
+                send(request.replyTo, CAPABILITIES_RESULT, detail.toString(), 0, 0, id);
             } catch (Throwable failure) {
                 send(request.replyTo, ERROR, failure.toString(), -1, 0, id, "unavailable");
             }
@@ -90,6 +104,8 @@ public final class NodeProbeService extends Service {
         final String entrypoint = request.getData().getString("entrypoint", "a3-fixed");
         String cliArgsJson = request.getData().getString("cliArgsJson", "[\"--version\"]");
         final String npmAction = request.getData().getString("npmAction");
+        final String packageSpec = request.getData().getString("packageSpec");
+        final String packageCliBin = request.getData().getString("packageCliBin");
         final int npmFixturePort = request.getData().getInt("npmFixturePort", 0);
         final String npmFixtureIntegrity = request.getData().getString("npmFixtureIntegrity");
         final String boundaryAction = request.getData().getString("boundaryAction");
@@ -101,6 +117,7 @@ public final class NodeProbeService extends Service {
         if (!"a3-fixed".equals(entrypoint) && !"a4-node-version".equals(entrypoint)
                 && !"a4-json5".equals(entrypoint)
                 && !"a4-json5-cli".equals(entrypoint) && !"a4-npm".equals(entrypoint)
+                && !"a4-user-package".equals(entrypoint)
                 && !"a4-boundary".equals(entrypoint) && !"a4-ncm".equals(entrypoint)) {
             reject(reply, requestId, autoClose, "invalidEntrypoint", "entrypoint is not allowed");
             return true;
@@ -108,6 +125,28 @@ public final class NodeProbeService extends Service {
         if ("a4-npm".equals(entrypoint) && !isNpmActionAllowed(npmAction)) {
             reject(reply, requestId, autoClose, "invalidArgument", "npm action is not in the fixed allowlist");
             return true;
+        }
+        if ("a4-user-package".equals(entrypoint)
+                && !("install".equals(npmAction) || "run-cli".equals(npmAction))) {
+            reject(reply, requestId, autoClose, "invalidArgument", "package action is not supported");
+            return true;
+        }
+        if ("a4-user-package".equals(entrypoint) && "install".equals(npmAction)
+                && !isPinnedPackageSpec(packageSpec)) {
+            reject(reply, requestId, autoClose, "invalidArgument", "an exact npm package version is required");
+            return true;
+        }
+        if ("a4-user-package".equals(entrypoint) && "run-cli".equals(npmAction)) {
+            try {
+                cliArgsJson = validatePackageCliArgs(cliArgsJson);
+            } catch (JSONException failure) {
+                reject(reply, requestId, autoClose, "invalidArgument", "CLI arguments are invalid");
+                return true;
+            }
+            if (!isValidPackageBin(packageCliBin)) {
+                reject(reply, requestId, autoClose, "invalidArgument", "CLI command name is invalid");
+                return true;
+            }
         }
         if ("a4-npm".equals(entrypoint)
                 && ("integrity-transaction".equals(npmAction) || "promotion-transaction".equals(npmAction))
@@ -162,13 +201,15 @@ public final class NodeProbeService extends Service {
         send(reply, STARTED, "worker started", 0, 0, requestId);
         final String safeCliArgsJson = cliArgsJson;
         new Thread(() -> run(reply, requestId, autoClose, delayMs, fail, entrypoint,
-                safeCliArgsJson, npmAction, npmFixturePort, npmFixtureIntegrity, boundaryAction, ncmAction,
+                safeCliArgsJson, npmAction, packageSpec, packageCliBin,
+                npmFixturePort, npmFixtureIntegrity, boundaryAction, ncmAction,
                 ncmPlayArgumentsJson), "a3-node-worker").start();
         return true;
     }
 
     private void run(Messenger reply, int requestId, boolean autoClose, int delayMs, boolean fail,
-                     String entrypoint, String cliArgsJson, String npmAction, int npmFixturePort,
+                     String entrypoint, String cliArgsJson, String npmAction,
+                     String packageSpec, String packageCliBin, int npmFixturePort,
                      String npmFixtureIntegrity,
                      String boundaryAction,
                      String ncmAction, String ncmPlayArgumentsJson) {
@@ -178,9 +219,11 @@ public final class NodeProbeService extends Service {
             boolean nodeVersionProbe = "a4-node-version".equals(entrypoint);
             boolean cliProbe = "a4-json5-cli".equals(entrypoint);
             boolean npmProbe = "a4-npm".equals(entrypoint);
+            boolean userPackageProbe = "a4-user-package".equals(entrypoint);
             boolean boundaryProbe = "a4-boundary".equals(entrypoint);
             boolean ncmProbe = "a4-ncm".equals(entrypoint);
-            File entry = new File(getFilesDir(), ncmProbe ? "a4-ncm-probe.js"
+            File entry = new File(getFilesDir(), userPackageProbe ? "a4-user-package-probe.js"
+                    : ncmProbe ? "a4-ncm-probe.js"
                     : boundaryProbe ? "a4-boundary-probe.js"
                     : nodeVersionProbe ? "a4-node-version-probe.js"
                     : npmProbe ? "a4-npm-probe.js" : packageProbe
@@ -198,7 +241,7 @@ public final class NodeProbeService extends Service {
                         args.write(cliArgsJson.getBytes(StandardCharsets.UTF_8));
                     }
                 }
-            } else if (npmProbe) {
+            } else if (npmProbe || userPackageProbe) {
                 ensureNodeCommandAliases();
                 File npmCliDirectory = new File(getFilesDir(), "a4-npm-cli");
                 File npmCliEntry = new File(npmCliDirectory, "bin/npm-cli.js");
@@ -220,27 +263,41 @@ public final class NodeProbeService extends Service {
                     copyAssetTree("a4-npm-generated", generatedDirectory);
                 }
                 copyAsset("a4-npm-manifest.json", npmManifestFile);
-                copyAsset("a4-npm-install-script.tgz",
-                        new File(getFilesDir(), "a4-npm-install-script.tgz"));
-                File actionFile = new File(getFilesDir(), "a4-npm-action.txt");
-                try (FileOutputStream action = new FileOutputStream(actionFile, false)) {
-                    action.write(npmAction.getBytes(StandardCharsets.UTF_8));
-                }
-                File fixturePortFile = new File(getFilesDir(), "a4-npm-fixture-port.txt");
-                if ("integrity-transaction".equals(npmAction) || "promotion-transaction".equals(npmAction)) {
-                    try (FileOutputStream port = new FileOutputStream(fixturePortFile, false)) {
-                        port.write(Integer.toString(npmFixturePort).getBytes(StandardCharsets.UTF_8));
+                if (npmProbe) {
+                    copyAsset("a4-npm-install-script.tgz",
+                            new File(getFilesDir(), "a4-npm-install-script.tgz"));
+                    File actionFile = new File(getFilesDir(), "a4-npm-action.txt");
+                    try (FileOutputStream action = new FileOutputStream(actionFile, false)) {
+                        action.write(npmAction.getBytes(StandardCharsets.UTF_8));
                     }
-                } else if (fixturePortFile.exists() && !fixturePortFile.delete()) {
-                    throw new IllegalStateException("Cannot remove stale npm fixture port");
-                }
-                File fixtureIntegrityFile = new File(getFilesDir(), "a4-npm-fixture-integrity.txt");
-                if ("promotion-transaction".equals(npmAction)) {
-                    try (FileOutputStream integrity = new FileOutputStream(fixtureIntegrityFile, false)) {
-                        integrity.write(npmFixtureIntegrity.getBytes(StandardCharsets.UTF_8));
+                    File fixturePortFile = new File(getFilesDir(), "a4-npm-fixture-port.txt");
+                    if ("integrity-transaction".equals(npmAction) || "promotion-transaction".equals(npmAction)) {
+                        try (FileOutputStream port = new FileOutputStream(fixturePortFile, false)) {
+                            port.write(Integer.toString(npmFixturePort).getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else if (fixturePortFile.exists() && !fixturePortFile.delete()) {
+                        throw new IllegalStateException("Cannot remove stale npm fixture port");
                     }
-                } else if (fixtureIntegrityFile.exists() && !fixtureIntegrityFile.delete()) {
-                    throw new IllegalStateException("Cannot remove stale npm fixture integrity");
+                    File fixtureIntegrityFile = new File(getFilesDir(), "a4-npm-fixture-integrity.txt");
+                    if ("promotion-transaction".equals(npmAction)) {
+                        try (FileOutputStream integrity = new FileOutputStream(fixtureIntegrityFile, false)) {
+                            integrity.write(npmFixtureIntegrity.getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else if (fixtureIntegrityFile.exists() && !fixtureIntegrityFile.delete()) {
+                        throw new IllegalStateException("Cannot remove stale npm fixture integrity");
+                    }
+                } else {
+                    JSONObject userPackageRequest = new JSONObject()
+                            .put("action", npmAction)
+                            .put("requestId", requestId)
+                            .put("generation", generation)
+                            .put("cliArgs", new JSONArray(cliArgsJson));
+                    if (packageSpec != null) userPackageRequest.put("packageSpec", packageSpec);
+                    if (packageCliBin != null) userPackageRequest.put("packageCliBin", packageCliBin);
+                    File requestFile = new File(getCacheDir(), "a4-user-package-request.json");
+                    try (FileOutputStream requestOutput = new FileOutputStream(requestFile, false)) {
+                        requestOutput.write(userPackageRequest.toString().getBytes(StandardCharsets.UTF_8));
+                    }
                 }
             } else if (boundaryProbe) {
                 copyAsset("a4-boundary-native-addon.node",
@@ -288,7 +345,8 @@ public final class NodeProbeService extends Service {
                     throw new IllegalStateException("Cannot remove stale ncm play arguments");
                 }
             }
-            String entryAsset = ncmProbe ? "a4-ncm-probe.js"
+            String entryAsset = userPackageProbe ? "a4-user-package-probe.js"
+                    : ncmProbe ? "a4-ncm-probe.js"
                     : boundaryProbe ? "a4-boundary-probe.js"
                     : nodeVersionProbe ? "a4-node-version-probe.js"
                     : npmProbe ? "a4-npm-probe.js" : packageProbe
@@ -309,13 +367,15 @@ public final class NodeProbeService extends Service {
             int exitCode;
             try {
                 exitCode = nativeStart(entry.getAbsolutePath(), output.getAbsolutePath(), delayMs,
-                        events.getAbsolutePath(), fail);
+                        events.getAbsolutePath(), fail,
+                        new File(getCacheDir(), "a4-user-package-request.json").getAbsolutePath());
             } finally {
                 finished.set(true);
                 eventReader.join(1000);
             }
             long elapsed = (System.nanoTime() - startedAt) / 1_000_000;
-            if ((!cliProbe && !npmProbe && !boundaryProbe && !ncmProbe && exitCode != 0) || !output.isFile()) {
+            if ((!cliProbe && !npmProbe && !userPackageProbe && !boundaryProbe && !ncmProbe && exitCode != 0)
+                    || !output.isFile()) {
                 send(reply, ERROR, "Node exit=" + exitCode + ", output missing=" + !output.isFile(), exitCode, elapsed, requestId);
             } else {
                 String payload = readFile(output);
@@ -325,7 +385,17 @@ public final class NodeProbeService extends Service {
             Log.e(TAG, "Node probe failed", failure);
             send(reply, ERROR, failure.toString(), -1, (System.nanoTime() - startedAt) / 1_000_000, requestId);
         } finally {
+            if ("a4-user-package".equals(entrypoint)) {
+                deleteTemporaryFile(new File(getCacheDir(), "a4-user-package-request.json"));
+                deleteTemporaryFile(new File(getFilesDir(), "a3-result.json"));
+            }
             closeIfRequested(autoClose, reply, requestId);
+        }
+    }
+
+    private void deleteTemporaryFile(File file) {
+        if (file.exists() && !file.delete()) {
+            Log.w(TAG, "Could not remove temporary Node package file: " + file.getName());
         }
     }
 
@@ -344,6 +414,52 @@ public final class NodeProbeService extends Service {
             }
         }
         return arguments.toString();
+    }
+
+    private String validatePackageCliArgs(String value) throws JSONException {
+        JSONArray arguments = new JSONArray(value);
+        if (arguments.length() > 32) {
+            throw new JSONException("argument count exceeds limit");
+        }
+        int totalLength = 0;
+        for (int index = 0; index < arguments.length(); index++) {
+            String argument = arguments.getString(index);
+            if (argument.length() > 2048 || argument.indexOf('\u0000') >= 0) {
+                throw new JSONException("argument is invalid");
+            }
+            totalLength += argument.length();
+            if (totalLength > 8192) throw new JSONException("argument payload exceeds limit");
+        }
+        return arguments.toString();
+    }
+
+    private boolean isPinnedPackageSpec(String value) {
+        return value != null && value.length() <= 256
+                && value.matches("(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?");
+    }
+
+    private boolean isValidPackageBin(String value) {
+        return value != null && value.matches("[a-z0-9][a-z0-9._-]{0,127}");
+    }
+
+    private JSONObject readInstalledPackageCapability() {
+        File metadataFile = new File(new File(getFilesDir(), "a4-user-packages"), "active.json");
+        try {
+            if (!metadataFile.isFile()) return null;
+            JSONObject pointer = new JSONObject(readFile(metadataFile));
+            String versionId = pointer.optString("versionId", "");
+            if (!versionId.matches("[0-9]+-[a-f0-9]{8}")) return null;
+            File metadata = new File(new File(new File(metadataFile.getParentFile(), "versions"), versionId),
+                    "aggregate-cli.json");
+            if (!metadata.isFile()) return null;
+            JSONObject packageInfo = new JSONObject(readFile(metadata));
+            String spec = packageInfo.optString("packageSpec", "");
+            JSONArray bins = packageInfo.optJSONArray("packageCliBins");
+            if (spec.isEmpty() || bins == null) return null;
+            return new JSONObject().put("packageSpec", spec).put("packageCliBins", bins);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private boolean isNpmActionAllowed(String action) {

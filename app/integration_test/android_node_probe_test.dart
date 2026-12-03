@@ -65,7 +65,7 @@ void main() {
       expect(jsonDecode(capabilityEvent?['detail'] as String), {
         'packaged': true,
         'protocol': 1,
-        'entrypoints': ['a3-fixed', 'a4-node-version'],
+        'entrypoints': ['a3-fixed', 'a4-node-version', 'a4-user-package'],
         'headerVersion': 'v24.22.1',
         'npm': false,
         'cli': false,
@@ -75,6 +75,8 @@ void main() {
           'npmVersion',
           'json5CliVersion',
           'npmInstallFixture',
+          'npmInstallPackage',
+          'runInstalledCli',
         ],
       });
 
@@ -115,6 +117,8 @@ void main() {
         'npmVersion',
         'json5CliVersion',
         'npmInstallFixture',
+        'npmInstallPackage',
+        'runInstalledCli',
       ]);
 
       Future<Map<Object?, Object?>> run(String action) async {
