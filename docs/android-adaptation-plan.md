@@ -1116,7 +1116,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-03 A3.6 V8 zlib 版本与 LICENSE 头标复核
 
 - Node v26.14.0 V8 zlib `README.chromium` 与 `zlib.h` 都确认版本 `1.3.1`，前者固定上游 revision `51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf` 并声明 `Zlib`；`LICENSE` 首行仍标 `1.2.12`。与该上游 commit 的 LICENSE 按去除版本/版权标题、尾部作者联系行并折叠空白后，grant、disclaimer 与三项限制文本一致；原始字节 hash 不同。
-- 这解释并缩小版本标注差异，不证明整个 vendored source tree 等于上游、不替代 archive source/build mapping，也不关闭 notice/legal review。候选表达式仍为组件级 `Zlib`，V8 整体及 A3.6/A4.7 继续开放。完整输入 hash、对照方式及[固定源码/上游引用](android-a3-node26.14.0-v8-zlib-version-license-followup-2026-12-03.md)已记录。本轮仅只读文件/哈希比较，未运行 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
+- 这解释并缩小版本标注差异，不证明整个 vendored source tree 等于上游、不替代 archive source/build mapping，也不关闭 notice/legal review。后续复核已在 Node `deps/v8/DEPS` 找到 Chromium `third_party/zlib` 子仓库 pin；该 pin 不固定 Chromium 父仓库根 `LICENSE` 版本，whole-archive 仍 unresolved。候选 `Zlib` 不作为组件级最终表达式。完整输入 hash、对照方式及[固定源码/上游引用](android-a3-node26.14.0-v8-zlib-version-license-followup-2026-12-03.md)已记录。更新证据见下方 follow-up。本轮仅只读文件/哈希比较，未运行 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
 
 ## 2026-12-03 A3.6 Node 26.14.0 4 KB signal-chain 探针单次验收
 
@@ -1219,3 +1219,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 LLVM revision 的 libunwind `LICENSE.TXT` 在 legacy 段明确给出 NCSA/MIT 两种可选许可；当前官方 Developer Policy 的 legacy runtime 列表列出 compiler_rt、libc++ 和 libclc，但没有列 libunwind。该通用列表不能否定组件专属许可文本；反之，组件许可、五个链接源文件的 Apache-2.0 WITH LLVM-exception 头标和官方重许可日期也不足以推导整个归档的单一 SPDX。NDK NOTICE 文件无 `libunwind` 字样仅为文本观察，不证明其不适用。
 - 独立重算的 5 个 retained source hash 与固定 source map 匹配，映射依据及输入摘要见[许可研究记录](android-a3-node26.14.0-license-research.md#2026-12-03-libunwind-upstream-license-policy-cross-check)。`ndk_libunwind`、完整 NOTICE/法律复核及 A3.6/A4.7 发布门槛仍开放；CycloneDX 未改，本轮未运行 build/test 或访问设备、Keychain、Host、LAN、UI。
+
+## 2026-12-03 A3.6 V8 zlib pinned DEPS revision 更正
+
+- **Supersedes：**此前“Node 固定源码没有记录 Chromium source revision”的结论，具体限于 V8 的 `third_party/zlib` 导入。固定 Node v26.14.0 source archive SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`；其中 `deps/v8/DEPS` SHA-256 `51a6d11bf330221f4581dd8e3212d123d23dc728a7a15506e37a2c6a33d635a7`，第 534–535 行 pin Chromium zlib 子仓库 commit `980253c1cc835c893c57b5cfc10c5b942e10bc46`。五个选定 Node 文件与固定 tar 成员逐字节一致；其中 README、LICENSE、`cpu_features.c` 和 `google/compression_utils_portable.cc` 也与 Chromium Gitiles 该精确提交逐字节匹配。
+- 静态对象侧车将 `cpu_features.c` 与 `compression_utils_portable.cc` 分别映射至 `libv8_zlib.a` 的两个成员，且 payload 等于对象字节；两份源头仍指向 Chromium 父仓库根 `LICENSE`。子仓库 pin 不固定父仓库根 LICENSE 的 revision，因此该信息更正了导入修订的来源记录，但未确定根许可文本哈希、17 个 archive members 的许可表达式或 NOTICE 范围。
+- `v8_zlib` whole-archive、CycloneDX、法律/NOTICE 复核、Node build provenance、A3.6/A4.7 及签名和 16 KB 发布门槛继续开放；未改 BOM，未作法律结论。本轮只读核对固定源码 tar、DEPS、对象映射及上游 pinned files，没有运行构建/测试或访问 Keychain、设备/ADB、Host、LAN、UI。完整文件哈希和对象行见[SPDX 候选复核](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md#2026-12-03-v8-zlib-pinned-deps-revision-follow-up)与[许可研究](android-a3-node26.14.0-license-research.md#2026-12-03-v8-zlib-pinned-deps-revision-follow-up)。
