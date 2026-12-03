@@ -98,8 +98,11 @@ public final class ProbeActivity extends Activity {
             } else if ("a4-npm".equals(probe)) {
                 String action = getIntent().getStringExtra("npmAction");
                 arguments.putString("npmAction", action);
-                if ("integrity-transaction".equals(action)) {
+                if ("integrity-transaction".equals(action) || "promotion-transaction".equals(action)) {
                     arguments.putInt("npmFixturePort", getIntent().getIntExtra("npmFixturePort", 0));
+                }
+                if ("promotion-transaction".equals(action)) {
+                    arguments.putString("npmFixtureIntegrity", getIntent().getStringExtra("npmFixtureIntegrity"));
                 }
                 arguments.putBoolean("autoClose", true);
             } else if ("a4-boundary".equals(probe)) {

@@ -2,6 +2,8 @@
 """Verify a pinned npm CLI and bounded install cases on the connected Android device."""
 
 import argparse
+import base64
+import hashlib
 import io
 import json
 import random
@@ -25,6 +27,7 @@ NODE_CLOSING_GENERATION = re.compile(
     r"kind=5 requestId=\d+ generation=([\w-]+).*?detail=Node process closing"
 )
 REGISTRY = "https://registry.npmjs.org/"
+IGNORED_GENERATIONS: set[str] = set()
 
 
 def npm_events(log_path: Path) -> list[tuple[str, dict]]:
@@ -32,6 +35,8 @@ def npm_events(log_path: Path) -> list[tuple[str, dict]]:
     for line in log_path.read_text().splitlines():
         match = EVENT.search(line)
         if match:
+            if match.group(1) in IGNORED_GENERATIONS:
+                continue
             payload = json.loads(match.group(2))
             if payload.get("type") == "npmResult":
                 found.append((match.group(1), payload))
@@ -53,7 +58,10 @@ def wait_result(log_path: Path, action: str, count: int, seconds: float = 120) -
                 if generation in RESULT_GENERATION.findall(log_path.read_text()):
                     break
                 time.sleep(0.05)
-            report["serviceResultDelivered"] = generation in RESULT_GENERATION.findall(log_path.read_text())
+            report["serviceResultDelivered"] = generation in [
+                value for value in RESULT_GENERATION.findall(log_path.read_text())
+                if value not in IGNORED_GENERATIONS
+            ]
             return report
         time.sleep(0.1)
     raise RuntimeError(f"Only {len(npm_events(log_path))} npm completion event(s); see {log_path}")
@@ -65,19 +73,25 @@ def run_action(
     log_path: Path,
     seconds: float = 120,
     fixture_port: Optional[int] = None,
+    fixture_integrity: Optional[str] = None,
 ) -> dict:
     adb("shell", "am", "force-stop", PACKAGE)
     command = ["shell", "am", "start", "-n", ACTIVITY,
                "--es", "probe", "a4-npm", "--es", "npmAction", action]
     if fixture_port is not None:
         command.extend(["--ei", "npmFixturePort", str(fixture_port)])
+    if fixture_integrity is not None:
+        command.extend(["--es", "npmFixtureIntegrity", fixture_integrity])
     adb(*command)
     result = wait_result(log_path, action, count, seconds)
     assert result["action"] == action, result
     assert result["npmVersion"] == "12.2.2", result
     assert result["nodeVersion"] == "v24.22.1", result
     assert result["serviceResultDelivered"] is True, result
-    generations = RESULT_GENERATION.findall(log_path.read_text())
+    generations = [
+        value for value in RESULT_GENERATION.findall(log_path.read_text())
+        if value not in IGNORED_GENERATIONS
+    ]
     assert generations, "Node service terminal result is missing from Logcat"
     wait_node_close(log_path, generations[-1])
     print(
@@ -120,6 +134,7 @@ def make_integrity_fixture_tarball() -> bytes:
 class IntegrityFixtureServer:
     def __init__(self) -> None:
         fixture = make_integrity_fixture_tarball()
+        self.integrity = "sha512-" + base64.b64encode(hashlib.sha512(fixture).digest()).decode("ascii")
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
@@ -190,12 +205,19 @@ def main() -> None:
         action="store_true",
         help="run only the local integrity rollback action on the connected device",
     )
+    parser.add_argument(
+        "--promotion-only",
+        action="store_true",
+        help="run only the fixed local npm install and version-pointer promotion on the connected device",
+    )
     options = parser.parse_args()
     if not APK.is_file():
         raise SystemExit(f"Build :nodeprobe:assembleDebug first: {APK}")
+    baseline_log = adb("logcat", "-d", "-s", "A3NodeProbe:I", "*:S")
+    IGNORED_GENERATIONS.update(match.group(1) for match in EVENT.finditer(baseline_log))
+    IGNORED_GENERATIONS.update(RESULT_GENERATION.findall(baseline_log))
     adb("uninstall", PACKAGE, check=False)
     adb("install", str(APK))
-    adb("logcat", "-c")
 
     with tempfile.TemporaryDirectory(prefix="aggregate-a4-npm-") as temporary:
         log_path = Path(temporary) / "logcat.txt"
@@ -208,6 +230,46 @@ def main() -> None:
             )
             try:
                 time.sleep(0.5)
+                if options.promotion_only:
+                    fixture_server = IntegrityFixtureServer()
+                    with fixture_server as fixture_port:
+                        promoted = run_action(
+                            "promotion-transaction", 1, log_path,
+                            fixture_port=fixture_port,
+                            fixture_integrity=fixture_server.integrity,
+                        )
+                    transaction = promoted["promotionTransaction"]
+                    assert promoted["npmExitCode"] == 0, promoted
+                    assert transaction["npmExitCode"] == 0, transaction
+                    assert transaction["activeVersionBeforeCommit"] == "0.9.0", transaction
+                    assert transaction["promotionCommitted"] is True, transaction
+                    assert transaction["promotionError"] is None, transaction
+                    assert transaction["activeVersionAfterCommit"] == "1.0.0", transaction
+                    assert transaction["activePackageVersionAfterCommit"] == "1.0.0", transaction
+                    assert transaction["activePackageLoad"] == {
+                        "loaded": True, "value": "new-package",
+                    }, transaction
+                    assert transaction["stageExistsAfterCommit"] is False, transaction
+                    assert transaction["nextVersionExistsAfterCommit"] is True, transaction
+                    assert transaction["priorVersionExistsAfterCommit"] is True, transaction
+                    assert transaction["priorPackageVersionAfterCommit"] == "0.9.0", transaction
+                    assert transaction["priorMarkerBeforeCommit"] == "old-install-preserved", transaction
+                    assert transaction["priorMarkerAfterCommit"] == "old-install-preserved", transaction
+                    assert transaction["nextPointerExistsAfterCommit"] is False, transaction
+                    promoted_packages = npm_packages(
+                        {"promotionLockPackages": transaction["lockPackages"]},
+                        "promotionLockPackages",
+                    )
+                    installed = promoted_packages["node_modules/aggregate-a4-integrity-fixture"]
+                    assert installed["version"] == "1.0.0", installed
+                    assert installed["integrity"] == fixture_server.integrity, installed
+                    assert installed["resolved"].startswith(f"http://127.0.0.1:{fixture_port}/"), installed
+                    print(
+                        "Promotion transaction: verified npm SHA-512 install, staged version directory, "
+                        "atomic active.json rename to 1.0.0, and preserved 0.9.0 rollback directory."
+                    )
+                    return
+
                 version = run_action("version", 1, log_path)
                 assert version["npmExitCode"] == 0, version
                 assert version["stdout"].strip() == "12.2.2", version

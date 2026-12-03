@@ -90,6 +90,7 @@ public final class NodeProbeService extends Service {
         String cliArgsJson = request.getData().getString("cliArgsJson", "[\"--version\"]");
         final String npmAction = request.getData().getString("npmAction");
         final int npmFixturePort = request.getData().getInt("npmFixturePort", 0);
+        final String npmFixtureIntegrity = request.getData().getString("npmFixtureIntegrity");
         final String boundaryAction = request.getData().getString("boundaryAction");
         final String ncmAction = request.getData().getString("ncmAction");
         final String ncmPlayArgumentsJson = request.getData().getString("ncmPlayArgumentsJson");
@@ -106,9 +107,15 @@ public final class NodeProbeService extends Service {
             reject(reply, requestId, autoClose, "invalidArgument", "npm action is not in the fixed allowlist");
             return true;
         }
-        if ("a4-npm".equals(entrypoint) && "integrity-transaction".equals(npmAction)
+        if ("a4-npm".equals(entrypoint)
+                && ("integrity-transaction".equals(npmAction) || "promotion-transaction".equals(npmAction))
                 && (npmFixturePort < 1 || npmFixturePort > 65535)) {
             reject(reply, requestId, autoClose, "invalidArgument", "npm fixture port is invalid");
+            return true;
+        }
+        if ("a4-npm".equals(entrypoint) && "promotion-transaction".equals(npmAction)
+                && (npmFixtureIntegrity == null || !npmFixtureIntegrity.matches("sha512-[A-Za-z0-9+/]{86}=="))) {
+            reject(reply, requestId, autoClose, "invalidArgument", "npm fixture integrity is invalid");
             return true;
         }
         if ("a4-boundary".equals(entrypoint) && !isBoundaryActionAllowed(boundaryAction)) {
@@ -153,13 +160,14 @@ public final class NodeProbeService extends Service {
         send(reply, STARTED, "worker started", 0, 0, requestId);
         final String safeCliArgsJson = cliArgsJson;
         new Thread(() -> run(reply, requestId, autoClose, delayMs, fail, entrypoint,
-                safeCliArgsJson, npmAction, npmFixturePort, boundaryAction, ncmAction,
+                safeCliArgsJson, npmAction, npmFixturePort, npmFixtureIntegrity, boundaryAction, ncmAction,
                 ncmPlayArgumentsJson), "a3-node-worker").start();
         return true;
     }
 
     private void run(Messenger reply, int requestId, boolean autoClose, int delayMs, boolean fail,
                      String entrypoint, String cliArgsJson, String npmAction, int npmFixturePort,
+                     String npmFixtureIntegrity,
                      String boundaryAction,
                      String ncmAction, String ncmPlayArgumentsJson) {
         long startedAt = System.nanoTime();
@@ -215,12 +223,20 @@ public final class NodeProbeService extends Service {
                     action.write(npmAction.getBytes(StandardCharsets.UTF_8));
                 }
                 File fixturePortFile = new File(getFilesDir(), "a4-npm-fixture-port.txt");
-                if ("integrity-transaction".equals(npmAction)) {
+                if ("integrity-transaction".equals(npmAction) || "promotion-transaction".equals(npmAction)) {
                     try (FileOutputStream port = new FileOutputStream(fixturePortFile, false)) {
                         port.write(Integer.toString(npmFixturePort).getBytes(StandardCharsets.UTF_8));
                     }
                 } else if (fixturePortFile.exists() && !fixturePortFile.delete()) {
                     throw new IllegalStateException("Cannot remove stale npm fixture port");
+                }
+                File fixtureIntegrityFile = new File(getFilesDir(), "a4-npm-fixture-integrity.txt");
+                if ("promotion-transaction".equals(npmAction)) {
+                    try (FileOutputStream integrity = new FileOutputStream(fixtureIntegrityFile, false)) {
+                        integrity.write(npmFixtureIntegrity.getBytes(StandardCharsets.UTF_8));
+                    }
+                } else if (fixtureIntegrityFile.exists() && !fixtureIntegrityFile.delete()) {
+                    throw new IllegalStateException("Cannot remove stale npm fixture integrity");
                 }
             } else if (boundaryProbe) {
                 copyAsset("a4-boundary-native-addon.node",
@@ -330,6 +346,7 @@ public final class NodeProbeService extends Service {
                 || "cache-verify".equals(action) || "script-ignored".equals(action)
                 || "script-default".equals(action) || "script-allowed".equals(action)
                 || "integrity-bad".equals(action) || "integrity-transaction".equals(action)
+                || "promotion-transaction".equals(action)
                 || "upgrade-old".equals(action)
                 || "upgrade-new".equals(action) || "uninstall".equals(action);
     }

@@ -158,3 +158,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 在隔离 Debug NodeProbe APK（SHA-256 `eff811bbd5162eca0271a1c91eb8ddedfe2297604620dde12af658730f73a53c`）中，Node v26.14.0 启动 npm 12.2.2；`version` 返回 12.2.2。固定 registry install 安装 `supports-color@7.2.0` 与传递依赖 `has-flag@4.0.0`，npm 退出码 0，lock entries 有 registry URL 与 SHA-512 integrity，且可从 app-private workspace 加载；此动作使用 `--ignore-scripts`。另一个离线 `script-allowed` action 安装 APK 预置的 `aggregate-a4-install-script-fixture@1.0.0`，精确 allowlist 的生命周期脚本通过 `spawnSync('node', ['--version'])` 得到 `v26.14.0`、status 0、signal null。JSON5 2.2.3 固定 bin `--version` 退出码 0，输出 `2.2.3\n`。
 - LGE AN10 / Android 15 / API 35 / 4 KB 页。APK 的 JNI shim、Node、r30 libc++ 与单独 CLI launcher 的 `PT_LOAD` 均为 `0x4000`；四个 `.so` 条目按 legacy packaging 压缩。测试包已卸载，Aggregate 主界面恢复。
 - 这是一个固定 npm 包、一个精确 allowlist 本地生命周期 fixture 和一条 JSON5 CLI 命令的隔离真机样本，不代表通用 npm、任意生命周期脚本、任意 CLI/TUI、产品 Flutter 集成、Release 签名或 16 KB 真机支持；A4.7 的产品边界以及 A3.6/A4 发布门槛均未改变。最初少带 `libnode_cli.so` 的 APK 被服务预检拒绝，未执行 npm，不计入运行结果。完整构建/DSO/设备证据见 [Node 26.14.0 Gradle NodeProbe 报告](android-node26-gradle-packaging-verification.md#2026-12-03-node-26-npm-and-json5-cli-on-4-kb-device)。
+
+### 2026-12-03 成功 npm 晋升与活动指针真机补验
+
+- 隔离 NodeProbe Debug 新增 `promotion-transaction`：用本机 loopback SHA-512 fixture 执行 `npm ci` 到 `.staging`，再把 1.0.0 目录晋升并通过同目录 `renameSync` 更新 `active.json`。LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过；新包由活动指针加载成功，旧 0.9.0 目录及标记保留，staging/临时指针清理，Messenger `kind=3` 与 Node close `kind=5` 均到达。
+- APK SHA-256 `f20f820abe2b37d57bbc4f13154bf47e2f118e49a3d3c66642f6234028f472e8e`。仅运行 `python3 nodeprobe/verify_a4_npm.py --promotion-only`；测试包已卸载、ADB reverse 为空，普通 Aggregate 未被 force-stop，未清空系统 logcat。
+- 该结果只关闭固定 Debug promotion 子样本；没有做并发读、rename 边界强杀、掉电/fsync、16 KB、正式签名或产品集成验收。产品 npm/任意 CLI 仍关闭；A3.6 与 A4.7 的发布门槛不变。详见 [A4.4 npm 成功晋升研究](android-a4-npm-install-research.md#2026-12-03-nodeprobe-npm-成功晋升与-active-pointer-补验)。
