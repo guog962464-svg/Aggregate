@@ -32,6 +32,7 @@ void main() {
   late HostWssServices services;
   late _SandboxSetupPort setupPort;
   late _NodeUnavailableRuntime nodeRuntime;
+  late _FixtureAndroidIdentity fixtureIdentity;
   late AndroidHostPairingClient client;
   late String deviceId;
   late DateTime hostNow;
@@ -93,10 +94,11 @@ void main() {
     );
     transport = _createTransport(services, 0);
     await transport.start();
+    fixtureIdentity = _FixtureAndroidIdentity(
+      AndroidHostPublicIdentity(deviceId: deviceId, publicKeySpki: publicKey),
+    );
     client = AndroidHostPairingClient(
-      identity: _FixtureAndroidIdentity(
-        AndroidHostPublicIdentity(deviceId: deviceId, publicKeySpki: publicKey),
-      ),
+      identity: fixtureIdentity,
       random: Random(31),
     );
   });
@@ -444,6 +446,94 @@ void main() {
   );
 
   test(
+    'invalid WSS device signature maps to authentication recovery',
+    () async {
+      final paired = await _pairAndroidRuntime(
+        directory: directory,
+        transport: transport,
+        client: client,
+        services: services,
+        deviceId: deviceId,
+        displayName: 'Android WSS invalid signature fixture',
+      );
+      try {
+        final capabilities = await paired.runtime.searchCapabilities(
+          const SearchQuery('Node unavailable'),
+        );
+        expect(capabilities, hasLength(1));
+
+        fixtureIdentity.corruptSignatures = true;
+        final handle = await paired.runtime.invoke(
+          capabilities.single.id,
+          const {},
+        );
+        final failed = await paired.runtime
+            .watchRun(handle.id)
+            .firstWhere((event) => event.state == RunState.failed)
+            .timeout(const Duration(seconds: 5));
+
+        expect(failed.failure?.code, RuntimeErrorCode.authenticationRequired);
+        expect(failed.failure?.message, contains('认证失效'));
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.authenticationInvalid,
+        );
+        expect(nodeRuntime.invokeCount, 0);
+      } finally {
+        await paired.runtime.dispose();
+      }
+    },
+  );
+
+  test(
+    'concurrent expired-session calls retain authentication status on close',
+    () async {
+      final paired = await _pairAndroidRuntime(
+        directory: directory,
+        transport: transport,
+        client: client,
+        services: services,
+        deviceId: deviceId,
+        displayName: 'Android WSS concurrent expiry fixture',
+        disableReconnect: true,
+      );
+      try {
+        await paired.runtime.searchCapabilities(
+          const SearchQuery('Node unavailable'),
+        );
+        hostNow = hostNow.add(const Duration(seconds: 31));
+
+        Future<Object> capture(Future<Map<String, Object?>> request) async {
+          try {
+            return await request;
+          } on Object catch (error) {
+            return error;
+          }
+        }
+
+        final results = await Future.wait([
+          capture(paired.manager.call(hostId, 'host.status', const {})),
+          capture(paired.manager.call(hostId, 'host.status', const {})),
+        ]).timeout(const Duration(seconds: 5));
+
+        expect(
+          results.whereType<AndroidHostRpcException>().map(
+            (error) => error.code,
+          ),
+          contains(-32013),
+        );
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.authenticationInvalid,
+        );
+        expect(paired.manager.isConnected(hostId), isFalse);
+      } finally {
+        await paired.runtime.dispose();
+      }
+    },
+  );
+
+  test(
     'expired WSS session maps to Android authentication recovery state',
     () async {
       final paired = await _pairAndroidRuntime(
@@ -470,7 +560,7 @@ void main() {
             .firstWhere((event) => event.state == RunState.failed)
             .timeout(const Duration(seconds: 5));
 
-        expect(failed.failure?.code, RuntimeErrorCode.connectionFailed);
+        expect(failed.failure?.code, RuntimeErrorCode.authenticationRequired);
         expect(failed.failure?.message, contains('认证失效'));
         expect(
           paired.manager.statusFor(hostId),
@@ -531,6 +621,7 @@ _pairAndroidRuntime({
   required HostWssServices services,
   required String deviceId,
   required String displayName,
+  bool disableReconnect = false,
 }) async {
   final androidDirectory = Directory('${directory.path}/android-runtime')
     ..createSync();
@@ -538,6 +629,15 @@ _pairAndroidRuntime({
     AndroidRuntimeStore(androidDirectory),
     pairingClient: client,
     discovery: const _NoopHostDiscovery(),
+    reconnectDelays: disableReconnect
+        ? const []
+        : const [
+            Duration(seconds: 1),
+            Duration(seconds: 2),
+            Duration(seconds: 4),
+            Duration(seconds: 8),
+            Duration(seconds: 16),
+          ],
   );
   await manager.load();
   final runtime = await AndroidRuntimePort.open(
@@ -657,9 +757,10 @@ HostWssTransport _createTransport(
 );
 
 final class _FixtureAndroidIdentity implements AndroidHostIdentityPort {
-  const _FixtureAndroidIdentity(this.identity);
+  _FixtureAndroidIdentity(this.identity);
 
   final AndroidHostPublicIdentity identity;
+  var corruptSignatures = false;
 
   @override
   Future<AndroidHostPublicIdentity> loadOrCreate() async => identity;
@@ -668,8 +769,11 @@ final class _FixtureAndroidIdentity implements AndroidHostIdentityPort {
   Future<AndroidHostPublicIdentity> rotate() async => identity;
 
   @override
-  Future<Uint8List> sign(Uint8List message) async =>
-      Uint8List.fromList(sha256.convert(message).bytes);
+  Future<Uint8List> sign(Uint8List message) async {
+    final signature = Uint8List.fromList(sha256.convert(message).bytes);
+    if (corruptSignatures) signature[0] ^= 0xff;
+    return signature;
+  }
 }
 
 final class _SandboxSetupPort implements ConnectionSetupPort {

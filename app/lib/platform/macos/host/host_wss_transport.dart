@@ -940,9 +940,9 @@ final class HostWssTransport
     HostPairingError.invalidRequest => HostRpcErrorCode.invalidParams,
     HostPairingError.invitationExpired =>
       HostRpcErrorCode.pairingInvitationExpired,
+    HostPairingError.unauthorized => HostRpcErrorCode.authenticationRequired,
     HostPairingError.invalidProof ||
-    HostPairingError.notPaired ||
-    HostPairingError.unauthorized => HostRpcErrorCode.unauthorized,
+    HostPairingError.notPaired => HostRpcErrorCode.unauthorized,
     HostPairingError.approvalRequired =>
       HostRpcErrorCode.pairingApprovalRequired,
     HostPairingError.alreadyPaired => HostRpcErrorCode.deviceAlreadyPaired,

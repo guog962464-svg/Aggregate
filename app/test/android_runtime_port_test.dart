@@ -152,7 +152,7 @@ void main() {
           );
 
       expect(result.state, RunState.failed);
-      expect(result.failure?.code, RuntimeErrorCode.connectionFailed);
+      expect(result.failure?.code, RuntimeErrorCode.authenticationRequired);
       expect(result.failure?.message, contains('认证失效'));
       expect(manager.methods, contains('run.invoke'));
       expect(manager.methods, isNot(contains('run.subscribe')));

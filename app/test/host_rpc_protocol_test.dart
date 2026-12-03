@@ -575,6 +575,7 @@ void main() {
           'message': HostRpcErrorCode.unauthorized.message,
         },
       });
+      expect(HostRpcErrorCode.authenticationRequired.value, -32016);
     });
 
     test('round trips nonnegative event sequence cursors', () {

@@ -1360,3 +1360,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 同时保持 Android HostManager 在 socket 关闭后保留明确的 `authenticationInvalid`、`versionIncompatible` 或 `outcomeUnknown` 状态，并继续调度重连，避免用随后的 transport close 覆盖明确诊断。
 - A7 相关四个测试文件合计 44/44 通过，三份实现与四份测试文件 `dart analyze` 无问题，相关文件格式与 diff 检查通过，根锁 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。详见 [A5/A7 定向自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-03-a76-loopback-expired-session-response)。
 - 这只验证合成会话过期的 loopback fixture，不是无效设备令牌、production Host、真实 Node、Keystore/Keychain、设备 UI 或截图验收；A5.4/A5.5 与 A7.6 production Host 矩阵仍开放。
+
+## 2026-12-03 A7.6 无效 WSS 签名与并发关闭诊断
+
+- 新增独立 `authenticationRequired` RPC 错误码 `-32016`，用于已配对 WSS 会话的请求签名/认证失败；Host 的连接 grant 拒绝仍返回 `unauthorized` `-32002`。Android 分别映射到 `authenticationInvalid`/`permissionDenied`，运行页认证错误改用 `RuntimeErrorCode.authenticationRequired` 恢复提示。
+- Android HostManager 在显式认证/协议/结果未知状态后遇到 pending RPC 的 `transportClosed`、无活动 session 或 socket `onDone` 时保留已有诊断；已派发的副作用调用若没有明确响应仍走 `outcomeUnknown`。并发过期会话 fixture 覆盖一条 `expiredSession` 响应与另一条关闭结果；普通 abrupt TCP 断线自动重连仍由独立现有 fixture 覆盖。并发过期用例停用重试以稳定检查状态，不声称过期路径的自动重连已在本用例观察。
+- 四个 A7 WSS/协议/RuntimePort 测试文件合计 45/45，通过 `dart analyze`、格式与 diff 检查，根锁 hash 不变。详见[定向 A5/A7 自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
+- 失效签名由本地测试身份合成，不是 production token/Host；没有访问 Android Keystore、macOS Keychain、设备/ADB、Node CLI 或截图。生产 Host 错误 Token、离线、Node 不可用矩阵与 A5.4/A5.5 业务闭环仍开放，A7.6 不整体勾选。
