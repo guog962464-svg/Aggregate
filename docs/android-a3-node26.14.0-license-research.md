@@ -328,8 +328,8 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 ## 2026-12-04 A3.6 Brotli 七个未检出许可标记的输入溯源
 
 - 固定 Node 26.14.0 源归档中的七个直接输入均与官方 Brotli `v1.2.1` commit `db24a98aed38a16de78cc05ca15cdd8dc2a0d92d` 文件逐字节一致；官方 README 指向 MIT，根 LICENSE 与 Node 包内 `deps/brotli/LICENSE` 逐字节相同，SHA-256 `3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94`。
-- 文件历史显示多个表头文件由 Brotli 文件中带 MIT 标记的源/头拆出；进一步按 `e7b0c08b5100fdb23562d9ab455d7c30638ae132` 的父版本与新头提取数组初始化器、忽略空白后，`kBrotliDictionaryData`、`kStaticDictionaryHashWords`、`kStaticDictionaryBuckets` 三组内容完全相同（各自 464,515、77,788、100,606 字节）。这只确认三个数组从紧邻的 MIT 标记源文件搬移，未追溯原始生成输入。`context.c` 的表历史经过早期 Apache-2.0 头声明与后续 MIT/公有领域可选头声明，不能仅按当前仓库根文本推定其历史贡献范围；`matching_tag_mask.h` 的引入提交称其“similar to Swiss Tables”，但本轮没有确认是否复制实现内容。
-- 这些证据支持文件身份、三个表数组的直接迁移关系与上游许可文本追溯，不裁定其原始生成/输入、表数据或代码的最终表达式、whole-component SPDX、NOTICE/法律结论，也不证明最终 DSO 保留范围。CycloneDX 未改，Brotli whole-component 仍 unresolved。详见[七个输入历史补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)，SHA-256 `1a53c95901d3e4d39eaadbff21d9740abd114ab66fa86b4b3782af4aa5cb4f54`。
+- 文件历史显示多个表头文件由 Brotli 文件中带 MIT 标记的源/头拆出；进一步按 `e7b0c08b5100fdb23562d9ab455d7c30638ae132` 的父版本与新头提取数组初始化器、忽略空白后，`kBrotliDictionaryData`、`kStaticDictionaryHashWords`、`kStaticDictionaryBuckets` 三组内容完全相同（各自 464,515、77,788、100,606 字节）。这只确认三个数组从紧邻的 MIT 标记源文件搬移，未追溯原始生成输入。`context.c` 的表历史经过早期 Apache-2.0 头声明与后续 MIT/公有领域可选头声明，不能仅按当前仓库根文本推定其历史贡献范围。对 `matching_tag_mask.h` 的引入提交和 Abseil 固定 tag 做了代码对照：确认共享 SIMD 字节比较/位掩码原语，但结构、迭代和回退实现不同；未在该 Abseil 快照中发现可证明复制的独特代码片段，且非穷尽比较。[详细对照](android-a3-node26.14.0-brotli-matching-tag-swiss-tables-followup-2026-12-04.md)，报告 SHA-256 `236c042851bc490fd249f8b851b56cfd164948c59e038bc134a6fac66d236258`。
+- 这些证据支持文件身份、三个表数组的直接迁移关系与上游许可文本追溯，不裁定其原始生成/输入、表数据或代码的最终表达式、whole-component SPDX、NOTICE/法律结论，也不证明最终 DSO 保留范围。CycloneDX 未改，Brotli whole-component 仍 unresolved。详见[七个输入历史补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)，SHA-256 `7a84db0c1b26ede7a047ffd9f76a4f02341491d4756af453cf3261cd0ee2f2c4`。
 
 ## 2026-12-04 A3.6 ICU 78.3 上游源码归档复核
 
