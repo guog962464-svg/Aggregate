@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const enabled = bool.fromEnvironment('A3_PROBE_ENABLED');
+  const localNodeLabEnabled = bool.fromEnvironment('A4_LOCAL_NODE_LAB');
+  const liveNpmTestEnabled = bool.fromEnvironment('A4_LIVE_NPM_TEST');
   const backgroundTest = bool.fromEnvironment('A3_BACKGROUND_TEST');
   const longBackgroundTest = bool.fromEnvironment('A3_LONG_BACKGROUND_TEST');
   const repeatTest = bool.fromEnvironment('A3_REPEAT_TEST');
@@ -176,6 +178,44 @@ void main() {
       );
     });
   }, skip: !enabled);
+
+  testWidgets(
+    'Android can install and invoke one trusted exact-version npm package',
+    (tester) async {
+      await tester.runAsync(() async {
+        final install = await channel.invokeMethod<Map<Object?, Object?>>(
+          'runAllowlistedAction',
+          {'action': 'npmInstallPackage', 'packageSpec': 'json5@2.2.3'},
+        );
+        expect(install?['kind'], 3, reason: install?['detail'] as String?);
+        expect(install?['exitCode'], 0, reason: install?['detail'] as String?);
+        final installDetail =
+            jsonDecode(install?['detail'] as String) as Map<String, dynamic>;
+        expect(installDetail['promoted'], isTrue);
+        expect(installDetail['packageSpec'], 'json5@2.2.3');
+        expect(installDetail['packageVersion'], '2.2.3');
+        expect(installDetail['packageCliBins'], contains('json5'));
+
+        final cli = await channel.invokeMethod<Map<Object?, Object?>>(
+          'runAllowlistedAction',
+          {
+            'action': 'runInstalledCli',
+            'bin': 'json5',
+            'arguments': ['--version'],
+          },
+        );
+        expect(cli?['kind'], 3, reason: cli?['detail'] as String?);
+        expect(cli?['exitCode'], 0, reason: cli?['detail'] as String?);
+        final cliDetail =
+            jsonDecode(cli?['detail'] as String) as Map<String, dynamic>;
+        expect(cliDetail['packageSpec'], 'json5@2.2.3');
+        expect(cliDetail['packageVersion'], '2.2.3');
+        expect(cliDetail['bin'], 'json5');
+        expect(cliDetail['stdout'], '2.2.3\n');
+      });
+    },
+    skip: !enabled || !localNodeLabEnabled || !liveNpmTestEnabled,
+  );
 
   testWidgets('Node exception is reported as an event and a failure', (
     tester,
