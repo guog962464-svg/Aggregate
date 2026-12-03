@@ -26,12 +26,14 @@
 | `crypto/siphash/siphash.c` | `siphash.o` | 747 | `9352c416e87a0f9526fec2380f95cc0ca437ab4e1add3f33f8d84b7cbe828c39` | 文件头为 OpenSSL Apache-2.0；随后的 SipHash 参考实现段包含 CC0 1.0 dedication。记录两个文本范围，不推导整文件表达式。 |
 | `crypto/aes/aes_core.c` | `aes_core.o` | 97 | `4bd8e0ee72ad4ffebf7ce644f3c40f9b96ea8cbc6b389a29e4c346845a3129ba` | 文件头为 Apache-2.0；内嵌 Rijndael 实现段另有 public-domain 声明和免责声明。片段归属/覆盖范围未作法律判定。 |
 | `crypto/rbtree/rbtree.c` | `rbtree.o` | 700 | `4fa3b8f18834c0a867f3f26544f92c900fadde968f0252fb2f4ec81d9fa68179` | 文件头为 Apache-2.0；说明原始代码也见于 OpenBSD BSD-licensed tree，并记载作者同意修改版由 OpenSSL 按 Apache 2.0 发布。这条授权记录不能外推至其他文件。 |
+| `crypto/aria/aria.c` | `aria.o` | 103 | `5aa3d641528ea0391962b50e9ddd7389df847d3b3e26e581942c46114f345092` | 源文件 SHA-256 `0b3d584f0823ce98ec4bc36460c5a0e9fa3c50ac00b987f03d835bd9aef52361`；有 OpenSSL Apache-2.0 文件头，另在第 18 行称“Public domain version is distributed above”。此文字是来源线索，不据此给整文件或归档分配许可。 |
+| `crypto/chacha/chacha_enc.c` | `chacha_enc.o` | 254 | `3318d711d6e8ae79cfc963b6f6710925ec9a3d7f11739dbbfe991498fbb3c45a` | 源文件 SHA-256 `6bff8a2e69892124567ebf1ca3905918240d25eae6e1728a514aea6603c2a660`；有 OpenSSL Apache-2.0 文件头，第 10 行称其改编自 D. Bernstein 的 SUPERCOP 公有领域代码。未核定精确上游修订或复制片段范围。 |
 
 `crypto/LPdir_unix.c` 的 SHA-256 `5b08afaef95f9fae98635c98d767c3180fb237aa70da612df8fe76dae127d895` 出现在编译输入清单的 `dependencies` 路径记录中，大小为 5,032 bytes；但它没有出现在 `libopenssl.a` 静态侧车的任何 `sourcePaths`。其源码同时写有 Apache-2.0 声明和另一组 BSD two-clause 条款。现有清单只支持将它作为编译输入/来源范围线索，不能据此声称它对应归档成员或已链接代码。
 
 ## 许可范围判断
 
-OpenSSL 3.5.9 的 README 声明项目采用 Apache License 2.0；固定 LICENSE.txt 与上游 tag 完全匹配。该项目层声明及大部分对象源的归属支持继续把 Apache-2.0 保留为研究候选。与此同时，已映射到归档的 `siphash.c` 与 `aes_core.c` 含嵌入来源声明；`rbtree.c` 则有明确的 Apache 再授权说明。`LPdir_unix.c` 虽显示另一授权文本，但目前没有直接归档源映射。不能只根据一个 README、单个双重标记或同一目录推导整个 archive 的 AND/OR 表达式。
+OpenSSL 3.5.9 的 README 声明项目采用 Apache License 2.0；固定 LICENSE.txt 与上游 tag 完全匹配。该项目层声明及大部分对象源的归属支持继续把 Apache-2.0 保留为研究候选。与此同时，已映射到归档的 `siphash.c` 与 `aes_core.c` 含嵌入来源声明；`rbtree.c` 有明确的 Apache 再授权说明；`aria.c` 与 `chacha_enc.c` 也各自包含公有领域来源文字。后两条仅是文件中的来源/改编说明，不证明完整文件的许可、精确复制范围或二进制保留情况。`LPdir_unix.c` 虽显示另一授权文本，但目前没有直接归档源映射。不能只根据一个 README、单个双重标记或同一目录推导整个 archive 的 AND/OR 表达式。
 
 ## ncrypto 对象引用的 OpenSSL 头文件输入
 
@@ -51,5 +53,7 @@ OpenSSL 3.5.9 的 README 声明项目采用 Apache License 2.0；固定 LICENSE.
 - [AES core source](https://github.com/openssl/openssl/blob/openssl-3.5.9/crypto/aes/aes_core.c)
 - [LPdir Unix source](https://github.com/openssl/openssl/blob/openssl-3.5.9/crypto/LPdir_unix.c)
 - [Red-black tree source](https://github.com/openssl/openssl/blob/openssl-3.5.9/crypto/rbtree/rbtree.c)
+- [ARIA source in fixed Node v26.14.0](https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/crypto/aria/aria.c)
+- [ChaCha source in fixed Node v26.14.0](https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/crypto/chacha/chacha_enc.c)
 
 本轮只读固定源码/清单并获取上述 tag 原始文件进行字节比较；未改 CycloneDX/BOM、未构建或运行测试，未访问 Keychain、手机/ADB、Host、LAN 或 UI。
