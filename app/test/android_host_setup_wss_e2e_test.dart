@@ -573,6 +573,56 @@ void main() {
     },
   );
 
+  test('expired WSS session reconnects for a subsequent RPC', () async {
+    final paired = await _pairAndroidRuntime(
+      directory: directory,
+      transport: transport,
+      client: client,
+      services: services,
+      deviceId: deviceId,
+      displayName: 'Android WSS expired-session reconnect fixture',
+    );
+    try {
+      await paired.runtime.searchCapabilities(
+        const SearchQuery('Node unavailable'),
+      );
+      final authenticationFailure = paired.manager.statusChanges.firstWhere(
+        (change) =>
+            change.hostId == hostId &&
+            change.status == AndroidHostStatus.authenticationInvalid,
+      );
+      final reconnected = paired.manager.statusChanges.firstWhere(
+        (change) =>
+            change.hostId == hostId &&
+            change.status == AndroidHostStatus.online,
+      );
+      hostNow = hostNow.add(const Duration(seconds: 31));
+
+      await expectLater(
+        paired.manager.call(hostId, 'host.status', const {}),
+        throwsA(
+          isA<AndroidHostRpcException>().having(
+            (error) => error.code,
+            'code',
+            -32013,
+          ),
+        ),
+      );
+      await authenticationFailure.timeout(const Duration(seconds: 5));
+      await reconnected.timeout(const Duration(seconds: 10));
+      expect(paired.manager.statusFor(hostId), AndroidHostStatus.online);
+      expect(paired.manager.isConnected(hostId), isTrue);
+
+      final hello = await paired.manager.call(hostId, 'host.hello', const {
+        'protocolVersion': 1,
+      });
+      expect(hello['hostId'], hostId);
+      expect(nodeRuntime.invokeCount, 0);
+    } finally {
+      await paired.runtime.dispose();
+    }
+  });
+
   test('offline Host is rejected before remote run.invoke dispatch', () async {
     final paired = await _pairAndroidRuntime(
       directory: directory,

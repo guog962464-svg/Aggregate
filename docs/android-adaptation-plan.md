@@ -1368,6 +1368,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 四个 A7 WSS/协议/RuntimePort 测试文件合计 45/45，通过 `dart analyze`、格式与 diff 检查，根锁 hash 不变。详见[定向 A5/A7 自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
 - 失效签名由本地测试身份合成，不是 production token/Host；没有访问 Android Keystore、macOS Keychain、设备/ADB、Node CLI 或截图。生产 Host 错误 Token、离线、Node 不可用矩阵与 A5.4/A5.5 业务闭环仍开放，A7.6 不整体勾选。
 
+## 2026-12-03 A7.6 过期会话自动重连定向复验
+
+- 新增 loopback WSS 定向用例，观察 Host 会话过期错误到达 Android 后，认证失效状态出现、连接关闭并由 HostManager 自动重新认证；随后新的 `host.hello` RPC 成功。该复验直接覆盖过期会话错误路径的自动重连；既有并发过期用例仍停用重试，以便确定性验证关闭状态保留。
+- A7 四个 WSS/协议/RuntimePort 测试文件合计 46/46 通过，目标测试文件 `dart analyze` 无问题，格式、`git diff --check` 通过；根锁 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。细节见[定向 A5/A7 自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-03-a76-expired-session-automatic-reconnect)。
+- 本项是合成身份和本机 TLS/WSS fixture，不验证 production token/Host、Android Keystore/macOS Keychain、手机 UI 或截图；未证明真实业务副作用请求的重放保障。A5.4/A5.5 与 A7.6 production 错误矩阵仍开放。
+
 ## 2026-12-03 A8 当前 HEAD `ec06803` Release 与 4 KB 冷启动复验
 
 - 从干净 detached worktree 重建普通 arm64 Release APK/AAB，并以独立 `.integration` Release 包在 LGE-AN10 / Android 15 / API 35 / 4 KB 页真机完成冷启动。APK zipalign、AAB Bundletool `PAGE_ALIGNMENT_16K`、7 个 DSO 的 20 个 PT_LOAD 对齐、包内 Node/npm 排除、临时包清理和完整 Flutter analyzer 均通过。
