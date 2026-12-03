@@ -1,6 +1,6 @@
 # Node 26.14.0 固定源码的 SPDX 候选第二人复核
 
-从修改前的 23 项候选表出发，11 项在已核源码范围可保留候选，1 项仅能表示明文可选择的分支，11 项观察到需要缩小范围或复核的来源。所有记录都保留法律复核待办、BOM incomplete。
+从修改前的 23 项候选表出发，11 项在已核源码范围可保留候选，11 项观察到需要缩小范围或复核的混合许可来源。Node 维护导入流程与固定源码归档为 zstd 的 BSD-3-Clause 选项提供支持性证据，作为一个额外源码范围候选记录；这不是最终二进制许可选择声明。所有记录仍保留法律复核待办，BOM 保持 incomplete。
 
 ## 逐组件结论
 
@@ -28,7 +28,13 @@
 | uvwasi | `MIT` | 可保留源码候选 | 9 | 目录 MIT 文本和 9 条该目录源码映射对应，外部 libuv 的独立归属另计。 `deps/uvwasi/LICENSE`、`deps/uvwasi/src/clocks.c:1-5` |
 | v8_zlib | `Zlib` | 部分证据；完整表达式待定 | 17 | README 与 Zlib 文本可核；直接编入的 Chromium compression_utils_portable.cc 指向 Chromium 仓库 BSD-style 许可。不要把 README 的 Zlib 归到全组件。 `deps/v8/third_party/zlib/LICENSE`、`deps/v8/third_party/zlib/README.chromium:10-11`、`deps/v8/third_party/zlib/google/compression_utils_portable.cc:1-6`、`deps/v8/third_party/zlib/zlib.h:1-20` |
 | zlib | `Zlib` | 部分证据；完整表达式待定 | 19 | 同样存在直接编入的 Chromium BSD-style adler32_simd.c；单列的 NDK cpufeatures 另行审查。 `deps/zlib/LICENSE`、`deps/zlib/README.chromium:10-11`、`deps/zlib/adler32_simd.c:1-6` |
-| zstd | `BSD-3-Clause` | 可选分支；完整表达式待定 | 26 | 根 BSD 三条款与 debug.c 明文提供的 BSD 分支相符。debug.c 同时允许选择 GPLv2；BSD 可作可选分支，实际选择、完整表达式和 GPL 精确标识另审。 `deps/zstd/LICENSE`、`deps/zstd/LICENSE:7-20`、`deps/zstd/lib/common/debug.c:9-12` |
+| zstd | `BSD-3-Clause` | Node 导入材料支持 BSD 源码范围候选；法律复核未完成 | 26 | 固定 Node 源码归档只保留 BSD `LICENSE`；维护脚本在校验上游归档后，仅复制 `lib` 与 `LICENSE`，不复制 GPL `COPYING`。26 个 `libzstd.a` 对象/源码记录哈希匹配，含明确允许选择 BSD 或 GPLv2 的 `debug.c`。这支持将 BSD 记为 Node 维护源码树的范围候选，但不证明最终二进制的许可选择，也不是最终组件 SPDX 或法律批准。 |
+
+## 2026-12-03 zstd BSD source-candidate evidence follow-up
+
+- 固定 Node v26.14.0 源归档 SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622` 的成员列表包含 `deps/zstd/LICENSE` 与 `tools/dep_updaters/update-zstd.sh`，不包含 `deps/zstd/COPYING`。本地解包树与归档哈希记录一致；BSD license 文件 SHA-256 为 `7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8`，`debug.c` 为 `7ab1ea104acf3243fc1cd4e6d2514046f1dfc1101c7c676145c8da080e8c24ca`，Node updater 为 `38caa8eb9b5097be4572a904eb87d8c50a7fa132cfaac0abfdd1077fad3ab65c`。
+- Node updater 从上游版本化 tarball 下载后调用 SHA-256 校验，删除现有 vendored zstd 树，再移入上游 `lib`、`LICENSE`、GN/GYP 文件；脚本没有移入 `COPYING`。`debug.c` 自身说明可在 BSD root LICENSE 与 GPLv2 COPYING 之间选择；`zstd.gyp` 把 `lib/common/debug.c` 纳入 `libzstd.a`。静态链接 inventory 中 26 个 `libzstd.a` 成员对应 26 个唯一 zstd 源文件，源 SHA 全部匹配记录，其中 `debug.o` 对应上述 `debug.c`。
+- 因此，本审计将 `BSD-3-Clause` 记为 Node v26.14.0 vendored zstd 的源码范围候选，替代原表“实际发行选择未知”的描述；这是基于 Node 导入流程与固定源码归档内容的证据判断，不是 Node 对最终二进制许可选择的明文声明。GPL 选项没有被认定为已选；本项不代表法律批准或整个 Node DSO/产品包的完整 SPDX。未修改 CycloneDX，BOM、NOTICE 交付与 A3.6 法律门槛继续开放。
 
 ## 输入和核对方法
 

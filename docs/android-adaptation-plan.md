@@ -1204,3 +1204,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 当前 A5.4 记录包含 LGE AN10 实机运行 `integration_test/android_host_setup_e2e_test.dart` 的证据：`.integration` 包轮换 Android Keystore 身份，观察到新 `deviceId`，再对 LAN WSS fixture 完成第二次配对/签名握手。复核从记录基线 `b6dda3e` 到 `57de36b`，集成测试、runner 和 Android Kotlin Keystore bridge 均无提交差异；其后 `2614a37` 仅改计划文档，因此该有限结果仍适用于当前源码。
 - 这只关闭隔离包真实 Keystore 轮换和新身份 fixture 握手子项，不覆盖普通产品包身份、生产 Mac grant 撤销、轮换失败回滚、production Host 或正式签名 Release。A5.4/A5.5 整体仍开放。详情见 [A5.4 身份轮换覆盖记录](android-a5-android-client.md#2026-12-03-a54-当前-checkout-身份轮换覆盖澄清)。
+
+## 2026-12-03 A3.6 zstd BSD 分支来源补充
+
+- 固定 Node v26.14.0 源码归档的 zstd vendoring script 会校验上游 tarball 后只导入 `lib` 与 BSD `LICENSE`，归档不含 GPL `COPYING`；链接清单中 26 个 `libzstd.a` 对象对应的 26 个源文件哈希均匹配记录，包含明示可选 BSD/GPLv2 的 `debug.c`。这些材料支持把 `BSD-3-Clause` 记为 Node 维护源码树的 zstd 源码范围候选，但不是对最终二进制许可选择的明文声明；仍待法律复核，不把它写入 CycloneDX 为最终表达式。
+- 这项补充不关闭 A3.6：其他混合来源行、Node/V8/NDK runtime 的许可与 NOTICE 交付、构建证明和完整 BOM 仍未解决。证据与哈希详见 [Node 26.14.0 SPDX 候选范围复核](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md#2026-12-03-zstd-bsd-source-candidate-evidence-follow-up) 与[许可研究摘要](android-a3-node26.14.0-license-research.md)。

@@ -1,6 +1,6 @@
 # Node 26.14.0 Android 静态候选的许可证据核对
 
-> **范围与结论：**核对本机 Node 26.14.0 源码树、NDK r30 与已记录的 package-only APK。静态链接清单内 38 条许可证据哈希 38/38 匹配；独立补充覆盖 965 个 V8 直接源码头部分类、V8 六个归档的 1,481 个对象/源码映射、NDK compiler-rt/libunwind 中链接进候选 DSO 的 60 个对象行和 21 个源码文件，并记录文件级许可线索、libuv 的 MIT/BSD-2-Clause/ISC 源码范围、ncrypto 的 MIT 源码范围推断、以及 NDK cpufeatures 的许可文本冲突。原表列出的 23 项表达式是源码许可文件/元数据候选，不是已证明覆盖全部链接来源的组件级 SPDX。2026-12-03 独立范围复核中，11 项暂可保留为所列源码范围候选，11 项发现需要扩展或进一步确认的许可来源，另 1 项只有明示的 BSD-3-Clause 可选分支、实际选择未知。CycloneDX 仍为 0 个 license 条目、`composition=incomplete`；Node 部分来源、V8/NDK runtime、libc++_shared.so、完整通知交付与法律复核仍未解决。
+> **范围与结论：**核对本机 Node 26.14.0 源码树、NDK r30 与已记录的 package-only APK。静态链接清单内 38 条许可证据哈希 38/38 匹配；独立补充覆盖 965 个 V8 直接源码头部分类、V8 六个归档的 1,481 个对象/源码映射、NDK compiler-rt/libunwind 中链接进候选 DSO 的 60 个对象行和 21 个源码文件，并记录文件级许可线索、libuv 的 MIT/BSD-2-Clause/ISC 源码范围、ncrypto 的 MIT 源码范围推断、以及 NDK cpufeatures 的许可文本冲突。原表列出的 23 项表达式是源码许可文件/元数据候选，不是已证明覆盖全部链接来源的组件级 SPDX。2026-12-03 独立范围复核中，11 项可保留为所列源码范围候选，另有 11 项需要扩展或进一步确认混合许可来源；zstd 的 BSD-3-Clause 分支后经 Node 维护的导入脚本与固定源码归档复核，作为源码范围候选记录，仍不是最终组件 SPDX 或法律结论。CycloneDX 仍为 0 个 license 条目、`composition=incomplete`；Node 其他部分来源、V8/NDK runtime、libc++_shared.so、完整通知交付与法律复核仍未解决。
 
 ## 输入与方法
 
