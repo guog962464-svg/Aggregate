@@ -1329,4 +1329,5 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 从固定 Node 26.14.0 thin archive 独立提取 merve.o、nbytes.o，与候选构建树对象字节逐一相同；源文件、许可文本及记录的对象 depfile 均与固定清单哈希一致。
 - merve.o 的编译命令启用 MERVE_USE_SIMDUTF，并实际依赖 simdutf.h；该合并头含 BSD 三条件许可段。merve 的 MIT 保持为自有源码候选，不代表对象/归档完整表达式。nbytes 的已记录 Node 源依赖为 nbytes.cpp 与 nbytes.h，MIT 只保留为源码范围候选。
+- 对许可候选表中 11 个组件的 132 条对象 depfile 按记录 SHA 回配后，检测到的跨 deps 根只有 merve→simdutf、ncrypto→OpenSSL 和 uvwasi→libuv；这是路径筛查，不闭合其余头文件、生成输入或许可表达式。
 - 未改 BOM，也不作最终 SPDX/NOTICE 或法律结论。完整预处理/系统头闭包和最终二进制许可范围仍开放，A3.6 未完成。详见 [merve/simdutf 输入范围补核](android-a3-node26.14.0-merve-simdutf-include-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。

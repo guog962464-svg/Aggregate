@@ -28,6 +28,12 @@ The extracted candidate tree is the recorded 2026-12-01 build tree, not a clean 
 - deps/nbytes/src/nbytes.cpp hashes to b49555787f8fe74e5f3915485a268dded486a6afd496cf2f68f4d3c3147cb504, deps/nbytes/include/nbytes.h hashes to 52c5253e3a3675faf8319af36066326f27dfd7ee2a9d6b5a49348007cb6ff12e, and deps/nbytes/LICENSE hashes to 782ab5b8ae1540c1a2b102fdd00990ed268d4a3a98e90ad7fe724b489d7bb0f2. All match their exact fixed-tar members. The recorded object depfile hash, 280612b152f6759814e4e8305c904cccff3678dbdb35430e4cfd81910a217396, matches the compile-input inventory; its Node-tree dependencies are nbytes.cpp and nbytes.h.
 - This supports keeping MIT as a source-scope candidate for the nbytes files. This report does not independently enumerate the full preprocessor/system-header closure or determine the legal expression for the final linked binary.
 
+## Cross-component dependency scan
+
+Across 132 object rows in the 11 source-candidate components listed by the candidate-scope audit, every recorded depfile was found by its compile-input inventory SHA-256 and its object target was present. Among Node deps/ paths, the cross-component edges were merve to simdutf.h, ncrypto to OpenSSL headers, and uvwasi to libuv headers. The other eight candidate components had no cross-root deps/ path in their recorded object depfiles.
+
+This is a targeted path-root scan of recorded Node dependency files. It is not a full system/generated-header closure, source-copy analysis, license choice, or legal conclusion; ncrypto, OpenSSL, uvwasi, and libuv retain their separately documented scope boundaries.
+
 ## Result and limits
 
 Keep MIT as a candidate for merve's own files and for the nbytes source scope, while recording the simdutf header edge separately. Preserve the BSD notice carried in the simdutf input as part of the broader Node runtime attribution review. Do not combine these observations into a final expression for libmerve.a, libnbytes.a, libnode.so, or the APK; NOTICE completeness, exact retained source scope, and legal review remain open. The CycloneDX BOM is unchanged and A3.6 remains open.
