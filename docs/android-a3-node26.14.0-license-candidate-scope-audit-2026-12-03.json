@@ -17707,7 +17707,7 @@
       "sourceExample": "deps/simdjson/simdjson.cpp",
       "offeredByResearch": "Apache-2.0",
       "status": "partial-source-evidence",
-      "finding": "合并 .cpp 明选 Boost-1.0（SPDX BSL-1.0），还含多选许可和三条 BSD 条款。根 Apache 仅覆盖部分证据。",
+      "finding": "根 Apache 是自有部分候选。列明 .cpp 还内嵌 string-view-lite/Dragonbox 的 Boost、PyTorch 来源 BSD-3-Clause、fast_float 多选许可及 Fuchsia Apache 来源线索；未关闭条件分支、精确上游修订、独立 .h 和 NOTICE 范围。详见 docs/android-a3-node26.14.0-simdjson-license-scope-followup-2026-12-03.md。",
       "archives": [
         "libsimdjson.a"
       ],
