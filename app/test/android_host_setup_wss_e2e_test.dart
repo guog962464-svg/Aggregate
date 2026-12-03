@@ -34,6 +34,7 @@ void main() {
   late _NodeUnavailableRuntime nodeRuntime;
   late AndroidHostPairingClient client;
   late String deviceId;
+  late DateTime hostNow;
   _TcpTunnelProxy? proxy;
   AndroidHostManager? manager;
 
@@ -43,6 +44,7 @@ void main() {
     );
     manager = null;
     proxy = null;
+    hostNow = DateTime.now().toUtc();
     final publicKey = base64Decode(publicKeySpkiBase64);
     deviceId = HostPairingProtocol.deviceIdForPublicKey(publicKey);
     final provider = _FixtureIdentityProvider(
@@ -63,7 +65,9 @@ void main() {
       store: InMemoryHostPairingStore(),
       signatureVerifier: const _DigestSignatureVerifier(),
       setupCoordinator: coordinator,
+      now: () => hostNow,
       random: Random(23),
+      sessionIdleTimeout: const Duration(seconds: 30),
     );
     final ledger = await FileHostOperationLedger.open(
       File('${directory.path}/operations.json'),
@@ -433,6 +437,46 @@ void main() {
           paired.manager.statusFor(hostId),
           AndroidHostStatus.permissionDenied,
         );
+      } finally {
+        await paired.runtime.dispose();
+      }
+    },
+  );
+
+  test(
+    'expired WSS session maps to Android authentication recovery state',
+    () async {
+      final paired = await _pairAndroidRuntime(
+        directory: directory,
+        transport: transport,
+        client: client,
+        services: services,
+        deviceId: deviceId,
+        displayName: 'Android WSS expired session fixture',
+      );
+      try {
+        final capabilities = await paired.runtime.searchCapabilities(
+          const SearchQuery('Node unavailable'),
+        );
+        expect(capabilities, hasLength(1));
+
+        hostNow = hostNow.add(const Duration(seconds: 31));
+        final handle = await paired.runtime.invoke(
+          capabilities.single.id,
+          const {},
+        );
+        final failed = await paired.runtime
+            .watchRun(handle.id)
+            .firstWhere((event) => event.state == RunState.failed)
+            .timeout(const Duration(seconds: 5));
+
+        expect(failed.failure?.code, RuntimeErrorCode.connectionFailed);
+        expect(failed.failure?.message, contains('认证失效'));
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.authenticationInvalid,
+        );
+        expect(nodeRuntime.invokeCount, 0);
       } finally {
         await paired.runtime.dispose();
       }

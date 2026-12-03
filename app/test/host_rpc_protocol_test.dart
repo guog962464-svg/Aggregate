@@ -200,6 +200,33 @@ void main() {
       },
     );
 
+    test('extracts only a bounded unique JSON-RPC correlation ID', () {
+      expect(
+        HostRpcCodec.correlationIdForUnauthenticatedPayload(
+          '{"jsonrpc":"2.0","id":"rpc-42","method":"host.status","params":{}}',
+        ),
+        'rpc-42',
+      );
+      expect(
+        HostRpcCodec.correlationIdForUnauthenticatedPayload(
+          '{"jsonrpc":"2.0","id":"rpc-1","id":"rpc-2","method":"host.status","params":{}}',
+        ),
+        isNull,
+      );
+      expect(
+        HostRpcCodec.correlationIdForUnauthenticatedPayload(
+          '{"jsonrpc":"2.0","id":"bad id","method":"host.status","params":{}}',
+        ),
+        isNull,
+      );
+      expect(
+        HostRpcCodec.correlationIdForUnauthenticatedPayload(
+          '{"jsonrpc":"1.0","id":"rpc-1","method":"host.status","params":{}}',
+        ),
+        isNull,
+      );
+    });
+
     test('rejects unsupported versions and invalid method parameters', () {
       expect(
         HostRpcCodec.decodeRequest(

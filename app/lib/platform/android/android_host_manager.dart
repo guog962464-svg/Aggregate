@@ -448,7 +448,14 @@ final class AndroidHostManager implements AndroidHostManagerPort {
           _sessions.remove(host.hostId);
           _sessionWatches.remove(host.hostId);
           _stableSessionTimers.remove(host.hostId)?.cancel();
-          _setStatus(host.hostId, AndroidHostStatus.offline);
+          final status = _statuses[host.hostId];
+          // Socket shutdown can follow an explicit Host error response. Keep
+          // that diagnosis instead of hiding it behind the resulting close.
+          if (status != AndroidHostStatus.authenticationInvalid &&
+              status != AndroidHostStatus.versionIncompatible &&
+              status != AndroidHostStatus.outcomeUnknown) {
+            _setStatus(host.hostId, AndroidHostStatus.offline);
+          }
           _scheduleReconnect(host.hostId);
         }
       },
