@@ -374,3 +374,11 @@ flowchart LR
 - **更正此前的待验结论：**当前会话的原始 Codex 执行记录显示，2026-12-02 17:59:49 CST，稳定分屏内从 Aggregate 内容区执行 `adb shell input swipe 656 1120 656 500 650`，命令完成、退出码 0；17:59:50 截图命令 `adb exec-out screencap -p` 完成、退出码 0。2026-12-02 18:00:02 执行反向 `adb shell input swipe 656 500 656 1120 650`，退出码 0；18:00:03 回顶截图命令退出码 0。该组命令与截图属于同一会话和连续时间序列。
 - 对应已归档裁剪图 [短窗空状态可达](screenshots/android-a7.6/11-short-pane-empty-state-visible.png)（1312×1417，SHA-256 `d6d57b6b68e4a6d28c81edd58dba8b8c61f1a357a3e900ee3832a312f17c97b7`）显示搜索/标题已滚出，HTTP-only 空状态文案及“添加 HTTP MCP”按钮完整位于固定导航栏上方；[回到顶部](screenshots/android-a7.6/12-short-pane-restored-to-top.png)（1312×1417，SHA-256 `4c4bfa7c9621884800799947c57de185249a76a7333646182389d05010108d40`）显示标题、搜索与筛选恢复。截图不含下方 News 画面。由命令退出状态、前后截图和时间顺序，确认短窗真机内容区滚动与回顶子项通过。此前两个从固定导航栏起点发出的 swipe 仍不作为内容区证据。
 - 本次没有点击空状态按钮；所以只验内容可达，不声称按钮操作或 HTTP MCP 配置流程已在该分屏中完成。早先记载“正确坐标手势因 ADB 断连而未执行”的段落反映当时核对结果，现由本线程原始工具日志更正；独立的 ADB 断连尝试仍是另一条事实。A7.6 总体验收继续开放，production WSS 下真实错误 Token、Host 离线、Node 不可用等端到端矩阵仍未在设备完成。
+
+
+### 2026-12-03 A7.6 短窗 HTTP MCP 配置流程 Widget 补验
+
+- 在 `app/test/android_workspace_short_pane_test.dart` 增加从短窗工作台滚动入口、选择 Android 本机执行目标、填写 HTTP MCP 名称/URL、测试草稿、保存并返回连接页的 Widget 流程。测试文件 SHA-256 `08c3fce3324866fff3161f744f37656a85ff185d9443c91397cabb6233ed49d6`。
+- 提交 `a11996b4d4a7c8bdcaf85f1567199303a17525e4` 的隔离 detached worktree 中，workspace 根 `pubspec.lock` SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；`PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 成功。随后运行 `nice -n 19 flutter test --no-pub test/android_workspace_short_pane_test.dart --reporter expanded`，4/4 通过；`flutter analyze --no-pub test/android_workspace_short_pane_test.dart` 无问题。
+- 配置、测试及保存都由 Widget fake/runtime manager 在进程内处理；这不连接 HTTP MCP、production WSS Host，也不证明按钮已在真实短窗设备中点击。现有短窗滚动/回顶真机子项继续由上一节原始日志与截图支持，A7.6 整体验收仍因 production WSS 下真实错误 Token、Host 离线、Node 不可用端到端矩阵未完成而开放。
+- 主线提交由 `codex/a76-http-mcp-short-pane` 的单文件测试提交 cherry-pick 得到；`a11996b` 已推送并核对 GitHub/Gitee `main` ref 一致。未触碰用户未提交的 macOS UI/lock 文件，也未操作设备、ADB、Host、Keychain 或 Keystore。
