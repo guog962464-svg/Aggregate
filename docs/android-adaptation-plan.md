@@ -1510,6 +1510,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 上游固定 IDNA 快照保留旧 normalization、Bidi、combining 表 blob，没有对应 generator；后续维护者说明旧 normalization 表为 Unicode 15（来自 UniLib），旧 Bidi/combining 表为 Unicode 13，并新增 Unicode 17 生成器。已有表内容重建与该版本说明相符，但没有证明 Node 构建实际读取的数据文件、哈希和命令。
 - UniLib 的精确来源、旧表生成过程、许可适用范围、组件级 SPDX/NOTICE 仍未闭合；CycloneDX 未改，A3.6 保持开放。详见[Ada / IDNA 表来源报告](android-a3-node26.14.0-ada-unicode-table-provenance-followup-2026-12-04.md)，SHA-256 `befb50f80a5eada0b8a85bd7cac1dec086d452d1225c92259027e8f7a8d107ac`。
 
+## 2026-12-04 A3.6 Node v26.14.0 官方发布与构建证明边界
+
+- Node 固定版本发布流程记载正式 release artifacts 经 Jenkins 构建、人工晋升，发布 tag 与 SHASUMS 由同一发布者签名。固定 tag 的 GitHub Actions tarball workflow 是 nightly `.tar.gz` CI 上传路径，post-release workflow 只触发链接/博客工作；这些材料没有给出此次 `.tar.xz` 的 Jenkins job 记录、builder/source-material 绑定或可验证的 build attestation。
+- 官方 repository-attestation 规范只定义该 digest 查询的 HTTP 200，未定义 404 语义。此前 12/03 观察到的 404 仍是当时的响应；12/04 独立刷新受匿名 API rate limit 限制返回 403，不能提供该 digest 的新结论。不能据此断言不存在其他公开、私有或内部 provenance。
+- 详细证据见[官方发布签名与构建 attestation 补核](android-a3-node26.14.0-build-attestation-official-source-followup-2026-12-04.md)，SHA-256 `9f9625067325f32b7670f0f2b2ad08d10a3c088b96a0d61ae64a8ac1fc5f2258`。原始 builder provenance 仍 unresolved；A3.6/A4.7、完整许可/NOTICE 法律复核、产品集成/签名及 16 KB 实机门槛保持开放。本轮未运行构建/测试或访问设备、ADB、Host、LAN、Keychain/Keystore/UI。
+
 ## 2026-12-04 A8 当前提交产品输入延续复核
 
 - 从 Release/4 KB 冷启动基线 `ec0680374c000f66cc818aabaa099d22bb096e7a` 到当前提交 `3137cf847cd85c244639a29e843c7815c3bd6531`，`app/lib`、`app/android`、应用/工作区清单、`packages` 与已提交锁文件的差异为空。区间中的 Android WSS 定向测试属于测试代码，不在产品输入范围内。
