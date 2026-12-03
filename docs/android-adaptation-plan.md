@@ -1473,3 +1473,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node 候选中四个 zlib 归档的 20 个对象、depfile 和 thin-archive payload 均 20/20 匹配。直接 `-MMD` 规则去重为 40 个输入，40/40 匹配 compile-input inventory 与候选树；38 个 Node zlib 输入匹配固定 tar，两个 Android cpufeatures 文件单独取自 NDK。
 - 输入头标记和作者行显示 zlib、Chromium BSD-style 及混合来源并存，若干头未检出许可关键词；系统头、cpufeatures 冲突、NOTICE/legal、最终 DSO 保留与干净构建来源仍开放。详见[补核报告](android-a3-node26.14.0-zlib-object-input-scope-followup-2026-12-04.md)，SHA-256 `ceb373ba4399efdef01c4a442f573e7175d3c88a42f445c30b1a6d1d945eac83`。不赋 whole-component SPDX，不改 CycloneDX；A3.6 继续开放。本轮未构建/测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## A3.6 Brotli / Snappy 来源边界（2026-12-04）
+
+- 固定 Node 包中的 `compress_fragment.c` 与 Brotli v1.2.1 上游文件相同；Brotli 2016-01-11 首次公开的实现已有 MIT 标记和 Snappy 改编注释。其前最近可见的 Snappy 主线快照为 2016-01-08，源码含相似扫描结构及 BSD-style 三条件文本，但使用不同的匹配长度和输出编码。
+- Snappy 引用指向移动 `master`，真实 donor revision 无法确定。本证据不裁定复制范围、完整组件 SPDX 或 NOTICE；Brotli 整体许可审查仍开放，CycloneDX 未改。详见[来源追溯报告](android-a3-node26.14.0-brotli-snappy-lineage-followup-2026-12-04.md)，SHA-256 `60cef49c12d52ef65e04fa729f896eec47628f457a80cd4d668469f86d65d96e`。
