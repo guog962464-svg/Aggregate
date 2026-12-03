@@ -12,7 +12,7 @@ Node [V8 DEPS](https://github.com/nodejs/node/blob/v26.14.0/deps/v8/DEPS) 的 `c
 
 快照 `docs/android-a3-node26.14.0-static-link-objects.jsonl` 筛选 `archive == libabseil.a` 得 110 条、110 个不同直接源路径，均记录 archive member payload 等于对象字节，且各有正数 map output-section rows。按源目录计：strings 37、time 15、base 14、debugging 14、synchronization 14、crc 8、container 3、hash 2、profiling 2、numeric 1；time 中 10 个为 cctz `.cc`，包括 `time_zone_info.cc`。这些是归档成员对应的直接编译源，不是 110 个直接传给链接器的 object，也不是所有编译输入、所有许可证文件、或最终所有保留代码的完整范围。清单记录表明映射行，具体 section 是否有效保留和相同名字歧义应按原始 map 和字段判断，不能由计数替代原始链接审计。
 
-对本地候选 tar.xz 流式抽取这 110 个路径逐项 SHA-256 比对清单：110/110 相符、无缺失；tar 哈希 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`。此检查验证源码包与既有记录的一致性，不独立重跑编译、重验对象内容或重新核对链接 map，也不建立发布包上游签名链。既有 `compile-input-inventory.json` 来源为重跑已捕获编译命令的预处理依赖发现，包含 `tzfile.h` 哈希，但汇总清单本身不能证明每个具体对象依赖该头或最终保留该文件的特定代码。`time_zone_info.h` 包含 `tzfile.h`，`time_zone_info.cc` 使用该头的源级关系提供线索；仍应结合各对象依赖规则和实际链接证据判断。
+对本地候选 tar.xz 流式抽取这 110 个路径逐项 SHA-256 比对清单：110/110 相符、无缺失；tar 哈希 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622`。此检查验证源码包与既有记录的一致性，不独立重跑编译、重验对象内容或重新核对链接 map，也不建立发布包上游签名链。既有 `compile-input-inventory.json` 来源为重跑已捕获编译命令的预处理依赖发现，包含 `tzfile.h` 哈希；仅凭汇总清单不能把该输入归到具体对象或断言其代码最终保留。后续逐对象补核已检查实际 `.o.d` 与原始 linker map，见本报告后续章节；这仍不能证明 `tzfile.h` 中受保护代码被复制进对象或最终 DSO。
 
 ## cctz 与 tzfile.h
 
@@ -22,8 +22,15 @@ Node [V8 DEPS](https://github.com/nodejs/node/blob/v26.14.0/deps/v8/DEPS) 的 `c
 
 ## 待闭合
 
-1. 按构建时逐对象依赖 sidecar 追踪 tzfile.h，以及 map 实际保留范围；本次仅检查现有汇总、源码 include 关系和 110 直接源散列。
-2. 如需精确溯源，核对 Chromium 包装固定提交、patch 与 Node 包目录差异，并确定 tzfile.h 导入 tz 的精确版本和修改史。
+1. 已用逐对象 `.o.d` 和原始 linker map 将 `tzfile.h` 依赖关联到四个 cctz 对象及其 map section；尚未证明该头中特定代码被复制进对象或保留在最终 DSO，详见下节。
+2. 如需精确溯源，核对 Chromium 包装固定提交、patch 与 Node 包目录差异，并确定 `tzfile.h` 导入 tz 的精确版本和修改史。
 3. 审核全部相关头文件、其他文件级声明、NOTICE 和分发义务，确定 SPDX/LicenseRef 表达式以及产品 BOM 和许可证资产，不能用单个根 LICENSE 代替闭包或标记为已完成。
 
 检索：项目知识索引命中 A3.6 既有记录；具体判断以上述固定快照和候选包为准，未更改共享知识记录。项目历史涉及旧版 Node 的许可记录不可直接当作本版本验证。
+
+## 2026-12-03 A3.6 cctz `tzfile.h` 逐对象依赖与链接映射补核
+
+- 在既有 Node v26.14.0 arm64-v8a/API 24 候选构建树中，复核 `libabseil.a` 的 110 个对象：对象 SHA-256 与 `.o.d` SHA-256 均匹配静态链接和 compile-input 清单。110 个 depfile 共含 2,726 次 Abseil 源树直接路径引用、313 个唯一输入；313/313 路径哈希匹配 compile-input inventory 与候选树。
+- 四个对象的 `.o.d` 直接列出 `absl/time/internal/cctz/src/tzfile.h`：`time_zone_if.o`、`time_zone_impl.o`、`time_zone_info.o`、`time_zone_lookup.o`。四个 archive member payload 均与对应对象字节相等；对原始 linker map（SHA-256 `191743b8111c001610a8372356eaf82ddef1c2f9a529fdddd1cabcaeeef28722`）重新计数后，四个唯一 member label 分别有 7、24、82、14 条输出 section 记录，共 127 条。它将直接依赖关联到有 map 记录的对象，但不能证明 `tzfile.h` 中具体代码被复制或保留在最终 DSO。
+- `tzfile.h` SHA-256 仍为 `e3c0262044c3b3abd222319f68a2b3f2beb8610fa90e5f97b89860490250e451`；其文本声明 public domain，不含 CC0 或 SPDX 标识。未据此推导整组件表达式或法律结论。机器可读的 313 路径和四对象证据见 [JSON](android-a3-node26.14.0-abseil-cctz-object-dependency-followup-2026-12-03.json)，SHA-256 `937079545165ec9f3705ba49cdc99a69a38000cc68740f254ebf588be57ed4d2`。
+- CycloneDX 未改。Chromium wrapper 整树/patch 精确来源、tzfile 导入历史、完整头/生成输入与 NOTICE/法律范围仍未闭合，A3.6 保持开放。本轮只读取既有构建产物并生成许可范围记录；未构建、测试或访问 Keychain/Keystore、设备/ADB、Host、LAN 或 UI。

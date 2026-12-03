@@ -1428,3 +1428,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 只读比较 A8 Release/4 KB 冷启动基线 `ec06803` 至当前提交 `b5b69b7`：`app/lib`、`app/android`、应用/工作区清单、`packages` 和提交版锁文件差异为空；两端根 `pubspec.lock` SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
 - 因此沿用 `ec06803` 已记录的无签名 Release APK/AAB 静态 16 KB 检查、全 Flutter analyze 与隔离 `.integration` 4 KB 冷启动结果。本轮没有重建、测试或操作设备；正式签名、16 KB 真机与 production Host 仍未验收。共享工作区未提交锁及 macOS 设计/探针改动排除在连续性比较之外。
+
+## 2026-12-03 A3.6 Abseil/cctz `tzfile.h` 对象依赖与链接映射补核
+
+- 对固定 Node 26.14.0 arm64/API 24 候选的 `libabseil.a` 110 个对象复核 object/depfile SHA；2,726 条 Abseil 源树直接依赖引用、313 个唯一输入的哈希均匹配 compile-input inventory 和候选树。四个 cctz 对象直接依赖 `tzfile.h`；四个 thin-archive payload 与对象字节一致，原始链接 map 为四个唯一 member label 记录 127 个输出 section。
+- 这些证据将头文件直接依赖关联到进入 map 的对象，但不证明头中具体代码被复制/保留于最终 DSO。`tzfile.h` 声明 public domain，不含 CC0/SPDX；没有据此推导完整 Abseil 许可表达式。见[范围补核](android-a3-node26.14.0-abseil-cctz-license-scope-followup-2026-12-03.md)和[逐对象机器证据](android-a3-node26.14.0-abseil-cctz-object-dependency-followup-2026-12-03.json)，JSON SHA-256 `937079545165ec9f3705ba49cdc99a69a38000cc68740f254ebf588be57ed4d2`。
+- 未改 CycloneDX，也未构建或测试。精确 wrapper/patch 来源、完整头与生成输入、NOTICE/法律审查、正式签名和发布门槛仍开放，A3.6 不关闭。

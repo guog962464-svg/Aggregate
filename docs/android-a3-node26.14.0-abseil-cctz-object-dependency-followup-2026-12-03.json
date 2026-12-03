@@ -1,0 +1,1675 @@
+{
+  "format": "aggregate-a3-node26-abseil-cctz-object-dependency-followup-v1",
+  "scope": "Existing Node v26.14.0 arm64-v8a API 24 candidate build evidence only; no rebuild, tests, release/legal approval, or claim that header code was retained.",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "inventories": {
+    "staticLinkObjectsPath": "android-a3-node26.14.0-static-link-objects.jsonl",
+    "staticLinkObjectsSha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d",
+    "compileInputInventoryPath": "android-a3-node26.14.0-compile-input-inventory.json",
+    "compileInputInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+    "staticLinkInventoryPath": "android-a3-node26.14.0-static-link-inventory.json",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b",
+    "linkMapSha256": "191743b8111c001610a8372356eaf82ddef1c2f9a529fdddd1cabcaeeef28722",
+    "linkMapSizeBytes": 169652414
+  },
+  "archive": {
+    "path": "out/Release/obj.target/tools/v8_gypfiles/libabseil.a",
+    "kind": "thin archive",
+    "abseilObjectCount": 110
+  },
+  "summary": {
+    "abseilObjectsAndDepfilesHashMatchCompileInventory": 110,
+    "abseilLocalDepfilePathReferences": 2726,
+    "uniqueAbseilLocalCompileInputs": 313,
+    "uniqueInputHashesMatchCompileInputInventoryAndCandidateTree": 313,
+    "tzfileHeaderDirectObjectConsumers": 4,
+    "tzfileConsumerArchivePayloadsEqualObjectBytes": 4,
+    "tzfileConsumerRawLinkMapOutputSectionRows": 127
+  },
+  "tzfileHeader": {
+    "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+    "sha256": "e3c0262044c3b3abd222319f68a2b3f2beb8610fa90e5f97b89860490250e451",
+    "licenseNotice": "The file says public domain; it does not name CC0 or an SPDX identifier."
+  },
+  "tzfileConsumers": [
+    {
+      "archiveOrdinal": 103,
+      "memberName": "time_zone_if.o",
+      "objectPath": "out/Release/obj.target/abseil/deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_if.o",
+      "objectSha256": "94a4b98367f6273cde09091950cf88d54c8bdde12e03c6970323ea8fee545835",
+      "sourcePath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_if.cc",
+      "sourceSha256": "32f82be3a5ba500eb619e562f260d770c64d753ddde12386f5cc8af5240429a1",
+      "depfileSha256": "b950b77fde7e336bbdc148404fc18d3e10378c4e9596e00f08410002054f7525",
+      "preprocessorDependencyCount": 903,
+      "tzfileHeaderPath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "mapMemberLabel": "libabseil.a(time_zone_if.o)",
+      "rawLinkMapOutputSectionRows": 7,
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 104,
+      "memberName": "time_zone_impl.o",
+      "objectPath": "out/Release/obj.target/abseil/deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_impl.o",
+      "objectSha256": "03bc5fc1936d0ff6e89b6bcab514a2f7cd92eb8122eb280314a871d904017ee1",
+      "sourcePath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_impl.cc",
+      "sourceSha256": "a670f21c9663ef220311ceab57eaaff707e6f629d1c99ef4ee6ebcb5c410193f",
+      "depfileSha256": "fffe3d3dd44d79096e471320f136f69f2c45608f1c3a32da0c6897a489aef903",
+      "preprocessorDependencyCount": 904,
+      "tzfileHeaderPath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "mapMemberLabel": "libabseil.a(time_zone_impl.o)",
+      "rawLinkMapOutputSectionRows": 24,
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 105,
+      "memberName": "time_zone_info.o",
+      "objectPath": "out/Release/obj.target/abseil/deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_info.o",
+      "objectSha256": "99648212b5d2a1d59f4f3f769bbdd2a7f90d02b07d07ccc75a4ae58b9a3075d4",
+      "sourcePath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_info.cc",
+      "sourceSha256": "bbfa8d265801eed36de0459e904cd838e7dbe31e38f8b45595d548cc037b6252",
+      "depfileSha256": "253a1de1e99dd7f9b876dc5b32bf8f61c2a84a0f7f79f5526486adef57584b89",
+      "preprocessorDependencyCount": 925,
+      "tzfileHeaderPath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "mapMemberLabel": "libabseil.a(time_zone_info.o)",
+      "rawLinkMapOutputSectionRows": 82,
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapLabelSharedBySameNameEntries": false
+    },
+    {
+      "archiveOrdinal": 107,
+      "memberName": "time_zone_lookup.o",
+      "objectPath": "out/Release/obj.target/abseil/deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_lookup.o",
+      "objectSha256": "c00b822281d887a9687cedb3598b29f6762b6ea32245d60f6c35498d72e9009c",
+      "sourcePath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_lookup.cc",
+      "sourceSha256": "e21fa34b079a0a7d08861238b65c5e33edab12885920a22cc8564da7786f0aa3",
+      "depfileSha256": "bea7fc735262113326669064b99b80c7dce8435718a16ea58e41fb40c5d36e35",
+      "preprocessorDependencyCount": 907,
+      "tzfileHeaderPath": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "mapMemberLabel": "libabseil.a(time_zone_lookup.o)",
+      "rawLinkMapOutputSectionRows": 14,
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "mapLabelSharedBySameNameEntries": false
+    }
+  ],
+  "abseilLocalCompileInputs": [
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/algorithm/algorithm.h",
+      "sha256": "28dbb3c76247037cd74f54a952b060cdb6b36dc19dd2ebb24d18c8a81133a370",
+      "sizeBytes": 2212
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/attributes.h",
+      "sha256": "ec226a55093fe852f19a5284c24feb23c96484b507eb3d96f5800368bf0e3d2c",
+      "sizeBytes": 43359
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/call_once.h",
+      "sha256": "9f65cf0aa3632a53eb3c162ebe1badc89b86d3d33fab3bc05da93853fa911e4f",
+      "sizeBytes": 8372
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/casts.h",
+      "sha256": "b38053d254dc192d7201a687cf3f4c0a8be4d5da1b415c1fcc1916e4008e9db5",
+      "sizeBytes": 12477
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/config.h",
+      "sha256": "1040d50129560746dbe1777c3866db0844fb8e4e319232f68320a85067163058",
+      "sizeBytes": 32811
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/const_init.h",
+      "sha256": "570a004baf8b9657bb4d6eaa3ca3b7122d0c03e086a7a52a58e739319694679a",
+      "sizeBytes": 3431
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/dynamic_annotations.h",
+      "sha256": "0fd6fd600108905e200531ef396aeef7657e1c771a82143fb5bbeb80cbc83cc0",
+      "sizeBytes": 19012
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/atomic_hook.h",
+      "sha256": "49fdbb61be568af48ba4cb460dc38b508e751197674495f58f58ea2693caf293",
+      "sizeBytes": 7511
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/cycleclock.cc",
+      "sha256": "cdbc48ce60c991af83e28e575c709157f9d40698b0578575c1f7af5c91014a88",
+      "sizeBytes": 2062
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/cycleclock.h",
+      "sha256": "2c06c5c4807d7e0da2b52a554a431b62700b53c2603d8e925958a0d032a3699a",
+      "sizeBytes": 4983
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/cycleclock_config.h",
+      "sha256": "efd95d24a167732e73c9382df2cd92807b151018d5339963bba4a32e9c88a8f3",
+      "sizeBytes": 1886
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/direct_mmap.h",
+      "sha256": "33249311c9aac7271dc7195ef302379c8432f8cd0c5e6fdbe5aafbeac8ddadfc",
+      "sizeBytes": 5868
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/endian.h",
+      "sha256": "f3fb5c3eafc6c84614b9f46f23bef48eefdeb6ee6a52de45dfcd8c2a529a93cf",
+      "sizeBytes": 9262
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/errno_saver.h",
+      "sha256": "01d6842cdb906e98426c03b7fbe24f0deff53c97c449c9aef53ace66079c20fb",
+      "sizeBytes": 1321
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/hide_ptr.h",
+      "sha256": "c883dbe3f0c4aa2688a60293f08366d08a3b8d19b43547652cd00a694289ad28",
+      "sizeBytes": 1677
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/iterator_traits.h",
+      "sha256": "7ef037d45324a298164a1088c4c80ead15c284275753d3f492a2e3c995281b4c",
+      "sizeBytes": 2529
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/low_level_alloc.cc",
+      "sha256": "cfa1546c5749b1028f69413cfa9a7ccc29908c9878cd3f899405853ef9afdf83",
+      "sizeBytes": 24228
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/low_level_alloc.h",
+      "sha256": "0f7dd074b79f49b57c2491987e722dbc0301018937e2a0573e10b3df8afe0649",
+      "sizeBytes": 4926
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/low_level_scheduling.h",
+      "sha256": "81c291becefdfdfa55adc782a4b53bb1e133e5deee1dcf22c2759e0a89e303c6",
+      "sizeBytes": 4827
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/per_thread_tls.h",
+      "sha256": "e22d04465943f60511e1957fb47e570dd5ff53eb1e3385f084047d3881dcf3a3",
+      "sizeBytes": 1758
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/poison.cc",
+      "sha256": "5bc376f5da00670c5d09b6dd41f41611f95ef61c6e66c99e956005b6a329a761",
+      "sizeBytes": 2424
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/poison.h",
+      "sha256": "edc45c52eca28b2c8d6188624783f166d6f4bd04650b14892c5c172ba4decf28",
+      "sizeBytes": 2105
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/raw_logging.cc",
+      "sha256": "4fa223b170529789b5d0f02be09af486418427f261c6f78462d1da0220483ad8",
+      "sizeBytes": 8913
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/raw_logging.h",
+      "sha256": "90e01dac7375efc520f5df65c9a03e5c5dc723e5d96fafea4df07c8d8255c510",
+      "sizeBytes": 10256
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/scheduling_mode.h",
+      "sha256": "dd30f104eb676a1c75dde910d991792b8516a4dc83a6f008e8f2ff13a646077b",
+      "sizeBytes": 2410
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/scoped_set_env.cc",
+      "sha256": "366d44ea2fd61a9a316156c17044f31544e88a94bba0a17ece6851d9b76923ec",
+      "sizeBytes": 2014
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/scoped_set_env.h",
+      "sha256": "bca21e86b720ab41b8be1bdca19c3f6b34222f1598230b4ca5c1069bbaab65b6",
+      "sizeBytes": 1187
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/spinlock.cc",
+      "sha256": "18f95225700d10ef5b3b39a34b75f14c4e8978c777969e7606d4ee464716c4fc",
+      "sizeBytes": 9326
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/spinlock.h",
+      "sha256": "e73c2d3afe749a31ca0f2b4053c8f423838062feafdf80c0acf107dc531614ce",
+      "sizeBytes": 11671
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/spinlock_linux.inc",
+      "sha256": "7c31063a719f144529749577537ad50fc30e76dc1d401c58855848bb5e56d649",
+      "sizeBytes": 2387
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/spinlock_wait.cc",
+      "sha256": "e989b018a2f8b6d3d1d20140c9f91f06804a579e3ba21a1632772d193349f322",
+      "sizeBytes": 2826
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/spinlock_wait.h",
+      "sha256": "0e3013e9da116026a283f881583f767dae9cc8547e8cbe7cb57acc9f2a659048",
+      "sizeBytes": 3850
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/strerror.cc",
+      "sha256": "3036779c27a8ac5ea27f5e970fbeaefc3038e74e3507fc1e8cb1ad438dbc4553",
+      "sizeBytes": 2645
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/strerror.h",
+      "sha256": "4d7457a0a90cfae43769a703c98ee3666692d534d47af8e447dd0e2ae9d1b716",
+      "sizeBytes": 1386
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.cc",
+      "sha256": "ec093174e521e9a4fef9d661b60a996fc4990f5b03c8268acc47ccdbc7e266cf",
+      "sizeBytes": 15060
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/sysinfo.h",
+      "sha256": "1c4d93e36f84df56d4b24871e0e1232886456866817496efb52782b75050cfff",
+      "sizeBytes": 2702
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/thread_identity.cc",
+      "sha256": "15add2981dd37bd509ddacd063745c339e0d15169a6d16effb8da91db5bd8b6c",
+      "sizeBytes": 6586
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/thread_identity.h",
+      "sha256": "4ab0597e24501f9ef77d55afdeb2b227ad787cee41773ab2a1e9a34240e3fc20",
+      "sizeBytes": 11501
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/throw_delegate.cc",
+      "sha256": "e151b0c7a5161f86f84478e5f1f8c337a34cdbc8e189ee17cbdbb4a5ed7d8ad0",
+      "sizeBytes": 4867
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/throw_delegate.h",
+      "sha256": "262387ec0241ee1ccabaf7c77e2dd3c420435e40e2c3b5573bc09ea82dac5bab",
+      "sizeBytes": 3331
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/tracing.cc",
+      "sha256": "889f4b56f3822e53fa2346d1b9aecbe16c5e9fb2ee581f061bafbca5dc818a89",
+      "sizeBytes": 1297
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/tracing.h",
+      "sha256": "adce22380d61adf9d7601ce7465dbf98887376349a6d435df303e72c7e5d6a94",
+      "sizeBytes": 3309
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/tsan_mutex_interface.h",
+      "sha256": "99a9eef2a559df697297db9682fd873fa8c18d6c27c309f49d081af1a550eaa9",
+      "sizeBytes": 2521
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/unaligned_access.h",
+      "sha256": "1987b24054656ebf285c6d04a954791671bf9d8f453dfbf23e836631dca2fc6b",
+      "sizeBytes": 2543
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/unscaledcycleclock.cc",
+      "sha256": "36af69dd6ded482fbc19688fdd913b5f32f18d89ab04a87e4f8911e853c34c6d",
+      "sizeBytes": 3471
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/unscaledcycleclock.h",
+      "sha256": "5f988ca685ff94981d69f64bc06d89ba1268b4b5b75e61214a47980ad06dd5c3",
+      "sizeBytes": 3790
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/internal/unscaledcycleclock_config.h",
+      "sha256": "8f779e52b7b4839ea707d447866a87f67a3aa840c91aab1499cbf88679a10814",
+      "sizeBytes": 2503
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/log_severity.cc",
+      "sha256": "efaaf59cd5f5eca44f828b7c9c8743e65f4f2d57d22623679c9863091c28dfa5",
+      "sizeBytes": 1867
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/log_severity.h",
+      "sha256": "4de7b421b2b2780416a6e37e7472f68d9e70fff3a96c2318921ae98c2870b6c4",
+      "sizeBytes": 7074
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/macros.h",
+      "sha256": "1004e3ca91e82e4ee1dbe1f069844fcc78cffbab2d9b916a44c8ad6ff6419947",
+      "sizeBytes": 9256
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/no_destructor.h",
+      "sha256": "f0bb714dea8be2f719bb0c0011de782417e09054ea66921c4303f0f7dac1ce93",
+      "sizeBytes": 7132
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/nullability.h",
+      "sha256": "b2df454a31f91d721406b8638ac76f745f46e0b8ba1406756a04a26ac3fc41ee",
+      "sizeBytes": 13764
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/optimization.h",
+      "sha256": "eb2d8a4445daf08c64916c24f790cfa7131d242736ce8d59f5274b8325219513",
+      "sizeBytes": 12150
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/options.h",
+      "sha256": "ee9a463c43338ae8934a8207befc02add97154f238476e22dd88444742fd5991",
+      "sizeBytes": 7853
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/policy_checks.h",
+      "sha256": "6148c6dc7e98624ddc57b6e2dfe160f530706e407f4aa2e2132da9fbe4d64407",
+      "sizeBytes": 4321
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/port.h",
+      "sha256": "6d2a30c81a0b65ece88ce16086d9402913c5ed1cb8e42e28f508fcd1ba954d93",
+      "sizeBytes": 896
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/prefetch.h",
+      "sha256": "6b7e3ad48183f659ff7a11a226d6c9a3a9081a2632e41ce4b1ef11d025dcbfe4",
+      "sizeBytes": 7210
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/base/thread_annotations.h",
+      "sha256": "9d67d4e81e058bdf59c775c5a507e20937b573223493932574036161341b2344",
+      "sizeBytes": 11918
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/fixed_array.h",
+      "sha256": "a62ec0f366d40661853e63459b83db1d829776b6ccf7556f317217a2c0175e1a",
+      "sizeBytes": 20157
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/inlined_vector.h",
+      "sha256": "e3dbee89dacb3e2c4479b9d0d80dbe1e95bfeaafb8e88ef01dba397ac01362b6",
+      "sizeBytes": 40387
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/common.h",
+      "sha256": "293ec7c117d84f3b093e570732cfa93ef17811f42bb22252a5376e629489b7c4",
+      "sizeBytes": 9379
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/common_policy_traits.h",
+      "sha256": "1fb892663d0cf98cf7c5a6674caf3f30c17fad99542cbf5a384637617cceb4d0",
+      "sizeBytes": 5522
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/compressed_tuple.h",
+      "sha256": "d6279e4d5b95357893458c7910a7de429aca64f72f7dda21afdaedd6559267a6",
+      "sizeBytes": 10210
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/container_memory.h",
+      "sha256": "e57a7bf1b0e8178e25afd8c8fbbe2b071a1d2bd9b571d6a4f39b9fe811b6180c",
+      "sizeBytes": 21441
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hash_function_defaults.h",
+      "sha256": "7257743a5462a0f11ebed36670799883cff1a6eb5a931db475af086a77a1edc4",
+      "sizeBytes": 9662
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hash_policy_traits.h",
+      "sha256": "b4c06b14ed7eeccea73c74eef1af698bd94b730dd3ec02b24198b9bf0573089b",
+      "sizeBytes": 7791
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hashtable_control_bytes.h",
+      "sha256": "7c47b787c27eb1d1287cffdd1a8e9a10839bb24caa5e7d2fba39a8b182860aa1",
+      "sizeBytes": 19808
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hashtable_debug_hooks.h",
+      "sha256": "5057778a79e6675919aa11652a2de71ff76674f0fe0bd26ee43be87046b9772a",
+      "sizeBytes": 2976
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hashtablez_sampler.cc",
+      "sha256": "029f930157fead176985d0f3b56ec3579cc7b131354bc8f45e40787a3df7e113",
+      "sizeBytes": 11204
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hashtablez_sampler.h",
+      "sha256": "b16620e3dabcb6adcbb9b0ab0a7f3cce50e3f2459925b4475b8153ae44dfb39b",
+      "sizeBytes": 11812
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/hashtablez_sampler_force_weak_definition.cc",
+      "sha256": "6c8f7bb25268819448783a2324c12dac6dd7315a6d4a389affc9be79f6569ef8",
+      "sizeBytes": 1003
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/inlined_vector.h",
+      "sha256": "4cbf2984b55eacf53889d15ab411e0df3abc06c68141c5c6ccf2759e79a71093",
+      "sizeBytes": 39347
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/raw_hash_set.cc",
+      "sha256": "8f10686eb31b0d3c974f5e2aebe16cc4536979c0467b5497c0587c57e5419dcc",
+      "sizeBytes": 87258
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/raw_hash_set.h",
+      "sha256": "d713db869b3e9e5739f541e187f134ec5df4c82b4f6a68ae816a47a540fc3f53",
+      "sizeBytes": 150817
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/container/internal/raw_hash_set_resize_impl.h",
+      "sha256": "84895dab358909ce9fff1c6d5f693bc486fcf7bd01a5aae6785d6a3e3c8c173d",
+      "sizeBytes": 2690
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/crc32c.cc",
+      "sha256": "0c8ee663f612e7043f8d87e1e148a27ff26124796c956c2cbe1ba49d065700ec",
+      "sizeBytes": 3266
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/crc32c.h",
+      "sha256": "531e1af627386e9a0ce09e14140076941d61ca336bdf4a01bad6a9d81361ac4a",
+      "sizeBytes": 7309
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/cpu_detect.cc",
+      "sha256": "71177b201b973beb2061249e6ec88a8f22e899e8e4446d7786535f3af51baa34",
+      "sizeBytes": 10825
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/cpu_detect.h",
+      "sha256": "a08046360f36298feb66ebb68b62830af6e189481982a43259ea02109a8c3b73",
+      "sizeBytes": 1979
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc.cc",
+      "sha256": "ee3770bf51bc5b100db87f03a13d3656492ea1f568088dadc3131b8c5bdbf91d",
+      "sizeBytes": 15127
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc.h",
+      "sha256": "aca60694dd66172d997356f504c399dcea55d3142534137bbdcfba17ea959ba4",
+      "sizeBytes": 3094
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc32_x86_arm_combined_simd.h",
+      "sha256": "a7644987cc72a49d2d971a858561a0bcb361a0e04a0ab39f119c1afb3f7c7945",
+      "sizeBytes": 8456
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc32c.h",
+      "sha256": "10b0d66c450ba04e7b4a6296aeca1bd616b58dcf1906c220e2796688dd6336ab",
+      "sizeBytes": 1263
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc32c_inline.h",
+      "sha256": "5c6b58971ccd25ea76025fd19acb2458f96f259c97121371911c61a91a64db84",
+      "sizeBytes": 2108
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_cord_state.cc",
+      "sha256": "5ef86225285805f25d731d63a78c448dafd001c8ae9d7b148150adf7d6d20c1b",
+      "sizeBytes": 3840
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_cord_state.h",
+      "sha256": "3d6abd21c8c1192af6a524362de757ee09a8f2c6b6d9229f755dc3848349d255",
+      "sizeBytes": 5873
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_internal.h",
+      "sha256": "bdd70448b4722a863e3931f889d7c8e49902a45d83c87ba17cea109794bd7882",
+      "sizeBytes": 7067
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_memcpy.h",
+      "sha256": "66f4cdf770eae4fff62ed097f505ee9912df78fcce9681143365d09b000fe13c",
+      "sizeBytes": 4486
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_memcpy_fallback.cc",
+      "sha256": "7e8219db4cbbe9c61ffe8abbeb946e6636d459b5a2ea8f1463986393911c70f2",
+      "sizeBytes": 2888
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_memcpy_x86_arm_combined.cc",
+      "sha256": "2f8e472a092fbf9a396a581e48a4360c52d21c69e3ee8149b26f1ee39aeb9a92",
+      "sizeBytes": 18386
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_non_temporal_memcpy.cc",
+      "sha256": "69fdf6d1bba84d6e827e10c95bf816d31097f1056cdf9320507607ce8c1e2b9a",
+      "sizeBytes": 3365
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/crc_x86_arm_combined.cc",
+      "sha256": "99ec37df6c6858ec8a5b1a842c1994abec4cfdadbbcda38e7c79290eb68f5da5",
+      "sizeBytes": 32153
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/non_temporal_arm_intrinsics.h",
+      "sha256": "c980fcd223483de182226e33173fd14da1ed7b87a8c23bef3b6d86cf8a7931cf",
+      "sizeBytes": 3270
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/crc/internal/non_temporal_memcpy.h",
+      "sha256": "48b1e0f9462c528bd6cfc25a33fd5769e56db31e9c127546400a9108b8f55b91",
+      "sizeBytes": 7086
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/failure_signal_handler.cc",
+      "sha256": "2300393779b08b5b5367995b0636ff36319a12c016334451b33ebb99638887dc",
+      "sizeBytes": 14092
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/failure_signal_handler.h",
+      "sha256": "e6c9fae3270a6160b519287f84602615e6e7f9ddb177ab9d45818ea12046addb",
+      "sizeBytes": 5487
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/address_is_readable.cc",
+      "sha256": "8bb6e133db6007fd094e6390b6174485e9ed125136b32753ce188d2adf15829d",
+      "sizeBytes": 3560
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/address_is_readable.h",
+      "sha256": "4ea9bd3d43e12c9fbfa9e0e171efc399aeab6c113202b9557f5b05cc1514db68",
+      "sizeBytes": 1083
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/borrowed_fixup_buffer.cc",
+      "sha256": "e02e3271f81c0ace1030760342b21329be46d61f6244b0f058d21bfaf4255255",
+      "sizeBytes": 3758
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/borrowed_fixup_buffer.h",
+      "sha256": "d56a865b2ae9974cef74f7c8f20c5f5e403e3516ca47d2723dd2fb567cb94937",
+      "sizeBytes": 2291
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/bounded_utf8_length_sequence.h",
+      "sha256": "370de5013d12bdef648fa55a2849836b13c04b2a1b79beb731b82b850a0cc00e",
+      "sizeBytes": 5678
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/decode_rust_punycode.cc",
+      "sha256": "132ab8eb665d87542bae70d74d45ce543bbbd88a898323185eb3cade9ff78b97",
+      "sizeBytes": 10281
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/decode_rust_punycode.h",
+      "sha256": "89da7725ba113b765de3987542ae887cbc1374c85603bb4f4821d7451cfefeb2",
+      "sizeBytes": 2099
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/demangle.cc",
+      "sha256": "e26afec44d7021b318480d9c1a8f3feaa28d92c0e5cbaec88075c95962d0a8e0",
+      "sizeBytes": 101007
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/demangle.h",
+      "sha256": "9fb0c694d02f262efb81f4f310a2f318a516cc7939e2da275e9070a50929135c",
+      "sizeBytes": 3001
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/demangle_rust.cc",
+      "sha256": "17d94a1e685cb2620ac796dccb860ae7c40931f31f91174174c43b4ef73a05a8",
+      "sizeBytes": 35353
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/demangle_rust.h",
+      "sha256": "4df0299d4a4072cee4c7a6695ed9806197b7e686e30bf138bdc2610767a77935",
+      "sizeBytes": 1622
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/elf_mem_image.cc",
+      "sha256": "2a59a5ba164ebf3e4f85d6aa4ce67762de159a2d19f0ded49fe199399b7efeaa",
+      "sizeBytes": 13577
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/elf_mem_image.h",
+      "sha256": "d3d576f1281006f84e04d9f151500159875a7a2fb8f110b2ddc0f36f80aca7d0",
+      "sizeBytes": 4897
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.cc",
+      "sha256": "85da2540a8c023352a9e93af612ae709daf24a7d5f5b35a86379fcbb46aec99e",
+      "sizeBytes": 11548
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/examine_stack.h",
+      "sha256": "87ec3f809388f029f0ba3b49e460606eeb76fdfb1abbbf1ff7de7047d03c98b1",
+      "sizeBytes": 2947
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/stack_consumption.cc",
+      "sha256": "740750ad15514411f09eab243e1645c20f6528c48ba58d72175acef2b9818e0c",
+      "sizeBytes": 8338
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/stack_consumption.h",
+      "sha256": "86f9d80a3421975ba48a939d7bd2dfadd35b65c092eaa7ebda290cd956748a96",
+      "sizeBytes": 2079
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/stacktrace_config.h",
+      "sha256": "d5f83e0c6a24068c2b0801f2cd1cfa363898120fe2fbfee123934960f67b3848",
+      "sizeBytes": 3907
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/stacktrace_unimplemented-inl.inc",
+      "sha256": "13017918eb22fd70992087b0930cf2cd417a940f5c8e694514f4db41a2a9fb13",
+      "sizeBytes": 777
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/symbolize.h",
+      "sha256": "fb7fd7aee1b194a2e541f9baa0ab819c4b315ab71f29188b78834ca2127c1794",
+      "sizeBytes": 5291
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/utf8_for_code_point.cc",
+      "sha256": "76be75bbe34f71139ee6b92c7e11ac075e0b7e0c0787ba24b19d20af79765c7a",
+      "sizeBytes": 2192
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/utf8_for_code_point.h",
+      "sha256": "316187a99ca430f61a1e4b0e6d30525b1e16fdc4452b3a7108853738230ddd7d",
+      "sizeBytes": 1620
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/vdso_support.cc",
+      "sha256": "0f81f404494588834b6e52e9fb2392f826ce7b13600ec7ff4664b340040442aa",
+      "sizeBytes": 7187
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/internal/vdso_support.h",
+      "sha256": "1db213a6ae00d3bc902c98bd9e6e0b7a59054ebf6b96bb7711dd0111475a8132",
+      "sizeBytes": 5823
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/leak_check.cc",
+      "sha256": "4bb2947b2ef7fec87ae70e9322375724800e792da789ec79655631f6accdc428",
+      "sizeBytes": 2418
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/leak_check.h",
+      "sha256": "d9d40910de75b55c831ed10bd708987817d7c093a8d6f743b863fe4af0e11a3a",
+      "sizeBytes": 5517
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/stacktrace.cc",
+      "sha256": "d6b9ec655942dbbb0a7dacfd43122bcbfd1e70d8135b4c91392082b2d50fde88",
+      "sizeBytes": 9660
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/stacktrace.h",
+      "sha256": "34d15cc0561944d57669d9f7c258d627211dcd1bba6e1a1a63702019655b8595",
+      "sizeBytes": 13852
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/symbolize.cc",
+      "sha256": "bd45f9ccc9a4388bbcaf47e60c1965e8a957c3b590b0be8acd2c0acb67acb3b0",
+      "sizeBytes": 1599
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/symbolize.h",
+      "sha256": "064a7c7326359286aeba00e09d2870fc6df70d38b5bfc9555aa29dd992e78aff",
+      "sizeBytes": 3633
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/debugging/symbolize_unimplemented.inc",
+      "sha256": "af092eda27e5ff34cb8fddc9f6a0e85bb40843526d3dc63cf97e4f40843d2785",
+      "sizeBytes": 1288
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/functional/any_invocable.h",
+      "sha256": "342736ec6e10a811cc83a8de1789e7af1c590c41ecdf305beefdeeef9c4904af",
+      "sizeBytes": 13097
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/functional/function_ref.h",
+      "sha256": "8d41e5ce944fecc7dfe8c85444db596f27726c275a3923f09a8711ba83253bfa",
+      "sizeBytes": 10084
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/functional/internal/any_invocable.h",
+      "sha256": "460b7c5fe69402ecb0e5ad61b4da5c208db9df3aa1fe79f9fed01630d346ad67",
+      "sizeBytes": 35954
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/functional/internal/function_ref.h",
+      "sha256": "de3e4c200d32a11f0817f91f67e19eef9842474e2c3045748c52e7177adcaea2",
+      "sizeBytes": 5567
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/hash.h",
+      "sha256": "32e9baa333c51bc677105849f26e34fbe4e99ac882ebe8f759fc75251d969125",
+      "sizeBytes": 18428
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/internal/city.cc",
+      "sha256": "b1293c086b1d8b5f7a24e850c4939fbb0b19eb304e92c53e86dfc9d671f68200",
+      "sizeBytes": 11081
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/internal/city.h",
+      "sha256": "e2cb4e6364f594daa0264510989a1d7827e0af247b9a5be64dc6a7f9180d8be2",
+      "sizeBytes": 3060
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/internal/hash.cc",
+      "sha256": "01730e340b162f1844acccfdd0de3e6aaf67fa74bb133710923b3a8ad805ae7e",
+      "sizeBytes": 12009
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/internal/hash.h",
+      "sha256": "ebdf1ec6c704cdc133d174e018f5b6a2d2b02937ba44d9e8afad5e4c4aa97d7d",
+      "sizeBytes": 62954
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/hash/internal/weakly_mixed_integer.h",
+      "sha256": "5a6c4b178fb2245ba0d6de82d0c4c903f615b74f24fadc1b955d3dfa60e2c246",
+      "sizeBytes": 1298
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/log/internal/container.h",
+      "sha256": "7037b392286ce4e4fc0425057309a63ecbfe328850c79fbb7a011aedc5f1b2e4",
+      "sizeBytes": 10314
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/memory/memory.h",
+      "sha256": "92e9ac99b4db0ed44b04b79ff509255c9fea321bda665f85e26fd2c13130ef0d",
+      "sizeBytes": 11324
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/meta/internal/requires.h",
+      "sha256": "ed2e5d8ce938ca58e7d28d1fa8b343560f8f871911ce2a57195929185503fde9",
+      "sizeBytes": 2326
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/meta/type_traits.h",
+      "sha256": "4679c0444f490580ed419442adf54cc4fb5330a5178031eb028a9c6a2b3017d3",
+      "sizeBytes": 21804
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/bits.h",
+      "sha256": "c4b22990d346b8dd344cddc62b42d2e348793c59d603dededa2626ecc99c72ea",
+      "sizeBytes": 8013
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/int128.cc",
+      "sha256": "32605487cdc03e3eea9e8619f898a1beba642469fbf16bef255cd1f3e3c7d9a1",
+      "sizeBytes": 11370
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/int128.h",
+      "sha256": "08dd53ac6aca43d4f1418959ad720b405e2166d063e604d9293c6a57e63ece1f",
+      "sizeBytes": 41116
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/int128_have_intrinsic.inc",
+      "sha256": "fec524de548e2d4f002fc2f3b6fd118c6b9d5f6d0762c0f31fffc012029d7496",
+      "sizeBytes": 9857
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/internal/bits.h",
+      "sha256": "83ea6d1ba44c35a822abde1f161c9c23e7454d12049e9f6ad0694b85070cc76d",
+      "sizeBytes": 13509
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/numeric/internal/representation.h",
+      "sha256": "326dcfd6412610098ce5c4f174c083d4f361b0329a6aabbd394ff9abee972dcd",
+      "sizeBytes": 2076
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/profiling/internal/exponential_biased.cc",
+      "sha256": "718aa40e5ab5efa1bb061bd80991d1cc6ab8d5727a268a9dcb77046308351e4c",
+      "sizeBytes": 3483
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/profiling/internal/exponential_biased.h",
+      "sha256": "dd76aa45169b6cc3ed121f3fd7909eeb106e1e3acb6cca8e218678d3d88f5ce8",
+      "sizeBytes": 4915
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/profiling/internal/periodic_sampler.cc",
+      "sha256": "a18bd74c88af74f24e3be53fe0d730547e6f4e7caea6df8a4182bc61ff55ca75",
+      "sizeBytes": 1592
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/profiling/internal/periodic_sampler.h",
+      "sha256": "b0b210f49a352f05c63b47b011a10dc6a171d4825a6297b734f661514d65831d",
+      "sizeBytes": 7727
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/profiling/internal/sample_recorder.h",
+      "sha256": "540cb99e8907101a7c48c75845649f811c04b3d8302d4f5f4907810149835095",
+      "sizeBytes": 8267
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/ascii.cc",
+      "sha256": "a5ed5f807b8ab6c9af2fe711743cdb4eb86acca561958f5327463b212facad1e",
+      "sizeBytes": 12791
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/ascii.h",
+      "sha256": "79db87427d1845ac491129efcbbdcfb083881c4cb717405115abb7d467b1b789",
+      "sizeBytes": 10075
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/charconv.cc",
+      "sha256": "e852b59ebf25876e6c3680153a4ba5eb4b018e276792eb0ea04668ca72ddafa9",
+      "sizeBytes": 70782
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/charconv.h",
+      "sha256": "f20898051c4402fd374ebac0599eb097f7922646899a684e5c4582eda187f5da",
+      "sizeBytes": 5135
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/charset.h",
+      "sha256": "e7d3650f98fa2da8ab01c384932cd831db138b1ef653d510d3e0f08a6baa75d9",
+      "sizeBytes": 5663
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/cord.cc",
+      "sha256": "e4d6039522d162f2801a29508c60accf62f3caa9858c09a9df5ee0376c585a20",
+      "sizeBytes": 54067
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/cord.h",
+      "sha256": "c17f9fce81464e7f56c23c5531191c55313eb8d0d32ee82282a0680094dd1b2f",
+      "sizeBytes": 65675
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/cord_analysis.cc",
+      "sha256": "1f4ea5a16df24fd98f7940e535c88b53c62c23a5bfc506e5d02721c62ca4154b",
+      "sizeBytes": 6310
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/cord_analysis.h",
+      "sha256": "3dd5dc0cd1aff4e433878042b1d5442cea7b8390240085005323b54c75809d76",
+      "sizeBytes": 2500
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/cord_buffer.h",
+      "sha256": "c322a7b6529f8c7f36e0da03eff34705deb17f66562d27832544b29061cf6916",
+      "sizeBytes": 22786
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/escaping.cc",
+      "sha256": "f3d8bac0a35efbe015bfee9ddf7035afac41acebcd0de0398fa426c37c3fd4bf",
+      "sizeBytes": 39862
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/escaping.h",
+      "sha256": "72d4c4c199b002d42447872b8e7ec629b45011869a1d8a50711c2545f3d95828",
+      "sizeBytes": 7388
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/has_absl_stringify.h",
+      "sha256": "9c385e0a0f92efa6ac0445528fdd35966ff5dcf0efccee3cfe8e7ee4299beb58",
+      "sizeBytes": 2059
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/append_and_overwrite.h",
+      "sha256": "893380408dd755fc9319a04314f3df4b8170cbed77034995d4481044f7136df5",
+      "sizeBytes": 3724
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/charconv_bigint.cc",
+      "sha256": "985fe74bb62b6b3770e14d9962f846dedf25950ea69fa34dce5ebc267692f586",
+      "sizeBytes": 14932
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/charconv_bigint.h",
+      "sha256": "b83f1f29e2cc2a2e024f8252ea1cbad917d4452b57aa2d26fdaca665d45455a3",
+      "sizeBytes": 15130
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/charconv_parse.cc",
+      "sha256": "aaad316845801e6c8423cf7c280f1329ea9ee4d4380e7caf4f96d6895f33cff0",
+      "sizeBytes": 18724
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/charconv_parse.h",
+      "sha256": "86ef58d2f2bc02ef3fd1de7edf26ffa1ab3d33a1255ebeda06a6bb15053f5a6d",
+      "sizeBytes": 4326
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_data_edge.h",
+      "sha256": "a702428c024dea0917dfd744a744282716c72a17432418f1a7e5d6ed8910ec08",
+      "sizeBytes": 2274
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_internal.cc",
+      "sha256": "9975a6550cbba09a0a6183be25d7afa3442e835fe851a7084104e262e227738d",
+      "sizeBytes": 2089
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_internal.h",
+      "sha256": "752a0f466a49ebce7b27746b4157d1214574d43064e366342213a3d535a47a10",
+      "sizeBytes": 33346
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree.cc",
+      "sha256": "50f60b2d874d12866f7a6d7b5dbc2ae8a8b9611d1fa6eb5ace5a8d0985ef20ed",
+      "sizeBytes": 43509
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree.h",
+      "sha256": "8fedd566a009ca2c0f37ad3de24066db8a8c7173e945387322b0a328662d1b07",
+      "sizeBytes": 41264
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree_navigator.cc",
+      "sha256": "f51b1f0b9c4efc4f4ca74fd6954bbd94c76e493cbcacedb523b92355c21676be",
+      "sizeBytes": 6134
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree_navigator.h",
+      "sha256": "dc1b79a7b4a8dc5c21c46b442473af4e35898016e2822a6a7e5a738601d0bfc1",
+      "sizeBytes": 10173
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree_reader.cc",
+      "sha256": "88aa970f57a3fa1b930c565eaf8b4a8e349674b819501bd2a744af078757bee7",
+      "sizeBytes": 2844
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_btree_reader.h",
+      "sha256": "913265d50edfe74bd6ff3202d73fac4d93dc813a8c3a1262d6064626cd8b98c4",
+      "sizeBytes": 8620
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_consume.cc",
+      "sha256": "2565665bb5bc7ec689a6deb134705aad6bcfdb0d7e462afacc926cbf4cc9f14d",
+      "sizeBytes": 1803
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_consume.h",
+      "sha256": "b330e540c33fbaa19fcd63802d75fc45dde5ab63bb6a4be82248e2937955f0c5",
+      "sizeBytes": 2043
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_crc.cc",
+      "sha256": "8172c9cf2609dd2dfbeefdee52e688223d0bc85ae1a77bdf4ba6bdd898de6716",
+      "sizeBytes": 1655
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_crc.h",
+      "sha256": "abf52010f2e23ca0ba2451a52587c9c7782f56c8cfcb6bc47cca78e7379632eb",
+      "sizeBytes": 3349
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cord_rep_flat.h",
+      "sha256": "edb57250ddc315c9b7a9f2e213f32b3f6d82dc250630d87fc771c696654c2292",
+      "sizeBytes": 7758
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_functions.cc",
+      "sha256": "c5654f7d82706f71adf7e8f2391eb40202f273992a7f8827f116f7f54c57fbe6",
+      "sizeBytes": 3227
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_functions.h",
+      "sha256": "c66c913ca89fcfa0bdfee706edfde6f435eb617b216835cd0e5f548aca075af7",
+      "sizeBytes": 2839
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_handle.cc",
+      "sha256": "7ff7154368a9274e015cee4ff52bfaf147b23927a6b374bbe9eeedb834346a5f",
+      "sizeBytes": 5192
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_handle.h",
+      "sha256": "8cd9f156b2e44f9e95548bc015c6e1e30a0e1e9f02658a27f785ad4f5de49b9d",
+      "sizeBytes": 4079
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_info.cc",
+      "sha256": "8defe4f113fcaed59ca4d2163ef6392922ff145467fc11d0502cd08c8c8200a5",
+      "sizeBytes": 14911
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_info.h",
+      "sha256": "4c4f2ca5022c3c07f5184cf3d0d817c9decdf8a2041417f58b5c658e2dd64c12",
+      "sizeBytes": 12439
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_sample_token.cc",
+      "sha256": "2ce2a0d5adf9cee487c03204ea67cada371cc1ce2d837db89032ba5d1c66f648",
+      "sizeBytes": 1903
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_sample_token.h",
+      "sha256": "9290fe61b25bd56fb6ada33bc00251e37ef15dca2f10d22e387de38f06bde60c",
+      "sizeBytes": 3697
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_statistics.h",
+      "sha256": "4108fc55b83dcce1d525e1135a946d4488a6be4d2399c01f38da05a80ecfcd21",
+      "sizeBytes": 3451
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_update_scope.h",
+      "sha256": "65439da7de0ca3c79e89eeb2e890e4b12db97037d6059738d05533cca68fabbe",
+      "sizeBytes": 2307
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/cordz_update_tracker.h",
+      "sha256": "94562ed349ae1d48e0eb422d6462cda32a782bd355fcb1594453c4fd84d69af3",
+      "sizeBytes": 3857
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/damerau_levenshtein_distance.cc",
+      "sha256": "f344c1c9327c01935322342374aa0ada0bde64d36792e847f5d5b5f350163502",
+      "sizeBytes": 3577
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/damerau_levenshtein_distance.h",
+      "sha256": "7a94c7e21bb33a95d6f0fad11468b1586ea15d2fdbc42c3e0c933272d1d28c63",
+      "sizeBytes": 1271
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/escaping.cc",
+      "sha256": "5563d56adfc39d88e19c55d070cffebffed37eb1526a357de23eacf23de9c1c2",
+      "sizeBytes": 7585
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/escaping.h",
+      "sha256": "d63260abe853f6b182496a51c8d82c14c817746cbc8bea1efebe09b5991cbeaa",
+      "sizeBytes": 2409
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/generic_printer.cc",
+      "sha256": "09e9a967bf811695056503712db304f78ba4fc74dfa373989f172d557c0b0a01",
+      "sizeBytes": 3485
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/generic_printer.h",
+      "sha256": "7b96a109f2fa15ec147f91971b4411d91fa3674f194642728b1c802c7c50c6f2",
+      "sizeBytes": 4462
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/generic_printer_internal.h",
+      "sha256": "a4bfc45d4624a9b21cbaa9f1567d3127d88b7c09cbc7861dc7ac2e3a3dbd63f9",
+      "sizeBytes": 15602
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/memutil.cc",
+      "sha256": "0e9e67a98e122760ca370df801486f919c58a905ee0a79817e6f56835298e4b1",
+      "sizeBytes": 1648
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/memutil.h",
+      "sha256": "631380b2819bf3ce162dcc27420eae256851b3609c29a3f3356d9481e75e4547",
+      "sizeBytes": 1377
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/ostringstream.cc",
+      "sha256": "8144b08eda95dd10d2b3e334447fb658c0c908a0746c97e571c292a78d61cf8c",
+      "sizeBytes": 1325
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/ostringstream.h",
+      "sha256": "a1d4ca055394e9e57b69b7a709a6d6bf3db4ad3580747ac3dc9cf4daf6835694",
+      "sizeBytes": 3563
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/pow10_helper.cc",
+      "sha256": "ed803961ebd9e9797d132a2e98f90b077bba6740d80bc988594d892a3ca15eb9",
+      "sizeBytes": 6903
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/pow10_helper.h",
+      "sha256": "f93859f1a2cc9d1cc354211e9bdbc8aa87a93188bfcfd6e416567b554ac4659a",
+      "sizeBytes": 1399
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/resize_uninitialized.h",
+      "sha256": "3bcf81c223dec771066c3fd239ff5f4178f5c407e19cfce33c5db245777949ff",
+      "sizeBytes": 3960
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/arg.cc",
+      "sha256": "b8d3ee98fd39c75bfa29a7006c7946fd5f33d135dca3d0be5ed83969d03dea2c",
+      "sizeBytes": 23196
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/arg.h",
+      "sha256": "59aab2f06e122ce38f009f516d3d1bd9e3a7af4658e20640818ecbd08541bf0f",
+      "sizeBytes": 27471
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/bind.cc",
+      "sha256": "a3a5122975f18cd671f27c4f6d8e3c96eedd91c9b938fd9ace1b7f46bc5c91ef",
+      "sizeBytes": 8696
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/bind.h",
+      "sha256": "327b87fe2af9965f57812e8ef7aa1fcdff6dc3b11adf42c1c459f5836e29d391",
+      "sizeBytes": 8142
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/checker.h",
+      "sha256": "7a0e65455dec749175429390b16999f14ed34df662f5866001372948e6d6fef7",
+      "sizeBytes": 3096
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/constexpr_parser.h",
+      "sha256": "22be968eef75bffe59f3c6ee629b7910fa8039768c39fb47960b4090eda0b6e9",
+      "sizeBytes": 13587
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/extension.cc",
+      "sha256": "dd4635b00f4b8ea7ce26445dc1be649076c8d5fd3a2889f801d4b3e884e95e12",
+      "sizeBytes": 1759
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/extension.h",
+      "sha256": "e6d59a10dd31968bee26d48f52e1fd5a7bbe3ec0b39e8a9a3e9132fc62985704",
+      "sizeBytes": 14341
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/float_conversion.cc",
+      "sha256": "145dbd23460fddec48363eb5046efe29f003eee35e0a460b6475a1920336880d",
+      "sizeBytes": 69293
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/float_conversion.h",
+      "sha256": "146fc41464e95acc7ace4f73c01502b175cdbe3ebdd3e19e6634af4664b52cb0",
+      "sizeBytes": 1343
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/output.cc",
+      "sha256": "9bf53a434ad06e387e653fbb656d79307f59eee38655eff8174ee2a48b1b30cc",
+      "sizeBytes": 2109
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/output.h",
+      "sha256": "a8c72004a2280585d696dbd5a5f60954fd7b201b87b90723e930188936fb465c",
+      "sizeBytes": 2916
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/parser.cc",
+      "sha256": "43b7728b823ce2b690c8a914d03a00f2caf3622ee42e93ba10c21dbef15fe61d",
+      "sizeBytes": 4073
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_format/parser.h",
+      "sha256": "e3970242669350c2ba43836dbf616e173a9427b16b8b8dc7749319793f05f4be",
+      "sizeBytes": 9951
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_join_internal.h",
+      "sha256": "61bbc4454c15b3ae6a3098c3f8ee230aa048ee072d4502aea94e2521b9938622",
+      "sizeBytes": 11469
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/str_split_internal.h",
+      "sha256": "13eda46a645faec4d52678b40e78f89a37883abc0a236dce12d8384955c20975",
+      "sizeBytes": 19984
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/string_constant.h",
+      "sha256": "c10000a12e17d17b1d2afa69e85eaecae6ec7d3da8d90ce1815f88b2c98ec46a",
+      "sizeBytes": 2439
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/stringify_sink.cc",
+      "sha256": "08519bca178ff4c5c3c56980d25c90115bb0ce7a2d7386646eb0577ea8caade4",
+      "sizeBytes": 955
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/stringify_sink.h",
+      "sha256": "585bf8dc88079babb7aeca873df8c61cbbd59ddd5bc5ec8354d8a1fef445696f",
+      "sizeBytes": 1526
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/utf8.cc",
+      "sha256": "7487250046419a305cc436e29616ebcdb425e4b5ed534efb5a45b8ca7604e02c",
+      "sizeBytes": 5882
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/internal/utf8.h",
+      "sha256": "b2b826651d76c3db9026613746ea77bc5f2164b64535e996786d26fdfab2edbf",
+      "sizeBytes": 2255
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/match.cc",
+      "sha256": "0b415798611eb145520fd2af277c7f61490e070d316dca45937e2409d44219bd",
+      "sizeBytes": 4727
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/match.h",
+      "sha256": "e05614f1502c557f640f3bdef160051b6584485dd57785b7832d628c7af86adf",
+      "sizeBytes": 4449
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/numbers.cc",
+      "sha256": "7ad0a0e5cdb65e6d91cf06b7b14a944d07ba7b10c35dae0350eb4f8ee50e4152",
+      "sizeBytes": 45875
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/numbers.h",
+      "sha256": "7d8bf4edb4b51f83b5211a1c55f595c60bb99d95788a04f37cf567cfaf684a9c",
+      "sizeBytes": 15287
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/resize_and_overwrite.h",
+      "sha256": "c26a16fea04c18589c18fed1bf2cd394005369725b51bf140e6d259b5718aaae",
+      "sizeBytes": 7292
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_cat.cc",
+      "sha256": "f76a20a7b450a2102b4e2ab4c6e5a724a5b2b69ad8cc20906f7506f8d065d7fe",
+      "sizeBytes": 9647
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_cat.h",
+      "sha256": "9a3f113c2691e21649a7c16018217a867056ebdb65df3e4b50882d145476f439",
+      "sizeBytes": 24243
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_format.h",
+      "sha256": "fcd54077f7487f3398952b6137319ee181b790f0bf1fc518c25dd1d993f93610",
+      "sizeBytes": 36063
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_join.h",
+      "sha256": "c244404adad0cd972f81c8075b70beeffe87351bf76fbaa5be280241116af9ed",
+      "sizeBytes": 11853
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_replace.cc",
+      "sha256": "dd02636644c031af270e9ef9ead1734a5b38b4895803e86b19e6bd68369fa9d8",
+      "sizeBytes": 3027
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_replace.h",
+      "sha256": "e6726a5c68c6aee0b6d4daa33b2df3da127052a4bce4f4aecab4352ec6b4ca3f",
+      "sizeBytes": 8497
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_split.cc",
+      "sha256": "53bd29cd45464a8f78cb9fc8e1960a227455f0e4dcfefdcc0b862894fb4b6aef",
+      "sizeBytes": 4814
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/str_split.h",
+      "sha256": "03eff93442509a8ab0624909522219460c20f94ca4cb4179100313dd1fe6ca68",
+      "sizeBytes": 21614
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/string_view.h",
+      "sha256": "6113de0019e3b91feb3c8b87c2d80b5c720ed1538b2b0ffd40a5fc7cd2cd693b",
+      "sizeBytes": 2142
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/strip.h",
+      "sha256": "afd88584ed73ee02e4a2d60e7ab2bdec55d0994b8f59b67cca0ba40ae2c49828",
+      "sizeBytes": 3407
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/substitute.cc",
+      "sha256": "f4150d23f0df8c2cdec83870d1936371f1de5c390f86e49a8963df68e7033cad",
+      "sizeBytes": 6025
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/strings/substitute.h",
+      "sha256": "fe0938644c822ebfc855abb086fbf020e207515735b2f2e1a801374b477ee4ed",
+      "sizeBytes": 35696
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/barrier.cc",
+      "sha256": "20acbf8b5a6b72f0791a37004ddd7e77b8cbe4ee4028b2ed845d25f5b993cfea",
+      "sizeBytes": 1623
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/barrier.h",
+      "sha256": "b2eb565ddec1ea176e5f0cd235daabe4f1a961d30646c86df493a9332234b0f3",
+      "sizeBytes": 2866
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/blocking_counter.cc",
+      "sha256": "292b61881a1ed3d871a9104c851614f7726f0ac7b48d8d9d7d9e75018f4433de",
+      "sizeBytes": 2281
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/blocking_counter.h",
+      "sha256": "3f4f0b61c6ac7a89b8be157b42f0aa92edd158319ff0a55aaf5e9dbee7fee43b",
+      "sizeBytes": 4068
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/create_thread_identity.cc",
+      "sha256": "c0f2fba8b6815fd49fe0d4535620124d2fcd6623778b853dd39178bbb0786752",
+      "sizeBytes": 5875
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/create_thread_identity.h",
+      "sha256": "97d4b58dc2fc67ffb3388380499f421bbbea070d1d9f92c28a7d60fdb51827b3",
+      "sizeBytes": 2160
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/futex.h",
+      "sha256": "a3e524c2c0d05d8aadbab536cd35867982e168139613d191e8b1c364c3d4840e",
+      "sizeBytes": 5690
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/futex_waiter.cc",
+      "sha256": "c082f4e0d690b214aa53177e2bddcd6fa290046a84b4068be40e6403498e3684",
+      "sizeBytes": 3545
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/futex_waiter.h",
+      "sha256": "f8d0390461ff3ef1a98866b75979f826ebe00733d4b42af598fa5e90e4e1edc5",
+      "sizeBytes": 1972
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/graphcycles.cc",
+      "sha256": "8a83d24e79e3644d79bb4ac8c450359f0a333a9bd8bcd4143088c5019ed03e73",
+      "sizeBytes": 20911
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/graphcycles.h",
+      "sha256": "61f0f96e9507d3b3ec12a68eef6a9959ca5b991877e4e22733229fcfd072034f",
+      "sizeBytes": 5472
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/kernel_timeout.cc",
+      "sha256": "24eb698bded18ece551b8dd16b23c89b84af88595ab2a8017230e9380063aa9b",
+      "sizeBytes": 6434
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/kernel_timeout.h",
+      "sha256": "b9315bd10bca7bf9bf1d0d7483d48e9fbb45bb319ef98010000a24e64ffd348f",
+      "sizeBytes": 8233
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/per_thread_sem.cc",
+      "sha256": "157058c93c415feffb562002d51f9946e3a18f347d23e3c7423fba8dfcb32b43",
+      "sizeBytes": 3877
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/per_thread_sem.h",
+      "sha256": "10725664afc1d045cb521263d46c1654dc64c91d2b15e4f1e2db18707d25be93",
+      "sizeBytes": 4897
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/pthread_waiter.cc",
+      "sha256": "e0885ec488d1c27e022b1787eed6e3e91016ffef7715a9cb0935c1b416768e83",
+      "sizeBytes": 4926
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/pthread_waiter.h",
+      "sha256": "b3ec00074fd91bcedfe3933f2e0de81f6e42f63b313bc5aee914b9cdf2f61a72",
+      "sizeBytes": 1665
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/sem_waiter.cc",
+      "sha256": "e1632d6d40ff598c064491771c8d46bbeba753c20f1933d2e22fe3710e3fbbab",
+      "sizeBytes": 3840
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/sem_waiter.h",
+      "sha256": "30c74d0ddf14d2c777677be0d699505f5acdec83c2853b2412034065fec1fa73",
+      "sizeBytes": 1761
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/stdcpp_waiter.cc",
+      "sha256": "46a2b11d558b7da13918e1e3c937827d7dbb7d860a0af902c4cea938ed1babe9",
+      "sizeBytes": 2608
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/stdcpp_waiter.h",
+      "sha256": "e34c5826c09d1f8270c8d9b1909949f49fcb7c97f710702ca90de6143a02d6d4",
+      "sizeBytes": 1600
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/waiter.h",
+      "sha256": "6ad9c13fdd0972908e01fb394c002cd17e1b6afbf6248c454938f82cf4945394",
+      "sizeBytes": 2462
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/waiter_base.cc",
+      "sha256": "3bc421f38aca3393734b4f71b13829fd8e9d2e7834e2fe01262e9dcac044b73f",
+      "sizeBytes": 1407
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/waiter_base.h",
+      "sha256": "f05306cac36fdeec214d57b894817534f35a8fb2f7591fd7ac49c920219c5595",
+      "sizeBytes": 3006
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/win32_waiter.cc",
+      "sha256": "8ab262fec4937ba44e46994a1cea87b4ea9dd7e58afc85b1465f80b9dfc3c796",
+      "sizeBytes": 4847
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/internal/win32_waiter.h",
+      "sha256": "744d09a720e6d3360ce70d0419b0dea725befcbed9e86edc7cbf435fcd7ba204",
+      "sizeBytes": 2398
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/mutex.cc",
+      "sha256": "367f8bb33f10b5996e5d74df116e7359796f032829df625b8630dd0d3f58caf1",
+      "sizeBytes": 117962
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/mutex.h",
+      "sha256": "4aedb66c74b785fd86a8aaf0e19ae463c29b983d8394f688bbaeae674817524a",
+      "sizeBytes": 52782
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/notification.cc",
+      "sha256": "646f015f2d48ae8e6308cf921b345d43f60a7ab6f709de35bdf43656f6ac0608",
+      "sizeBytes": 2776
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/synchronization/notification.h",
+      "sha256": "b08a9594d00e0966f47009b24cf63568e8eba33e6e6e9644bb6dd0606fcf8c2a",
+      "sizeBytes": 5419
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/civil_time.cc",
+      "sha256": "4cb59f202f503bd60450ca60b30b18f907a7f010a354adc50e1b8fae8b808110",
+      "sizeBytes": 6753
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/civil_time.h",
+      "sha256": "e76d12f5d9a14c8447d439e47e8239446a01d82fa7000f930b372e46d5ca2417",
+      "sizeBytes": 22736
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/clock.cc",
+      "sha256": "6018d32070bde8acc54b6db533d970fc360bc9b338ad0a611acbaf59e898badc",
+      "sizeBytes": 26737
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/clock.h",
+      "sha256": "9cfc354efc18837f4f7b02a8f289465e7fd1f52e9f6230faeb3ade872d9b38fc",
+      "sizeBytes": 2778
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/duration.cc",
+      "sha256": "1b2c563f7c2d4fd6cb0c4cdc32b88da1771b93b8ff64c876362a84602740cdd4",
+      "sizeBytes": 31188
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/format.cc",
+      "sha256": "286e519c43d8ddfb108674e14717af05b07fd7c6a37b967f9fde58598eb63be7",
+      "sizeBytes": 5403
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/include/cctz/civil_time.h",
+      "sha256": "68f9179c20d49aff1a1e7f78476b83151e927c2a6ca1191fdf0a48345a156fe2",
+      "sizeBytes": 13616
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/include/cctz/civil_time_detail.h",
+      "sha256": "32f4a93948a852cf1be123ac82f85d4b55f215bcfe4461b1bb1dde803789dff0",
+      "sizeBytes": 22249
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/include/cctz/time_zone.h",
+      "sha256": "64643d54ac307640b17937d108012577e2153dae141092f17078001563867565",
+      "sizeBytes": 19732
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/include/cctz/zone_info_source.h",
+      "sha256": "7cce7b7c836de8f66679eeb05b965377f75ed58c1b1d937aea197f2e53d84d3c",
+      "sizeBytes": 3756
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/civil_time_detail.cc",
+      "sha256": "c1777ec78e6e5459e7e981cda16e08094fb4faad2c441699286b162c73b284d8",
+      "sizeBytes": 2991
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_fixed.cc",
+      "sha256": "41dd7e8ab05929b4a5118559bb9c160f6d311bb6f0fbc540487877a8161302ad",
+      "sizeBytes": 4434
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_fixed.h",
+      "sha256": "486a7714d6034b8932c4feaffd6a03dc5c05b458ee32a92ee628b52fa6331866",
+      "sizeBytes": 2091
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_format.cc",
+      "sha256": "3edaeada5b457a597a29db6d481dac8cbaf1d8be4eb8544caf694ca23345e154",
+      "sizeBytes": 33738
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_if.cc",
+      "sha256": "32f82be3a5ba500eb619e562f260d770c64d753ddde12386f5cc8af5240429a1",
+      "sizeBytes": 1686
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_if.h",
+      "sha256": "c9c993a8e799f79f3b5564faf6bcd54549f68dfe57c2e6dba6d605de44edafcc",
+      "sizeBytes": 2932
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_impl.cc",
+      "sha256": "a670f21c9663ef220311ceab57eaaff707e6f629d1c99ef4ee6ebcb5c410193f",
+      "sizeBytes": 3745
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_impl.h",
+      "sha256": "731e44aa9c4e29142a71836ee290a31778d72b93ca60298ffc1cdae5dee3dd6d",
+      "sizeBytes": 3482
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_info.cc",
+      "sha256": "bbfa8d265801eed36de0459e904cd838e7dbe31e38f8b45595d548cc037b6252",
+      "sizeBytes": 41698
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_info.h",
+      "sha256": "db6597f2dbf4562f610bc39ee1012ad6caf3992b233c34143734ca1ed3352171",
+      "sizeBytes": 5200
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_libc.cc",
+      "sha256": "498b80b48fe53f8812803873cdfddb5d3dee98a42c8b345fc47ca401de1b2bfd",
+      "sizeBytes": 11042
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_libc.h",
+      "sha256": "31bba7b9ee7626acc04e60f1390546c25455535ad13fcd896556a232c46d87ed",
+      "sizeBytes": 2089
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_lookup.cc",
+      "sha256": "e21fa34b079a0a7d08861238b65c5e33edab12885920a22cc8564da7786f0aa3",
+      "sizeBytes": 6367
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.cc",
+      "sha256": "d84d38bc816f306743d427815f81e144dfaaa8f8e1e0cac829231dfb1cb85ee6",
+      "sizeBytes": 4824
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_posix.h",
+      "sha256": "e2b3d809475fd9dcc1d5dd331ec054836e521f5c052f8f3a0692910593b52a6d",
+      "sizeBytes": 4023
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/tzfile.h",
+      "sha256": "e3c0262044c3b3abd222319f68a2b3f2beb8610fa90e5f97b89860490250e451",
+      "sizeBytes": 4239
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/cctz/src/zone_info_source.cc",
+      "sha256": "95bf6c27ec0e17953e901f74d9891c881175ddcd7243e9b5abdb7fec0f066bca",
+      "sizeBytes": 6850
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/internal/get_current_time_posix.inc",
+      "sha256": "b35ab7624018e9c41a69168bc3254ee9cbb16164a060ff4c08bc7f41aa0112c4",
+      "sizeBytes": 589
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/time.cc",
+      "sha256": "052896d1b00a055ec794ff9dcda1be1b3203461df52415a2f2e72d1b0a1ddb1f",
+      "sizeBytes": 15652
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/time/time.h",
+      "sha256": "6e13a2f54b671965e967664069f29d62f49e8d06bce0371b28964c19990d5da0",
+      "sizeBytes": 75835
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/types/compare.h",
+      "sha256": "66dfed6b35e606e91c97f2b73d7c5a914dc321db445b9532e53ac3dc45dc19eb",
+      "sizeBytes": 19745
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/types/internal/span.h",
+      "sha256": "b5a2c0b6106872abac3e428a1813b20259f99efe4686adf1b085b5b46eaea2b3",
+      "sizeBytes": 4673
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/types/optional.h",
+      "sha256": "538fb6f5c3baacc33851916dbe3bc0a18963b332357240b20d5f57150dd476ae",
+      "sizeBytes": 1377
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/types/span.h",
+      "sha256": "3195772b8f7d7b95633b637d2235b9d719451b9d6082e65eea335118bacdc0db",
+      "sizeBytes": 31460
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/types/variant.h",
+      "sha256": "10af88c42f94e2e66846383f090a02aefa7349e510b7b0a1c6e8e6eeaa4689cd",
+      "sizeBytes": 2624
+    },
+    {
+      "path": "deps/v8/third_party/abseil-cpp/absl/utility/utility.h",
+      "sha256": "32d5c7e8e729b8b1dfe3f37953d174686084c556dcf6c56007405882fc7e2080",
+      "sizeBytes": 2041
+    }
+  ],
+  "interpretationLimits": [
+    "The depfiles establish direct compile-input paths for the four objects; they do not prove that protected header code was copied into the object or retained in the final shared library.",
+    "Raw linker-map rows establish that these archive members contributed output sections; they do not identify which input lines produced each output byte.",
+    "This does not close exact Chromium wrapper tree/patch provenance, complete header and generated-input closure, NOTICE obligations, whole-component SPDX, or legal review.",
+    "CycloneDX was not changed; A3.6 and release gates remain open."
+  ]
+}
