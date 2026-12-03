@@ -2621,7 +2621,7 @@
       "sourceExample": "deps/v8/third_party/highway/src/hwy/abort.cc",
       "offeredByResearch": "Apache-2.0",
       "status": "partial-source-evidence",
-      "finding": "README 声明 Apache。abort.cc 的两个独立 SPDX 标记没有写 AND 或 OR；不得猜测连接词。",
+      "finding": "Node v26.14.0 固定 V8 DEPS 指向 Highway 84379d1c73de9681b54fbe1c035a23c7bd5d272d，与 README.chromium 所列 8295336dd70f1201d42c22ab5b0861de38cf8fbf 不同；仅七个 .cc 与 abort.h 有逐文件来源映射。固定上游 README 声明 Apache 2/BSD-3 双许可，可为 abort.cc/abort.h 双标记支持有限源码工作候选 Apache-2.0 OR BSD-3-Clause；whole-component expression、头文件/生成输入、最终选择与 NOTICE 仍 unresolved。详见 docs/android-a3-node26.14.0-highway-license-scope-followup-2026-12-03.md。",
       "archives": [
         "libhighway.a"
       ],
