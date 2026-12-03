@@ -1488,7 +1488,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## A3.6 Brotli / Snappy 来源边界（2026-12-04）
 
 - 固定 Node 包中的 `compress_fragment.c` 与 Brotli v1.2.1 上游文件相同；Brotli 2016-01-11 首次公开的实现已有 MIT 标记和 Snappy 改编注释。其前最近可见的 Snappy 主线快照为 2016-01-08，源码含相似扫描结构及 BSD-style 三条件文本，但使用不同的匹配长度和输出编码。
-- Snappy 引用指向移动 `master`，真实 donor revision 无法确定。本证据不裁定复制范围、完整组件 SPDX 或 NOTICE；Brotli 整体许可审查仍开放，CycloneDX 未改。详见[来源追溯报告](android-a3-node26.14.0-brotli-snappy-lineage-followup-2026-12-04.md)，SHA-256 `60cef49c12d52ef65e04fa729f896eec47628f457a80cd4d668469f86d65d96e`。
+- Snappy 引用指向移动 `master`，真实 donor revision 无法确定。本证据不裁定复制范围、完整组件 SPDX 或 NOTICE；Brotli 整体许可审查仍开放，CycloneDX 未改。详见[来源追溯报告](android-a3-node26.14.0-brotli-snappy-lineage-followup-2026-12-04.md)，仓库内报告 SHA-256 `fb3fa9f22c10658197dbbde86d5d2ef3c7e60638bd022759803ee69189662aa5`。
 
 ## 2026-12-04 A3.6 Brotli 七个未标记输入的上游历史边界
 
@@ -1502,7 +1502,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-04 A3.6 Zstandard v1.5.7 来源范围复核
 
 - 固定 Node 包中 26 个 Zstandard 直接源文件与官方 v1.5.7 tag 一致；根 BSD LICENSE 和 `debug.c` 均匹配上游。`debug.c` 明示 BSD/GPLv2 可选，Node updater 只导入 `lib` 与 `LICENSE`、不带 `COPYING`，支持 BSD-3-Clause 直接源码范围候选，但没有 Node 正式许可选择记录。
-- 不据此给出 whole-component SPDX/NOTICE 或法律结论。完整许可选择、NOTICE、最终 DSO 保留、构建 provenance 与 A3.6 发布门槛继续开放。详见[Zstandard 来源范围报告](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，SHA-256 `274df2dcbeb140bf1c03c9f22ff1b4fb68733e7211744461cd2beb08ffd0a256`。
+- 不据此给出 whole-component SPDX/NOTICE 或法律结论。完整许可选择、NOTICE、最终 DSO 保留、构建 provenance 与 A3.6 发布门槛继续开放。详见[Zstandard 来源范围报告](android-a3-node26.14.0-zstd-source-scope-followup-2026-12-04.md)，仓库内报告 SHA-256 `e817ca29863eebe33de98296e17020e55882684f93cad5e94dca310122a4ae40`。
 
 ## 2026-12-04 A3.6 Ada / IDNA 表来源补充
 
