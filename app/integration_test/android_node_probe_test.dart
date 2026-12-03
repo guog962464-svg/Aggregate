@@ -114,6 +114,7 @@ void main() {
         'nodeVersion',
         'npmVersion',
         'json5CliVersion',
+        'npmInstallFixture',
       ]);
 
       Future<Map<Object?, Object?>> run(String action) async {

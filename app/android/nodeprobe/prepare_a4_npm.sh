@@ -41,6 +41,10 @@ fixture="$staging/fixture/package"
 mkdir -p "$fixture"
 cp "$probe_root/fixtures/a4-npm-install-script/package.json" "$fixture/package.json"
 cp "$probe_root/fixtures/a4-npm-install-script/install.js" "$fixture/install.js"
-tar -czf "$assets/a4-npm-install-script.tgz" -C "$staging/fixture" package
+TZ=UTC touch -t 198001010000 "$fixture" \
+  "$fixture/package.json" "$fixture/install.js"
+tar -cf "$staging/a4-npm-install-script.tar" -C "$staging/fixture" package
+gzip -n -c "$staging/a4-npm-install-script.tar" \
+  > "$assets/a4-npm-install-script.tgz"
 
 echo "Prepared pinned npm $version CLI and local lifecycle-script fixture for the Debug A4.4 probe."

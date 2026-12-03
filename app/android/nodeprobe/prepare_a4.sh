@@ -24,7 +24,8 @@ esac
 archive="${1:-$default_archive}"
 esbuild_version="0.25.12"
 target="$probe_root/../nodebridge/src/main/assets/a4-json5"
-assets="$(cd "$target/.." && pwd)"
+assets="$probe_root/../nodebridge/src/main/assets"
+mkdir -p "$assets"
 
 if [[ ! -f "$archive" ]]; then
   curl -fL --retry 2 -o "$archive" "$url"

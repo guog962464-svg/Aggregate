@@ -178,3 +178,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - `.integration` APK SHA-256 `0dc8feae454cd74d8e3365c2534c1078c8d7462bb725372c8c1fb5b4c01f2c1c`（123,163,221 bytes），v2 Debug 签名、`extractNativeLibs=true`、`zipalign -P 16` 和 11 个 arm64 DSO `PT_LOAD` 静态 16 KB 对齐检查通过。fixture tar SHA-256 `0d219bd565ad021ca12b7cb34e18c8b565dfe16946edbe8b27f59b94c1b0759f`；普通 Release 另行重建为 SHA-256 `d094614f599d28da197c4b45a8b715a1f5bbd77101d7ecd4b2932d32314cade2`，无 NodeProbe DSO/`assets/a4-*`，7 个 arm64 DSO 静态对齐、`zipalign -P 16` 通过，但 `apksigner` 确认该 APK 未签名。
 - 测试包已从设备卸载、Launcher 在前台，`PAGE_SIZE=4096`；没有向普通 Aggregate 包发安装/卸载命令。厂商 package-list 查询对其它用户返回 `SecurityException`，故不新增普通包安装状态断言。未访问 Keychain、Host、配对或模拟器。构建仍依赖从主 checkout 复制的 ignored Node/NodeBridge/npm/JSON5 资产，未验证干净 checkout 准备流程，不是 hermetic build。
 - 只验证固定 APK fixture 的离线 install/lifecycle 子项；不关闭任意/用户指定 npm 安装、一般 CLI/TUI、Android 产品 RuntimePort、A4.7、许可/NOTICE/SBOM、正式签名或 16 KB 真机门槛。
+
+### 2026-12-04 clean checkout NodeProbe 准备与复验
+
+- 从缺少 ignored 资产的独立 worktree 执行 Node 24.22.1-0/NDK r28.2、JSON5 2.2.3、npm 12.2.2 的准备流程；修复 `prepare_a4.sh` 对尚不存在 assets 目录的处理，并将本地离线 fixture tar 输出稳定为 SHA-256 `054e8f3418dc170cb83c68a1c6dc4ec849f23d5984463354f0368ba28d26ed18`（同一环境重复两次一致）。能力断言同步包含四个固定 action。
+- 复跑 NodeProbe Dart 定向测试 6/6 通过，相关 Flutter analyze 无问题；准备脚本语法与 `git diff --check` 通过。LGE AN10 / Android 15 / API 35 / `PAGE_SIZE=4096` 的 `.integration` Flutter integration test 1/1 通过；运行命令加 `--no-uninstall`，避免 Flutter 默认清理误针对未加后缀的普通 applicationId。当前保留包 SHA-256 `23cde5b5faff0dd77a291eecd328481d0231d4122291dc8f4c67f35658305fdc`，v2 Debug 签名和 16 KB 静态 zipalign 检查通过。NDK 根 NOTICE 由准备脚本校验并作为生成资产打包，但不提交生成文件。
+- 本项只证明固定离线样例的 clean-worktree 准备和 4 KB 真机集成；不同主机字节可复现、Node 26 集成、产品支持、完整许可/正式签名、16 KB 系统运行仍未验证。详见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-clean-checkout-准备与-4-kb-复验)。
