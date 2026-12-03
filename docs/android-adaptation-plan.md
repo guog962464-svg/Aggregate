@@ -1233,6 +1233,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 两个实际链接的 SIMD 源 `adler32_simd.c`、`crc32_simd.c` 明示 Chromium Authors 与 Chromium 根 BSD-style LICENSE；`inffast_chunk.c` 保留 zlib 与 Chromium 作者/notice 线索。Chromium 父仓库 LICENSE 的适用 revision、所有头文件/补丁映射以及 NOTICE 交付范围未闭合，因此 `Zlib` 仅保留为 Node zlib 自有源码根文本候选，不作为整个链接组件的最终表达式。CycloneDX 未修改，A3.6 许可、NOTICE、法律与发布门槛仍开放。
 - 逐源路径、哈希和边界见 [Node zlib 来源与许可范围复核](android-a3-node26.14.0-zlib-source-license-scope-followup-2026-12-03.md)。该项只读核对固定源归档、官方 Chromium commit、对象侧车和 updater；未运行 build/test，也未访问设备、ADB、Host、LAN、Keychain 或 UI。
 
+## 2026-12-03 A3.6 ICU4C small-icu 直接源与归档范围补充
+
+- 固定 Node v26.14.0 静态对象侧车 SHA-256 `26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d` 中，ICU 组件的 457 条直接源码 SHA-256 全部匹配候选构建树；456 个 Node 源归档路径逐字节匹配，另 1 个 `icusmdt78_dat.c` 为归档外生成源。第二人用 NDK r30 `llvm-ar t/p` 重新检查四个 ICU archive 的 458 个成员，包含一条额外 Node patch `dtfmtsym.o`；458/458 成员顺序与对象记录一致，提取 payload 与对象路径和 SHA 匹配。此结果不证明干净构建或 DSO 最终保留范围。
+- ICU `LICENSE` 的 Unicode-3.0 根文本不能自动覆盖所有直接源/生成数据：七个 double-conversion 文件有 BSD 三条款，`punycode.cpp` 有独立授权，decNumber 文件仍指向旧 ICU 条款；字典、时区数据与生成输入归属未闭合。详见[ICU4C small-icu 来源范围报告](android-a3-node26.14.0-icu-license-scope-followup-2026-12-03.md)与[许可研究](android-a3-node26.14.0-license-research.md#2026-12-03-icu4c-small-icu-direct-source-scope-follow-up)。
+- ICU 完整 SPDX、NOTICE 适用/交付、上游 78.3 包字节验证、干净构建来源证明和法律复核仍开放；CycloneDX 未修改，A3.6 不因此关闭。本轮只整合只读审计记录，未运行 build/test，也未访问 Keychain、设备/ADB、Host、LAN 或 UI。
+
 ## 2026-12-03 A4.4 NodeProbe npm 成功晋升补验
 
 - 独立 NodeProbe Debug 原型新增固定 `promotion-transaction` action；LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过。loopback SHA-512 npm fixture 从 `.staging` 晋升至 `versions/1.0.0`，同目录 `renameSync` 将活动指针从 0.9.0 替换到 1.0.0；active 路径加载新包成功，旧版本及标记保留，Messenger `kind=3` 和 Node close `kind=5` 到达。
