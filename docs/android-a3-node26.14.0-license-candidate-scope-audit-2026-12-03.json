@@ -17842,7 +17842,7 @@
       "sourceExample": "deps/sqlite/sqlite3.c",
       "offeredByResearch": "blessing",
       "status": "partial-source-evidence",
-      "finding": "合并文件和独立 .h 可见 blessing。内嵌 printf.c 在自身头部仅声明公有领域，未给出 SPDX ID 或 blessing。证据支持 blessing 文件/段落候选；该观察不构成附加限制或另一个许可证 ID。",
+      "finding": "Node sqlite3.c/.h/.ext.h 与 SQLite 官方 3.54.1 amalgamation 字节一致；官方版权页声明 deliverable code 属公有领域。合并 printf.c 段保留公有领域文字但与固定 source ID 的 canonical src/printf.c 不同，转换过程未逐项闭合。libsqlite.a 单成员为 sqlite3.o，现存 -MMD 侧车只列 sqlite3.c，不能把 126 条宽泛输入清单视为直接闭包。保留 blessing 文本候选；整体表达式、所有来源及 NOTICE 仍 unresolved。详见 docs/android-a3-node26.14.0-sqlite-license-scope-followup-2026-12-03.md。",
       "archives": [
         "libsqlite.a"
       ],
