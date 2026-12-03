@@ -1520,3 +1520,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 从 Release/4 KB 冷启动基线 `ec0680374c000f66cc818aabaa099d22bb096e7a` 到当前提交 `3e08d892c4db09a8f5182a61f116c1b5adb6ceff`，对 `app/lib`、`app/android`、应用/工作区清单、`packages` 与已提交锁文件的 scoped diff 仍为空。区间中的 Android WSS 定向测试属于测试代码，不在产品输入范围内。
 - 提交版根 `pubspec.lock` 两端 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；工作区未提交的根锁（`9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`）和 macOS 设计/探针改动排除在外。仅延续此前记录的未签名 Release 静态 16 KB 检查、Flutter 分析和隔离 `.integration` 4 KB 冷启动结果；没有重建、重测或操作设备。正式签名与 16 KB 真机仍未验收。
+
+## 2026-12-04 A3.6 NDK 保留成员映射跨清单连续性核对
+
+- 对 Node 26.14.0 静态链接 inventory、NDK runtime source map 和 retained-license-scope manifest 执行只读字段/哈希交叉检查，15/15 项通过。三个 JSON 的实际 SHA-256 分别为 `9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`、`bf74143b72cc154349f4b6e1bdcf982352d508c06abdbbe5beb2dadca92ffd9b`、`7b8884f9cbb32e7b45de51bc5dc64ba7f19482bfd198d90dd8532a49f334d9b3`；跨文档哈希锚、候选身份、归档 hash/member count、link-map 保留标签和逐 member/source/hash 行一致。
+- `libunwind.a` 的 5 个保留成员映射到 5 个源码路径；`libclang_rt.builtins-aarch64-android.a` 的 55 个保留成员映射到 16 个源码路径。比对时分别规范化 source map 的相对路径与 scope manifest 的组件根路径；许可字段仍明确保持 unresolved，未赋 SPDX、未改 CycloneDX。
+- 该项只验证三个已提交 JSON 记录内部一致，不重读 NDK 归档或源文件，也不证明原始编译命令、输入闭包或组件级许可证适用性。详见[NDK 保留成员映射连续性核对](android-a3-node26.14.0-ndk-retained-map-continuity-followup-2026-12-04.md)，SHA-256 `23f4f89196e164eb14436dc3ea03cd2af21765eeaa9c4a0ccf6e802ae1032838`。A3.6 法律/NOTICE、构建 provenance、签名和 16 KB 实机门槛仍开放；本轮未构建、测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
