@@ -1275,3 +1275,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从身份读取顺序回归基线 `3432d9140830a8b9cb9bb53daf01e825d786b18c` 到当前提交 `090be9a220bdd41ada94fb08e090ff4bc3903e54`，配对客户端实现、配对客户端测试、WSS connector 测试和 workspace manifest/lock 均无路径差异。关键输入哈希为：客户端 `2e908be88ff9466efa2a3da833965c0e398eb52e8578bd7f816a8469964adb92`，配对测试 `132fc009794697d967c2bea9029cce7145061cfbc7534870092e8f1ea7cc7fa8`，connector 测试 `46caf923a26402943e297e691c402737bb11bec82626c23d7670e8d694d24416`，根 `pubspec.lock` `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
 - 因此既有 13/13 配对客户端、合并 connector 后 22/22 及定向 analyze 结果仍适用于当前提交输入，无需重复运行。fake connector 测试覆盖 `hostUnavailable` / `tlsPinMismatch` × `requestPairing()` / `authenticate()` 四种路径，断言 `loadCount == 0` 且没有遗留 socket。
 - 这是 fake 测试的源输入连续性，不观察 Android Keystore MethodChannel 调用，也不验收 production Host/WSS；A5.4/A5.5 生产门槛保持开放。本轮未运行测试/构建、未访问设备、ADB、Keychain/Keystore、Host 或 LAN。详见 [A5 身份读取顺序记录](android-a5-android-client.md#2026-12-02-a5-离线-host-连接前的-android-身份访问顺序)。
+
+
+## 2026-12-03 A8 当前 HEAD `2b33fc6` Flutter 静态分析
+
+- 在 detached worktree `/private/tmp/aggregate-a8-analyze-2b33fc6`、提交 `2b33fc637a22d3f9cee8d6ab828b7f9d99dd974c` 中，从 `app/` 离线执行 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 成功；随后 `flutter analyze --no-pub` 使用 Flutter 3.47.8 退出码 0，结果 `No issues found!`。
+- workspace 根 `pubspec.lock` SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。隔离 worktree 的 tracked 状态干净并已移除；共享树的 macOS 用户文件、探针及未提交锁变更不在检查范围。
+- 该结果仅覆盖提交版 Flutter 包的静态分析，不是测试套件、APK/AAB 构建或设备运行结果。本轮未访问 Keychain/Keystore、Host、LAN、设备/ADB，也未运行无障碍检查。正式产品签名与 16 KB 真机运行继续开放。
