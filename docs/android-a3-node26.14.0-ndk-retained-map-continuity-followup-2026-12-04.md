@@ -29,3 +29,16 @@ All 15 consistency assertions passed:
 This check confirms consistency among the three hash-bound records only. It does not independently extract archive members, hash current NDK files, prove original per-member compiler commands or inputs, establish section retention beyond the recorded link-map observations, or resolve how file headers interact with component-level legacy license choices and NOTICE obligations. It does not change the existing compiler-rt/libunwind unresolved disposition or close A3.6.
 
 No source, BOM, or license assignment was changed. No build, test, device/ADB, Host/LAN, Keychain/Keystore, or UI operation was performed.
+
+## Follow-up: installed NDK archive bytes
+
+On the same date, at current repository commit `268da5d88ff2d629026352743cd99c802e0c3a1f`, the two recorded archive paths were resolved inside the installed NDK `30.0.16248370` and re-read with that NDK's `llvm-ar`:
+
+| Archive | Installed archive SHA-256 | `llvm-ar t` order | Retained payload hashes |
+| --- | --- | ---: | ---: |
+| `libunwind.a` | `bfbe474acf75b59fd2f19f0b7210588aa662410d5d8d0996812fe50e9e0143ab` | 9/9 match | 5/5 match |
+| `libclang_rt.builtins-aarch64-android.a` | `7e900bcdd0bb6f05824fd7e96c9309ee9c47c22751a1b3c98242d1f4902e4632` | 287/287 match | 55/55 match |
+
+The installed archive hashes match the static-link inventory and source-map records. The 60 retained member payloads extracted with `llvm-ar p` match their recorded `memberSha256`; the full member sequences match the 296 source-map entries in order.
+
+This confirms current installed NDK archive bytes and retained member payloads against the existing records. It still does not re-read the mapped LLVM source files, reproduce their original compile commands/inputs, establish a release build attestation, or resolve the component license/NOTICE expression. `ndk_compiler_rt` and `ndk_libunwind` remain unresolved; no SPDX or CycloneDX change was made.
