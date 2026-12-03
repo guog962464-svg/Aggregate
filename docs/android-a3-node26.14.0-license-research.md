@@ -334,7 +334,7 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 ## 2026-12-04 A3.6 ICU 78.3 上游源码归档复核
 
 - Node v26.14.0 固定 `tools/icu/current_ver.dep` 中记录的 ICU4C 78.3 官方源码归档，本轮下载后重算 SHA-256 为 `3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0`，与 Node pin 相符；Node 候选清单里的 456 个 ICU vendored 直接源文件与该官方归档逐字节一致。
-- 第 457 项为生成的 `icusmdt78_dat.c`，不属于上游源码归档；现有生成图记录了裁剪与 `genccode` 链，但本次没有独立重建 ICU 数据生成闭包。此项只关闭归档身份与 456 个直接源文件的上游字节对应，不关闭补丁/生成输入、whole-component SPDX、NOTICE/法律、最终 DSO 保留或正式构建 provenance。CycloneDX 未改。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)。
+- 第 457 项为生成的 `icusmdt78_dat.c`，不属于上游源码归档。本次归档身份核验没有重跑数据生成；但此前的独立 ICU 小数据链回放与完整 Node 构建已分别执行 `icutrim → rename/copy → genccode`，并以 SHA-256 匹配候选输出。因此该候选的数据生成链回放已完成；它不证明历史发行构建 provenance，也不决定 ICU 数据的许可/来源范围。此项归档核验关闭的是官方归档身份与 456 个直接源文件的上游字节对应；whole-component SPDX、NOTICE/法律、最终 DSO 保留及正式构建 provenance 仍开放。CycloneDX 未改。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)与[独立小数据链回放](android-a3-runtime-research.md#2026-12-02-independent-icu-small-data-chain-replay)。
 
 ## 2026-12-04 A3.6 Zstandard v1.5.7 来源范围复核
 

@@ -1486,7 +1486,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 ## 2026-12-04 A3.6 ICU 78.3 归档身份复核
 
-- Node 固定 ICU 78.3 源归档 SHA-256 已重算匹配；456 个 vendored 直接源与该官方归档逐字节一致，另一个链接源为生成数据 C 文件。此项不覆盖 ICU 数据生成输入、完整 SPDX/NOTICE/法律范围、最终 DSO 保留、干净构建证明或发布门槛。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)；A3.6 继续开放。
+- Node 固定 ICU 78.3 源归档 SHA-256 已重算匹配；456 个 vendored 直接源与该官方归档逐字节一致，另一个链接源为生成数据 C 文件。此归档核验未重跑生成链；此前独立小数据链回放和完整 Node 构建已将 `icutrim → rename/copy → genccode` 输出哈希匹配候选，故该数据生成链复现已完成，但不等同于历史发行构建证明或 ICU 数据许可闭合。完整 SPDX/NOTICE/法律范围、最终 DSO 保留、正式构建证明和发布门槛仍开放。详见[ICU 78.3 归档核验](android-a3-node26.14.0-icu78.3-source-archive-verification-2026-12-04.md)及[独立小数据链回放](android-a3-runtime-research.md#2026-12-02-independent-icu-small-data-chain-replay)；A3.6 继续开放。
 
 ## 2026-12-04 A3.6 Zstandard v1.5.7 来源范围复核
 
