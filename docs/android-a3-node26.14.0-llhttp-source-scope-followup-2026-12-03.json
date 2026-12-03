@@ -1,0 +1,154 @@
+{
+  "format": "aggregate-a3-node26-llhttp-source-scope-followup-v1",
+  "scope": "Existing Node v26.14.0 arm64-v8a API 24 candidate artifacts and fixed Node source tar; direct-source scope only, not a whole-component legal conclusion.",
+  "candidate": {
+    "nodeVersion": "26.14.0",
+    "androidAbi": "arm64-v8a",
+    "androidApi": 24,
+    "ndkRevision": "30.0.16248370",
+    "sourceArchiveSha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+  },
+  "inventories": {
+    "staticLinkObjectsPath": "android-a3-node26.14.0-static-link-objects.jsonl",
+    "staticLinkObjectsSha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d",
+    "compileInputInventoryPath": "android-a3-node26.14.0-compile-input-inventory.json",
+    "compileInputInventorySha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e",
+    "staticLinkInventoryPath": "android-a3-node26.14.0-static-link-inventory.json",
+    "staticLinkInventorySha256": "9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b",
+    "linkMapSha256": "191743b8111c001610a8372356eaf82ddef1c2f9a529fdddd1cabcaeeef28722",
+    "linkMapSizeBytes": 169652414
+  },
+  "archive": {
+    "path": "out/Release/obj.target/deps/llhttp/libllhttp.a",
+    "sha256": "33b335033704e0991f2ee7e6b02e05f013ddec0583bb8a785810781805903321",
+    "sizeBytes": 4994,
+    "kind": "thin archive",
+    "memberCount": 3,
+    "memberSequenceSha256": "6bf0279583dc62d87949cf96f0e34f1e049dc96f6d376e592214d09dff38623c"
+  },
+  "summary": {
+    "archiveObjects": 3,
+    "objectAndDepfileHashesMatchInventories": 3,
+    "archiveMemberPayloadsEqualObjects": 3,
+    "rawLinkMapUniqueMemberLabels": 3,
+    "rawLinkMapOutputSectionRows": 10,
+    "depfileLocalPathReferences": 6,
+    "uniqueDirectLocalInputs": 4,
+    "inputHashesMatchCompileInputInventoryCandidateTreeAndSourceTar": 4,
+    "directInputsWithoutLicenseHeader": 4,
+    "directInputsWithSpdxHeader": 0,
+    "MITLicenseTextAssetsWithSameNormalizedGrantBody": 3
+  },
+  "licenseAssets": {
+    "deps/llhttp/LICENSE": {
+      "sha256": "628168d68bb5a8a17e0bbefb3bd74e326e1edc20583d76f52f457c82c921867d",
+      "sizeBytes": 1069
+    },
+    "deps/llhttp/LICENSE-MIT": {
+      "sha256": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277",
+      "sizeBytes": 1105
+    },
+    "deps/llhttp/README.md": {
+      "sha256": "0d52c46bd4df4bb4dfa9af808a170ef34c03d6bbcd07ace5fd03869804f7c88c",
+      "sizeBytes": 21282
+    }
+  },
+  "normalizedMitGrantBodiesMatch": true,
+  "directInputs": [
+    {
+      "path": "deps/llhttp/include/llhttp.h",
+      "sha256": "52a7011f979b31f761403c1a333bf7fc26dc70f5745d8488eed1609c92097100",
+      "sizeBytes": 31469,
+      "kind": "public-header",
+      "licenseGrantInFileHeader": false,
+      "spdxIdentifierInHeader": false
+    },
+    {
+      "path": "deps/llhttp/src/api.c",
+      "sha256": "0f8590206fe2f264db2825401b5fb856b979ee1363dc88b06f36dc9577afb941",
+      "sizeBytes": 13384,
+      "kind": "source",
+      "licenseGrantInFileHeader": false,
+      "spdxIdentifierInHeader": false
+    },
+    {
+      "path": "deps/llhttp/src/http.c",
+      "sha256": "a1f2b23168f8e9b5bfa464c89027d3ca259fc649ae3d7e72bfff997d1aeb5d72",
+      "sizeBytes": 5209,
+      "kind": "source",
+      "licenseGrantInFileHeader": false,
+      "spdxIdentifierInHeader": false
+    },
+    {
+      "path": "deps/llhttp/src/llhttp.c",
+      "sha256": "f3ef756529b7444630717fa5540d4a1c9a1256874bda823c49c5a99c37f89429",
+      "sizeBytes": 319064,
+      "kind": "source",
+      "licenseGrantInFileHeader": false,
+      "spdxIdentifierInHeader": false
+    }
+  ],
+  "objects": [
+    {
+      "archiveOrdinal": 1,
+      "memberName": "llhttp.o",
+      "objectPath": "out/Release/obj.target/llhttp/deps/llhttp/src/llhttp.o",
+      "objectSha256": "c163236f42a72dfd91b15805d3c850b807019e423017f6465a125c548c4a700b",
+      "sourcePath": "deps/llhttp/src/llhttp.c",
+      "sourceSha256": "f3ef756529b7444630717fa5540d4a1c9a1256874bda823c49c5a99c37f89429",
+      "depfileSha256": "eaea8655890cd61dd2456b534927d9ed7c7c5435044bcba3f0c982d913b6a86f",
+      "preprocessorDependencyCount": 50,
+      "directLlhttpInputPaths": [
+        "deps/llhttp/include/llhttp.h",
+        "deps/llhttp/src/llhttp.c"
+      ],
+      "mapMemberLabel": "libllhttp.a(llhttp.o)",
+      "mapLabelSharedBySameNameEntries": false,
+      "expectedMapOutputSectionRows": 3,
+      "archiveMemberPayloadEqualsObjectBytes": true
+    },
+    {
+      "archiveOrdinal": 2,
+      "memberName": "api.o",
+      "objectPath": "out/Release/obj.target/llhttp/deps/llhttp/src/api.o",
+      "objectSha256": "cfdf1fdd61f2c12cc43fd82c7d355f823a968cc0c0982dbb880155bc22bc5628",
+      "sourcePath": "deps/llhttp/src/api.c",
+      "sourceSha256": "0f8590206fe2f264db2825401b5fb856b979ee1363dc88b06f36dc9577afb941",
+      "depfileSha256": "0f58fdaf13cdf8389edf031f8107028d4ae72eb0306574fc10aa5b72d391fd55",
+      "preprocessorDependencyCount": 47,
+      "directLlhttpInputPaths": [
+        "deps/llhttp/include/llhttp.h",
+        "deps/llhttp/src/api.c"
+      ],
+      "mapMemberLabel": "libllhttp.a(api.o)",
+      "mapLabelSharedBySameNameEntries": false,
+      "expectedMapOutputSectionRows": 5,
+      "archiveMemberPayloadEqualsObjectBytes": true
+    },
+    {
+      "archiveOrdinal": 3,
+      "memberName": "http.o",
+      "objectPath": "out/Release/obj.target/llhttp/deps/llhttp/src/http.o",
+      "objectSha256": "10a904210327d3824d663c3fb07fd62aebcba99bcaa8943043ab16c0a65119ce",
+      "sourcePath": "deps/llhttp/src/http.c",
+      "sourceSha256": "a1f2b23168f8e9b5bfa464c89027d3ca259fc649ae3d7e72bfff997d1aeb5d72",
+      "depfileSha256": "a4c29a29d26b0155dc630744d3ad7e15e39c87cec3843d118d4c24e363604c1e",
+      "preprocessorDependencyCount": 39,
+      "directLlhttpInputPaths": [
+        "deps/llhttp/include/llhttp.h",
+        "deps/llhttp/src/http.c"
+      ],
+      "mapMemberLabel": "libllhttp.a(http.o)",
+      "mapLabelSharedBySameNameEntries": false,
+      "expectedMapOutputSectionRows": 2,
+      "archiveMemberPayloadEqualsObjectBytes": true
+    }
+  ],
+  "limitations": [
+    "All four direct compile inputs have no file-header MIT grant and no SPDX identifier; the candidate MIT source-scope claim therefore relies on the project README and license assets, not per-file declarations.",
+    "The three C sources are compiler inputs listed in the existing archive mapping; the source-generation/import history and exact upstream tag closure were not reconstructed.",
+    "-MMD records do not include system headers and do not determine whether specific header code is copied or retained in the final DSO.",
+    "README/LICENSE/LICENSE-MIT texts share the same normalized MIT grant body but differ in title/copyright formatting; this audit does not determine whether either or both notice assets must ship.",
+    "CycloneDX was not changed. Whole-component SPDX, complete generated/system input closure, NOTICE applicability/delivery, clean-build provenance and legal review remain open."
+  ]
+}

@@ -1440,3 +1440,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 固定 Node 26.14.0 候选的 `libnghttp2.a` 含 26 个直接 C 源对象：对象、depfile 哈希及 26 个 thin-archive payload 均匹配清单；272 条 `-MMD` 本地路径引用对应 55 个唯一输入，55/55 哈希匹配 compile-input inventory、候选树与 Node 源 tar。原始 linker map 的 26 个唯一 member label 合计 62 条 section 记录。
 - 26 个直接 C 源都含与 `deps/nghttp2/COPYING` 正文同文的 MIT grant；55 个编译输入里 54 个源/头也有同文 grant，唯一例外是生成的 `config.h`。`sfparse.c/.h` 有额外 sfparse、nghttp3 与 nghttp2 版权行，需保留其归属。该证据只支持 MIT 源码范围候选，不构成整归档/DSO/APK SPDX 或最终通知法律结论。
 - 逐对象和 55 路径证据见[来源范围报告](android-a3-node26.14.0-nghttp2-source-scope-followup-2026-12-03.md)及[机器清单](android-a3-node26.14.0-nghttp2-source-scope-followup-2026-12-03.json)，JSON SHA-256 `2d368c60f05b3bbc412130b736ff493d7cbd6f6887db0262247fddd81fb14b71`。CycloneDX 未改；系统/生成输入、NOTICE/法律、正式构建和发布门槛仍开放，A3.6 不关闭。未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-03 A3.6 llhttp 直接源码范围补核
+
+- 固定 Node 26.14.0 候选 `libllhttp.a` 的 3 个对象/depfile、thin-archive payload 与 map member 记录匹配；原始 map 共 10 个 section。3 条 depfile 有 6 次本地路径引用和 4 个唯一输入，4/4 哈希同时匹配 compile-input inventory、候选树与固定 Node 源 tar。
+- README 明确 MIT；`LICENSE`、`LICENSE-MIT` 与 README grant 正文归一化后相同。4 个直接 C/H 输入均无 license 头或 SPDX 标识，因此保留 MIT 作为源码范围候选，不推导 whole-component SPDX。生成/上游来源与通知交付仍未闭合。详见[范围报告](android-a3-node26.14.0-llhttp-source-scope-followup-2026-12-03.md)和[逐对象 JSON](android-a3-node26.14.0-llhttp-source-scope-followup-2026-12-03.json)，SHA-256 `a347ef91da67646184a627ab1c3b8806221c6227b5a94c4682db9dcb010827ad`。
+- CycloneDX 未改；A3.6 的 NOTICE/法律、正式构建来源、签名与 16 KB 发布门槛仍开放。本轮未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
