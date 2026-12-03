@@ -1367,3 +1367,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - Android HostManager 在显式认证/协议/结果未知状态后遇到 pending RPC 的 `transportClosed`、无活动 session 或 socket `onDone` 时保留已有诊断；已派发的副作用调用若没有明确响应仍走 `outcomeUnknown`。并发过期会话 fixture 覆盖一条 `expiredSession` 响应与另一条关闭结果；普通 abrupt TCP 断线自动重连仍由独立现有 fixture 覆盖。并发过期用例停用重试以稳定检查状态，不声称过期路径的自动重连已在本用例观察。
 - 四个 A7 WSS/协议/RuntimePort 测试文件合计 45/45，通过 `dart analyze`、格式与 diff 检查，根锁 hash 不变。详见[定向 A5/A7 自动化验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)。
 - 失效签名由本地测试身份合成，不是 production token/Host；没有访问 Android Keystore、macOS Keychain、设备/ADB、Node CLI 或截图。生产 Host 错误 Token、离线、Node 不可用矩阵与 A5.4/A5.5 业务闭环仍开放，A7.6 不整体勾选。
+
+## 2026-12-03 A8 当前 HEAD `ec06803` Release 与 4 KB 冷启动复验
+
+- 从干净 detached worktree 重建普通 arm64 Release APK/AAB，并以独立 `.integration` Release 包在 LGE-AN10 / Android 15 / API 35 / 4 KB 页真机完成冷启动。APK zipalign、AAB Bundletool `PAGE_ALIGNMENT_16K`、7 个 DSO 的 20 个 PT_LOAD 对齐、包内 Node/npm 排除和临时包清理均通过。
+- 普通产品 APK/AAB 未签名；`.integration` 仅使用 Android Debug test signer。没有 16 KB 实体设备，因此静态对齐结果不能替代 16 KB 系统运行。详见 [A8 发布前检查记录](android-a8-acceptance.md#2026-12-03-current-head-ec06803-arm64-release-rebuild-and-4-kb-cold-start)。A3.6/A5.4/A5.5/A7.6 与 A8 正式签名、16 KB 真机发布门槛仍未关闭。
