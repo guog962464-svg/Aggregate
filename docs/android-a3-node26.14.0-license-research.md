@@ -284,3 +284,9 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 固定 Node 26.14.0/NDK r30 compile-input inventory 共 8,760 条依赖路径，逐文件重算 SHA-256 后 8,760/8,760 匹配，零缺失/不匹配。限定前 40 行词面扫描得到 14 个公有领域/CC0/Unlicense 文字命中和 4 个 libuv ISC 风格命中；其中 `idna.c`、`idna.h`、`queue.h` 是本次补出的 libuv 路径，相关目标 `.o.d` 哈希与 compile-command 行均匹配。
 - 新增的来源提示还包括 OpenSSL `aria.c` 的 public-domain 版本注释、`chacha_enc.c` 对 SUPERCOP/D. Bernstein 的归属说明、V8 rapidhash `secret.h` 的 Unlicense 文字，以及 Node `node_hash.h` 对 rapidhash/wyhash 的归属注释。V8 固定 README.chromium 声明上游 revision `5889784…` 与包级 BSD-2-Clause；Node 树中的 `rapidhash.h`/`secret.h` 与 pinned upstream 文件字节不同，且分别出现 BSD-2-Clause 与 Unlicense/public-domain 文本。`node_hash.h` 走独立 `libnode_base.a(node_sockaddr.o)` 输入路径。Node v26.14.0 tag 范围文件历史进一步将该头文件绑定到引入提交 `56b941af4ab3b500c1960b575da406e6bc5f8848`；其原始文件哈希与固定 Node 源包成员相同，提交注释描述 rapidhash V3/wyhash 来源。该历史补充仍不判断复制范围或 SPDX。详见[来源范围补核](android-a3-node26.14.0-rapidhash-node-hash-source-scope-followup-2026-12-03.md)。这些词面/编译路径不是整个文件或组件的 SPDX 判定。
 - libuv 仍只有 `MIT AND BSD-2-Clause AND ISC` 源码范围候选；V8/OpenSSL 与 Node 组件表达式、NOTICE、代码保留和法律审查仍开放。CycloneDX 未改。逐路径行文、哈希、对象和 depfile 绑定见[全输入标记报告](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.md)与[JSON](android-a3-node26.14.0-compile-input-license-marker-audit-2026-12-03.json)，JSON SHA-256 `a7337c522a094d12b76127ad91fcb86119b01da1f5fed5af30d2614fd7373534`。本轮未 build/test、访问设备/ADB、Host、LAN、Keychain/Keystore 或 UI。
+
+
+## 2026-12-03 A3.6 cpufeatures 根 NOTICE 聚合语义
+
+- 固定 `platform/ndk` 源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f` 将 cpufeatures 注册为 `PackageModule`。继承到的 `src/NOTICE` 默认值和 `NoticeGroup.BASE` 会由 `create_notice_file` 聚合写入 `$NDK/NOTICE`；模块目录也按原样安装。这确认了该 NDK 构建模型的模块级 NOTICE 处理路径。
+- 该证据不把 Apache-2.0 逐文件映射到保留的 C/H 文件。该构建源码提交未绑定为 NDK r30 发布包的精确构建输入，因此 Node 26.14.0 / NDK r30 的 cpufeatures 表达式仍未解决；不赋 SPDX、不更改 BOM。见[范围报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。

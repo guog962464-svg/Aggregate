@@ -52,7 +52,19 @@ Android NDK 官方下载页列出 r30 版本 `30.0.16248370`。本机安装目�
 
 **补充结论：**官方构建元数据比单纯共置更进一步，确认 NOTICE 会随 cpufeatures 模块/目录被处理；历史模块登记也曾列 Apache-2.0 与 BSD 两种 license kinds。它们都没有说明 NOTICE 的 Apache 文本是否适用于 `cpu-features.c/.h`，或这两种文本如何并存/组合。因此，原文件级边界继续 unresolved，不作 SPDX 表达式或法律结论。
 
-**本轮 retrieval_feedback：**查询 Aggregate 项目知识索引与 2026-12-02 项目 note 中的 `A3.6`、`cpufeatures`、`NOTICE`；采用当天 note 中 A3.6 来源/许可门槛仍开放的总体状态，没有找到 cpufeatures 范围裁定。通过官方 Gitiles 固定 r30 raw endpoint 比较六项本机/官方 NDK 文件字节；另核对上述固定 `platform/ndk` 和 `platform/prebuilts/ndk` 提交以及 r23→r25 更新 diff。此前 `+log` 文件级历史请求仍为 HTTP 401；此次找到的旧构建差异仅补充模块级线索，不等同于 r30 文件历史。
+## Follow-up (2026-12-03)：NDK 根 NOTICE 聚合语义
+
+对既有固定 NDK 构建源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f` 重新逐行核对后，能够更精确描述它如何处理 cpufeatures NOTICE：
+
+- [`ndk/checkbuild.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L1089) 将 `CpuFeatures` 定义为 `PackageModule`，`src` 是 `sources/android/cpufeatures`，类中没有覆盖 `notice`、`notices`、`notice_group` 或 `no_notice`。
+- [`ndk/builds.py`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/builds.py#L93) 的基类默认 `notice_group=BASE`、`no_notice=False`，`notices` 产出该模块的 `notice`；`PackageModule.default_notice_path()` 默认指向 `src/NOTICE`，并以未变换目录方式安装（同文件 [369–386 行](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/builds.py#L369-L386)）。
+- [`create_notice_file`](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L1997-L2015) 遍历 `ALL_MODULES` 并收集同组模块的 notice；构建流程把 `NoticeGroup.BASE` 写到 `$NDK/NOTICE`（同文件 [2441–2444 行](https://android.googlesource.com/platform/ndk/+/c4bdd155116a9b42767534b35e93f83a91e4a06f/ndk/checkbuild.py#L2441-L2444)）。
+
+这证明该固定 NDK 构建源码快照把 cpufeatures 同目录 NOTICE 当作模块 notice，并汇入 NDK 根 NOTICE；它是包/模块级 NOTICE 处理证据，不是把 Apache-2.0 逐项映射到 `cpu-features.c/.h` 的文件级许可声明。NDK r30 的本机 `source.properties`、NOTICE、C 和 H 哈希与既有固定 r30 文件身份一致，但当前证据没有把上述 `platform/ndk` 构建源码提交绑定为 NDK r30 发布构建的精确源版本。因此，这条新增证据不关闭 r30 的范围问题：C/H 仍带 BSD-2-Clause 风格头部，Apache NOTICE 与其适用关系及组合方式仍 unresolved；不分配 SPDX、不更改 BOM。
+
+**2026-12-02 retrieval_feedback：**查询 Aggregate 项目知识索引与 2026-12-02 项目 note 中的 `A3.6`、`cpufeatures`、`NOTICE`；采用当天 note 中 A3.6 来源/许可门槛仍开放的总体状态，没有找到 cpufeatures 范围裁定。通过官方 Gitiles 固定 r30 raw endpoint 比较六项本机/官方 NDK 文件字节；另核对上述固定 `platform/ndk` 和 `platform/prebuilts/ndk` 提交以及 r23→r25 更新 diff。此前 `+log` 文件级历史请求仍为 HTTP 401；此次找到的旧构建差异仅补充模块级线索，不等同于 r30 文件历史。
+
+**2026-12-03 retrieval_feedback：**回读当前 A3.6 cpufeatures 记录和固定 `platform/ndk` 构建源码提交，核对模块 notice 默认值、聚合组与根 NOTICE 输出路径；没有把该构建源码快照误记为 NDK r30 发布构建输入，也没有据此改变 unresolved 状态或 BOM。
 
 ## 证据与解释边界
 
