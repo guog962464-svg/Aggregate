@@ -291,3 +291,8 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - 固定 `platform/ndk` 源码提交 `c4bdd155116a9b42767534b35e93f83a91e4a06f` 将 cpufeatures 注册为 `PackageModule`。继承到的 `src/NOTICE` 默认值和 `NoticeGroup.BASE` 会由 `create_notice_file` 聚合写入 `$NDK/NOTICE`；模块目录也按原样安装。这确认了该 NDK 构建模型的模块级 NOTICE 处理路径。
 - 官方 `ndk-r30` tag peeled commit `c0a0a3e6712eeb645090766058cda091da0fdf70` 中复核到相同模型；其 `NOTICE`、C、H 文件分别与本机 NDK 30.0.16248370 字节相同，根 `NOTICE` 也含目录 NOTICE 完整原文。这加强了源码版本线索与安装包内容对应，但仍不是发布构建 attestation。
 - 这些证据不把 Apache-2.0 逐文件映射到保留的 C/H 文件。Node 26.14.0 / NDK r30 的 cpufeatures 表达式仍未解决；不赋 SPDX、不更改 BOM。见[范围报告](android-a3-node26.14.0-cpufeatures-notice-scope-research.md)。
+
+## 2026-12-03 A3.6 c-ares 编译头来源范围补核
+
+- 对 `libcares.a` 的 91 个直接对象逐一核对保存的 `.o.d` 哈希和主规则，从中提取 131 个唯一 `deps/cares/**` 编译输入。它们与编译输入清单、固定 Node 源码树和源 tar 131/131 匹配；40 个头文件均有 MIT 标记/授权文字，限定扫描未发现其他指定许可标记。五个 Node→c-ares 跨根头也在此集合内。
+- 该范围补充不覆盖 `-MMD` 排除的 system headers，也不解决 BSD-3-Clause `ares_sortaddrinfo.c`、`ares_math.c` 片段归属、NOTICE 适用性或最终组件表达式。c-ares whole-component 仍 unresolved，BOM 不变。详见 [c-ares 编译头范围补核](android-a3-node26.14.0-cares-linked-header-scope-followup-2026-12-03.md)，报告 SHA-256 `d71fb21d0a779119c09f0cfd23c55705febde948185cd079b39bc8b1c0458c4f`。
