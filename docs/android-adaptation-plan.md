@@ -1377,3 +1377,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 只读比较 `ec06803..581de4b` 后，Android/Flutter 产品源码、Android 构建输入、清单、依赖路径及提交版锁文件没有差异；两端提交版根 `pubspec.lock` SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。本区间只改 Android A8 验收和计划文档。
 - 因此沿用 `ec06803` 的 Release 静态包检查、隔离 `.integration` 4 KB 冷启动及全量 Flutter analyzer 结果。此次仅做连续性核对，没有重新构建、测试或操作设备；正式签名与 16 KB 真机运行仍未验收。
+
+## 2026-12-03 A3.6 Ada 旧 Unicode 表来源补核
+
+- Ada 上游 PR #100 将其旧 Bidi/combining 表标为 Unicode 13、规范化表标为 UniLib Unicode 15，并报告以旧版本输入重生成时若干数组逐字节一致、逐码点查询结果一致；这属于上游作者的复现声明，不是本轮重跑。
+- 固定 Node 表 blob 与 PR 前的上游 blob 有既有字节对应记录；本轮另发现固定历史提交的六段规范化整数序列与 Node 固定 blob 相符。两个 C 数组可能含隐式补零的区段尚未逐项解析。历史 UniLib 文件头标 MPL-2.0，但对当前表和发行物的适用范围仍未确定。
+- 原始历史生成输入、表段完整映射、UniLib/Unicode 通知义务及组件级 SPDX 仍未闭合；不修改 CycloneDX。详见 [Ada 旧 Unicode 表来源补核](android-a3-node26.14.0-ada-legacy-table-source-followup-2026-12-03.md)。A3.6 继续开放。
