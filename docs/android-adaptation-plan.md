@@ -1239,6 +1239,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - ICU `LICENSE` 的 Unicode-3.0 根文本不能自动覆盖所有直接源/生成数据：七个 double-conversion 文件有 BSD 三条款，`punycode.cpp` 有独立授权，decNumber 文件仍指向旧 ICU 条款；字典、时区数据与生成输入归属未闭合。详见[ICU4C small-icu 来源范围报告](android-a3-node26.14.0-icu-license-scope-followup-2026-12-03.md)与[许可研究](android-a3-node26.14.0-license-research.md#2026-12-03-icu4c-small-icu-direct-source-scope-follow-up)。
 - ICU 完整 SPDX、NOTICE 适用/交付、上游 78.3 包字节验证、干净构建来源证明和法律复核仍开放；CycloneDX 未修改，A3.6 不因此关闭。本轮只整合只读审计记录，未运行 build/test，也未访问 Keychain、设备/ADB、Host、LAN 或 UI。
 
+## 2026-12-03 A3.6 SQLite 对象清单当前 HEAD 连续性
+
+- 在当前提交 `93c0282` 重算静态链接 inventory、对象侧车、compile-input inventory，哈希分别为 `9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`、`26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d`、`a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e`；从 SQLite 范围报告基线 `a241d47` 到当前 HEAD，这些清单均无变化。对象侧车仍只将 `libsqlite.a(sqlite3.o)` 的一个对象映射到 `sqlite3.c`。
+- 对固定候选构建树重算 `sqlite3.c`、`sqlite3.o` 和 `libsqlite.a` 哈希，分别为 `0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52`、`ca16d71ad0f0fb269f0f282c5f0731e849b64446a6ef812d7656ef483d8cf767`、`98f03e8b258096052271aa2cc1ede9e570d695b62e5f6c413ef68cd013fc592d`，均与既有 SQLite 报告一致。此项仅确认审计输入连续，不重做上游 amalgamation/printf 历史，也不是干净重建或新增许可结论。
+- SQLite blessing 整组件表达式、printf 变换、生成/头文件来源闭包、NOTICE 和法律复核仍开放，CycloneDX 未修改；本轮只读比对，没有 build/test 或设备、Host、Keychain 操作。完整许可范围仍见 [SQLite source-scope follow-up](android-a3-node26.14.0-sqlite-license-scope-followup-2026-12-03.md)。
+
 ## 2026-12-03 A4.4 NodeProbe npm 成功晋升补验
 
 - 独立 NodeProbe Debug 原型新增固定 `promotion-transaction` action；LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过。loopback SHA-512 npm fixture 从 `.staging` 晋升至 `versions/1.0.0`，同目录 `renameSync` 将活动指针从 0.9.0 替换到 1.0.0；active 路径加载新包成功，旧版本及标记保留，Messenger `kind=3` 和 Node close `kind=5` 到达。

@@ -222,6 +222,7 @@ Decoding the line-state-machine rows and resolving their file indexes found sour
 - SQLite 官方[版权说明](https://www.sqlite.org/copyright.html)声明其 deliverable code 与文档由作者投入公有领域，也区分构建脚本；这是上游范围声明，不代替对 Node 合并文件各段和产品打包闭包的独立法律判断。`sqlite3.c:32727-32732` 内嵌 `printf.c` 自述公有领域，但与固定 source ID 对应的 canonical `src/printf.c` 不逐字节相同；报告列出注释化 include、私有/公开 API 前缀和格式变更，并将生成变换及全部潜在第三方段落留为 unresolved。因此继续保留 `blessing` 的文本候选，不自动改写为整个组件的单一 SPDX。
 - 对象映射仅有 `libsqlite.a(sqlite3.o)`；报告复核现存 `.o.d` 只列 `sqlite3.c`，而广义 compile-input inventory 中 126 条不能等同于这个 `-MMD` depfile 的直接闭包。实物归档对象映射也不证明所有源分支的代码均留在最终二进制。
 - 详细哈希、上游逐文件对应、source ID、对象与 depfile 限制见 [SQLite source-scope follow-up](android-a3-node26.14.0-sqlite-license-scope-followup-2026-12-03.md)，报告 SHA-256 `4ac3c3d3320d730e44b625b759cf6f9974e17c6f4e1ea2ae21c6ef3f974e84e0`。未更改 CycloneDX/BOM；组件完整 SPDX、来源和 NOTICE/法律边界仍未闭合。
+- **当前 HEAD 连续性复核：**在 `93c0282` 重算静态链接 inventory、对象侧车和 compile-input inventory 哈希，分别为 `9e10a13fdd7cf54d8cb8c899aaaa01c4be31e68e2d25a83c1f9f0efada93461b`、`26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d`、`a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e`；从 SQLite 审计基线 `a241d47` 到当前 HEAD 的固定清单无差异。现存 sqlite3.c、sqlite3.o、libsqlite.a SHA-256 分别为 `0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52`、`ca16d71ad0f0fb269f0f282c5f0731e849b64446a6ef812d7656ef483d8cf767`、`98f03e8b258096052271aa2cc1ede9e570d695b62e5f6c413ef68cd013fc592d`，均与既有报告相符；这是输入连续性复核，不是重建或新增许可结论。
 
 ## 2026-12-03 Node 26.14.0 Abseil/cctz source-scope follow-up
 
