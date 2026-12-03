@@ -1076,3 +1076,10 @@ Mac Keychain TLS 身份轮换已在隔离临时 Keychain 完成真实集成验�
 - **动作与可观察结果：**未激活前台地读取设置页后，对“启动 Host”控件执行一次 agent-desktop headless AXPress；工具返回 `succeeded / delivered_unverified`，重试策略为 `unsafe`，因此未再次点击。随后候选窗口不再出现在可见窗口列表，`snapshot --app Aggregate` 报 `WINDOW_NOT_FOUND`；重新 `open -g` 未恢复窗口。没有观察到可见系统认证提示；Host 端口始终未监听，隔离 HOME 中没有新增文件。因窗口状态丢失且 click 未验证，不判断 `HostControl.start()` 是否完成，也不判断 Keychain 身份读取是否发生。
 - **清理与桌面边界：**确认 PID 56013 仍对应隔离候选后发送 SIGTERM；随后进程退出，Host 端口仍空闲。未使用 `--activate`/headed 自动化，未执行读写 RPC、配对、生成邀请或业务命令，也未改用户连接数据。当前桌面前台未被本操作激活切换。
 - **验收结论：**本轮没有可计为通过的 Host 启动、生产 WSS、配对或 RPC 证据；A5.4/A5.5 保持开放。后续需在不打断用户桌面的条件下取得可持续访问的候选窗口，再进行有明确状态回读的只读启动与 pairing/RPC 验收。
+
+
+## 2026-12-03 current HEAD `090be9a` A5 fail-fast input continuity
+
+- Compared the identity-before-WSS regression baseline `3432d9140830a8b9cb9bb53daf01e825d786b18c` to current committed HEAD `090be9a220bdd41ada94fb08e090ff4bc3903e54`. `app/lib/platform/android/android_host_pairing_client.dart`, `app/test/android_host_pairing_client_test.dart`, `app/test/android_host_socket_connector_test.dart`, `pubspec.yaml`, and `pubspec.lock` have no path differences. The current hashes for the client, pairing test, connector test, and root lock are respectively `2e908be88ff9466efa2a3da833965c0e398eb52e8578bd7f816a8469964adb92`, `132fc009794697d967c2bea9029cce7145061cfbc7534870092e8f1ea7cc7fa8`, `46caf923a26402943e297e691c402737bb11bec82626c23d7670e8d694d24416`, and `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`.
+- The existing recorded results (pairing-client test 13/13; paired client plus connector 22/22; targeted Dart analyze clean) therefore still apply to these committed inputs without a rerun. The test iterates `hostUnavailable` and `tlsPinMismatch` across both `requestPairing()` and `authenticate()`, asserting identity `loadCount == 0` and no remaining socket.
+- This is fake-connector source/test evidence. It does not observe Android Keystore MethodChannel calls or validate production Host/WSS behavior. A5.4/A5.5 production gates remain open; no test/build, device/ADB, Keychain/Keystore, Host, or LAN operation occurred in this continuity check.

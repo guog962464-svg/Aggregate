@@ -1268,3 +1268,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 从 Release 构建基线 `3bc9b74` 与上次连续性基线 `02d0565` 到当前提交 `74b165e`，`app/lib`、`app/android`、应用及 workspace manifests、`app/pubspec.lock` 与提交版根 `pubspec.lock` 均无差异；两次 `git diff --name-status` 检查均为空。
 - 三个提交版本的 workspace 根锁文件 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。当前共享工作树的未提交锁文件 SHA-256 为 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`，不在本项验收范围；macOS UI 用户改动也未纳入。
 - 这只确认已有 Release 静态 16 KB 检查和隔离 `.integration` 4 KB 冷启动证据仍对应当前已提交产品输入；未重建、安装或运行设备。正式产品签名、普通产品包运行及 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-03-current-head-74b165e-a8-committed-input-continuity)。
+
+
+## 2026-12-03 A5 当前 HEAD `090be9a` 身份读取失败早退回归连续性
+
+- 从身份读取顺序回归基线 `3432d9140830a8b9cb9bb53daf01e825d786b18c` 到当前提交 `090be9a220bdd41ada94fb08e090ff4bc3903e54`，配对客户端实现、配对客户端测试、WSS connector 测试和 workspace manifest/lock 均无路径差异。关键输入哈希为：客户端 `2e908be88ff9466efa2a3da833965c0e398eb52e8578bd7f816a8469964adb92`，配对测试 `132fc009794697d967c2bea9029cce7145061cfbc7534870092e8f1ea7cc7fa8`，connector 测试 `46caf923a26402943e297e691c402737bb11bec82626c23d7670e8d694d24416`，根 `pubspec.lock` `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+- 因此既有 13/13 配对客户端、合并 connector 后 22/22 及定向 analyze 结果仍适用于当前提交输入，无需重复运行。fake connector 测试覆盖 `hostUnavailable` / `tlsPinMismatch` × `requestPairing()` / `authenticate()` 四种路径，断言 `loadCount == 0` 且没有遗留 socket。
+- 这是 fake 测试的源输入连续性，不观察 Android Keystore MethodChannel 调用，也不验收 production Host/WSS；A5.4/A5.5 生产门槛保持开放。本轮未运行测试/构建、未访问设备、ADB、Keychain/Keystore、Host 或 LAN。详见 [A5 身份读取顺序记录](android-a5-android-client.md#2026-12-02-a5-离线-host-连接前的-android-身份访问顺序)。
