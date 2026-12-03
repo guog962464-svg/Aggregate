@@ -382,3 +382,9 @@ flowchart LR
 - 提交 `a11996b4d4a7c8bdcaf85f1567199303a17525e4` 的隔离 detached worktree 中，workspace 根 `pubspec.lock` SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；`PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 成功。随后运行 `nice -n 19 flutter test --no-pub test/android_workspace_short_pane_test.dart --reporter expanded`，4/4 通过；`flutter analyze --no-pub test/android_workspace_short_pane_test.dart` 无问题。
 - 配置、测试及保存都由 Widget fake/runtime manager 在进程内处理；这不连接 HTTP MCP、production WSS Host，也不证明按钮已在真实短窗设备中点击。现有短窗滚动/回顶真机子项继续由上一节原始日志与截图支持，A7.6 整体验收仍因 production WSS 下真实错误 Token、Host 离线、Node 不可用端到端矩阵未完成而开放。
 - 主线提交由 `codex/a76-http-mcp-short-pane` 的单文件测试提交 cherry-pick 得到；`a11996b` 已推送并核对 GitHub/Gitee `main` ref 一致。未触碰用户未提交的 macOS UI/lock 文件，也未操作设备、ADB、Host、Keychain 或 Keystore。
+
+### 2026-12-03 A7.6 MagicOS Launcher/Recents 分屏入口复试
+
+- LGE-AN10 / Android 15 / API 35 / 1312×2848 / override density 476，ADB 在线。Aggregate task 全屏时，Recents 卡片窗口图标打开的是 freeform；点方框后恢复全屏。Recents 卡片长按回到 Aggregate 全屏。桌面 Aggregate 图标长按只显示“分享 / 应用信息 / 移除”，没有明确的分屏菜单项。
+- `monkey` 启动的 Aggregate task `47471` 最终为 fullscreen/hidden；未清任务或 force-stop。设备焦点已回 HONOR Launcher，ADB 仍在线并释放。截图 `/private/tmp/aggregate-a76-recents-longpress-result.png` 与 `/private/tmp/aggregate-a76-launcher-longpress-result.png` 留在本机临时目录，未入库。
+- 未选择 News、未触碰首次使用协议、未修改设置或应用数据，也未访问 Host/Keychain。此次仍未建立稳定双应用分屏；只记录本机入口结果，不推断 MagicOS 或 Aggregate 不支持分屏。A7.6 的 divider resize 与短窗内容滚动/回顶子项保持各自已记录状态；production WSS 错误矩阵及总体验收仍开放。

@@ -1196,6 +1196,12 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 因此，divider resize 和短窗真机滚动/回顶子项均通过；按钮没有被点击，分屏中的 HTTP MCP 配置流程仍未验证。A7.6 不能整体勾选：production WSS Host 下真实错误 Token、Host 离线、Node 不可用等端到端矩阵及截图仍缺。无障碍专项按用户决定排除。
 - 覆盖范围细分见[A5/A7 fixture 验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md)：现有 loopback HTTP fixture 已验证连接添加/刷新及草稿预检中的 401/403、错误诊断和 token 脱敏；运行页的 `authenticationRequired`/离线/Node 缺失 Widget 用例直接由 fake runtime 注入。它们不覆盖已连接 Host 的 WSS `run.invoke` 错误映射，也不能代替 production Host 实机矩阵。
 
+### 2026-12-03 A7.6 MagicOS Launcher/Recents 分屏入口复试
+
+- LGE-AN10 / Android 15 / API 35 上，Recents 卡片窗口图标只打开 freeform，之后已恢复 Aggregate 全屏；卡片长按回到 Aggregate 全屏。桌面 Aggregate 图标长按只提供分享、应用信息和移除，没有明确的分屏项。新启动的 Aggregate task `47471` 最终为 fullscreen/hidden，设备已回 HONOR Launcher 并释放。
+- 未选择 News、未触碰协议、未改设置/数据，未访问 Host/Keychain。截图留在本机 `/private/tmp/aggregate-a76-recents-longpress-result.png` 和 `/private/tmp/aggregate-a76-launcher-longpress-result.png`，未提交。该次未建立稳定分屏，不证明设备或应用不支持分屏。
+- 短窗真机滚动/回顶子项保持通过；A7.6 仍因生产 WSS 错误 Token、Host 离线、Node 不可用端到端验收和截图未完成而开放。详见[手机体验记录](android-mobile-experience.md)。
+
 ## 2026-12-03 A8 当前 HEAD `02d0565` 产品输入连续性
 
 - 只读比较确认，从 4 KB 冷启动基线 `9d5a443`、16 KB 静态 Release 构建基线 `3bc9b74` 到 `02d0565`，`app/lib`、`app/android`、app/workspace manifest 与提交版依赖锁均无差异；已有有限证据仍对应当前已提交产品输入。详细哈希和范围见[A8 产品输入连续性记录](android-a8-acceptance.md#2026-12-03-current-head-02d0565-a8-product-input-continuity)。
