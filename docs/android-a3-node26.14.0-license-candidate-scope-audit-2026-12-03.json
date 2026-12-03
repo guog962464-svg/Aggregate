@@ -18433,7 +18433,7 @@
       "sourceExample": "deps/v8/third_party/zlib/adler32.c",
       "offeredByResearch": "Zlib",
       "status": "partial-source-evidence",
-      "finding": "README 与 Zlib 文本可核；直接编入的 Chromium compression_utils_portable.cc 指向 Chromium 仓库 BSD-style 许可。不要把 README 的 Zlib 归到全组件。",
+      "finding": "README 与 Zlib 文本可核，15 个直接 zlib C 源保留 Zlib 文件头候选；直接编入的 cpu_features.c 与 compression_utils_portable.cc 通过固定 Chromium zlib 子仓库提交的 GitOrigin-RevId 映射到父提交 316a6c0430502d68ab136bfbc8a1e7e341b55bf8。两文件字节与父提交对应文件一致，父根 LICENSE SHA-256 368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b 支持仅对这两文件保留 BSD-3-Clause 来源候选。不要把 Zlib 或 BSD 候选延伸到整个 17-member archive；完整许可/通知范围仍 unresolved。",
       "archives": [
         "libv8_zlib.a"
       ],
