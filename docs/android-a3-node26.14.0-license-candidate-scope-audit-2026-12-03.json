@@ -1731,7 +1731,7 @@
       "sourceExample": "deps/cares/src/lib/ares_addrinfo2hostent.c",
       "offeredByResearch": "MIT",
       "status": "partial-source-evidence",
-      "finding": "根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；ares_math.c 的 Stanford 公有领域代码候选仅映射到 32-bit round-up、32-bit power-of-two De Bruijn lookup 与 byte popcount table 范围；64-bit 扩展来源未定。",
+      "finding": "根 MIT。三个直接来源分别显示 Bionic 的 BSD-3-Clause 和两份 ISC 风格授权；ares_math.c 的 Stanford 公有领域代码候选仅映射到 32-bit round-up、32-bit power-of-two De Bruijn lookup 与 byte popcount table 范围。上游历史将 64-bit 扩展定位到 MIT 标记文件的 c-ares 演进，但不裁定它们是否衍生自 Stanford 或其许可归属。",
       "archives": [
         "libcares.a"
       ],
@@ -2616,7 +2616,7 @@
       ],
       "publicDomainSnippetReview": {
         "supplementalReport": "docs/android-a3-node26.14.0-cares-public-domain-snippets-followup-2026-12-03.md",
-        "supplementalReportSha256": "471b68b293fc9ad90bedaf0b9665bdb99e60a99d8a5226af154a3d0c22c82c71",
+        "supplementalReportSha256": "64f7cdd7c2bbb0717632a489edcddcea0cb57239adc230faec5ce28b3ed65bf3",
         "retrievedOn": "2026-12-03",
         "fixedSourceFile": "deps/cares/src/lib/util/ares_math.c",
         "sourceSha256": "fd7ef1b1d37d10ec38a9565d3b85e0a591e7e5642ec2435ef9e4dfb765bf4007",
@@ -2649,14 +2649,42 @@
         "unmappedRanges": [
           {
             "nodeLines": "46-58",
-            "scope": "64-bit extension of the round-up algorithm not found on cited page."
+            "scope": "Not present as a literal snippet on the cited Stanford page. Upstream history traces the helper to a c-ares change in the MIT-marked file; whether the algorithm derives from the Stanford snippet remains unresolved."
           },
           {
             "nodeLines": "89-94,100",
-            "scope": "64-bit table and multiplier not found on cited page."
+            "scope": "Not present as a literal snippet on the cited Stanford page. The 64-bit table and multiplier appear in the initial c-ares file history with a broad Stanford notice; whether that notice covers this range remains unresolved."
           }
         ],
-        "conclusion": "Source-range candidates only. No SPDX expression is assigned to ares_math.o or the c-ares component; whole-component license and notice review remains unresolved."
+        "conclusion": "Source-range candidates only. Upstream history identifies c-ares repository changes for the 64-bit ranges but does not settle their derivation or license attribution. No SPDX expression is assigned to ares_math.o or the c-ares component; whole-component license and notice review remains unresolved.",
+        "sourceHistory": [
+          {
+            "commit": "7dc3d98fba3ba74dce22de55d3a6a84a0fe76de9",
+            "url": "https://github.com/c-ares/c-ares/commit/7dc3d98fba3ba74dce22de55d3a6a84a0fe76de9",
+            "date": "2023-10-25",
+            "author": "Brad House",
+            "finding": "Introduced ares_math.c with an MIT header, the broad Stanford public-domain-snippets comment, and the 64-entry tab64/64-bit multiplier.",
+            "limit": "The commit does not identify a separate source for tab64 or state whether the broad Stanford comment covers it."
+          },
+          {
+            "commit": "d7700636b8373558c6a08eec6a9d9ad27fa9a6c4",
+            "url": "https://github.com/c-ares/c-ares/commit/d7700636b8373558c6a08eec6a9d9ad27fa9a6c4",
+            "date": "2023-12-04",
+            "author": "Brad House",
+            "finding": "Split the size-dependent round-up helper into 32-bit and 64-bit functions to avoid a warning on 32-bit systems.",
+            "limit": "History does not decide whether the 64-bit algorithm derives from the Stanford snippet or what license applies to that derivative."
+          },
+          {
+            "commit": "b747b3b762240159582744bb46f4c3622fff6c21",
+            "url": "https://github.com/c-ares/c-ares/commit/b747b3b762240159582744bb46f4c3622fff6c21",
+            "authored": "2026-03-30",
+            "committed": "2026-04-12",
+            "author": "Kaixuan Li",
+            "committer": "Brad House",
+            "finding": "Changed the 64-bit helper from signed to unsigned arithmetic to avoid implementation-defined signed right shift and signed overflow.",
+            "limit": "This later correctness change is not evidence for a separate external source or final license allocation."
+          }
+        ]
       }
     },
     {
