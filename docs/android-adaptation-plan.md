@@ -1372,3 +1372,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 从干净 detached worktree 重建普通 arm64 Release APK/AAB，并以独立 `.integration` Release 包在 LGE-AN10 / Android 15 / API 35 / 4 KB 页真机完成冷启动。APK zipalign、AAB Bundletool `PAGE_ALIGNMENT_16K`、7 个 DSO 的 20 个 PT_LOAD 对齐、包内 Node/npm 排除、临时包清理和完整 Flutter analyzer 均通过。
 - 普通产品 APK/AAB 未签名；`.integration` 仅使用 Android Debug test signer。没有 16 KB 实体设备，因此静态对齐结果不能替代 16 KB 系统运行。详见 [A8 发布前检查记录](android-a8-acceptance.md#2026-12-03-current-head-ec06803-arm64-release-rebuild-and-4-kb-cold-start)。A3.6/A5.4/A5.5/A7.6 与 A8 正式签名、16 KB 真机发布门槛仍未关闭。
+
+## 2026-12-03 A8 `581de4b` 产品输入连续性
+
+- 只读比较 `ec06803..581de4b` 后，Android/Flutter 产品源码、Android 构建输入、清单、依赖路径及提交版锁文件没有差异；两端提交版根 `pubspec.lock` SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。本区间只改 Android A8 验收和计划文档。
+- 因此沿用 `ec06803` 的 Release 静态包检查、隔离 `.integration` 4 KB 冷启动及全量 Flutter analyzer 结果。此次仅做连续性核对，没有重新构建、测试或操作设备；正式签名与 16 KB 真机运行仍未验收。
