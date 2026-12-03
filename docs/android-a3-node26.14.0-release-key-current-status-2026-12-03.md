@@ -2,11 +2,11 @@
 
 核验时间：2026-12-03 01:23（Asia/Shanghai，UTC+08；公开目录响应时间 2026-12-02 17:23 UTC）。
 
-对象为 Node v26.14.0 发布签名的 signer key ID `20B1A390B168D356`，primary fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`。本文只补充检查时点的官方 active/retired 公告状态、一个公开 OpenPGP 目录返回的材料及其证据边界；不重做既有发布签名和证书自签名验证。
+对象为 Node v26.14.0 发布签名的 signer key ID `20B1A390B168D356`，primary fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`。本文只补充检查时点的官方公开密钥清单分类、一个公开 OpenPGP 目录返回的材料及其证据边界；不重做既有发布签名和证书自签名验证。
 
 ## Node 官方状态
 
-只读 `git ls-remote` 在本次核验时显示 [`nodejs/release-keys` 的 `main`](https://github.com/nodejs/release-keys) 仍指向 `481637f813e912c4aa3622d7964ab426c97b8e8d`，与 2026-12-02 既有核验的提交相同。该固定提交的 [README active releasers 区段](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/README.md#L1-L30)继续将目标 fingerprint 列在当前 Node.js releaser keys 下；`Retired keys` 区段列出历史发布密钥，未列出目标 fingerprint。固定提交中的[官方公钥文件](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/keys/5BE8A3F6C8A5C01D106C0AD820B1A390B168D356.asc)本次读取为 924 字节，SHA-256 `5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a`，与既有记录一致。
+只读 `git ls-remote` 在本次核验时显示 [`nodejs/release-keys` 的 `main`](https://github.com/nodejs/release-keys) 仍指向 `481637f813e912c4aa3622d7964ab426c97b8e8d`，与 2026-12-02 既有核验的提交相同。该固定提交的 [README primary releaser keys 区段](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/README.md#L1-L30)将目标 fingerprint 列在 “Primary GPG keys for Node.js Releasers” 下；另一段标题为 “Other keys used to sign some previous releases”，列出部分历史签名密钥，但不含目标 fingerprint。README 没有将该段标为 “Retired keys”，此列表也不是撤销公告。固定提交中的[官方公钥文件](https://github.com/nodejs/release-keys/blob/481637f813e912c4aa3622d7964ab426c97b8e8d/keys/5BE8A3F6C8A5C01D106C0AD820B1A390B168D356.asc)本次读取为 924 字节，SHA-256 `5115095e2f8010c75da052ebc1cfb3af630e084f0f8daa93a863557b01b0f90a`，与既有记录一致。
 
 Node v26.14.0 tag 下的 [README Release keys 段](https://github.com/nodejs/node/blob/v26.14.0/README.md#L784-L832)也列出此 fingerprint，并将先前发布密钥单独列出；[`v26.14.0` release 页面](https://github.com/nodejs/node/releases/tag/v26.14.0)记录 tag signer 为同一 key ID。它们支持“Node 官方在所查发布资料中仍把该密钥作为 releaser key 公布”，不证明所有外部渠道的密钥状态。
 
@@ -24,6 +24,12 @@ Node v26.14.0 tag 下的 [README Release keys 段](https://github.com/nodejs/nod
 
 ## 结论
 
-截至 2026-12-03 01:23 Asia/Shanghai，Node 官方公开源继续将 fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` 列为 active releaser key，未将其列入所查固定提交的 retired keys。一次 `keys.openpgp.org` 目录查询返回了对应 fingerprint 的公钥材料；该返回材料的 packet 扫描未发现撤销类 signature packet。当前证据支持“所查 Node 官方源仍公布为 active；该目录返回副本未见撤销类 packet”，不支持“全球不存在公开或未公开撤销”这一更强结论。本机 GnuPG disabled 状态未知。
+截至 2026-12-03 01:23 Asia/Shanghai，Node 官方公开源将 fingerprint `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` 列在 primary releaser keys 下；历史签名密钥列表不含该 fingerprint，但 README 没有名为 “Retired keys” 的章节。一次 `keys.openpgp.org` 目录查询返回了对应 fingerprint 的公钥材料；该返回材料的 packet 扫描未发现撤销类 signature packet。当前证据支持“所查 Node 官方源仍如此列出；该目录返回副本未见撤销类 packet”，不支持“全球不存在公开或未公开撤销”这一更强结论。本机 GnuPG disabled 状态未知。
 
 本核验只访问公开 GitHub、Node 官方源码文件、`keys.openpgp.org` 和官方 GnuPG/IETF 文档；未访问 Keychain、手机/ADB、Mac Host、LAN 或 UI。未修改既有研究报告，未导入/刷新任何 keyring，未提交或推送。
+
+## 2026-12-03 12:37 官方列表时效与分类更正
+
+- **supersedes：**本文件前文将 “Other keys used to sign some previous releases” 描述成 “Retired keys” 区段的措辞。所查 README 没有该标题；目标 fingerprint 被列在 primary releaser keys，历史签名密钥列表不含该 fingerprint。此事实不能解释为完整退休名单或撤销状态。
+- 12:37 Asia/Shanghai 只读复核 `git ls-remote https://github.com/nodejs/release-keys.git refs/heads/main` 仍为 `481637f813e912c4aa3622d7964ab426c97b8e8d`。当前 GitHub README 仍将该 fingerprint 列在 “Primary GPG keys for Node.js Releasers”；固定 Node `v26.14.0` README 同样列出该 fingerprint，release 页面将 tag signer 显示为 key ID `20B1A390B168D356`。本次未重新查询 keyserver、未扫描新的 key packet，也未读取本机 GnuPG keyring；旧查询的时间和范围保持不变。
+- **当前边界：**本次只刷新并校正 Node 官方公开列表的时效/分类，不能证明外部或未公开撤销不存在；本机 disabled 状态仍未知。Node 源码签名输入的已有 OpenPGP.js 校验结论及其限制不变，A3.6 许可、NOTICE、构建证明和发布门槛仍开放。
