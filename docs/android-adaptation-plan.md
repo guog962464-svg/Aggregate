@@ -1245,6 +1245,11 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 对固定候选构建树重算 `sqlite3.c`、`sqlite3.o` 和 `libsqlite.a` 哈希，分别为 `0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52`、`ca16d71ad0f0fb269f0f282c5f0731e849b64446a6ef812d7656ef483d8cf767`、`98f03e8b258096052271aa2cc1ede9e570d695b62e5f6c413ef68cd013fc592d`，均与既有 SQLite 报告一致。此项仅确认审计输入连续，不重做上游 amalgamation/printf 历史，也不是干净重建或新增许可结论。
 - SQLite blessing 整组件表达式、printf 变换、生成/头文件来源闭包、NOTICE 和法律复核仍开放，CycloneDX 未修改；本轮只读比对，没有 build/test 或设备、Host、Keychain 操作。完整许可范围仍见 [SQLite source-scope follow-up](android-a3-node26.14.0-sqlite-license-scope-followup-2026-12-03.md)。
 
+## 2026-12-03 A3.6 simdutf 源码许可范围补充
+
+- 固定 Node 26.14.0 tar 中 simdutf 的 LICENSE、README.chromium、simdutf.cpp、simdutf.h 字节均与现存构建树相同；静态对象清单中的唯一 simdutf.o 绑定到 simdutf.cpp，保存的 .o.d 同时列出 .h。固定源自有部分存在 MIT/Apache-2.0 选择线索，头文件含 PyTorch BSD-3-Clause 来源，合并 cpp 还有条件编译 Fuchsia Apache 来源与 Base64 参考线索；这些不是整组件最终表达式。详情见[simdutf 源码许可范围报告](android-a3-node26.14.0-simdutf-license-scope-followup-2026-12-03.md)。
+- PyTorch/Fuchsia 精确来源修订、条件段编译和二进制保留、Base64 参考是否涉及复制、NOTICE 适用和分发范围及法律复核仍开放。CycloneDX 未修改；A3.6 不因此关闭。本轮整合已有隔离报告并核对其清单基线连续性，未构建/测试或访问设备、Host、LAN、Keychain、UI。
+
 ## 2026-12-03 A4.4 NodeProbe npm 成功晋升补验
 
 - 独立 NodeProbe Debug 原型新增固定 `promotion-transaction` action；LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过。loopback SHA-512 npm fixture 从 `.staging` 晋升至 `versions/1.0.0`，同目录 `renameSync` 将活动指针从 0.9.0 替换到 1.0.0；active 路径加载新包成功，旧版本及标记保留，Messenger `kind=3` 和 Node close `kind=5` 到达。
