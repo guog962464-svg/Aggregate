@@ -1302,3 +1302,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - Compared the configure-time Python framework closure (116 `.py`, 22 `.so`) to official Python 3.15.2 source. All 116 `.py` hashes still match the installed framework and manifest; 115 match exact source members, with `_missing_stdlib_info.py` remaining a generated output. Combined with six generator-action imports, there are 160 unique Python `.py` paths: 159 match official source members and one is generated.
 - See [configure-time cross-check JSON](android-a3-node26.14.0-python-configure-source-tar-crosscheck-2026-12-03.json), SHA-256 `205efa9c38239ced73248bde465bc6af8f2021fc73cdf6ede4a1bf6712fabf1a`. This does not attest the installed Python binary/framework or the original Node build and leaves the legal, external-system-library and signed-provenance gates open.
+
+
+## 2026-12-03 A3.6 Python host-runtime package identity
+
+- The Python.org 3.15.2 macOS installer SHA-256 matches its release page. Across configure/generator imports and the recorded Python native-runtime closure, all 191 unique file paths match both the current Python.framework and the extracted installer payload; this includes the generated stdlib-info file and the Python executable/runtime libraries.
+- Per-path evidence is in [the Python macOS installer cross-check](android-a3-node26.14.0-python-macos-installer-crosscheck-2026-12-03.json), SHA-256 `4b66185e77adb2529d8a8a29fd3bfa6d09c8489934b9f0ebd72a2dbd6f5bef3c`. This is content identity for captured host inputs, not proof of installation history, package signature validation, original Node Linux build provenance, external system-library closure, legal/NOTICE completion or signed build attestation. A3.6/A4.7 remain open.
