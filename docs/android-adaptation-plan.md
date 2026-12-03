@@ -1468,3 +1468,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node v26.14.0 候选 `libbrotli.a` 35/35 成员顺序、对象、depfile 和归档 payload 匹配；106 个直接 C/头文件输入 106/106 匹配编译清单、候选树及固定源 tar。99 个输入含 MIT 标记，7 个未检出显式许可标记；`compress_fragment.c` 虽有 MIT 标头，但注明改编自 Snappy，具体来源修订/许可历史未闭合。
 - MIT 仅保留为所列显式标记输入的范围候选；whole-component SPDX、NOTICE/法律、系统/生成输入、最终 DSO 保留和干净构建来源仍开放。报告见[逐对象与输入范围补核](android-a3-node26.14.0-brotli-object-input-scope-followup-2026-12-04.md)，SHA-256 `511a9bd2578dee145fadd2c5511cebb1556f09033b915f7d4a5934d324b3e786`。CycloneDX 未改，A3.6 继续开放。本轮未构建/测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-04 A3.6 Node zlib 四归档直接输入补核
+
+- 固定 Node 候选中四个 zlib 归档的 20 个对象、depfile 和 thin-archive payload 均 20/20 匹配。直接 `-MMD` 规则去重为 40 个输入，40/40 匹配 compile-input inventory 与候选树；38 个 Node zlib 输入匹配固定 tar，两个 Android cpufeatures 文件单独取自 NDK。
+- 输入头标记和作者行显示 zlib、Chromium BSD-style 及混合来源并存，若干头未检出许可关键词；系统头、cpufeatures 冲突、NOTICE/legal、最终 DSO 保留与干净构建来源仍开放。详见[补核报告](android-a3-node26.14.0-zlib-object-input-scope-followup-2026-12-04.md)，SHA-256 `ceb373ba4399efdef01c4a442f573e7175d3c88a42f445c30b1a6d1d945eac83`。不赋 whole-component SPDX，不改 CycloneDX；A3.6 继续开放。本轮未构建/测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
