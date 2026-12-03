@@ -1446,3 +1446,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 固定 Node 26.14.0 候选 `libllhttp.a` 的 3 个对象/depfile、thin-archive payload 与 map member 记录匹配；原始 map 共 10 个 section。3 条 depfile 有 6 次本地路径引用和 4 个唯一输入，4/4 哈希同时匹配 compile-input inventory、候选树与固定 Node 源 tar。
 - README 明确 MIT；`LICENSE`、`LICENSE-MIT` 与 README grant 正文归一化后相同。4 个直接 C/H 输入均无 license 头或 SPDX 标识，因此保留 MIT 作为源码范围候选，不推导 whole-component SPDX。生成/上游来源与通知交付仍未闭合。详见[范围报告](android-a3-node26.14.0-llhttp-source-scope-followup-2026-12-03.md)和[逐对象 JSON](android-a3-node26.14.0-llhttp-source-scope-followup-2026-12-03.json)，SHA-256 `a347ef91da67646184a627ab1c3b8806221c6227b5a94c4682db9dcb010827ad`。
 - CycloneDX 未改；A3.6 的 NOTICE/法律、正式构建来源、签名与 16 KB 发布门槛仍开放。本轮未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
+
+## 2026-12-04 A3.6 Inspector Protocol 直接源码范围补核
+
+- 固定 Node 26.14.0 arm64/API 24 候选 `libcrdtp.a` 有 9 个对象；对象、depfile 哈希及 NDK r30 `llvm-ar p` 取得的 9/9 payload 与候选树匹配。对象表 9 个唯一 map label 合计 83 条输出 section。9 个 `-MMD` depfile 共 49 条本地引用、22 个唯一源/头文件；22/22 匹配 compile-input inventory、固定 Node 树和源码 tar。
+- 22 个直接输入均引用根 `deps/inspector_protocol/LICENSE` 的 BSD-style 声明，没有 SPDX 标识。随树 `README.node` 声明 BSD 与 upstream revision，但该 revision 的 Git 对象/源码导入关系本轮未独立验证。保留 BSD-3-Clause 直接源码范围候选，不推导 whole-component SPDX；V8 中另一份副本、系统/生成输入、NOTICE/法律范围仍开放。
+- 逐项证据见[报告](android-a3-node26.14.0-inspector-protocol-source-scope-followup-2026-12-04.md)及[机器清单](android-a3-node26.14.0-inspector-protocol-source-scope-followup-2026-12-04.json)，JSON SHA-256 `ac60461fede4585f0c636100b9e2e715f7443a8628a5773a5a3241c3ecdd5435`。CycloneDX 未改；A3.6 未关闭。本轮未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
