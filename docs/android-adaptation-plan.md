@@ -1324,3 +1324,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - `libhistogram.a` 只有一个成员 `hdr_histogram.o`；对象清单、compile-input inventory 与固定 Node 源 tar 将其指向同一个 `hdr_histogram.c`，路径 SHA 匹配。源头说明 public domain/CC0，`LICENSE.txt` 另提供 BSD-2-Clause 选项。
 - 只补齐一条源/对象映射；CC0/BSD 选项、完整头文件闭包、NOTICE/法律审查和 CycloneDX SPDX 仍未闭合，A3.6 保持未完成。证据见 [HdrHistogram source-scope follow-up](android-a3-node26.14.0-histogram-license-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
+
+## 2026-12-03 A3.6 merve 与 nbytes 编译输入范围补充
+
+- 从固定 Node 26.14.0 thin archive 独立提取 merve.o、nbytes.o，与候选构建树对象字节逐一相同；源文件、许可文本及记录的对象 depfile 均与固定清单哈希一致。
+- merve.o 的编译命令启用 MERVE_USE_SIMDUTF，并实际依赖 simdutf.h；该合并头含 BSD 三条件许可段。merve 的 MIT 保持为自有源码候选，不代表对象/归档完整表达式。nbytes 的已记录 Node 源依赖为 nbytes.cpp 与 nbytes.h，MIT 只保留为源码范围候选。
+- 未改 BOM，也不作最终 SPDX/NOTICE 或法律结论。完整预处理/系统头闭包和最终二进制许可范围仍开放，A3.6 未完成。详见 [merve/simdutf 输入范围补核](android-a3-node26.14.0-merve-simdutf-include-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
