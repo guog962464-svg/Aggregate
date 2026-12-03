@@ -7752,7 +7752,7 @@
       "sourceExample": "deps/openssl/openssl/ssl/bio_ssl.c",
       "offeredByResearch": "Apache-2.0",
       "status": "partial-source-evidence",
-      "finding": "README 声明 Apache。siphash.c 含参考实现的 CC0，aes_core.c 标注公有领域，LPdir_unix.c 给出另一可选授权；rbtree.c 又明确记载作者同意 OpenSSL 按 Apache 分发，不能从 BSD 关键词一概推导 AND。",
+      "finding": "固定 Node OpenSSL 3.5.9 的 README/LICENSE 与四个抽查源文件逐字节匹配官方 tag。1,107 条 archive-source 哈希均匹配；1,097 行归于 OpenSSL，另 10 个 config 生成源带 Apache 头。已映射的 siphash.c 含 CC0 参考段、aes_core.c 含 public-domain Rijndael 段、rbtree.c 记载 Apache 再授权。LPdir_unix.c 只有 compile-input dependency 记录，无 archive sourcePath；不把它当成已链接源。完整表达式、notice 和法律范围未决。详见 android-a3-node26.14.0-openssl-3.5.9-source-scope-followup-2026-12-03.md。",
       "archives": [
         "libopenssl.a"
       ],
