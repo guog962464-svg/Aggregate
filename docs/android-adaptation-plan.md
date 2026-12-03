@@ -1261,3 +1261,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 独立 NodeProbe Debug 原型新增固定 `promotion-transaction` action；LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过。loopback SHA-512 npm fixture 从 `.staging` 晋升至 `versions/1.0.0`，同目录 `renameSync` 将活动指针从 0.9.0 替换到 1.0.0；active 路径加载新包成功，旧版本及标记保留，Messenger `kind=3` 和 Node close `kind=5` 到达。
 - APK SHA-256 `f20f820abe2b37d57bbc4f13154bf47e2f118e49a3d3c66642f6234028f472e8e`。测试包已卸载、ADB reverse 已清除，普通 Aggregate 保持安装且未被 force-stop；系统 logcat 未清空。完整实现、构建和真机范围见 [A4.4 promotion 原型记录](android-a4-npm-install-research.md#2026-12-03-nodeprobe-npm-成功晋升与-active-pointer-补验)。
 - 这是 NodeProbe 固定 Debug 样本，不实现产品 npm 支持；未测并发读、崩溃/掉电持久性、16 KB、其他 ABI、正式签名或发行资格。A3.6/A4.7 与整体 Android Release 门槛继续开放。
+
+
+## 2026-12-03 A8 当前 HEAD `74b165e` 产品输入连续性
+
+- 从 Release 构建基线 `3bc9b74` 与上次连续性基线 `02d0565` 到当前提交 `74b165e`，`app/lib`、`app/android`、应用及 workspace manifests、`app/pubspec.lock` 与提交版根 `pubspec.lock` 均无差异；两次 `git diff --name-status` 检查均为空。
+- 三个提交版本的 workspace 根锁文件 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。当前共享工作树的未提交锁文件 SHA-256 为 `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`，不在本项验收范围；macOS UI 用户改动也未纳入。
+- 这只确认已有 Release 静态 16 KB 检查和隔离 `.integration` 4 KB 冷启动证据仍对应当前已提交产品输入；未重建、安装或运行设备。正式产品签名、普通产品包运行及 16 KB 真机运行仍开放。详见 [A8 验收记录](android-a8-acceptance.md#2026-12-03-current-head-74b165e-a8-committed-input-continuity)。
