@@ -1389,3 +1389,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - Ada 上游 PR #100 将其旧 Bidi/combining 表标为 Unicode 13、规范化表标为 UniLib Unicode 15，并报告以旧版本输入重生成时若干数组逐字节一致、逐码点查询结果一致；这属于上游作者的复现声明，不是本轮重跑。
 - 固定 Node 表 blob 与 PR 前的上游 blob 有字节对应；固定历史 `normalization_tables.cpp` 中六个 decomposition/composition 数组均与解压 blob 的对应节逐值一致。`composition_block` 的 6,168 个显式值按 C++ 聚合规则补 11,051 个零后同样吻合。另按上游表算法独立重建：`combining_flat` 与 Bidi 三表逐项匹配 Unicode 13.0 UCD，`ccc_index` 与 Unicode 15.0 UCD 生成结果逐字节相同；固定 `ccc_block` 解码的全部码点值与 Unicode 15.0 一致，附加的 256 零值行未被索引引用。固定打包脚本说明历史生成器/输入没有随 blob 保存，因此这些是内容对应而非 Node 构建 provenance。初版报告数组名/补零计数已更正；历史 UniLib 文件头标 MPL-2.0，但对当前表和发行物的适用范围仍未确定。
 - 固定 Node 构建实际使用的历史输入文件/版本哈希与生成步骤、UniLib 到 blob 的完整历史关系、Unicode/UniLib 通知义务及组件级 SPDX 仍未闭合；本轮内容重建不等于历史 build provenance 或法律结论，也不修改 CycloneDX。详见 [Ada 旧 Unicode 表来源补核](android-a3-node26.14.0-ada-legacy-table-source-followup-2026-12-03.md)。A3.6 继续开放。
+
+## 2026-12-03 A8 当前 HEAD `9edd3a8` 产品输入连续性
+
+- 只读比较 Release/4 KB 冷启动基线 `ec06803` 到当前 HEAD `9edd3a8`：区间提交只涉及一个 WSS 测试文件和 Android 文档；`app/lib`、`app/android/app`、Android settings/build 配置、应用/工作区清单、`packages` 及提交版锁文件均无差异。
+- 两端提交版工作区根 `pubspec.lock` SHA-256 都为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。共享工作区未提交锁文件与 macOS 设计稿/UI 探针不在此次比较和提交中。
+- 因此只沿用 `ec06803` 已记录的无签名 Release APK/AAB 静态 16 KB 检查、全 Flutter 静态分析与隔离 `.integration` 4 KB 冷启动证据；本轮未重建、测试、安装或操作设备。它不能证明正式签名、普通产品包 4 KB 运行或 16 KB 系统真机运行；这些 A8 门槛仍开放。详见 [A8 当前提交验收记录](android-a8-acceptance.md#2026-12-03-current-head-9edd3a8-a8-product-input-continuity)。
