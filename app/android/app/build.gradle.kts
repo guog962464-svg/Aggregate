@@ -32,6 +32,11 @@ android {
     packaging {
         jniLibs {
             excludes += setOf("**/armeabi-v7a/**", "**/x86/**", "**/x86_64/**")
+            if (providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true") {
+                // The isolated A4 integration probe launches libnode_cli.so as a
+                // private executable; standard product builds leave this property unset.
+                useLegacyPackaging = true
+            }
         }
     }
 

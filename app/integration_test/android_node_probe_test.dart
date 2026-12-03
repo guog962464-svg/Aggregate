@@ -65,11 +65,12 @@ void main() {
       expect(jsonDecode(capabilityEvent?['detail'] as String), {
         'packaged': true,
         'protocol': 1,
-        'entrypoints': ['a3-fixed'],
+        'entrypoints': ['a3-fixed', 'a4-node-version'],
         'headerVersion': 'v24.22.1',
         'npm': false,
         'cli': false,
         'profiles': false,
+        'probeActions': ['nodeVersion', 'npmVersion', 'json5CliVersion'],
       });
 
       Future<void> rejected(Map<String, Object?> arguments, String code) async {
@@ -93,6 +94,57 @@ void main() {
         'expectedGeneration': previous?['generation'] as String,
       }, 'staleGeneration');
       expect((await channel.invokeMethod<Map<Object?, Object?>>('run'))?['kind'], 3);
+    });
+  }, skip: !enabled);
+
+  testWidgets('Flutter can run only the fixed local Node npm and CLI checks', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final capabilities = await channel.invokeMethod<Map<Object?, Object?>>(
+        'capabilities',
+      );
+      final advertised = jsonDecode(capabilities?['detail'] as String);
+      expect(advertised['probeActions'], [
+        'nodeVersion',
+        'npmVersion',
+        'json5CliVersion',
+      ]);
+
+      Future<Map<Object?, Object?>> run(String action) async {
+        final result = await channel.invokeMethod<Map<Object?, Object?>>(
+          'runAllowlistedAction',
+          {'action': action},
+        );
+        expect(result?['kind'], 3);
+        expect(result?['exitCode'], 0);
+        return Map<Object?, Object?>.from(
+          jsonDecode(result?['detail'] as String) as Map,
+        );
+      }
+
+      final node = await run('nodeVersion');
+      expect(node['node'], advertised['headerVersion']);
+
+      final npm = await run('npmVersion');
+      expect(npm['npmVersion'], '12.2.2');
+
+      final json5 = await run('json5CliVersion');
+      expect(json5['version'], '2.2.3');
+      expect(json5['stdout'], '2.2.3\n');
+
+      await expectLater(
+        channel.invokeMethod<Map<Object?, Object?>>('runAllowlistedAction', {
+          'action': 'arbitrary-command',
+        }),
+        throwsA(
+          isA<PlatformException>().having(
+            (error) => error.code,
+            'code',
+            'invalidArgument',
+          ),
+        ),
+      );
     });
   }, skip: !enabled);
 

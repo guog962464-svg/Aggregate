@@ -164,3 +164,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 隔离 NodeProbe Debug 新增 `promotion-transaction`：用本机 loopback SHA-512 fixture 执行 `npm ci` 到 `.staging`，再把 1.0.0 目录晋升并通过同目录 `renameSync` 更新 `active.json`。LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过；新包由活动指针加载成功，旧 0.9.0 目录及标记保留，staging/临时指针清理，Messenger `kind=3` 与 Node close `kind=5` 均到达。
 - APK SHA-256 `f20f820abe2b37d57bbc4f13154bf47e2f118e49a3d3c66642f6234028f472e8e`。仅运行 `python3 nodeprobe/verify_a4_npm.py --promotion-only`；测试包已卸载、ADB reverse 为空，普通 Aggregate 未被 force-stop，未清空系统 logcat。
 - 该结果只关闭固定 Debug promotion 子样本；没有做并发读、rename 边界强杀、掉电/fsync、16 KB、正式签名或产品集成验收。产品 npm/任意 CLI 仍关闭；A3.6 与 A4.7 的发布门槛不变。详见 [A4.4 npm 成功晋升研究](android-a4-npm-install-research.md#2026-12-03-nodeprobe-npm-成功晋升与-active-pointer-补验)。
+
+## 2026-12-04 Flutter Android Debug NodeProbe 桥接原型
+
+- 增加 Debug 且显式 `A4_LOCAL_NODE_LAB` 开关下的固定 Node/npm/JSON5 CLI 版本检查 UI 与 allowlist MethodChannel。Dart/Android 只接受三个固定动作和固定参数；未加入 Android 产品 RuntimePort。原始本地 npm/CLI 产品目标仍未完成，产品范围调整待用户确认。
+- 定向 Dart 单测 6/6、`flutter analyze --no-pub` 无问题；arm64 Debug APK 构建及静态签名、zipalign、16 KB ELF PT_LOAD 检查通过。Debug APK SHA-256 `bf13185f41fffc51a056544d42663be82586dbca63d4087c936298af852230d9`；普通 arm64 Release APK SHA-256 `18190e806348d0cbd5d569ddf4376f530f178af5f63b75ea026704658fdfc936`，回归构建哈希一致，静态检查确认 Release 不含 NodeBridge。Release 按项目配置未签名。
+- 4 KB LGE AN10 / Android 15 / API 35 真机使用 `.integration` 隔离包定向运行 1/1：Node `v24.22.1`、npm `12.2.2`、JSON5 CLI `2.2.3` 返回正确，未知 action 被拒绝；测试结束后隔离包已卸载且 Launcher 恢复。首次失败定位到该 APK 的 `extractNativeLibs=false` 和 worktree 缺失 `.gitignore` npm assets；只为 `aggregateIsolatedIntegration=true` 启用 legacy native packaging，并从主 checkout 复制 `.gitignore` 的 DSO、Node headers 和 npm/JSON5/fixture assets 后通过。未设置隔离属性重建的普通 Release 哈希一致；隔离属性为构建级配置，普通产品构建不设置。本次构建不具干净 checkout/hermetic 性。实际 npm install、任意 CLI/TUI、产品 Release、A3.6 法律/SBOM、正式签名和 16 KB 真机验收仍开放。详见[本阶段记录](android-a4-flutter-debug-probe-2026-12-04.md)。

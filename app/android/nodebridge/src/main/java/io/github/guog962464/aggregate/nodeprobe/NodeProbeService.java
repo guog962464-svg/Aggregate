@@ -70,9 +70,10 @@ public final class NodeProbeService extends Service {
             int id = request.arg1;
             try {
                 System.loadLibrary("aggregate_node_probe");
-                String detail = "{\"packaged\":true,\"protocol\":1,\"entrypoints\":[\"a3-fixed\"],"
+                String detail = "{\"packaged\":true,\"protocol\":1,\"entrypoints\":[\"a3-fixed\",\"a4-node-version\"],"
                         + "\"headerVersion\":\"" + nativeHeaderVersion() + "\","
-                        + "\"npm\":false,\"cli\":false,\"profiles\":false}";
+                        + "\"npm\":false,\"cli\":false,\"profiles\":false,"
+                        + "\"probeActions\":[\"nodeVersion\",\"npmVersion\",\"json5CliVersion\"]}";
                 send(request.replyTo, CAPABILITIES_RESULT, detail, 0, 0, id);
             } catch (Throwable failure) {
                 send(request.replyTo, ERROR, failure.toString(), -1, 0, id, "unavailable");
@@ -97,7 +98,8 @@ public final class NodeProbeService extends Service {
         final String profileRef = request.getData().getString("profileRef");
         final String draftId = request.getData().getString("draftId");
         final String expectedGeneration = request.getData().getString("expectedGeneration");
-        if (!"a3-fixed".equals(entrypoint) && !"a4-json5".equals(entrypoint)
+        if (!"a3-fixed".equals(entrypoint) && !"a4-node-version".equals(entrypoint)
+                && !"a4-json5".equals(entrypoint)
                 && !"a4-json5-cli".equals(entrypoint) && !"a4-npm".equals(entrypoint)
                 && !"a4-boundary".equals(entrypoint) && !"a4-ncm".equals(entrypoint)) {
             reject(reply, requestId, autoClose, "invalidEntrypoint", "entrypoint is not allowed");
@@ -173,12 +175,14 @@ public final class NodeProbeService extends Service {
         long startedAt = System.nanoTime();
         try {
             boolean packageProbe = entrypoint.startsWith("a4-json5");
+            boolean nodeVersionProbe = "a4-node-version".equals(entrypoint);
             boolean cliProbe = "a4-json5-cli".equals(entrypoint);
             boolean npmProbe = "a4-npm".equals(entrypoint);
             boolean boundaryProbe = "a4-boundary".equals(entrypoint);
             boolean ncmProbe = "a4-ncm".equals(entrypoint);
             File entry = new File(getFilesDir(), ncmProbe ? "a4-ncm-probe.js"
                     : boundaryProbe ? "a4-boundary-probe.js"
+                    : nodeVersionProbe ? "a4-node-version-probe.js"
                     : npmProbe ? "a4-npm-probe.js" : packageProbe
                     ? (cliProbe ? "a4-cli-probe.js" : "a4-probe.js") : "a3-probe.js");
             File output = new File(getFilesDir(), "a3-result.json");
@@ -286,6 +290,7 @@ public final class NodeProbeService extends Service {
             }
             String entryAsset = ncmProbe ? "a4-ncm-probe.js"
                     : boundaryProbe ? "a4-boundary-probe.js"
+                    : nodeVersionProbe ? "a4-node-version-probe.js"
                     : npmProbe ? "a4-npm-probe.js" : packageProbe
                     ? (cliProbe ? "a4-cli-probe.js" : "a4-probe.js") : "probe.js";
             try (InputStream source = getAssets().open(entryAsset);

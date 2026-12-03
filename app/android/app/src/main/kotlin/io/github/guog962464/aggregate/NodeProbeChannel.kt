@@ -34,6 +34,8 @@ internal class NodeProbeChannel(
     private var fail = false
     private var command = 1
     private var entrypoint = "a3-fixed"
+    private var npmAction: String? = null
+    private var cliArgsJson: String? = null
     private var profileRef: String? = null
     private var draftId: String? = null
     private var expectedGeneration: String? = null
@@ -65,7 +67,9 @@ internal class NodeProbeChannel(
             }
             return
         }
-        if (call.method != "run" && call.method != "capabilities") {
+        if (call.method != "run" &&
+            call.method != "runAllowlistedAction" &&
+            call.method != "capabilities") {
             result.notImplemented()
             return
         }
@@ -75,17 +79,42 @@ internal class NodeProbeChannel(
         }
         command = if (call.method == "capabilities") 9 else 1
         if (command == 1) {
-            val requestedDelay = call.argument<Int>("delayMs") ?: 0
-            if (requestedDelay !in 0..90_000) {
-                result.error("invalidArgument", "delayMs must be 0..90000", null)
-                return
+            npmAction = null
+            cliArgsJson = null
+            profileRef = null
+            draftId = null
+            expectedGeneration = null
+            if (call.method == "runAllowlistedAction") {
+                delayMs = 0
+                fail = false
+                when (call.argument<String>("action")) {
+                    "nodeVersion" -> entrypoint = "a4-node-version"
+                    "npmVersion" -> {
+                        entrypoint = "a4-npm"
+                        npmAction = "version"
+                    }
+                    "json5CliVersion" -> {
+                        entrypoint = "a4-json5-cli"
+                        cliArgsJson = "[\"--version\"]"
+                    }
+                    else -> {
+                        result.error("invalidArgument", "Action is not in the fixed allowlist", null)
+                        return
+                    }
+                }
+            } else {
+                val requestedDelay = call.argument<Int>("delayMs") ?: 0
+                if (requestedDelay !in 0..90_000) {
+                    result.error("invalidArgument", "delayMs must be 0..90000", null)
+                    return
+                }
+                delayMs = requestedDelay
+                fail = call.argument<Boolean>("fail") ?: false
+                entrypoint = call.argument<String>("entrypoint") ?: "a3-fixed"
+                profileRef = call.argument<String>("profileRef")
+                draftId = call.argument<String>("draftId")
+                expectedGeneration = call.argument<String>("expectedGeneration")
             }
-            delayMs = requestedDelay
-            fail = call.argument<Boolean>("fail") ?: false
-            entrypoint = call.argument<String>("entrypoint") ?: "a3-fixed"
-            profileRef = call.argument<String>("profileRef")
-            draftId = call.argument<String>("draftId")
-            expectedGeneration = call.argument<String>("expectedGeneration")
         }
         pending = result
         terminal = null
@@ -125,6 +154,8 @@ internal class NodeProbeChannel(
             putBoolean("fail", fail)
             if (command == 1) {
                 putString("entrypoint", entrypoint)
+                if (npmAction != null) putString("npmAction", npmAction)
+                if (cliArgsJson != null) putString("cliArgsJson", cliArgsJson)
                 if (profileRef != null) putString("profileRef", profileRef)
                 if (draftId != null) putString("draftId", draftId)
                 if (expectedGeneration != null) putString("expectedGeneration", expectedGeneration)
@@ -189,6 +220,8 @@ internal class NodeProbeChannel(
         fail = false
         command = 1
         entrypoint = "a3-fixed"
+        npmAction = null
+        cliArgsJson = null
         profileRef = null
         draftId = null
         expectedGeneration = null
