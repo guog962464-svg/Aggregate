@@ -1462,3 +1462,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node v26.14.0 arm64-v8a/API 24 候选 `libnbytes.a` 单成员 `nbytes.o` 的对象哈希、depfile 哈希和 thin-archive payload 1/1 匹配；两份直接输入 `nbytes.cpp`/`nbytes.h` 及 `LICENSE`、README 与固定 Node tar/tree/inventory 一致。
 - MIT 仅保留为两份直接 nbytes 源文件的范围候选，whole-component SPDX、历史来源、系统头、最终 DSO 保留、NOTICE/法律和干净构建 provenance 仍未关闭。详情见[范围报告](android-a3-node26.14.0-nbytes-source-scope-followup-2026-12-04.md)，SHA-256 `bc35b387c512ed45b0fc11fa6ec245ee2ef0cf7882c9f81e9572c4fd9ddc6b74`。CycloneDX 未改；A3.6 继续开放。本轮未构建/测试或操作设备、ADB、Host/LAN、Keychain/Keystore/UI。
+
+
+## 2026-12-04 A3.6 Brotli 对象与直接输入范围补核
+
+- 固定 Node v26.14.0 候选 `libbrotli.a` 35/35 成员顺序、对象、depfile 和归档 payload 匹配；106 个直接 C/头文件输入 106/106 匹配编译清单、候选树及固定源 tar。99 个输入含 MIT 标记，7 个未检出显式许可标记；`compress_fragment.c` 虽有 MIT 标头，但注明改编自 Snappy，具体来源修订/许可历史未闭合。
+- MIT 仅保留为所列显式标记输入的范围候选；whole-component SPDX、NOTICE/法律、系统/生成输入、最终 DSO 保留和干净构建来源仍开放。报告见[逐对象与输入范围补核](android-a3-node26.14.0-brotli-object-input-scope-followup-2026-12-04.md)，SHA-256 `511a9bd2578dee145fadd2c5511cebb1556f09033b915f7d4a5934d324b3e786`。CycloneDX 未改，A3.6 继续开放。本轮未构建/测试或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
