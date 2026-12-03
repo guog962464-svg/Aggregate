@@ -1319,3 +1319,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node 26.14.0 源码 tar 中，`libbrotli.a` 对应的 35 个直接源路径 SHA 全部匹配 tar 和解压候选树；34 个文件头指向 `deps/brotli/LICENSE` 中的 MIT，`context.c` 没有独立许可头。归档清单仍记录 35 个成员、34 个不同名字，`static_init.o` 重名。
 - Brotli 保持 MIT 源码范围候选；本次没有赋予整归档 SPDX，也没有关闭逐对象头文件/生成输入和 NOTICE/法律范围。CycloneDX 未改，A3.6 保持未完成。证据见 [Brotli source-scope follow-up](android-a3-node26.14.0-brotli-license-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
+
+## 2026-12-03 A3.6 HdrHistogram 单成员来源补充
+
+- `libhistogram.a` 只有一个成员 `hdr_histogram.o`；对象清单、compile-input inventory 与固定 Node 源 tar 将其指向同一个 `hdr_histogram.c`，路径 SHA 匹配。源头说明 public domain/CC0，`LICENSE.txt` 另提供 BSD-2-Clause 选项。
+- 只补齐一条源/对象映射；CC0/BSD 选项、完整头文件闭包、NOTICE/法律审查和 CycloneDX SPDX 仍未闭合，A3.6 保持未完成。证据见 [HdrHistogram source-scope follow-up](android-a3-node26.14.0-histogram-license-scope-followup-2026-12-03.md)。未 build/test 或访问 Keychain、设备/ADB、Host、LAN、UI。
