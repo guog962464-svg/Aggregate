@@ -18644,7 +18644,7 @@
       "sourceExample": "deps/zlib/adler32.c",
       "offeredByResearch": "Zlib",
       "status": "partial-source-evidence",
-      "finding": "固定 Chromium zlib 子仓库 commit 9f9f52c60a14e8e772fb561029ae0a121fef7609 的 GitOrigin-RevId 映射到父提交 1bcd4b4778dbc8ee5aef2af4681d862fb0346e70；Node 源中的 adler32_simd.c 与 crc32_simd.c 均与该父提交文件逐字节一致，父根 LICENSE SHA-256 为 368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b，仅支持这两个文件的 BSD-3-Clause 来源候选。inffast_chunk.c 仍有混合作者/notice 线索，完整归档许可与 NOTICE 范围未闭合；单列的 NDK cpufeatures 另行审查。",
+      "finding": "固定 Chromium zlib 子仓库 commit 9f9f52c60a14e8e772fb561029ae0a121fef7609 的 GitOrigin-RevId 映射到父提交 1bcd4b4778dbc8ee5aef2af4681d862fb0346e70；Node 源中的 adler32_simd.c 与 crc32_simd.c 均与该父提交文件逐字节一致，父根 LICENSE SHA-256 为 368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b，仅支持这两个文件的 BSD-3-Clause 来源候选。inffast_chunk.c、inffast_chunk.h、chunkcopy.h 与 patched inflate.c 也与父提交逐字节匹配并有实际编译/归档输入记录；inffast_chunk.o.d SHA-256 de237fbfd753ee011e0e2dd7e7862b93950d377852fcf525293c3490e61a4790，记录 94 项依赖。其文件头同时包含 zlib、ARM 与 Chromium 作者/许可指引，Node README 将 inffast_chunk 列为 Chromium addition 或重度修改 zlib 文件的例子；代码祖先及许可分配仍待审，未分配组合 SPDX。完整归档许可与 NOTICE 范围未闭合；单列的 NDK cpufeatures 另行审查。",
       "archives": [
         "libzlib.a",
         "libzlib_adler32_simd.a",
