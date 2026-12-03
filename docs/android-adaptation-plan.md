@@ -1202,5 +1202,5 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 ## 2026-12-03 A5.4 隔离身份轮换真机子项
 
-- 当前 A5.4 记录包含 LGE AN10 实机运行 `integration_test/android_host_setup_e2e_test.dart` 的证据：`.integration` 包轮换 Android Keystore 身份，观察到新 `deviceId`，再对 LAN WSS fixture 完成第二次配对/签名握手。复核从记录基线 `b6dda3e` 到当前 HEAD `57de36b`，集成测试、runner 和 Android Kotlin Keystore bridge 均无提交差异，因此该有限结果仍适用于当前源码。
+- 当前 A5.4 记录包含 LGE AN10 实机运行 `integration_test/android_host_setup_e2e_test.dart` 的证据：`.integration` 包轮换 Android Keystore 身份，观察到新 `deviceId`，再对 LAN WSS fixture 完成第二次配对/签名握手。复核从记录基线 `b6dda3e` 到 `57de36b`，集成测试、runner 和 Android Kotlin Keystore bridge 均无提交差异；其后 `2614a37` 仅改计划文档，因此该有限结果仍适用于当前源码。
 - 这只关闭隔离包真实 Keystore 轮换和新身份 fixture 握手子项，不覆盖普通产品包身份、生产 Mac grant 撤销、轮换失败回滚、production Host 或正式签名 Release。A5.4/A5.5 整体仍开放。详情见 [A5.4 身份轮换覆盖记录](android-a5-android-client.md#2026-12-03-a54-当前-checkout-身份轮换覆盖澄清)。
