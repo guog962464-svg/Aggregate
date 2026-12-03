@@ -97,6 +97,10 @@ internal class NodeProbeChannel(
                         entrypoint = "a4-json5-cli"
                         cliArgsJson = "[\"--version\"]"
                     }
+                    "npmInstallFixture" -> {
+                        entrypoint = "a4-npm"
+                        npmAction = "script-allowed-offline"
+                    }
                     else -> {
                         result.error("invalidArgument", "Action is not in the fixed allowlist", null)
                         return

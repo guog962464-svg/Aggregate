@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 enum AndroidNodeProbeAction {
   nodeVersion('nodeVersion'),
   npmVersion('npmVersion'),
-  json5CliVersion('json5CliVersion');
+  json5CliVersion('json5CliVersion'),
+  npmInstallFixture('npmInstallFixture');
 
   const AndroidNodeProbeAction(this.identifier);
 
@@ -89,10 +90,11 @@ final class AndroidNodeProbeResult {
   }
 }
 
-/// Debug-only bridge for the fixed Node/npm/JSON5 CLI smoke actions.
+/// Debug-only bridge for fixed Node/npm/JSON5 CLI smoke actions.
 ///
 /// This is deliberately separate from the application runtime. It cannot run
-/// arbitrary JavaScript, install packages, or expose a local CLI connection.
+/// arbitrary JavaScript, install a user-selected package, or expose a local CLI
+/// connection. Its npm install action is limited to an APK-bundled fixture.
 final class AndroidNodeProbeClient {
   const AndroidNodeProbeClient({
     this.channel = const MethodChannel('aggregate/node_probe'),

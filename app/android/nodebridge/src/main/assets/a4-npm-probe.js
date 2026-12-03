@@ -56,6 +56,9 @@ const npmArgs = (() => {
     case 'script-allowed':
       return ['install', '--global', '--prefix', roots.scriptAllowed, ...baseArgs,
         `--allow-scripts=file:${fixture}`, '--foreground-scripts', fixture];
+    case 'script-allowed-offline':
+      return ['install', '--global', '--prefix', roots.scriptAllowed, ...baseArgs,
+        '--offline', `--allow-scripts=file:${fixture}`, '--foreground-scripts', fixture];
     case 'integrity-bad':
       return ['ci', '--prefix', roots.integrityBad, ...baseArgs, '--ignore-scripts'];
     case 'integrity-transaction': {
@@ -78,6 +81,10 @@ const npmArgs = (() => {
       throw new Error(`Unsupported fixed npm action: ${action}`);
   }
 })();
+
+if (action === 'script-allowed-offline') {
+  fs.rmSync(roots.scriptAllowed, {recursive: true, force: true});
+}
 
 const nodeBin = path.join(filesRoot, 'node-bin');
 process.env.PATH = `${nodeBin}:${process.env.PATH || ''}`;

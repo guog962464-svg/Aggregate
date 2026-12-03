@@ -85,7 +85,7 @@ class _AndroidNodeRuntimeLabPanelState
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
-              const Text('仅运行 APK 内置的版本检查；不会安装 npm 包或执行用户命令。'),
+              const Text('仅检查内置工具版本或安装 APK 内置离线样例；不会安装用户指定包或执行用户命令。'),
               if (snapshot.hasError)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
@@ -125,6 +125,8 @@ class _AndroidNodeRuntimeLabPanelState
                           AndroidNodeProbeAction.npmVersion => '检查 npm 版本',
                           AndroidNodeProbeAction.json5CliVersion =>
                             '检查 JSON5 CLI 版本',
+                          AndroidNodeProbeAction.npmInstallFixture =>
+                            '安装离线 npm 示例包',
                         }),
                       ),
                     TextButton(

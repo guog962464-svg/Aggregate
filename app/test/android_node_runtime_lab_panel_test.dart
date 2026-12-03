@@ -25,7 +25,7 @@ void main() {
       if (call.method == 'capabilities') {
         return {
           'packaged': true,
-          'probeActions': ['nodeVersion', 'npmVersion'],
+          'probeActions': ['nodeVersion', 'npmVersion', 'npmInstallFixture'],
           'headerVersion': 'v24.22.1',
         };
       }
@@ -51,6 +51,7 @@ void main() {
     expect(find.text('Node headers：v24.22.1'), findsOneWidget);
     expect(find.text('检查 Node 版本'), findsOneWidget);
     expect(find.text('检查 npm 版本'), findsOneWidget);
+    expect(find.text('安装离线 npm 示例包'), findsOneWidget);
 
     final json5Button = tester.widget<FilledButton>(
       find.ancestor(
@@ -67,6 +68,12 @@ void main() {
     expect(calls.last.arguments, {'action': 'npmVersion'});
     expect(find.textContaining('exit 0 · 14 ms'), findsOneWidget);
     expect(find.textContaining('12.2.2'), findsOneWidget);
+
+    await tester.tap(find.text('安装离线 npm 示例包'));
+    await tester.pumpAndSettle();
+
+    expect(calls.last.method, 'runAllowlistedAction');
+    expect(calls.last.arguments, {'action': 'npmInstallFixture'});
   });
 
   testWidgets('explains when the runtime is not packaged', (tester) async {

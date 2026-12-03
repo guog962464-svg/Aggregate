@@ -73,7 +73,7 @@ public final class NodeProbeService extends Service {
                 String detail = "{\"packaged\":true,\"protocol\":1,\"entrypoints\":[\"a3-fixed\",\"a4-node-version\"],"
                         + "\"headerVersion\":\"" + nativeHeaderVersion() + "\","
                         + "\"npm\":false,\"cli\":false,\"profiles\":false,"
-                        + "\"probeActions\":[\"nodeVersion\",\"npmVersion\",\"json5CliVersion\"]}";
+                        + "\"probeActions\":[\"nodeVersion\",\"npmVersion\",\"json5CliVersion\",\"npmInstallFixture\"]}";
                 send(request.replyTo, CAPABILITIES_RESULT, detail, 0, 0, id);
             } catch (Throwable failure) {
                 send(request.replyTo, ERROR, failure.toString(), -1, 0, id, "unavailable");
@@ -350,6 +350,7 @@ public final class NodeProbeService extends Service {
         return "version".equals(action) || "install".equals(action) || "offline".equals(action)
                 || "cache-verify".equals(action) || "script-ignored".equals(action)
                 || "script-default".equals(action) || "script-allowed".equals(action)
+                || "script-allowed-offline".equals(action)
                 || "integrity-bad".equals(action) || "integrity-transaction".equals(action)
                 || "promotion-transaction".equals(action)
                 || "upgrade-old".equals(action)

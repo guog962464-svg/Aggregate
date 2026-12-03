@@ -2,16 +2,16 @@
 
 ## 目标与边界
 
-本阶段在隔离分支把现有 Debug-only NodeProbe 从 Flutter 调到固定 Node/npm/CLI 版本检查，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。它是原始“Android 本地 npm/CLI”目标的受限原型，不代表产品功能完成，也不改变 Android 本地 Node/npm/任意 CLI 尚未纳入普通产品 RuntimePort 的事实。
+本阶段在隔离分支把现有 Debug-only NodeProbe 接入 Flutter，验证固定 Node/npm/CLI 版本检查和一个 APK 内置离线 npm 样例安装，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。它是原始“Android 本地 npm/CLI”目标的受限原型，不代表产品功能完成，也不改变 Android 本地 Node/npm/任意 CLI 尚未纳入普通产品 RuntimePort 的事实。
 
-新增实验面板仅在 Android Debug 且显式传入 `--dart-define=A4_LOCAL_NODE_LAB=true` 时进入设置页。Dart API 只接受 `nodeVersion`、`npmVersion`、`json5CliVersion` 三个动作；原生端再把动作映射到固定入口和固定参数，不接受任意脚本、可执行文件、npm package spec 或 CLI 参数。新增 `a4-node-version` 入口的结果 JSON 只包含 `process.version`；为遵守现有探针协议，它仍写入 app-private 结果文件和事件日志。此桥接不提供安装包、一般 npm install、终端、TTY、stdio MCP 或任意 shell。
+新增实验面板仅在 Android Debug 且显式传入 `--dart-define=A4_LOCAL_NODE_LAB=true` 时进入设置页。Dart API 只接受 `nodeVersion`、`npmVersion`、`json5CliVersion`、`npmInstallFixture` 四个动作；原生端再把动作映射到固定入口和固定参数，不接受任意脚本、可执行文件、npm package spec 或 CLI 参数。新增 `a4-node-version` 入口的结果 JSON 只包含 `process.version`；为遵守现有探针协议，它仍写入 app-private 结果文件和事件日志。npm 安装动作仅安装 APK 内置的一个固定 fixture tarball，并以 `--offline` 和精确 `file:` 生命周期授权运行该 fixture；不开放用户选包或一般 npm install。此桥接不提供终端、TTY、stdio MCP 或任意 shell。
 
 ## 改动
 
-- Android MethodChannel 增加固定 allowlist action，并在每次请求开始与终止时清理可选参数。
+- Android MethodChannel 增加固定 allowlist action，并在每次请求开始与终止时清理可选参数；新增动作只运行 APK 内置离线 npm fixture。
 - NodeProbeService 增加 Node 版本入口和能力描述。
 - 新增窄类型 Dart client、Debug-only 实验设置面板和对应单测。
-- 扩展 NodeProbe integration test，检查三个固定动作及任意 action 拒绝。
+- 扩展 NodeProbe integration test，检查四个固定动作、固定 fixture lifecycle 结果及任意 action 拒绝。
 - 普通 Android Release 不启用 NodeBridge；Android 本地产品 RuntimePort 行为未改变。仅显式设置 `aggregateIsolatedIntegration=true` 时为隔离测试打开 legacy native packaging，供 `libnode_cli.so` 在 app-private native library 目录作为固定 Node launcher 执行。此 Gradle 属性同时为 app 增加 `.integration` 后缀；它是构建级属性，设置时也会影响该隔离配置下构建的 Release 变体。普通产品构建不设置该属性。
 
 ## 验证结果
@@ -23,6 +23,15 @@
 - Debug APK 静态检查包含 NodeBridge DSO、probe assets、JNI service 和 Debug 面板；普通 arm64 Release APK 构建成功，SHA-256 `18190e806348d0cbd5d569ddf4376f530f178af5f63b75ea026704658fdfc936`，大小 27,847,624 bytes，未包含 NodeBridge DSO、probe assets、service 或实验面板标记。该回归构建未设置隔离属性；Release 按项目配置保持未签名，正式签名门槛仍开放。
 - workspace 根 `pubspec.lock` SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`；没有 `app/pubspec.lock`。
 - **4 KB 真机 Flutter→NodeProbe 集成：**LGE AN10 / Android 15 / API 35 / arm64 / `PAGE_SIZE=4096`，使用 `.integration` applicationId 隔离包，普通 `io.github.guog962464.aggregate` 仍保留安装，测试结束后 `.integration` 已清理且前台回到 HONOR Launcher。定向命令 `ORG_GRADLE_PROJECT_a3Probe=true ORG_GRADLE_PROJECT_aggregateIsolatedIntegration=true flutter test --no-pub --reporter expanded integration_test/android_node_probe_test.dart --plain-name 'Flutter can run only the fixed local Node npm and CLI checks' --dart-define=A3_PROBE_ENABLED=true --dart-define=A4_LOCAL_NODE_LAB=true -d AEMN022427001360`：1/1 通过。结果断言 Node `v24.22.1`、npm `12.2.2`、JSON5 CLI `2.2.3`，且任意 action 被拒绝；没有联网、npm install 或配对调用。最终隔离 APK SHA-256 `f5c2f89d7b2e62995c86e8df541cec2a0e3e221187427541fd5403d21cfa585b`，manifest `extractNativeLibs=true`。
+
+### 2026-12-04 固定离线 npm 样例安装补验
+
+- Flutter 面板增加第四个固定动作 `npmInstallFixture`。NodeProbe 仅把它映射为 `a4-npm` 的 `script-allowed-offline`：npm 对 APK 内复制到 app-private 的 `a4-npm-install-script.tgz` 执行 `install --global --prefix … --offline --allow-scripts=file:<fixture> --foreground-scripts <fixture>`。fixture 包名/版本固定为 `aggregate-a4-install-script-fixture@1.0.0`；安装脚本只调用 `node --version`，核对与 `process.version` 一致后写 marker。没有用户输入的 package spec、命令或脚本入口。
+- `nice -n 19 flutter test --no-pub --reporter expanded test/android_node_probe_client_test.dart test/android_node_runtime_lab_panel_test.dart`：6/6 通过；`flutter analyze --no-pub`：无问题。LGE AN10 / Android 15 / API 35 / arm64 / `PAGE_SIZE=4096` 的定向 integration test：1/1 通过，Node `v24.22.1`、npm `12.2.2`、JSON5 CLI `2.2.3`、离线 fixture npm exit 0、marker `installed=true`、child Node 版本与主运行时一致、child status 0 / signal null；任意 action 仍被拒绝。
+- 本轮最终 `.integration` Debug APK SHA-256 `0dc8feae454cd74d8e3365c2534c1078c8d7462bb725372c8c1fb5b4c01f2c1c`，大小 123,163,221 bytes；v2 Debug 签名通过，`extractNativeLibs=true`，`zipalign -c -P 16 4` 通过，APK 内 11 个 arm64 DSO 的每个 `PT_LOAD` 均满足 `p_align >= 0x4000` 且 offset/vaddr 模 16 KB 一致。npm fixture tar SHA-256 `0d219bd565ad021ca12b7cb34e18c8b565dfe16946edbe8b27f59b94c1b0759f`；其 tracked `package.json`/`install.js` SHA-256 分别为 `a7eba54f82a25830c766d032c5da60b417747d5a18a678606e40eb22dddaab7f` / `c4a7dcfbb263eba5cc19cbd7e1320af1bb0d12f0ab8aa1983b8ca6cf4899e137`。
+- 不设置 `aggregateIsolatedIntegration` 或 `a3Probe`，另行重建普通 arm64 Release APK：SHA-256 `d094614f599d28da197c4b45a8b715a1f5bbd77101d7ecd4b2932d32314cade2`，大小 27,847,624 bytes。静态检查确认没有 NodeProbe DSO 或 `assets/a4-*`，7 个 arm64 DSO 的 `PT_LOAD` 静态对齐和 `zipalign -P 16` 通过；manifest `extractNativeLibs=false`。`apksigner verify` 报缺少 `META-INF/MANIFEST.MF`，证实该 Release APK 未签名，正式签名门槛仍开放。
+- integration 用例在同一次 1/1 测试中连续触发两次 fixture 安装；第二次在重置 fixture app-private prefix 后再次得到 exit 0 与新 marker，降低旧结果残留造成假阳性的风险。测试结束后，`io.github.guog962464.aggregate.integration` 已从设备移除，Launcher 在前台，未观察到 Aggregate/Node 进程。该轮没有向普通 Aggregate 包执行安装/卸载命令；厂商 `pm list packages` 对其他用户返回 `SecurityException`，因此不对普通包当前安装状态作新断言。没有操作 Host、配对或 Keychain。
+- 构建使用从主 checkout 复制来的 `.gitignore` 本地 DSO、Node headers、npm/JSON5 包资产；安装 fixture 源文件是仓库已跟踪输入，但生成的 tarball 和 Node/npm 资产仍被忽略。`prepare_a4.sh` / `prepare_a4_npm.sh` 可用于准备对应测试资产；本轮没有从干净 checkout 重跑准备流程，故不是 hermetic build。该样例仅是 Debug NodeProbe 的离线安装子项，不代表任意 npm 包、任意生命周期脚本、普通产品 RuntimePort、其他 ABI、正式签名、许可/NOTICE 闭包或 16 KB 真机通过。
 
 ## 可复现性与未覆盖项
 

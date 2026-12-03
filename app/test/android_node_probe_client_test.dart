@@ -37,6 +37,7 @@ void main() {
           'nodeVersion',
           'npmVersion',
           'json5CliVersion',
+          'npmInstallFixture',
           'arbitrary',
         ],
         'nodeHeaderVersion': 'v24.22.1',
@@ -52,6 +53,7 @@ void main() {
       AndroidNodeProbeAction.nodeVersion,
       AndroidNodeProbeAction.npmVersion,
       AndroidNodeProbeAction.json5CliVersion,
+      AndroidNodeProbeAction.npmInstallFixture,
     });
     expect(calls.single.method, 'capabilities');
   });
@@ -76,6 +78,7 @@ void main() {
       {'action': 'nodeVersion'},
       {'action': 'npmVersion'},
       {'action': 'json5CliVersion'},
+      {'action': 'npmInstallFixture'},
     ]);
     expect(
       calls.every((call) => call.method == 'runAllowlistedAction'),

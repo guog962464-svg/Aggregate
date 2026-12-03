@@ -70,7 +70,12 @@ void main() {
         'npm': false,
         'cli': false,
         'profiles': false,
-        'probeActions': ['nodeVersion', 'npmVersion', 'json5CliVersion'],
+        'probeActions': [
+          'nodeVersion',
+          'npmVersion',
+          'json5CliVersion',
+          'npmInstallFixture',
+        ],
       });
 
       Future<void> rejected(Map<String, Object?> arguments, String code) async {
@@ -132,6 +137,25 @@ void main() {
       final json5 = await run('json5CliVersion');
       expect(json5['version'], '2.2.3');
       expect(json5['stdout'], '2.2.3\n');
+
+      final install = await run('npmInstallFixture');
+      expect(install['action'], 'script-allowed-offline');
+      expect(install['npmExitCode'], 0);
+      expect(install['scriptAllowedMarker'], isTrue);
+      final installMarker = install['scriptAllowedMarkerData'] as Map;
+      expect(installMarker['installed'], isTrue);
+      expect(installMarker['nodeVersion'], node['node']);
+      expect(installMarker['childStatus'], 0);
+      expect(installMarker['childSignal'], isNull);
+
+      final repeatedInstall = await run('npmInstallFixture');
+      expect(repeatedInstall['npmExitCode'], 0);
+      expect(repeatedInstall['scriptAllowedMarker'], isTrue);
+      final repeatedMarker =
+          repeatedInstall['scriptAllowedMarkerData'] as Map;
+      expect(repeatedMarker['nodeVersion'], node['node']);
+      expect(repeatedMarker['childStatus'], 0);
+      expect(repeatedMarker['childSignal'], isNull);
 
       await expectLater(
         channel.invokeMethod<Map<Object?, Object?>>('runAllowlistedAction', {
