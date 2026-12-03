@@ -36,11 +36,17 @@ GitHub 的[版本化 OpenAPI 描述](https://github.com/github/rest-api-descript
 
 与既有 12/03 查询记录相比，本次实质增量是固定 v26.14.0 的 Node release 文档明确记录 Jenkins release-build 路径、手动晋升，以及 tag 与 SHASUMS 同一发布者签名；另外检查了同 tag 的 CI tarball 和 post-release GitHub Actions workflows。它增加的是“官方公开流程如何描述发布”的证据，不是该次 Jenkins job 的执行记录，也没有改变 digest 404 的含义或证明不存在其他 build attestation。
 
+## Node CI Jenkins 匿名 job API 检查
+
+2026-12-04 03:47:14 Asia/Shanghai 对 Node 官方 CI `https://ci.nodejs.org/api/json?tree=jobs%5Bname%2Curl%5D` 发起只读 GET。Jenkins 返回 HTTP 403；响应头标示 `X-Jenkins: 2.580.2`、`X-You-Are-Authenticated-As: anonymous` 和 `X-Required-Permission: hudson.model.Hudson.Read`，响应正文为 `Authentication required`。因此本轮无法匿名读取该 CI job 列表，也未能查到或排除 v26.14.0 对应的 Jenkins release job 记录。此权限拒绝不表示记录不存在，未尝试使用凭据登录。
+
+该观察只收窄了公开匿名查询的可访问范围；没有改变构建来源结论。Node v26.14.0 tarball 的具体 Jenkins 执行、builder 身份、输入/material 声明、命令和输出绑定仍未得到可验证记录，original builder provenance 继续 unresolved。
+
 ## 结论与范围
 
 - **Signed checksum：**官方 clear-signed SHASUMS 把固定 `.tar.xz` 文件名映射到 SHA-256；本地归档复算吻合。已有项目记录验证过该 manifest 签名。本身不提供完整原始构建 provenance。
 - **Tag/release verification：**GitHub release 页面显示 release tag 与 commit 签名 Verified；这是 Git 对象的签名验证信号，和 tarball 的 checksum signature 是不同对象/关系。
-- **Build attestation：**在检查的 Node release 文档、固定版本 CI tarball/post-release workflows 及 GitHub digest endpoint 查询中，没有取得可验证的此 tarball attestation bundle/predicate。GitHub API 的先前 404 不可解释为不存在；本次匿名刷新被 rate limited。
+- **Build attestation：**在检查的 Node release 文档、固定版本 CI tarball/post-release workflows、GitHub digest endpoint 与 Node CI 匿名 Jenkins API 查询中，没有取得可验证的此 tarball attestation bundle/predicate。GitHub API 的先前 404 不可解释为不存在；匿名刷新被 rate limited。Node CI job-list API 要求 `Hudson.Read`，匿名请求被拒；这不表示记录不存在。
 - **Original builder provenance：**仍 unresolved。现有 Jenkins 流程说明和本地候选重放/输入哈希不能替代该官方发布归档对应的可验证 builder、source/material、build invocation 与输出绑定证明。
 
-本次只读访问 Node.js 与 GitHub 官方页面/API、读取本机已存在源码归档并复算 SHA-256；未运行构建/测试、未做 Git 写入、未访问设备/ADB、Host、LAN、Keychain 或 Keystore。仅本文件为本报告新增内容。
+本次只读访问 Node.js、GitHub 与 `ci.nodejs.org` 官方页面/API，读取本机已存在源码归档并复算 SHA-256；未运行构建/测试、未做 Git 写入、未访问设备/ADB、Host、LAN、Keychain 或 Keystore。仅本文件为本报告新增内容。

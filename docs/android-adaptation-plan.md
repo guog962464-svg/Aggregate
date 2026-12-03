@@ -1514,7 +1514,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - Node 固定版本发布流程记载正式 release artifacts 经 Jenkins 构建、人工晋升，发布 tag 与 SHASUMS 由同一发布者签名。固定 tag 的 GitHub Actions tarball workflow 是 nightly `.tar.gz` CI 上传路径，post-release workflow 只触发链接/博客工作；这些材料没有给出此次 `.tar.xz` 的 Jenkins job 记录、builder/source-material 绑定或可验证的 build attestation。
 - 官方 repository-attestation 规范只定义该 digest 查询的 HTTP 200，未定义 404 语义。此前 12/03 观察到的 404 仍是当时的响应；12/04 独立刷新受匿名 API rate limit 限制返回 403，不能提供该 digest 的新结论。不能据此断言不存在其他公开、私有或内部 provenance。
-- 详细证据见[官方发布签名与构建 attestation 补核](android-a3-node26.14.0-build-attestation-official-source-followup-2026-12-04.md)，SHA-256 `9f9625067325f32b7670f0f2b2ad08d10a3c088b96a0d61ae64a8ac1fc5f2258`。原始 builder provenance 仍 unresolved；A3.6/A4.7、完整许可/NOTICE 法律复核、产品集成/签名及 16 KB 实机门槛保持开放。本轮未运行构建/测试或访问设备、ADB、Host、LAN、Keychain/Keystore/UI。
+- 详细证据见[官方发布签名与构建 attestation 补核](android-a3-node26.14.0-build-attestation-official-source-followup-2026-12-04.md)，SHA-256 `53beb9d08159b1e9129aea8b2d726451808547d7bb1cd8da875aa6d4c3b5cf9c`。Node CI 匿名 Jenkins job-list 请求返回要求 `Hudson.Read` 的 403，不能据此推断构建记录不存在；原始 builder provenance 仍 unresolved。A3.6/A4.7、完整许可/NOTICE 法律复核、产品集成/签名及 16 KB 实机门槛保持开放。本轮未运行构建/测试或访问设备、ADB、Host、LAN、Keychain/Keystore/UI。
 
 ## 2026-12-04 A8 当前提交产品输入延续复核
 
