@@ -1434,3 +1434,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 对固定 Node 26.14.0 arm64/API 24 候选的 `libabseil.a` 110 个对象复核 object/depfile SHA；2,726 条 Abseil 源树直接依赖引用、313 个唯一输入的哈希均匹配 compile-input inventory 和候选树。四个 cctz 对象直接依赖 `tzfile.h`；四个 thin-archive payload 与对象字节一致，原始链接 map 为四个唯一 member label 记录 127 个输出 section。
 - 这些证据将头文件直接依赖关联到进入 map 的对象，但不证明头中具体代码被复制/保留于最终 DSO。`tzfile.h` 声明 public domain，不含 CC0/SPDX；没有据此推导完整 Abseil 许可表达式。见[范围补核](android-a3-node26.14.0-abseil-cctz-license-scope-followup-2026-12-03.md)和[逐对象机器证据](android-a3-node26.14.0-abseil-cctz-object-dependency-followup-2026-12-03.json)，JSON SHA-256 `937079545165ec9f3705ba49cdc99a69a38000cc68740f254ebf588be57ed4d2`。
 - 未改 CycloneDX，也未构建或测试。精确 wrapper/patch 来源、完整头与生成输入、NOTICE/法律审查、正式签名和发布门槛仍开放，A3.6 不关闭。
+
+## 2026-12-03 A3.6 nghttp2 直接源码与编译输入范围补核
+
+- 固定 Node 26.14.0 候选的 `libnghttp2.a` 含 26 个直接 C 源对象：对象、depfile 哈希及 26 个 thin-archive payload 均匹配清单；272 条 `-MMD` 本地路径引用对应 55 个唯一输入，55/55 哈希匹配 compile-input inventory、候选树与 Node 源 tar。原始 linker map 的 26 个唯一 member label 合计 62 条 section 记录。
+- 26 个直接 C 源都含与 `deps/nghttp2/COPYING` 正文同文的 MIT grant；55 个编译输入里 54 个源/头也有同文 grant，唯一例外是生成的 `config.h`。`sfparse.c/.h` 有额外 sfparse、nghttp3 与 nghttp2 版权行，需保留其归属。该证据只支持 MIT 源码范围候选，不构成整归档/DSO/APK SPDX 或最终通知法律结论。
+- 逐对象和 55 路径证据见[来源范围报告](android-a3-node26.14.0-nghttp2-source-scope-followup-2026-12-03.md)及[机器清单](android-a3-node26.14.0-nghttp2-source-scope-followup-2026-12-03.json)，JSON SHA-256 `2d368c60f05b3bbc412130b736ff493d7cbd6f6887db0262247fddd81fb14b71`。CycloneDX 未改；系统/生成输入、NOTICE/法律、正式构建和发布门槛仍开放，A3.6 不关闭。未 build/test 或访问设备/ADB、Host/LAN、Keychain/Keystore/UI。
