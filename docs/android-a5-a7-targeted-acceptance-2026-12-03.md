@@ -51,6 +51,13 @@ The current runtime paths preserve the distinction between a request known not t
 
 Therefore the existing fixtures should be counted as HTTP setup/refresh authentication evidence and recovery-copy coverage. They do not close A7.6's production WSS `run.invoke` error walkthrough, real Host offline/Node-unavailable end-to-end scenarios, or required device screenshots. Post-dispatch failures must retain the unknown-result safety boundary unless an explicit response proves otherwise.
 
+## 2026-12-03 loopback WSS RuntimePort failure fixture
+
+- **Baseline:** isolated worktree at `f97de151f622b68c735a965f61262d1504a213da`; the committed root `pubspec.lock` SHA-256 remained `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` after `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile`.
+- **Coverage:** `../app/test/android_host_setup_wss_e2e_test.dart` now routes local paired WSS traffic through the production `HostRuntimeRpcDispatcher`, `AndroidHostManager`, and `AndroidRuntimePort`. New cases verify that a denied external-write grant returns `permissionDenied` without invoking the Host runtime; a Node-unavailable `run.event` from a deterministic fake runtime arrives as `executableMissing`; and an actual loopback WSS disconnect is rejected by the Android preflight before `run.invoke` reaches the Host runtime.
+- **Result:** `nice -n 19 flutter test --no-pub test/android_host_setup_wss_e2e_test.dart --reporter expanded` passed 7/7. `dart format --set-exit-if-changed test/android_host_setup_wss_e2e_test.dart`, `dart analyze test/android_host_setup_wss_e2e_test.dart`, and `git diff --check` passed.
+- **Boundary:** the fixture uses test TLS material, a fake Android identity/signature, temporary files, and an in-memory fake Host runtime. It does not execute `Process.start`, a real Node CLI, macOS Keychain, Android Keystore, a production Mac Host, or a physical device, and it produces no device screenshots. Grant denial is not an invalid-token test. Production Host invalid-token/offline/Node-unavailable walkthroughs and screenshots remain open; A5.4/A5.5 and A7.6 are not closed.
+
 ## 2026-12-03 committed-checkout non-accessibility regression
 
 - **Baseline:** detached worktree `/private/tmp/aggregate-current-flutter-regression-2026-12-03` at commit `ce3a07a9f557e021f17661fb0f8c8ae2d756a428`. Dependency restoration with `PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile` succeeded; the root `pubspec.lock` SHA-256 remained `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`. The main worktree's uncommitted changes were not included.
