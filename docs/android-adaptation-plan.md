@@ -1214,3 +1214,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 固定 Node v26.14.0 inventory 中 `libcares.a` 的 91 个对象对应 91 个唯一源路径；本轮 91/91 文件哈希匹配。90 个直接源文件标 MIT，`ares_sortaddrinfo.c` 标 BSD-3-Clause；两份 ISC 风格授权正文文件同时显式标 MIT，`ares_math.c` 另提及 public-domain snippets。
 - 这只是直接源码范围复核，仍未覆盖共享头文件和完整 NOTICE 适用范围，不把 `MIT AND BSD-3-Clause` 写成最终 SPDX，也不修改 CycloneDX。A3.6 许可/法律/NOTICE/构建来源与正式发布门槛继续开放。详见 [c-ares 范围审计](android-a3-node26.14.0-license-candidate-scope-audit-2026-12-03.md#2026-12-03-c-ares-direct-source-license-scope-follow-up)。
+
+## 2026-12-03 A3.6 libunwind 许可政策范围交叉核对
+
+- 固定 LLVM revision 的 libunwind `LICENSE.TXT` 在 legacy 段明确给出 NCSA/MIT 两种可选许可；当前官方 Developer Policy 的 legacy runtime 列表列出 compiler_rt、libc++ 和 libclc，但没有列 libunwind。该通用列表不能否定组件专属许可文本；反之，组件许可、五个链接源文件的 Apache-2.0 WITH LLVM-exception 头标和官方重许可日期也不足以推导整个归档的单一 SPDX。NDK NOTICE 文件无 `libunwind` 字样仅为文本观察，不证明其不适用。
+- 独立重算的 5 个 retained source hash 与固定 source map 匹配，映射依据及输入摘要见[许可研究记录](android-a3-node26.14.0-license-research.md#2026-12-03-libunwind-upstream-license-policy-cross-check)。`ndk_libunwind`、完整 NOTICE/法律复核及 A3.6/A4.7 发布门槛仍开放；CycloneDX 未改，本轮未运行 build/test 或访问设备、Keychain、Host、LAN、UI。
