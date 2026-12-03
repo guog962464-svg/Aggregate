@@ -4,6 +4,7 @@ import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:aggregate/features/connections/connection_setup_dialog.dart';
 import 'package:aggregate/features/connections/connections_page.dart';
 import 'package:aggregate/app/theme.dart';
+import 'package:aggregate/widgets/glass/aggregate_buttons.dart';
 import 'package:aggregate/features/catalog/workspace_page.dart';
 import 'package:aggregate/preview/ui6_inspection_runtime.dart';
 import 'package:flutter/foundation.dart';
@@ -428,4 +429,84 @@ void main() {
       }
     },
   );
+  testWidgets('short pane HTTP setup with simulated IME insets', (
+    tester,
+  ) async {
+    _configureAndroidPane(tester, 1417);
+    addTearDown(tester.view.resetViewInsets);
+    try {
+      final runtime = _ShortPaneHttpRuntime();
+      final added = <Connection>[];
+      await tester.pumpWidget(
+        _ShortPaneFlowApp(runtime: runtime, onAdded: added.add),
+      );
+      await tester.pumpAndSettle();
+      final workspaceScroll = find.descendant(
+        of: find.byType(WorkspacePage),
+        matching: find.byType(SingleChildScrollView),
+      );
+      await tester.drag(workspaceScroll, const Offset(0, -220));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('添加 HTTP MCP'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('本机 Android'));
+      await tester.pumpAndSettle();
+
+      // Flutter viewInsets simulation only; this is not a system keyboard.
+      const imeHeight = 180.0;
+      tester.view.viewInsets = const FakeViewPadding(bottom: imeHeight * 2.976);
+      await tester.pumpAndSettle();
+      final imeTop = 1417 / 2.976 - imeHeight;
+      final formScroll = find.descendant(
+        of: find.byType(ConnectionSetupDialog),
+        matching: find.byType(SingleChildScrollView),
+      );
+      final name = find.widgetWithText(TextField, '名称');
+      final url = find.widgetWithText(TextField, 'HTTP URL');
+      final test = find.text('测试连接');
+      final save = find.text('保存连接');
+      void expectFieldVisible(Finder field) {
+        final viewport = tester.getRect(formScroll);
+        final rect = tester.getRect(field);
+        expect(rect.top, greaterThanOrEqualTo(viewport.top));
+        expect(rect.bottom, lessThanOrEqualTo(viewport.bottom));
+      }
+
+      void expectActionsAboveIme() {
+        for (final action in [test, save]) {
+          final button = find
+              .ancestor(
+                of: action,
+                matching: find.byType(AggregateActionButton),
+              )
+              .first;
+          expect(tester.getRect(button).bottom, lessThanOrEqualTo(imeTop));
+        }
+      }
+
+      await tester.ensureVisible(name);
+      await tester.pumpAndSettle();
+      expectFieldVisible(name);
+      await tester.enterText(name, '分屏 IME 服务');
+      await tester.ensureVisible(url);
+      await tester.pumpAndSettle();
+      expectFieldVisible(url);
+      await tester.enterText(url, 'https://mcp.example.test/ime');
+      expectActionsAboveIme();
+      await tester.tap(test);
+      await tester.pumpAndSettle();
+      expect(runtime.latestDraft?.spec.label, '分屏 IME 服务');
+      expect(runtime.latestDraft?.spec.url, 'https://mcp.example.test/ime');
+      expect(find.text('仅验证分屏配置表单路径。'), findsOneWidget);
+      expectActionsAboveIme();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(added, hasLength(1));
+      expect(added.single.label, '分屏 IME 服务');
+      expect(added.single.location, 'https://mcp.example.test/ime');
+      expect(tester.takeException(), isNull);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }
