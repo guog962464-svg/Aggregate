@@ -1135,9 +1135,15 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 ## 2026-12-03 A3.6 Node 26.14.0 4 KB signal-chain 探针单次验收
 
-- 隔离 NodeProbe Debug APK SHA-256 为 `75d5440d2990bf8e7df215782a9d934325e5dbeff681a9bb8820ec49e13615a5`，APK v2 Debug 签名验证通过；四个 arm64 ELF 的 PT_LOAD 均为 `0x4000`。`.so` ZIP 条目为压缩提取，`zipalign -c -P 16 4` 退出 0 不能证明 APK 内原位 ZIP 对齐。候选与 `src/node.cc`/`node.o` 的来源映射、输入哈希和细节见[探针准备与结果记录](android-a3-node26.14.0-sigchain-4kb-probe-preparation-2026-12-03.md)。
+- 隔离 NodeProbe Debug APK SHA-256 为 `75d5440d2990bf8e7df715cda953acc4adcbdc73ec1d393711dd914c05daddbd`，APK v2 Debug 签名验证通过；四个 arm64 ELF 的 PT_LOAD 均为 `0x4000`。`.so` ZIP 条目为压缩提取，`zipalign -c -P 16 4` 退出 0 不能证明 APK 内原位 ZIP 对齐。候选与 `src/node.cc`/`node.o` 的来源映射、输入哈希和细节见[探针准备与结果记录](android-a3-node26.14.0-sigchain-4kb-probe-preparation-2026-12-03.md)。
 - 一次 LGE AN10/HNLGE、Android 15/API 35、`PAGE_SIZE=4096` 的隔离运行观察到 Node 前后 SIGSEGV/SIGBUS handler 地址与 flags 相同、`libsigchainMapped=1`；PID 6042 的 `SIGSEGV`/`SEGV_ACCERR` 保护页 fault 地址 `0x765f23f000` 与随后只读 crash-buffer 证据相符。首轮 runner 自身仍记为 `ERROR`/`INCONCLUSIVE`（早期采样缺少 PID 上下文，且 package-absence 检查错误处理）；后续只读证据另行分类，没有再次安装或启动。
 - runner 已要求包名、PID、信号、代码和确切地址匹配，采用 PASS/FAIL/INCONCLUSIVE 并独立清理 force-stop/uninstall、不发送 HOME 输入；最终定向单测 9/9 通过。无 opt-in 的 fake-ADB 检查确认不调用 ADB。该单次 fault 观察不代表通用 Node/npm 兼容；A3.6 仍开放，16 KB 真机、来源构建 attestation、许可/NOTICE、产品集成/签名和 A4.7 gate 均未关闭。
+
+## 2026-12-04 A3.6 Node 26.14.0 4 KB Wasm OOB 与 native-fault 联合探针
+
+- 以隔离 NodeProbe 做一次 4 KB 真机联合检查：一个单页 Wasm 模块在 byte offset 65536 读取，Node 捕获 `WebAssembly.RuntimeError: memory access out of bounds` 并先落盘事件；同一 Node 进程随后到达独立 native-addon `PROT_NONE` 写故障。LGE AN10/HNLGE、Android 15/API 35、arm64、`PAGE_SIZE=4096`，runner 的 native-fault 判定为 PASS，PID 22538；故障地址与 armed record 匹配，SIGSEGV/SIGBUS handler 快照一致且 `libsigchainMapped=1`。
+- 本次 APK SHA-256 `7715925f303d8cda3499bcfda91b351cdb06d1579c8bb2210a3fdc4c4e0854c2`，只改变探针 JS 资源；四个 arm64 ELF 均逐字节沿用前版、PT_LOAD 为 `0x4000`。APK v2 Debug 签名通过；native ZIP 条目为压缩提取，不声称原位 ZIP 对齐。原始 4 KB 信号探针记录中的旧 APK 哈希存在转录错误，已据原始 runner summary 与文件重算更正。
+- summary `/private/tmp/aggregate-node26.14.0-wasm-sigchain-2026-12-04/device-run/summary.json` SHA-256 `c3c16f86ff80220b393224aca5f7a5faf188a9fc9387b1e19a677366ba0fc9cb`。运行后 probe 已卸载、包不存在、HONOR Launcher 保持前台。此项只关闭 Node 26.14.0 在该 4 KB 设备上的一个显式 Wasm OOB 异常和独立受控原生故障子项；不关闭 16 KB 真机、完整 Node/npm 兼容、发行 provenance、许可/NOTICE 法律审查、产品集成/签名或 A3.6。
 
 ## 2026-12-03 A5.4 当前 checkout 身份轮换覆盖澄清
 
