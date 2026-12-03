@@ -1411,3 +1411,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 只读比较 Release/4 KB 冷启动基线 `ec06803` 到当前 HEAD `9edd3a8`：区间提交只涉及一个 WSS 测试文件和 Android 文档；`app/lib`、`app/android/app`、Android settings/build 配置、应用/工作区清单、`packages` 及提交版锁文件均无差异。
 - 两端提交版工作区根 `pubspec.lock` SHA-256 都为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。共享工作区未提交锁文件与 macOS 设计稿/UI 探针不在此次比较和提交中。
 - 因此只沿用 `ec06803` 已记录的无签名 Release APK/AAB 静态 16 KB 检查、全 Flutter 静态分析与隔离 `.integration` 4 KB 冷启动证据；本轮未重建、测试、安装或操作设备。它不能证明正式签名、普通产品包 4 KB 运行或 16 KB 系统真机运行；这些 A8 门槛仍开放。详见 [A8 当前提交验收记录](android-a8-acceptance.md#2026-12-03-current-head-9edd3a8-a8-product-input-continuity)。
+
+## 2026-12-03 A8 当前 HEAD `e0954c5` 产品输入连续性
+
+- 只读比较 A8 Release/4 KB 冷启动基线 `ec06803` 与当前提交 `e0954c5`：中间提交只改 Android 文档并增加 A3.6 许可范围报告；`app/lib`、`app/android`、应用/工作区清单、`packages` 和提交版锁文件的差异为空。
+- 两端提交版 workspace 根 `pubspec.lock` SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。工作区未提交锁文件 SHA `9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500` 及 macOS 设计/探针改动均排除在比较之外。
+- 因此沿用 `ec06803` 已记录的无签名 Release APK/AAB 静态 16 KB 检查、全 Flutter analyze 和隔离 `.integration` 4 KB 冷启动结果；本次没有重新构建、测试、安装或操作设备。正式签名、16 KB 真机运行及 production Host 行为仍未验收。详见 [A8 当前提交验收记录](android-a8-acceptance.md#2026-12-03-current-head-e0954c5-a8-product-input-continuity)。
