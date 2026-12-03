@@ -1239,6 +1239,9 @@ final class AndroidRuntimePort
     final permissionDenied =
         status == AndroidHostStatus.permissionDenied ||
         error is AndroidHostRpcException && error.code == -32002;
+    final authenticationRequired =
+        status == AndroidHostStatus.authenticationInvalid ||
+        error is AndroidHostRpcException && error.code == -32016;
     final unknown =
         afterDispatch &&
         (run.remoteRunId != null ||
@@ -1266,12 +1269,16 @@ final class AndroidRuntimePort
         failure: RuntimeFailure(
           permissionDenied
               ? RuntimeErrorCode.permissionDenied
+              : authenticationRequired
+              ? RuntimeErrorCode.authenticationRequired
               : error is AndroidHostPairingException &&
                     error.failure == AndroidHostPairingFailure.requestTimedOut
               ? RuntimeErrorCode.timedOut
               : RuntimeErrorCode.connectionFailed,
           permissionDenied
               ? 'Mac Host 拒绝了此设备的访问权限。'
+              : authenticationRequired
+              ? _hostStatusDiagnostic(AndroidHostStatus.authenticationInvalid)
               : _hostStatusDiagnostic(status),
           phase: 'remote',
         ),

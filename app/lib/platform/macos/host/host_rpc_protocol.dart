@@ -37,7 +37,8 @@ enum HostRpcErrorCode {
   deviceAlreadyPaired(-32012, 'Device is already paired'),
   expiredSession(-32013, 'Session expired'),
   replayedRequest(-32014, 'Request replayed'),
-  pairingStorageFailure(-32015, 'Pairing storage failed');
+  pairingStorageFailure(-32015, 'Pairing storage failed'),
+  authenticationRequired(-32016, 'Authentication required');
 
   const HostRpcErrorCode(this.value, this.message);
 

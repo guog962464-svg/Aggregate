@@ -24,6 +24,12 @@ const _defaultReconnectDelays = [
   Duration(seconds: 16),
 ];
 
+const _stickyHostStatuses = {
+  AndroidHostStatus.authenticationInvalid,
+  AndroidHostStatus.versionIncompatible,
+  AndroidHostStatus.outcomeUnknown,
+};
+
 final class AndroidHostStatusChange {
   const AndroidHostStatusChange(this.hostId, this.status);
 
@@ -448,14 +454,9 @@ final class AndroidHostManager implements AndroidHostManagerPort {
           _sessions.remove(host.hostId);
           _sessionWatches.remove(host.hostId);
           _stableSessionTimers.remove(host.hostId)?.cancel();
-          final status = _statuses[host.hostId];
           // Socket shutdown can follow an explicit Host error response. Keep
           // that diagnosis instead of hiding it behind the resulting close.
-          if (status != AndroidHostStatus.authenticationInvalid &&
-              status != AndroidHostStatus.versionIncompatible &&
-              status != AndroidHostStatus.outcomeUnknown) {
-            _setStatus(host.hostId, AndroidHostStatus.offline);
-          }
+          _setStatus(host.hostId, _statusAfterTransportClosed(host.hostId));
           _scheduleReconnect(host.hostId);
         }
       },
@@ -472,7 +473,7 @@ final class AndroidHostManager implements AndroidHostManagerPort {
   }) async {
     final session = _sessions[hostId];
     if (session == null || !session.isOpen) {
-      _setStatus(hostId, AndroidHostStatus.offline);
+      _setStatus(hostId, _statusAfterTransportClosed(hostId));
       throw const AndroidHostPairingException(
         AndroidHostPairingFailure.transportClosed,
       );
@@ -492,6 +493,8 @@ final class AndroidHostManager implements AndroidHostManagerPort {
           ? sideEffect
                 ? AndroidHostStatus.outcomeUnknown
                 : AndroidHostStatus.timedOut
+          : error.failure == AndroidHostPairingFailure.transportClosed
+          ? _statusAfterTransportClosed(hostId)
           : _statusForFailure(error);
       _setStatus(hostId, status);
       rethrow;
@@ -641,9 +644,17 @@ final class AndroidHostManager implements AndroidHostManagerPort {
     -32010 ||
     -32011 ||
     -32012 ||
-    -32015 => AndroidHostStatus.authenticationInvalid,
+    -32015 ||
+    -32016 => AndroidHostStatus.authenticationInvalid,
     _ => AndroidHostStatus.offline,
   };
+
+  AndroidHostStatus _statusAfterTransportClosed(String hostId) {
+    final status = _statuses[hostId];
+    return _stickyHostStatuses.contains(status)
+        ? status!
+        : AndroidHostStatus.offline;
+  }
 
   @override
   Future<void> disconnect(String hostId) async {
