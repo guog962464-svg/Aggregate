@@ -58,3 +58,15 @@ The existing report's source-scope candidate may use these upstream facts, with 
 - Read each listed member from the fixed Node tar.xz and compared its bytes and SHA-256 with the corresponding checked-out upstream file.
 - Compared upstream root LICENSE bytes with the fixed Node `deps/brotli/LICENSE` member.
 - Prior project records consulted: `docs/android-a3-node26.14.0-brotli-object-input-scope-followup-2026-12-04.md` (the exact seven-path list and hashes) and the 2026-12-03 Brotli source-lineage record (kept the separate Snappy attribution issue out of scope).
+
+## Follow-up: three table initializers moved unchanged
+
+At commit [`e7b0c08b5100fdb23562d9ab455d7c30638ae132`](https://github.com/google/brotli/commit/e7b0c08b5100fdb23562d9ab455d7c30638ae132), three large array initializers were moved from C files whose prologues state “Distributed under MIT license” into the currently unmarked headers. I independently compared each parent C file to the new header by extracting the named brace initializer and removing whitespace. Each initializer is byte-identical after that normalization:
+
+| Prior MIT-marked source at parent | New unmarked header | Variable | Normalized initializer bytes | Normalized initializer SHA-256 |
+| --- | --- | --- | ---: | --- |
+| `c/common/dictionary.c` · SHA-256 `812116ef669b8b279f0ca0e477725c69b9046db49abd63d5bfcc9d8185f47ab2` | `c/common/dictionary_inc.h` · SHA-256 `55b98973df9dcb353bd78b2b573fb7338ab55d98fb5571ad93939095978768e8` | `kBrotliDictionaryData` | 464,515 | `1ad47727326d6a976f913fb00f6c336d29ee73a08fc65949947d7e26c0985222` |
+| `c/enc/dictionary_hash.c` · SHA-256 `f93aafc9fc96acef3e45ea7f96711dde250c03012e2dcbb889d8496e49b98285` | `c/enc/dictionary_hash_inc.h` · SHA-256 `6effa6998dbb024d12766b9240beb549a8ee50fd6fdadf4a61ec8899eb9ac4d4` | `kStaticDictionaryHashWords` | 77,788 | `1e66832e415c3dcc6c2bf7c75127c586a4ce562c328f0d13eefdbf7456aa2fa9` |
+| `c/enc/static_dict_lut.c` · SHA-256 `034128ed86e1b421d2de2a7de1e134b097bd1a308e175668f05c6f91ddc2af84` | `c/enc/static_dict_lut_inc.h` · SHA-256 `561574bed6ff61709e20a196b611825f239aa79cd1c54c96b96757162edcd3d4` | `kStaticDictionaryBuckets` | 100,606 | `0bc70455209dd35cf24511a55f698b6364e62059a7a3f6357e48c4f38a799e30` |
+
+This proves those exact array initializers were moved unchanged from the immediately preceding MIT-marked C files into the new headers. It does not reconstruct how the arrays were originally generated, settle the older `context.c` header transition, or determine whether any implementation was copied for `matching_tag_mask.h`; those items and the complete component/NOTICE/legal scope remain open.

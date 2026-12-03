@@ -1482,7 +1482,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-04 A3.6 Brotli 七个未标记输入的上游历史边界
 
 - 七个未检出许可标记的直接输入均与固定 Brotli v1.2.1 commit 字节一致；上游 README 指向 MIT，根 LICENSE 与 Node 包内文件一致。历史显示多个表由带 MIT 标记文件拆分，但 `context.c` 有较早 Apache-2.0 头与后来 MIT/公有领域可选声明的历史；`matching_tag_mask.h` 的“similar to Swiss Tables”提交说明不足以判定复制关系。
-- 表生成输入、matching-tag 实现来源、完整贡献范围与最终分发义务仍未闭合。只将其作为来源和历史证据，不给 whole-component SPDX/NOTICE 或法律结论，CycloneDX 未改。详见[七个输入补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)；A3.6 继续开放。
+- 三组大型数组初始化器经与 `e7b0c08b` 父版本的带 MIT 标记源文件逐项比较，去除空白后完全一致；这确认了它们被直接搬移到未标记头文件，不追溯原始生成输入。`context.c` 的旧许可头历史、matching-tag 实现来源、完整贡献范围与最终分发义务仍未闭合。只将其作为来源和历史证据，不给 whole-component SPDX/NOTICE 或法律结论，CycloneDX 未改。详见[七个输入补核](android-a3-node26.14.0-brotli-unmarked-inputs-followup-2026-12-04.md)；A3.6 继续开放。
 
 ## 2026-12-04 A3.6 ICU 78.3 归档身份复核
 
