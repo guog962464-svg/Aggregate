@@ -14,6 +14,7 @@ import 'package:aggregate/platform/host/host_pairing_protocol.dart';
 import 'package:aggregate/platform/macos/host/host_device_signature_verifier.dart';
 import 'package:aggregate/platform/macos/host/host_operation_ledger.dart';
 import 'package:aggregate/platform/macos/host/host_pairing_authority.dart';
+import 'package:aggregate/platform/macos/host/host_runtime_rpc_dispatcher.dart';
 import 'package:aggregate/platform/macos/host/host_setup_coordinator.dart';
 import 'package:aggregate/platform/macos/host/host_setup_rpc_dispatcher.dart';
 import 'package:aggregate/platform/macos/host/host_tls_identity.dart';
@@ -30,6 +31,7 @@ void main() {
   late HostWssTransport transport;
   late HostWssServices services;
   late _SandboxSetupPort setupPort;
+  late _NodeUnavailableRuntime nodeRuntime;
   late AndroidHostPairingClient client;
   late String deviceId;
   _TcpTunnelProxy? proxy;
@@ -66,10 +68,19 @@ void main() {
     final ledger = await FileHostOperationLedger.open(
       File('${directory.path}/operations.json'),
     );
-    final dispatcher = HostSetupRpcDispatcher(
+    final setupDispatcher = HostSetupRpcDispatcher(
       setup: coordinator,
       ledger: ledger,
       authorization: pairing,
+    );
+    nodeRuntime = _NodeUnavailableRuntime();
+    final dispatcher = HostRuntimeRpcDispatcher(
+      runtime: nodeRuntime,
+      accounts: nodeRuntime,
+      setupDispatcher: setupDispatcher,
+      ledger: ledger,
+      authorization: pairing,
+      random: Random(41),
     );
     services = HostWssServices(
       identity: identity,
@@ -354,6 +365,241 @@ void main() {
       }
     },
   );
+
+  test('maps a Node-unavailable run.event through loopback WSS', () async {
+    final paired = await _pairAndroidRuntime(
+      directory: directory,
+      transport: transport,
+      client: client,
+      services: services,
+      deviceId: deviceId,
+      displayName: 'Android WSS Node error fixture',
+    );
+    try {
+      final capabilities = await paired.runtime.searchCapabilities(
+        const SearchQuery('Node unavailable'),
+      );
+      expect(capabilities, hasLength(1));
+
+      final handle = await paired.runtime.invoke(
+        capabilities.single.id,
+        const {},
+      );
+      final failed = await paired.runtime
+          .watchRun(handle.id)
+          .firstWhere((event) => event.state == RunState.failed)
+          .timeout(const Duration(seconds: 5));
+
+      expect(failed.failure?.code, RuntimeErrorCode.executableMissing);
+      expect(failed.failure?.phase, 'spawn');
+      expect(nodeRuntime.invokeCount, 1);
+    } finally {
+      await paired.runtime.dispose();
+    }
+  });
+
+  test(
+    'WSS grant denial reaches Android without invoking Host runtime',
+    () async {
+      final paired = await _pairAndroidRuntime(
+        directory: directory,
+        transport: transport,
+        client: client,
+        services: services,
+        deviceId: deviceId,
+        displayName: 'Android WSS grant denial fixture',
+      );
+      try {
+        final capabilities = await paired.runtime.searchCapabilities(
+          const SearchQuery('External write'),
+        );
+        expect(capabilities, hasLength(1));
+        expect(capabilities.single.permission, PermissionLevel.externalWrite);
+
+        final handle = await paired.runtime.invoke(
+          capabilities.single.id,
+          const {},
+          permissionGranted: true,
+        );
+        final failed = await paired.runtime
+            .watchRun(handle.id)
+            .firstWhere((event) => event.state == RunState.failed)
+            .timeout(const Duration(seconds: 5));
+
+        expect(failed.failure?.code, RuntimeErrorCode.permissionDenied);
+        expect(failed.failure?.message, contains('拒绝'));
+        expect(nodeRuntime.invokeCount, 0);
+        expect(
+          paired.manager.statusFor(hostId),
+          AndroidHostStatus.permissionDenied,
+        );
+      } finally {
+        await paired.runtime.dispose();
+      }
+    },
+  );
+
+  test('offline Host is rejected before remote run.invoke dispatch', () async {
+    final paired = await _pairAndroidRuntime(
+      directory: directory,
+      transport: transport,
+      client: client,
+      services: services,
+      deviceId: deviceId,
+      displayName: 'Android WSS offline preflight fixture',
+    );
+    try {
+      final capabilities = await paired.runtime.searchCapabilities(
+        const SearchQuery('Node unavailable'),
+      );
+      expect(capabilities, hasLength(1));
+      final offlineChange = paired.manager.statusChanges.firstWhere(
+        (change) =>
+            change.hostId == hostId &&
+            change.status == AndroidHostStatus.offline,
+      );
+      await transport.stop();
+      await offlineChange.timeout(const Duration(seconds: 2));
+
+      final handle = await paired.runtime.invoke(
+        capabilities.single.id,
+        const {},
+      );
+      final failed = await paired.runtime
+          .watchRun(handle.id)
+          .firstWhere((event) => event.state == RunState.failed)
+          .timeout(const Duration(seconds: 5));
+
+      expect(failed.failure?.code, RuntimeErrorCode.connectionFailed);
+      expect(failed.failure?.message, contains('离线'));
+      expect(nodeRuntime.invokeCount, 0);
+    } finally {
+      await paired.runtime.dispose();
+    }
+  });
+}
+
+Future<({AndroidHostManager manager, AndroidRuntimePort runtime})>
+_pairAndroidRuntime({
+  required Directory directory,
+  required HostWssTransport transport,
+  required AndroidHostPairingClient client,
+  required HostWssServices services,
+  required String deviceId,
+  required String displayName,
+}) async {
+  final androidDirectory = Directory('${directory.path}/android-runtime')
+    ..createSync();
+  final manager = AndroidHostManager(
+    AndroidRuntimeStore(androidDirectory),
+    pairingClient: client,
+    discovery: const _NoopHostDiscovery(),
+  );
+  await manager.load();
+  final runtime = await AndroidRuntimePort.open(
+    dataDirectory: androidDirectory,
+    hostManager: manager,
+  );
+  final invitationResult = await transport.createInvitation();
+  final invitation = AndroidHostInvitation.fromQrPayload(
+    invitationResult.qrPayload,
+  );
+  await manager.requestPairing(
+    invitation: invitation,
+    displayName: displayName,
+  );
+  await services.pairing.approvePending(
+    deviceId,
+    scopes: const {HostGrantScope.readConnections},
+  );
+  await manager.completePairing(
+    invitation: invitation,
+    displayName: displayName,
+  );
+  return (manager: manager, runtime: runtime);
+}
+
+final class _NodeUnavailableRuntime
+    implements RuntimePort, ConnectionAccountPort {
+  static const _connectionId = ConnectionId('fixture-cli');
+  static const _capability = Capability(
+    id: CapabilityId(
+      _connectionId,
+      CapabilityKind.cliCommand,
+      'node-unavailable',
+    ),
+    title: 'Node unavailable fixture',
+    description: 'A deterministic test event for the remote run stream.',
+    permission: PermissionLevel.read,
+  );
+  static const _externalWriteCapability = Capability(
+    id: CapabilityId(_connectionId, CapabilityKind.cliAction, 'external-write'),
+    title: 'External write fixture',
+    description: 'A capability which the paired device was not granted.',
+    permission: PermissionLevel.externalWrite,
+  );
+
+  var invokeCount = 0;
+
+  @override
+  bool get isPreview => false;
+
+  @override
+  RuntimeFeatures get features => RuntimeFeatures.localDesktop;
+
+  @override
+  List<String> get startupNotices => const [];
+
+  @override
+  Future<List<Connection>> listConnections() async => const [
+    Connection(
+      id: _connectionId,
+      kind: ConnectionKind.cli,
+      label: 'Node error fixture',
+      location: '/fixture/bin/node',
+    ),
+  ];
+
+  @override
+  Future<List<Capability>> searchCapabilities(SearchQuery query) async {
+    final text = query.text.trim().toLowerCase();
+    return [
+      for (final capability in const [_capability, _externalWriteCapability])
+        if (text.isEmpty || capability.title.toLowerCase().contains(text))
+          capability,
+    ];
+  }
+
+  @override
+  Future<RunHandle> invoke(
+    CapabilityId id,
+    JsonMap arguments, {
+    bool permissionGranted = false,
+  }) async {
+    invokeCount++;
+    return const RunHandle(RunId('node-unavailable-fixture-run'));
+  }
+
+  @override
+  Stream<RunEvent> watchRun(RunId id) => Stream.value(
+    RunEvent(
+      runId: id,
+      sequence: 1,
+      state: RunState.failed,
+      occurredAt: DateTime.utc(2026, 12, 3),
+      failure: const RuntimeFailure(
+        RuntimeErrorCode.executableMissing,
+        '无法启动程序，请检查路径和权限',
+        phase: 'spawn',
+      ),
+    ),
+  );
+
+  @override
+  Future<List<RunSummary>> listRecentRuns() async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 HostWssTransport _createTransport(
