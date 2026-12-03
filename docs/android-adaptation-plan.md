@@ -1381,5 +1381,5 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-03 A3.6 Ada 旧 Unicode 表来源补核
 
 - Ada 上游 PR #100 将其旧 Bidi/combining 表标为 Unicode 13、规范化表标为 UniLib Unicode 15，并报告以旧版本输入重生成时若干数组逐字节一致、逐码点查询结果一致；这属于上游作者的复现声明，不是本轮重跑。
-- 固定 Node 表 blob 与 PR 前的上游 blob 有既有字节对应记录；本轮另发现固定历史提交的六段规范化整数序列与 Node 固定 blob 相符。两个 C 数组可能含隐式补零的区段尚未逐项解析。历史 UniLib 文件头标 MPL-2.0，但对当前表和发行物的适用范围仍未确定。
+- 固定 Node 表 blob 与 PR 前的上游 blob 有字节对应；固定历史 `normalization_tables.cpp` 中六个 decomposition/composition 数组均与解压 blob 的对应节逐值一致。`composition_block` 的 6,168 个显式值按 C++ 聚合规则补 11,051 个零后同样吻合。该文件没有 `ccc_index`/`ccc_block` 初始化器，这两个 blob 节的来源仍未映射；初版报告的数组名/补零计数已更正。历史 UniLib 文件头标 MPL-2.0，但对当前表和发行物的适用范围仍未确定。
 - 原始历史生成输入、表段完整映射、UniLib/Unicode 通知义务及组件级 SPDX 仍未闭合；不修改 CycloneDX。详见 [Ada 旧 Unicode 表来源补核](android-a3-node26.14.0-ada-legacy-table-source-followup-2026-12-03.md)。A3.6 继续开放。
