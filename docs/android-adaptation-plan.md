@@ -1531,3 +1531,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 当前提交 `ef8b9e552c4fc081000ceec7dd56633cc88d5463` 新增 loopback WSS fixture：先让只读 `host.status` 观察到过期会话和 `authenticationInvalid`，再让后续 `run.invoke` 在测试专用 2 秒 RPC 超时内没有收到响应。RuntimePort 将该已派发但未确认的运行报告为 `outcomeUnknown`，Host manager 状态也进入 `outcomeUnknown`，fixture Node Runtime 未执行。定向用例 1/1，WSS fixture 文件 12/12，定向 analyze 无问题；详情见[A5/A7 定向验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-04-a7-expired-session-invocation-uncertainty)。
 - 这是本机 TLS/WSS、fixture 身份和 fake Node runtime 的离线验证；2 秒仅用于缩短测试。它不证明生产 Host/令牌、真实副作用状态、安装包 UI 或 A7.6 生产错误矩阵。A7.6 production Host 错误场景与截图、A5.4/A5.5 真实业务流程仍开放；未操作设备/ADB、Host/LAN、Keychain/Keystore 或 UI。
+
+## 2026-12-04 A8 当前 HEAD `3e45926` 产品输入连续性
+
+- 从 Release/4 KB 冷启动基线 `ec0680374c000f66cc818aabaa099d22bb096e7a` 到当前已提交 HEAD `3e45926a15186a2681fe2b04640856f48a28e586`，`app/lib`、`app/android`、应用/工作区清单与锁文件、`packages` 的 scoped diff 为空；区间中的 WSS 测试和 Android 文档变化不属于已交付产品输入。
+- 提交版 workspace 根 `pubspec.lock` 两端 SHA-256 均为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。工作区未提交的根锁（`9cb893d677146b21667d4137117378b0db159e67927bf87942656d49b3658500`）及 macOS 设计/探针更改排除在外。
+- 仅沿用既有未签名 arm64 Release APK/AAB 静态 16 KB 检查、Flutter 分析和隔离测试签名 `.integration` 4 KB 冷启动证据；本次未重建、重测、安装或运行设备。正式签名和 16 KB 真机仍未验收，也不能据此推断 production Host 行为。A3.6、A5.4/A5.5 与 A7.6 保持开放。
