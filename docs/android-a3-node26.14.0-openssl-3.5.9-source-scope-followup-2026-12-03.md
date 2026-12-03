@@ -33,7 +33,15 @@
 
 OpenSSL 3.5.9 的 README 声明项目采用 Apache License 2.0；固定 LICENSE.txt 与上游 tag 完全匹配。该项目层声明及大部分对象源的归属支持继续把 Apache-2.0 保留为研究候选。与此同时，已映射到归档的 `siphash.c` 与 `aes_core.c` 含嵌入来源声明；`rbtree.c` 则有明确的 Apache 再授权说明。`LPdir_unix.c` 虽显示另一授权文本，但目前没有直接归档源映射。不能只根据一个 README、单个双重标记或同一目录推导整个 archive 的 AND/OR 表达式。
 
-仍未完成的范围包括所有头文件及其来源、每个嵌入片段/条件编译分支的许可覆盖、生成文件的输入闭包、最终链接实际保留代码、NOTICE 适用范围和发行义务，以及法务审查。因此 `openssl` 保持 `partial-source-evidence`，whole-component SPDX expression 与 BOM 均不更新。
+## ncrypto 对象引用的 OpenSSL 头文件输入
+
+全目标 `.o.d` 跨根清单指出两个 ncrypto 对象依赖 `deps/openssl/openssl`。本次重新读取两个实际 `.o.d` 并验证其 SHA-256 与 compile-command 记录一致：`libncrypto.a(ncrypto.o)` 对应 86 个不同 OpenSSL 头路径、86 次路径引用；`libncrypto_engine.a(engine.o)` 对应 80 个不同路径、80 次引用。合并去重后为 90 个文件、166 次引用。90/90 文件哈希同时匹配全目标跨根清单、8,760 项 compile-input inventory 和固定 Node 26.14.0 源树。
+
+对这 90 个输入文件的首部逐行检查，71 个文件包含 OpenSSL Project Authors 版权行及字面文本 `Licensed under the Apache License 2.0`，没有文件包含 `SPDX-License-Identifier`；其余 19 个文件没有命中这两类字面行，这不表示它们没有适用条款。固定 Node 标签中的 [示例头 `asn1err.h`](https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/include/openssl/asn1err.h) 可见该 Apache 2.0 头部声明；固定树的 [`LICENSE.txt`](https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/LICENSE.txt) SHA-256 为 `7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a`。
+
+逐文件路径、哈希、引用次数及命中行号见 [机器可读交叉核对](android-a3-node26.14.0-ncrypto-openssl-header-input-audit-2026-12-03.json)，SHA-256 `c0287c66825885e5678fcaf86d69926c82ab7858d77e3a802491212d8426224a`。这些是编译依赖路径和文件头许可文字观察：不证明内联代码复制或最终机器码保留，不把 Apache 头文本直接转成整个 ncrypto/OpenSSL archive 的表达式，也不关闭 NOTICE 适用范围和法律复核。BOM 未变。
+
+仍未完成的范围包括未由本次 90 条输入路径覆盖的头文件闭包及其来源、每个嵌入片段/条件编译分支的许可覆盖、生成文件的输入闭包、最终链接实际保留代码、NOTICE 适用范围和发行义务，以及法务审查。因此 `openssl` 保持 `partial-source-evidence`，whole-component SPDX expression 与 BOM 均不更新。
 
 ## 上游一手来源
 

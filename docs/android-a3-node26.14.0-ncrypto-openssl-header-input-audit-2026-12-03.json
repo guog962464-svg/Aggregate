@@ -1,0 +1,988 @@
+{
+  "format": "aggregate.android.a3.ncrypto-openssl-header-input-audit.v1",
+  "observedAt": "2026-12-03",
+  "fixedNodeSourceArchive": {
+    "path": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0.tar.xz",
+    "sha256": "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622",
+    "extractedTree": "/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0"
+  },
+  "inputEvidence": {
+    "fullTargetCrossRootAudit": {
+      "path": "docs/android-a3-node26.14.0-full-target-depfile-cross-root-audit-2026-12-03.json",
+      "sha256": "3e21f320d7ea2fbb09cfd7ab5ff782b75c0730f3f062a28321cf4e9a7861884a"
+    },
+    "compileInputInventory": {
+      "path": "docs/android-a3-node26.14.0-compile-input-inventory.json",
+      "sha256": "a87aa734919f3e5f0475a3e03a42ff813ae0fe0252607770d166b06a0981c85e"
+    },
+    "staticLinkObjects": {
+      "path": "docs/android-a3-node26.14.0-static-link-objects.jsonl",
+      "sha256": "26659430a7ea0e0808d4b1af44b2202ef7e875806800642c1c90c8df1f25b88d"
+    },
+    "compileCommands": {
+      "path": "docs/android-a3-node26.14.0-compile-commands.jsonl",
+      "sha256": "ea42f4a65e1c7577889bbc100ed6ef647de8424e148192f5b9c98f4b6c4aa094"
+    },
+    "opensslLicenseText": {
+      "path": "deps/openssl/openssl/LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    }
+  },
+  "scope": {
+    "sourceComponentId": "ncrypto",
+    "referencedCandidateRootComponentId": "openssl",
+    "candidateRoot": "deps/openssl/openssl"
+  },
+  "summary": {
+    "ncryptoObjects": 2,
+    "depfilePathReferences": 166,
+    "uniqueOpenSslHeaderPaths": 90,
+    "pathsMatchingCompileInputInventoryAndTree": 90,
+    "literalApacheLicense20HeaderNotices": 71,
+    "openSslProjectAuthorsCopyrightHeaders": 71,
+    "headersWithSpdxIdentifier": 0,
+    "pathsWithoutLiteralApacheOrCopyrightHeader": 19
+  },
+  "objects": [
+    {
+      "archive": "libncrypto.a",
+      "memberName": "ncrypto.o",
+      "objectPath": "out/Release/obj.target/ncrypto/deps/ncrypto/ncrypto.o",
+      "sourcePath": "deps/ncrypto/ncrypto.cc",
+      "objectSha256": "55283b327c82425ca3759408a368a51da852a22bf54b97b8f0683f5ffcc07bd1",
+      "sourceSha256": "8bdcbc0be5e8670e8c0482f055f6185faf2d51784a7d6e19b1d0010a7af45d2f",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "depfilePathInBuildTree": "out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/ncrypto/deps/ncrypto/ncrypto.o.d",
+      "depfileSha256": "683ca5a8bbc17273f80f0de88029e309c0575063939936bcd84abef1ab14c693",
+      "opensslHeaderUniquePathCount": 86,
+      "opensslHeaderPathReferenceCount": 86
+    },
+    {
+      "archive": "libncrypto_engine.a",
+      "memberName": "engine.o",
+      "objectPath": "out/Release/obj.target/ncrypto_engine/deps/ncrypto/engine.o",
+      "sourcePath": "deps/ncrypto/engine.cc",
+      "objectSha256": "ebec6ffc932640271472a4932c635933c3d8788b72dfc4f1abd16d40db3e7d76",
+      "sourceSha256": "b3a3460a105c8fd8977eda724b80c11d656bddd1a57b87bc28a737032cd39fae",
+      "archiveMemberPayloadEqualsObjectBytes": true,
+      "depfilePathInBuildTree": "out/Release/.deps/private/tmp/aggregate-node-26.14.0-static-2026-12-01/node-v26.14.0/out/Release/obj.target/ncrypto_engine/deps/ncrypto/engine.o.d",
+      "depfileSha256": "af1edd7dc66d86ec55fe6d53389f3742119fd14b88f23dd815299a0fd7950518",
+      "opensslHeaderUniquePathCount": 80,
+      "opensslHeaderPathReferenceCount": 80
+    }
+  ],
+  "files": [
+    {
+      "path": "deps/openssl/openssl/include/openssl/asn1.h",
+      "sha256": "d8e683df58b903c679cd5ddf10b5abaf38324384e69fc9f08a815dd500265b2d",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/asn1err.h",
+      "sha256": "9d60638b3d0c52170d390fe566c0b96a6381590590cc3dd71339eb85140fe1d6",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/async.h",
+      "sha256": "708d52ecd7bb5ca83d243ddecb132db0693b0809f65c093eabda549156934030",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/asyncerr.h",
+      "sha256": "eb6ea0f0389aa7846ea5b8f5b7b8d2a82a7b52e7dbfa105bc137e52be1399a69",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/bio.h",
+      "sha256": "41be5294d8769bd850d61f9f3a287b0003d675ef9dc495669fa10c12490deae0",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/bioerr.h",
+      "sha256": "fe1bf57251e4eaab30d2a6aa2048ee93deb1f0f15ef6634f61093b4d405586c6",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/bn.h",
+      "sha256": "da179e5d98e8351e3e29f148bd88b42cba84fe60c7927a584f213bf2d09c38ed",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/bnerr.h",
+      "sha256": "beeb78746fbcc2c09e1f833f4c2ea72e845e757390aad7dc8699f7787b580204",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/buffer.h",
+      "sha256": "c7b9803f89bb492176a1e2738999dad86195ab8048a26e8ec9ef6948b8882e8a",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/buffererr.h",
+      "sha256": "4dea6e8ec7f09bfbdaa85fa3e75572b95d2ea62a813e7420a04f5f56ee7ccdfd",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/comp.h",
+      "sha256": "1a6d056eb1e3f13d7a30e0880612c2b484628048f48d4fb31087cc2fb5df3aaf",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/comperr.h",
+      "sha256": "03faa7ac9cf7ec99350a55758a685056dae8f75992887e0411c23b0d8c5d83b0",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/conf.h",
+      "sha256": "dd1948f06a219a71000196448245df19a440cae9e672e02b3df7f22dd936279a",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/conferr.h",
+      "sha256": "ea9346e399d5dd1fbcca4f34078e1acb5039333602ecaf72faa04e32cdd55484",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/configuration.h",
+      "sha256": "012835d93d25872edc1346507ca06fb0b0a8eceddfbaeffae62b73f137b25faf",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/conftypes.h",
+      "sha256": "496997cc0f4c32b840677eeefd3ecb488453254be6e228b8cd34d4a4061a9e28",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/core.h",
+      "sha256": "4d4e63e2e01d06530515adbbe3c93601c5f0f5e1a96754d34d3470bccfcbdbc3",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/core_dispatch.h",
+      "sha256": "877d786bd366e80baa763d2c6c0b94e1d91c92cb0b6fa26d4004e6b0c3e6dd81",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/core_names.h",
+      "sha256": "99aa376afc0f2e519f689287973e7f394cfccaaded4c5463439460b07f95e326",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/crypto.h",
+      "sha256": "8e2a2635f1a55c482aa8d6aa6ca695f9990ba2b48b6bd75a6e63a519f098f970",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/cryptoerr.h",
+      "sha256": "c457c0591449551657a69ff9727784a79cc1afd899ac733c682c1a41fefdaa19",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/cryptoerr_legacy.h",
+      "sha256": "985664cb71a62441b2822028340bb4ad5e3f98d6c74ba4c1bc7c997e188b97d3",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ct.h",
+      "sha256": "02605d13db006b32e4d609e536eef6d25449c84f3d47375c64d619dc12c6415f",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/cterr.h",
+      "sha256": "26d971ab2166ba4473864506dcd933290fa6c321956ef46220eb61fb33a04c89",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/decoder.h",
+      "sha256": "72dbf52e4dc4efbfaddbf31ab6f2bec3e9a5c22eed865d057b960a014a4b9ec8",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/decodererr.h",
+      "sha256": "c6818c667bdf8c37c5423580e0551359c69efc884198d28675db23e9fc70946e",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/dh.h",
+      "sha256": "25080c32c48d5a88053c4b83c326e8f024b68249a0ef65d3c45af4f9aab6e0c6",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/dherr.h",
+      "sha256": "70f9e260865a9aae4c5f9a72d42d878e4dc216c906709245a8da2cceb79c3a14",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/dsa.h",
+      "sha256": "dac47d9779f83eb4e5a4f57c234e6eb25277cea68001384360e16c8859c38338",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/dsaerr.h",
+      "sha256": "b8fb8dae664d18298ae4b0c5444378e3f5c5d095256acb50764230159b1a15d6",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/dtls1.h",
+      "sha256": "3477022a712ecbb2bfb61b297c57026f1c354d52c638dfb22292183bd68d2e8f",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/e_os2.h",
+      "sha256": "d7300e16ec04f764e8fd45ae5288c37ab5af09dd1ea204d17c54c0155c69921c",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/e_ostime.h",
+      "sha256": "0528cffa1548778b3ad52d4abb527e5f31590fb1bab4b0f55aad391efd79fd68",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ec.h",
+      "sha256": "2cc0edb6a18c4c1199bfce6799ca56362a6c27d41dfdfee62177a3d53a8c9a65",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ecerr.h",
+      "sha256": "c072432649cd1e4bd1eb8c1f636bc2b57045d6f620d69d61c85f589d1c6b63e3",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/encoder.h",
+      "sha256": "73459b25f863cf9bbb3de66f04ffe7ddaf9450f3c26afb1d5827325fa0a89fd9",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/encodererr.h",
+      "sha256": "d010ca78b1df89c7fe3410d2aa5674179bf6750a445382ab8a0314c20a5b9799",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/engine.h",
+      "sha256": "185311cc9702aa00fcafefad6f83ca1f597659d5075b66100c61053e1be5f47d",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/engineerr.h",
+      "sha256": "2732c698916f320ba12ba690a80c1ef0651112015c5eac6141b1c3c315d1f5fc",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/err.h",
+      "sha256": "79d086d0ffddea47f1fa2f4f732b1fd5bca5cce3a4b161fd0be9cb562f2e5d1a",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/evp.h",
+      "sha256": "41b42c68adfd98b9d8a80fb2d78bbdaf1094f43dd02be045c7d8605edf36a706",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/evperr.h",
+      "sha256": "ee0a462f1985667434a2b8a91d5df67ce2ee74e4ad9246f660dece5fafcf4474",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/hmac.h",
+      "sha256": "9caf0b993c6ae2b3c75b9b585c8539dd358ca5f4edc42447295f87fc504eb1b9",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/http.h",
+      "sha256": "1f8d65d9633d54a74e8477396f2e3d34f5cdafc753fa8d56a5ee31753f5b734f",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/indicator.h",
+      "sha256": "4be987d4fe4a4b39feac27c2ee85000e1b6ca7188d8ca9f75689a8205c2b4563",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/kdf.h",
+      "sha256": "a4a7c722598b9b5b5fa6e4d659a7c8cf659c5db60c7396ed021d434c45e552c6",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/lhash.h",
+      "sha256": "c13a9b64c0455a795779e206021f5977a9eebc63a29b480d369ad4ce2fdbf07e",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/macros.h",
+      "sha256": "dc27bc9e94abbb9e49bbcb604da5c061a65145586ac388c3fb4fc311daaccf96",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/obj_mac.h",
+      "sha256": "d51cb3f619888a0485ba46ad886f76ac605ce78a3cfbc080460947ab2dbb3a02",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 6,
+        "openSslProjectAuthorsCopyrightLine": 5,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/objects.h",
+      "sha256": "b6227db488aa39ed20a29e67d48fe8fefb2f649a1afcc3149cba22ac26510057",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/objectserr.h",
+      "sha256": "fc14e6c9e71fb550363394f912cb72e6078dd11e300bdddfdd17ec118c88dc4b",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/opensslconf.h",
+      "sha256": "7f4b522c049d0bd0d651e6f6ebe71d6df0c37231a94e32524da3f4642ebda3be",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/opensslv.h",
+      "sha256": "1e9854a7788d8b2b6720b883143ebc679499aeef36741bbf3d5cd5a05e20c82c",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/param_build.h",
+      "sha256": "f078c5549e172b49da9993ef68c7b7fedafd66b05255c9bf8a37154f0a40bdb7",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/params.h",
+      "sha256": "b76d73449d8d44d14a7da9918caf3d1feee85b384e2d62ace73a8a1126152702",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pem.h",
+      "sha256": "9098124ff7a21c8f1db5ddead59b1cf092f88c9f44bf88dacd3c8de9c67ade76",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pemerr.h",
+      "sha256": "18c1dbdde2452416b1d49c7512b7c4b8bf26ac7b83f5c0ee5e27e9bec454d2fb",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pkcs12.h",
+      "sha256": "3aaddb06a1932c280cadcd6690a426795281c6afe8c267149c2f9238821107c1",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pkcs12err.h",
+      "sha256": "fbf4142e0ee58b6c6841890d873f07ba0362e21ad74702d70552122e01c096e9",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pkcs7.h",
+      "sha256": "67af880adc0562fbc4437430a8788fc3505d11fe6b58d1224013510d4a860366",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/pkcs7err.h",
+      "sha256": "717e017e7d0981928b33820660e19d5c264a06a5e824b94194036a8be92be07c",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/prov_ssl.h",
+      "sha256": "23b96759ae94e17c7c0e7ee32a531676be2a276a6d9802828e80268e20f224fd",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/provider.h",
+      "sha256": "dac4bfad226a8e5513cecf472e41e0b7ed93c95374a0ec3fd56f7b046e0aeff1",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/quic.h",
+      "sha256": "a80af6c42394132eaad8de7177c6b0b3f747711730e8dd687acdc34284b3c2f8",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/rand.h",
+      "sha256": "cb240ffedfd9516ec7a8cd0796951d46a4707c0460f940371620c83f7bafd037",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/randerr.h",
+      "sha256": "a6acbb47da2f26fe5e572f232eb9d9ebcd65bb7c01d5984ab26229e5bf0bd45e",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/rsa.h",
+      "sha256": "2c9780f9b4b35c3f14271962938e16b8505e9f5d38566c104bce9a82be23a0e1",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/rsaerr.h",
+      "sha256": "b4f87b5dddc672b81de0dfd7f3c4e6409887bd08b286c99ded8f1255e5836804",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/safestack.h",
+      "sha256": "a42cff14f8c45f6989604c2024060edd44c9b677ee12e0637c57aa8b5014fb5b",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/sha.h",
+      "sha256": "7e006accd6565cc97dee672c097acc5e38482be7cd4fa1e0c316bf466425b895",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/srtp.h",
+      "sha256": "6efa8edb1f040ba35cb05a671efc74c1494b9d4badc32d47cd5bb99e1a9cda38",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ssl.h",
+      "sha256": "7b037faf0c942c4c5754f999057009db0ce7870814fe6fad38618c3343a7580b",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ssl2.h",
+      "sha256": "d33dc2afbcdee20f20ffcdd5cda6777c5e49a7cc37d513e4618b71a99129af20",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ssl3.h",
+      "sha256": "f98e0eb1702bf99614e92e2d09f1af5b59309e156441e40ab711df7d661536aa",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/sslerr.h",
+      "sha256": "7a9dab7a198ea5c17fe5cf8e1905a54ae88c0044a86c1accf1e7cc9e7de374e2",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/sslerr_legacy.h",
+      "sha256": "988c235994713d83d73ee904804f7edb4f6e321b4ab94c5aa5a9a0c7134fb499",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/stack.h",
+      "sha256": "c81fbb17b5476dca609b96eb11372d1d246a49096838c2cf7e81ad6b25f69316",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/store.h",
+      "sha256": "0fd665a474792f49055d7bd6e2bebed1449fb2dfd21ac042aa2cbc4cb6c8c66e",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/storeerr.h",
+      "sha256": "e13ecdf3c46b4dde5d857f8a7a3e2c0a444e309aa05d789bf99d73ecefab87aa",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/symhacks.h",
+      "sha256": "2b54552189bfbf4204c28c6a421b21702a3cd3dba37570dbcdadb7ee648f155b",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/thread.h",
+      "sha256": "583716b74d6aa0596c1d1b06cb16f657d4d9fb9c13cf30505ec0327046af6baf",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/tls1.h",
+      "sha256": "f075f51b48cdc3503e40b8f81fb2b760ba2d4f315d2844759d9089ffb10613dc",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 6,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/types.h",
+      "sha256": "de5422d2e621df11c17ab18473ea4f2368ecc64b1e45311c4890cc62b31f81c5",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 4,
+        "openSslProjectAuthorsCopyrightLine": 2,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/ui.h",
+      "sha256": "08f64223e8054edd080c373939180dedd2a59e459a0fab60fe432a3b07ff8656",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/uierr.h",
+      "sha256": "a21be118ee97343a03dc28256370839e5751c82a2a7bcb4c60fcbd97a9e2bef5",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/x509.h",
+      "sha256": "d1c29737da21a33beeed0996f2729aa01dd3e48bb52513e8ee334ca85cd89415",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/x509_vfy.h",
+      "sha256": "044f7dfb4300361e98282cc72baf6f4e1f3bcef0c142ae6cd823346a24d607bc",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/x509err.h",
+      "sha256": "be93ee6c9d58aadb5f836d5e293ec93c94ffc603c46a1d8d1c8b31cf83959fb9",
+      "depfilePathReferenceCount": 2,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/x509v3.h",
+      "sha256": "0c576d814e0f019934caa5d567ba950fd105c54d5e9fe67058a17bc94b910341",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": null,
+        "openSslProjectAuthorsCopyrightLine": null,
+        "containsSpdxLicenseIdentifier": false
+      }
+    },
+    {
+      "path": "deps/openssl/openssl/include/openssl/x509v3err.h",
+      "sha256": "b9be8b0429bfaefb973531e81d598e40779b3788e129c4cc9e33651d2308b990",
+      "depfilePathReferenceCount": 1,
+      "headerObservation": {
+        "literalApacheLicense20Line": 5,
+        "openSslProjectAuthorsCopyrightLine": 3,
+        "containsSpdxLicenseIdentifier": false
+      }
+    }
+  ],
+  "interpretation": [
+    "These entries are compiler dependency paths recorded in the two ncrypto object depfiles; they are not ncrypto direct archive sourcePaths.",
+    "Header inclusion alone does not establish copied code, emitted inline code, final DSO retention, license scope, or notice applicability.",
+    "The 71 literal Apache License 2.0 header notices and matching project copyright lines are file-level observations, not an SPDX expression or legal determination.",
+    "The remaining 19 paths lacked those two literal header patterns; this does not establish that they lack applicable license terms.",
+    "No ncrypto/OpenSSL/BOM expression was changed; package-level license and NOTICE closure remain unresolved."
+  ],
+  "primarySources": [
+    "https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/include/openssl/asn1err.h",
+    "https://github.com/nodejs/node/blob/v26.14.0/deps/openssl/openssl/LICENSE.txt",
+    "https://github.com/nodejs/node/blob/v26.14.0/deps/ncrypto/ncrypto.cc"
+  ]
+}

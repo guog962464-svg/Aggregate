@@ -1342,3 +1342,8 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - 在全目标 depfile 识别的 429 条跨根路径中，有 15 个文件命中既有 SPDX 头部观察：Node 核心对象引用 5 个带 MIT 标记的 c-ares 头；4 个 V8 对象引用 11 个 Highway 头，其中 10 个带 SPDX 标记，7 个 Apache-2.0 标记，3 个同时带 BSD-3-Clause 标记。15/15 文件哈希与跨根扫描、8,760 输入清单和固定源码树一致。
 - 这只是头文件标记的来源提示；多条标记不能直接解释成 AND/OR，depfile 也不能证明内联代码被复制或最终 DSO 保留。Highway/c-ares 完整表达式与 NOTICE、法律复核仍未闭合，CycloneDX 未改。详见[交集记录](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.md)和[JSON](android-a3-node26.14.0-cross-root-spdx-header-intersection-2026-12-03.json)，SHA-256 `8d4f753a8bff1fc916cd8da0b5e0ca5218bfee036b0040921002bbdd3bb0323a`。
+
+## 2026-12-03 A3.6 ncrypto → OpenSSL 编译头许可文本核对
+
+- 两个 ncrypto 对象的 `.o.d` SHA 与 compile-command 记录匹配，共有 166 次 OpenSSL 根路径引用、90 个唯一头文件输入；90/90 哈希匹配跨根清单、8,760 项 compile-input inventory 和固定 Node 源树。71 个头文件具 OpenSSL Project Authors 版权行及字面 Apache License 2.0 声明，19 个未命中这两类文字；90 个均无 SPDX 标识。
+- 这些是编译依赖路径，不证明头文件代码被复制或最终 DSO 保留；不推导 ncrypto/OpenSSL 完整 SPDX、NOTICE 或法律结论。CycloneDX 未改，A3.6 许可/NOTICE、法律、正式构建证明与签名发布门槛仍开放。详见 [OpenSSL 许可范围记录](android-a3-node26.14.0-openssl-3.5.9-source-scope-followup-2026-12-03.md)及[逐路径 JSON](android-a3-node26.14.0-ncrypto-openssl-header-input-audit-2026-12-03.json)，SHA-256 `c0287c66825885e5678fcaf86d69926c82ab7858d77e3a802491212d8426224a`。本轮未运行测试、构建或设备/Keychain/Host 操作。
