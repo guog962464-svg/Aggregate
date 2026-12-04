@@ -387,17 +387,22 @@ public final class NodeProbeService extends Service {
             if (events.exists() && !events.delete()) throw new IllegalStateException("old events not removed");
             System.loadLibrary("aggregate_node_probe");
             AtomicBoolean finished = new AtomicBoolean();
-            Thread eventReader = new Thread(
-                    () -> watchEvents(events, finished, reply, requestId), "a3-event-reader");
-            eventReader.start();
+            Thread eventReader = null;
+            // User package code may call process.exit(), which ends the isolated :node process
+            // before nativeStart() unwinds. Its result is recovered from the request file after
+            // Binder death, so a concurrent Java event-reader thread is unnecessary here.
+            if (!userPackageProbe) {
+                eventReader = new Thread(
+                        () -> watchEvents(events, finished, reply, requestId), "a3-event-reader");
+                eventReader.start();
+            }
             int exitCode;
             try {
                 exitCode = nativeStart(entry.getAbsolutePath(), output.getAbsolutePath(), delayMs,
                         events.getAbsolutePath(), fail,
                         new File(getCacheDir(), "a4-user-package-request.json").getAbsolutePath());
             } finally {
-                finished.set(true);
-                stopEventReader(eventReader, finished);
+                if (eventReader != null) stopEventReader(eventReader, finished);
             }
             long elapsed = (System.nanoTime() - startedAt) / 1_000_000;
             if ((!cliProbe && !npmProbe && !userPackageProbe && !boundaryProbe && !ncmProbe && exitCode != 0)

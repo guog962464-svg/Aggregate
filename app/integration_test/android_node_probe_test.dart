@@ -19,6 +19,16 @@ void main() {
   );
   const channel = MethodChannel('aggregate/node_probe');
 
+  if (liveNpmTestEnabled) {
+    if (!enabled || !localNodeLabEnabled) {
+      throw StateError(
+        'A4_LIVE_NPM_TEST requires A3_PROBE_ENABLED and A4_LOCAL_NODE_LAB',
+      );
+    }
+    // ignore: avoid_print
+    print('A4_LIVE_NPM_TEST_STARTED');
+  }
+
   testWidgets(
     'Flutter receives isolated Node results across process generations',
     (tester) async {

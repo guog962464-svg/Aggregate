@@ -1,3 +1,6 @@
+from contextlib import redirect_stdout
+from io import StringIO
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -7,6 +10,7 @@ from run_android_a4_user_package_test import (
     EXPECTED_APPLICATION_ID,
     PreflightError,
     _cleanup_package,
+    _forward_flutter_output,
     _package_path,
     _top_resumed_activity,
     build_flutter_drive_command,
@@ -91,6 +95,23 @@ class FlutterCommandTests(unittest.TestCase):
         self.assertIn("--dart-define=A4_LOCAL_NODE_LAB=true", command)
         self.assertIn("--dart-define=A4_LIVE_NPM_TEST=true", command)
         self.assertEqual(command[-1], "AEMN022427001360")
+
+    def test_flutter_output_confirms_live_semver_case_started(self):
+        marker_seen = threading.Event()
+        output = StringIO()
+        with redirect_stdout(output):
+            _forward_flutter_output(
+                StringIO("A4 live test\nA4_LIVE_NPM_TEST_STARTED\n"),
+                marker_seen,
+            )
+        self.assertTrue(marker_seen.is_set())
+        self.assertIn("A4_LIVE_NPM_TEST_STARTED", output.getvalue())
+
+    def test_flutter_output_without_live_marker_does_not_claim_test_started(self):
+        marker_seen = threading.Event()
+        with redirect_stdout(StringIO()):
+            _forward_flutter_output(StringIO("All tests passed\n"), marker_seen)
+        self.assertFalse(marker_seen.is_set())
 
 
 class CleanupTests(unittest.TestCase):

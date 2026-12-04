@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout
 import hashlib
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -12,6 +14,8 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
+from typing import TextIO
 
 
 APP_DIR = Path(__file__).resolve().parents[1]
@@ -27,6 +31,7 @@ DART_DEFINES = (
     "--dart-define=A4_LOCAL_NODE_LAB=true",
     "--dart-define=A4_LIVE_NPM_TEST=true",
 )
+LIVE_TEST_MARKER = "A4_LIVE_NPM_TEST_STARTED"
 
 
 class PreflightError(RuntimeError):
@@ -294,7 +299,7 @@ def preflight_device(serial: str) -> dict[str, object]:
     }
 
 
-def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
+def _terminate_process_group(process: subprocess.Popen[str]) -> None:
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -307,6 +312,15 @@ def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
         except ProcessLookupError:
             pass
         process.wait(timeout=8)
+
+
+def _forward_flutter_output(stream: TextIO, marker_seen: threading.Event) -> None:
+    for line in stream:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        if LIVE_TEST_MARKER in line:
+            marker_seen.set()
+    stream.close()
 
 
 def _cleanup_package(serial: str, package: str) -> None:
@@ -359,14 +373,43 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
 
     command = build_flutter_drive_command(flutter, serial)
     env = gradle_environment()
-    process = subprocess.Popen(command, cwd=APP_DIR, env=env, start_new_session=True)
+    process = subprocess.Popen(
+        command,
+        cwd=APP_DIR,
+        env=env,
+        start_new_session=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    marker_seen = threading.Event()
+    assert process.stdout is not None
+    output_thread = threading.Thread(
+        target=_forward_flutter_output,
+        args=(process.stdout, marker_seen),
+        name="a4-flutter-drive-output",
+        daemon=True,
+    )
+    output_thread.start()
     test_error: str | None = None
     try:
         exit_code = process.wait(timeout=900)
+        output_thread.join(timeout=10)
+        if output_thread.is_alive():
+            test_error = "Flutter test output did not close after the drive process exited"
         if exit_code != 0:
             test_error = f"Flutter integration test exited {exit_code}"
+        elif not marker_seen.is_set():
+            test_error = (
+                "Flutter drive exited without the A4 live-test marker; "
+                "the semver device test may have been skipped"
+            )
     except subprocess.TimeoutExpired:
         _terminate_process_group(process)
+        output_thread.join(timeout=10)
         test_error = "Flutter integration test timed out after 900 seconds"
     except BaseException:
         cleanup_errors: list[str] = []
@@ -374,6 +417,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
             _terminate_process_group(process)
         except Exception as error:
             cleanup_errors.append(f"could not terminate Flutter test process: {error}")
+        output_thread.join(timeout=10)
         try:
             cleanup_errors.extend(_finish_device_test(serial, before))
         except Exception as error:

@@ -189,7 +189,7 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 
 - 隔离分支 `codex/a4-local-npm-cli-20261204` 将 NodeProbe Debug 面板扩展为 `name@精确版本` / `@scope/name@精确版本` 安装，以及运行当前活动包登记的 JS bin。固定 npm registry 为 npm 官方 registry，安装禁用生命周期脚本；成功后以目录 rename 和 `active.json` rename 晋升，失败保留先前活动包。CLI argv 不经 shell，参数和输出都有界限，Node `process.exit()` 通过独立 `:node` 服务进程退出及结果文件恢复处理。
 - 这是 Debug 实验，不是 Android 产品本地 npm/CLI 能力；NodeProbe 的 `:node` 是同一应用的私有进程，不设置 `isolatedProcess=true`，仍共用 app UID/权限，不能视为 OS 安全沙箱。实验不改变当前 `AndroidRuntimePort` 与普通 Release 的功能边界。用户重申本地执行目标后，已接受 ADR 0004 取代 ADR 0003 的“远程 Host 可替代本地目标”范围决定；ADR 0003 对具体技术失败的证据仍保留。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
-- `semver@7.8.6` 的一次 Android registry 安装与 JS bin 调用结果见下节；Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机，以及 `process.exit()` 后 Binder 结果恢复仍开放。
+- `semver@7.8.6` 的 Android registry 安装与 JS bin 调用结果见下节；Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机和长期进程稳定性仍开放。后续单次 4 KB 复验在事件线程隔离后没有复现先前 SIGABRT；该样本不代表长期稳定性或产品集成完成。
 - **目标范围重申（2026-12-04）：**用户明确确认 Android 设备本地 npm/CLI 仍是最终目标，Mac Host 远程执行不作为替代。此范围已记录为[ADR 0004](decisions/0004-android-local-npm-cli-target.md)，并取代 ADR 0003 中的“远程 Host 是本地能力替代”决定。当前 `.integration` Debug 探针仅验证可行性，普通产品包仍未接入。正式产品集成继续受 A3.6 来源/许可/NOTICE、Node 26 + NDK r30 运行时闭包、包和脚本信任/隔离、Play 分发、正式签名及 16 KB 系统运行门槛约束。
 
 #### 2026-12-04 semver 真机用例与 Node Service 崩溃
@@ -198,3 +198,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 同一次运行的 logcat 记录 Node `:node` 进程线程 `a3-event-reader` 上 `pthread_mutex_lock called on a destroyed mutex`，随后 `SIGABRT`；ActivityManager 安排重启 `NodeProbeService`。当前日志不能精确关联到某个 npm/bin action，因此记录为“集成断言通过，但运行期间原生服务崩溃”；`process.exit()` 后 Binder 恢复尚未通过无崩溃验收。
 - Runner 清理与设备读回成功：`.integration`、`.integration.test` 在所有 Android users 下均已卸载；Launcher 前台、`PAGE_SIZE=4096`。普通产品包在测试前后均不存在，package snapshot 未变化。未触碰 Mac Host、LAN、macOS Keychain、模拟器或设备设置。禁止将这次记为无条件真机通过，也不在修复前重跑设备。
 - 证据边界：host-side runner 的 11/11 单测与 APK 静态签名、zipalign、35/35 PT_LOAD 16 KB 对齐检查仍通过；这些不能解释或豁免该 native SIGABRT。修复需落在 NodeProbe runtime 责任范围，之后重新构建并经相同 host-side gate 验证。普通 Android 产品 RuntimePort 尚未接入该能力，A3.6、A4 产品完成、正式签名与 16 KB 真机门槛仍开放。
+
+#### 2026-12-04 Node event-reader 生命周期隔离复验
+
+- 修复前的 10:16:29 真机运行在 `a3-event-reader` 线程复现 destroyed-mutex/SIGABRT。结合用户包/bin action 可调用 `process.exit()` 且 Service 的 `finally` 只有在 `nativeStart()` 返回后才 join 事件线程，将根因假设收敛到隔离 `:node` 进程退出与 Java event-reader 并发。用户包/bin action 不再启动 event-reader；STARTED Messenger 仍给 Dart 端建立 generation，最终结果继续通过 request-specific 文件和 Binder-death recovery 返回。其它 NodeProbe entrypoint 不变；该用户包操作不再转发实时事件。
+- 重新构建 APK SHA-256 `1932a08a467030d8158554b2e5b3e3bf256b67f9932b6a8b4479a24fac3b4fa2`。受保护 runner marker 已确认真机用例实际执行；`semver@7.8.6` registry install、有效/无效 bin 及 `processExitRecovered=true` 全部断言通过，Flutter 汇总 `+2 ~11: All tests passed`，其中唯一 live semver case 通过、11 项其它测试被跳过。Node 测试 2/2、runner 单测 13/13、Gradle Kotlin/Java compile 80 tasks（9 executed）通过。
+- LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 页本轮 runner 返回 0；crash buffer 未清除，最近 `a3-event-reader` SIGABRT 的 epoch `1796350589.192`（10:16:29）早于本轮开始 epoch `1796350894`（10:21:34），本轮没有新增该线程的 SIGABRT/destroyed-mutex。`.integration`/`.integration.test` 已卸载，普通包状态未变且未安装，Launcher 前台。一次无崩溃复验支持上述原因假设，但不证明长期稳定、所有 Node action 安全，或 Android 产品功能已集成。A3.6、产品级本地 npm/CLI、Node 26/NDK r30、发布签名、Play `.node` 分发判断及 16 KB 真机门槛保持开放。
