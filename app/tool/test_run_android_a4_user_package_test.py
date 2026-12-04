@@ -151,6 +151,18 @@ class DeviceCrashAuditTests(unittest.TestCase):
         )
         self.assertEqual(_package_crash_lines(logcat, self.START, self.END), [])
 
+    def test_does_not_associate_package_mention_with_logcat_emitter_pid(self):
+        logcat = "\n".join(
+            (
+                f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}",
+                "1796350001.000  501  501 E ActivityManager: Restarting process "
+                "io.github.guog962464.aggregate.integration after package update",
+                "1796350001.100  501  501 F libc: Fatal signal 6 (SIGABRT)",
+                f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}",
+            )
+        )
+        self.assertEqual(_package_crash_lines(logcat, self.START, self.END), [])
+
     def test_ignores_old_isolated_app_crash_before_the_start_marker(self):
         logcat = "\n".join(
             (

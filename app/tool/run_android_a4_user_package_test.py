@@ -379,7 +379,10 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
     package_pids: set[int] = set()
     for line in window:
         if EXPECTED_APPLICATION_ID in line:
-            package_pids.update(_explicit_logcat_pids(line) or _logcat_pids(line))
+            # Package names in system_server records describe their subject, not
+            # the log emitter. Only bind a PID when the record spells it out;
+            # otherwise a system_server crash could inherit the emitter PID.
+            package_pids.update(_explicit_logcat_pids(line))
 
     crashes: list[str] = []
     for line in window:
