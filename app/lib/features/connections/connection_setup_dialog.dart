@@ -54,6 +54,8 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   final url = TextEditingController();
   final manifest = TextEditingController();
   final token = TextEditingController();
+  final npmPackageName = TextEditingController();
+  final npmPackageVersion = TextEditingController();
   final extra = <String, TextEditingController>{};
   late ConnectionAdapter adapter;
   ConnectionSetupReport? report;
@@ -67,6 +69,13 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   String? executableHint;
   DetectedExecutableSelection? detectedExecutable;
   String? detectedExecutableInput;
+  List<InstalledNpmPackage> installedNpmPackages = const [];
+  String? selectedNpmPackageId;
+  String? selectedNpmBin;
+  bool loadingNpmPackages = false;
+  bool installingNpmPackage = false;
+  bool cancellingNpmPackage = false;
+  NpmPackageOperationId? activeNpmPackageOperationId;
 
   @override
   void initState() {
@@ -86,6 +95,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     }
     executable.addListener(_executableChanged);
     _applyInitialValues(adapter);
+    if (adapter.id == 'npm-cli') unawaited(_loadNpmPackages());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_detectExecutable());
     });
@@ -112,8 +122,142 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     url,
     manifest,
     token,
+    npmPackageName,
+    npmPackageVersion,
     ...extra.values,
   ];
+
+  LocalNpmPackagePort? get _npmPackagePort =>
+      widget.setup is LocalNpmPackagePort
+      ? widget.setup as LocalNpmPackagePort
+      : null;
+
+  InstalledNpmPackage? get _selectedNpmPackage => installedNpmPackages
+      .where((item) => item.id.value == selectedNpmPackageId)
+      .firstOrNull;
+
+  Future<void> _loadNpmPackages({String? preferredPackageId}) async {
+    final port = _npmPackagePort;
+    if (port == null) return;
+    setState(() => loadingNpmPackages = true);
+    try {
+      final packages = await port.listInstalledNpmPackages();
+      if (!mounted) return;
+      final selected = packages
+          .where(
+            (item) =>
+                item.id.value == (preferredPackageId ?? selectedNpmPackageId),
+          )
+          .firstOrNull;
+      setState(() {
+        installedNpmPackages = packages;
+        selectedNpmPackageId =
+            selected?.id.value ?? packages.firstOrNull?.id.value;
+        final bins = selected?.bins ?? packages.firstOrNull?.bins ?? const [];
+        selectedNpmBin = bins.contains(selectedNpmBin)
+            ? selectedNpmBin
+            : bins.firstOrNull;
+      });
+    } catch (_) {
+      if (mounted) setState(() => error = '无法读取已安装的 npm 包，请稍后重试。');
+    } finally {
+      if (mounted) setState(() => loadingNpmPackages = false);
+    }
+  }
+
+  Future<void> _installNpmPackage() async {
+    final port = _npmPackagePort;
+    if (port == null || installingNpmPackage || busy) return;
+    var installRequested = false;
+    setState(() {
+      installingNpmPackage = true;
+      error = null;
+    });
+    try {
+      final spec = NpmPackageSpec(
+        name: npmPackageName.text.trim(),
+        version: npmPackageVersion.text.trim(),
+      )..validate();
+      installRequested = true;
+      final operationId = await port.installNpmPackage(spec);
+      if (mounted) {
+        setState(() => activeNpmPackageOperationId = operationId);
+      }
+      NpmPackageOperationEvent? terminal;
+      await for (final event in port.watchNpmPackageOperation(operationId)) {
+        if ({
+          NpmPackageOperationState.succeeded,
+          NpmPackageOperationState.failed,
+          NpmPackageOperationState.cancelled,
+          NpmPackageOperationState.outcomeUnknown,
+        }.contains(event.state)) {
+          terminal = event;
+          break;
+        }
+      }
+      if (terminal?.state == NpmPackageOperationState.succeeded) {
+        _changed();
+        await _loadNpmPackages(
+          preferredPackageId: terminal?.installedPackage?.id.value,
+        );
+      } else if (mounted) {
+        setState(
+          () => error =
+              terminal?.failure?.message ??
+              (terminal?.state == NpmPackageOperationState.cancelled
+                  ? 'npm 安装已取消。'
+                  : '没有收到有效终态回执，安装结果未知。请重新读取已安装包列表后再试。'),
+        );
+        if (terminal == null ||
+            terminal.state == NpmPackageOperationState.outcomeUnknown) {
+          await _loadNpmPackages();
+        }
+      }
+    } on FormatException catch (cause) {
+      if (mounted) {
+        setState(
+          () => error = installRequested
+              ? '安装请求已发出，但没有收到有效终态；结果未知。请重新读取包清单后再试。'
+              : cause.message,
+        );
+      }
+      if (installRequested) await _loadNpmPackages();
+    } on Object {
+      if (mounted) {
+        setState(
+          () => error = installRequested
+              ? '安装请求已发出，但未收到有效终态；结果未知。请重新读取包清单后再试。'
+              : 'npm 包安装未能开始，请检查运行时状态。',
+        );
+      }
+      if (installRequested) await _loadNpmPackages();
+    } finally {
+      if (mounted) {
+        setState(() {
+          installingNpmPackage = false;
+          cancellingNpmPackage = false;
+          activeNpmPackageOperationId = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelNpmPackageInstall() async {
+    final port = _npmPackagePort;
+    final operationId = activeNpmPackageOperationId;
+    if (port == null || operationId == null || cancellingNpmPackage) return;
+    setState(() {
+      cancellingNpmPackage = true;
+      error = null;
+    });
+    try {
+      await port.cancelNpmPackageOperation(operationId);
+    } on Object {
+      if (mounted) setState(() => error = '取消请求未确认，仍在等待安装终态。');
+    } finally {
+      if (mounted) setState(() => cancellingNpmPackage = false);
+    }
+  }
 
   void _changed() {
     generation++;
@@ -130,6 +274,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       value?.trim().isNotEmpty == true ? null : '请输入连接名称';
 
   String? _validateExecutable(String? value) {
+    if (adapter.id == 'npm-cli') return null;
     if (adapter.kind == ConnectionKind.mcpHttp) return null;
     if (adapter.executionTarget.kind == ExecutionTargetKind.host) {
       return detectedExecutable?.reference?.isNotEmpty == true
@@ -338,6 +483,14 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       }
     }
     final kind = adapter.kind;
+    final isNpmCli = adapter.id == 'npm-cli';
+    final npmPackage = _selectedNpmPackage;
+    if (isNpmCli &&
+        (npmPackage == null ||
+            selectedNpmBin == null ||
+            !npmPackage.bins.contains(selectedNpmBin))) {
+      throw const FormatException('请选择已安装的 npm 包与命令入口');
+    }
     final hostExecutableReference =
         adapter.executionTarget.kind == ExecutionTargetKind.host &&
             kind != ConnectionKind.mcpHttp
@@ -356,7 +509,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
         label: label.text.trim(),
         executionTarget: adapter.executionTarget,
         executable:
-            kind == ConnectionKind.mcpHttp || hostExecutableReference != null
+            isNpmCli ||
+                kind == ConnectionKind.mcpHttp ||
+                hostExecutableReference != null
             ? null
             : executable.text.trim(),
         arguments: parsed,
@@ -375,6 +530,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                 manifest.text.trim().isNotEmpty
             ? manifest.text.trim()
             : null,
+        npmCli: isNpmCli
+            ? NpmCliReference(packageId: npmPackage!.id, bin: selectedNpmBin!)
+            : null,
       ),
       values: {
         for (final field in adapter.fields) field.key: extra[field.key]!.text,
@@ -383,7 +541,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   }
 
   Future<void> _test() async {
-    if (busy) return;
+    if (busy || installingNpmPackage) return;
     setState(() => validationAttempted = true);
     if (formKey.currentState?.validate() != true) return;
     final current = ++generation;
@@ -425,7 +583,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
 
   Future<void> _save() async {
     final current = report;
-    if (busy || current?.canSave != true) return;
+    if (busy || installingNpmPackage || current?.canSave != true) return;
     setState(() {
       busy = true;
       saving = true;
@@ -480,6 +638,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     TextInputType? keyboardType,
     String? detectTooltip,
     bool readOnly = false,
+    bool enabled = true,
     VoidCallback? choose,
     VoidCallback? detect,
   }) {
@@ -497,6 +656,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           : null,
       maxLines: lines,
       readOnly: readOnly,
+      enabled: enabled,
       keyboardType:
           keyboardType ?? (secret ? TextInputType.visiblePassword : null),
       validator: validator,
@@ -631,6 +791,114 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
         ),
       ),
     );
+  }
+
+  List<Widget> _npmCliFields(BuildContext context) {
+    final selected = _selectedNpmPackage;
+    final packagesReady = installedNpmPackages.isNotEmpty;
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 8),
+        child: Text(
+          '选择已安装包中的命令，连接只保存包 ID 与 bin 名称，不保存设备路径。安装时不会运行包脚本；依赖 postinstall 的包可能无法工作。',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+      if (loadingNpmPackages)
+        const LinearProgressIndicator()
+      else if (!packagesReady)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('尚无已安装包。输入包名与精确版本后可在此安装。'),
+        )
+      else ...[
+        DropdownButtonFormField<String>(
+          key: const Key('npm-cli-package'),
+          initialValue: selectedNpmPackageId,
+          decoration: const InputDecoration(labelText: '已安装的 npm 包'),
+          items: [
+            for (final item in installedNpmPackages)
+              DropdownMenuItem(
+                value: item.id.value,
+                child: Text('${item.spec.name}@${item.spec.version}'),
+              ),
+          ],
+          onChanged: busy || installingNpmPackage
+              ? null
+              : (value) {
+                  if (value == null) return;
+                  final package = installedNpmPackages
+                      .where((item) => item.id.value == value)
+                      .firstOrNull;
+                  setState(() {
+                    selectedNpmPackageId = value;
+                    selectedNpmBin = package?.bins.firstOrNull;
+                  });
+                  _changed();
+                },
+        ),
+        if (selected?.bins.isNotEmpty == true)
+          DropdownButtonFormField<String>(
+            key: const Key('npm-cli-bin'),
+            initialValue: selectedNpmBin,
+            decoration: const InputDecoration(labelText: '命令入口'),
+            items: [
+              for (final bin in selected!.bins)
+                DropdownMenuItem(value: bin, child: Text(bin)),
+            ],
+            onChanged: busy || installingNpmPackage
+                ? null
+                : (value) {
+                    if (value == null) return;
+                    setState(() => selectedNpmBin = value);
+                    _changed();
+                  },
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('此包没有可运行的 bin 命令。'),
+          ),
+      ],
+      const Divider(height: 24),
+      _field(
+        npmPackageName,
+        '安装 npm 包名',
+        hint: '只接受 npm registry 上的精确版本包',
+        enabled: !installingNpmPackage,
+      ),
+      _field(
+        npmPackageVersion,
+        '精确版本',
+        placeholder: '例如 1.2.3',
+        enabled: !installingNpmPackage,
+      ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: installingNpmPackage
+            ? AggregateActionButton(
+                key: const Key('npm-cli-cancel-install'),
+                label: cancellingNpmPackage ? '正在请求取消…' : '取消安装',
+                icon: Icons.close,
+                style: AggregateActionStyle.quiet,
+                onPressed:
+                    activeNpmPackageOperationId == null || cancellingNpmPackage
+                    ? null
+                    : _cancelNpmPackageInstall,
+                enabled:
+                    activeNpmPackageOperationId != null &&
+                    !cancellingNpmPackage,
+                busy: cancellingNpmPackage,
+              )
+            : AggregateActionButton(
+                key: const Key('npm-cli-install'),
+                label: '安装精确版本',
+                icon: Icons.download_outlined,
+                onPressed: busy ? null : _installNpmPackage,
+                enabled: !busy,
+              ),
+      ),
+    ];
   }
 
   @override
@@ -829,7 +1097,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                           } else if (adapter.defaultLabel case final value?) {
                             if (label.text.isEmpty) label.text = value;
                           }
-                          unawaited(_detectExecutable());
+                          if (adapter.id == 'npm-cli') {
+                            unawaited(_loadNpmPackages());
+                          } else {
+                            unawaited(_detectExecutable());
+                          }
                         },
                 ),
               ),
@@ -853,6 +1125,8 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                       ? '安全预览令牌仅在当前进程内存中；关闭后丢弃。'
                       : '测试时使用，保存后写入当前设备的安全存储。',
                 ),
+              ] else if (adapter.id == 'npm-cli') ...[
+                ..._npmCliFields(context),
               ] else ...[
                 if (musicSetup && canChooseRuntimePath) ...[
                   Padding(
@@ -1145,8 +1419,10 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     final testButton = AggregateActionButton(
       label: '测试连接',
       icon: Icons.refresh,
-      onPressed: busy || detectingExecutable ? null : _test,
-      enabled: !busy && !detectingExecutable,
+      onPressed: busy || installingNpmPackage || detectingExecutable
+          ? null
+          : _test,
+      enabled: !busy && !installingNpmPackage && !detectingExecutable,
       busy: busy && !saving,
       busyLabel: '正在测试…',
       size: macDesign
@@ -1157,8 +1433,10 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       label: '保存连接',
       icon: Icons.check,
       style: AggregateActionStyle.primary,
-      onPressed: busy || report?.canSave != true ? null : _save,
-      enabled: !busy && report?.canSave == true,
+      onPressed: busy || installingNpmPackage || report?.canSave != true
+          ? null
+          : _save,
+      enabled: !busy && !installingNpmPackage && report?.canSave == true,
       busy: saving,
       busyLabel: '正在保存…',
       size: macDesign
@@ -1166,7 +1444,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           : GlassButtonSize.secondary,
     );
     return PopScope(
-      canPop: !saving,
+      canPop: !saving && !installingNpmPackage,
       child: macDesign
           ? _macDialog(
               context,
@@ -1188,8 +1466,10 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   leading: AggregateIconButton(
                     tooltip: '关闭添加连接',
                     icon: Icons.close,
-                    onPressed: saving ? null : () => Navigator.pop(context),
-                    enabled: !saving,
+                    onPressed: saving || installingNpmPackage
+                        ? null
+                        : () => Navigator.pop(context),
+                    enabled: !saving && !installingNpmPackage,
                   ),
                 ),
                 body: SafeArea(
@@ -1222,8 +1502,10 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   label: '取消',
                   icon: Icons.close,
                   style: AggregateActionStyle.quiet,
-                  onPressed: saving ? null : () => Navigator.pop(context),
-                  enabled: !saving,
+                  onPressed: saving || installingNpmPackage
+                      ? null
+                      : () => Navigator.pop(context),
+                  enabled: !saving && !installingNpmPackage,
                 ),
                 testButton,
                 saveButton,

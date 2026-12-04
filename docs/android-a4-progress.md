@@ -217,3 +217,11 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 验证：Node fixture 5/5；Flutter `android_node_probe_client_test.dart`、`android_node_runtime_lab_panel_test.dart`、`android_runtime_port_test.dart` 21/21；`packages/aggregate_contracts` 9/9；A4 host-side crash-gate runner tests 22/22。Dart analyze 无问题、format 检查无差异；Gradle Kotlin/Java 编译成功。根锁 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`，Pub 镜像/版本漂移未提交。
 - 只关闭包管理 adapter 子项：本轮未组装 APK/操作设备；operation history 尚未持久化；普通产品 UI、`ConnectionSpec.cli`/stdio MCP、会话调用/取消/重启恢复未接入。此前一次 `.integration` 4 KB 无新增 SIGABRT 观察不消除历史 native 崩溃，不能证明长期稳定。
 - A4 本地 npm/CLI 总目标、A3.6 来源/许可/NOTICE、Node 26 + NDK r30、包与 lifecycle-script 信任、Play native addon 政策、普通产品 Release/签名、产品包 4 KB 真机与 16 KB 真机门槛继续开放；A5/A6/A7.6 不由此关闭。
+
+## 2026-12-04 本机 npm CLI 设置、连接与单次调用接线
+
+- 在现有 Android 连接设置对话框加入 Debug-only npm CLI 适配器 UI：空包提示、精确版本输入和安装、读取包清单并选择包/bin，测试并保存连接。安装期间提供取消入口并禁用测试/保存/关闭；终态未知时刷新清单但不宣称成功。界面说明安装不会运行 lifecycle scripts，依赖 `postinstall` 的包可能不可用。
+- `AndroidRuntimePort` 将 `NpmCliReference(packageId, bin)` 持久化到现有 `ConnectionSpec`，连接路径/工作目录/URL/凭证均不保存；重载时确认包/bin仍存在并生成一次性 `cliAction`。权限未确认时不派发；确认后通过 AndroidNodeProbe `runInstalledCli`，并由现有 run event/history 传回结果。执行输出与失败消息剥离 app-private 路径并受长度限制。
+- 验证：`nice -n 19 flutter test --no-pub test/android_runtime_port_test.dart test/connection_setup_dialog_test.dart --reporter expanded` 31/31；`flutter analyze --no-pub lib/platform/android/android_runtime_port.dart lib/features/connections/connection_setup_dialog.dart test/android_runtime_port_test.dart test/connection_setup_dialog_test.dart` 无问题；Dart format 无变化。根 `pubspec.lock` SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+- **范围边界：**Widget 使用内存 fake；RuntimePort 使用 MethodChannel fake。本轮未组装 APK、未调用实际 Node/npm、未运行设备/ADB。NodeBridge 仅在 `a3Probe=true` 的 Debug 构建引入，普通 Release 中该适配器不可用。本轮只覆盖 install→连接设置/保存→单次 bin invoke 的 Debug 代码接线；包卸载 UI与仍被连接引用时的处理、操作重启恢复、stdio MCP、交互式终端未完成。安装脚本禁用不等于 npm 包完全可信；任意包/原生 addon 的信任策略、Play 分发、A3.6 来源与许可/NOTICE、正式签名、4 KB 产品包与 16 KB 真机门槛仍开放。A4 总目标及 A5/A6/A7.6 未关闭。
+- **supersedes:** 本记录前一节将普通产品 UI 与 `ConnectionSpec.cli` invoke 标为“未接入”。当前只在 Debug NodeProbe 可用时接入有限本机 npm bin 流程；普通 Release、stdio/交互终端和产品发布资格仍未接入/验证，不替代原有开放项。

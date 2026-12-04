@@ -105,6 +105,7 @@ final class AndroidRuntimePort
   UserPreferences _preferences = const UserPreferences();
   int _serial = 0;
   String? _activeNpmOperationId;
+  String? _activeNpmCliRunId;
   Future<bool>? _npmPackageAvailability;
   Future<void> _mutationTail = Future<void>.value();
 
@@ -225,7 +226,10 @@ final class AndroidRuntimePort
 
   @override
   Future<ConnectionSetupPort> setupForTarget(ExecutionTarget target) async {
-    if (target.kind == ExecutionTargetKind.device) return this;
+    if (target.kind == ExecutionTargetKind.device) {
+      final npmAvailable = await isLocalNpmPackageManagementAvailable();
+      return _AndroidDeviceConnectionSetupPort(this, npmAvailable);
+    }
     final hostId = target.hostId!;
     final host = hostManager.hosts
         .where((item) => item.hostId == hostId)
@@ -429,7 +433,7 @@ final class AndroidRuntimePort
   }
 
   void _ensureNpmOperationIdle() {
-    if (_activeNpmOperationId != null) {
+    if (_activeNpmOperationId != null || _activeNpmCliRunId != null) {
       throw StateError('another local npm package operation is running');
     }
   }
@@ -471,10 +475,12 @@ final class AndroidRuntimePort
         spec: spec,
         bins: bins.cast<String>(),
       )..validate();
+      _releaseNpmOperation(operation);
       operation.finish(
         state: NpmPackageOperationState.succeeded,
         installedPackage: installed,
       );
+      unawaited(_refreshNpmCliConnections());
       if (!_changes.isClosed) _changes.add(null);
     } on Object catch (error) {
       operation.finish(
@@ -506,7 +512,9 @@ final class AndroidRuntimePort
           payload['packageId'] != packageId.value) {
         throw const _AndroidNpmOutcomeUnknownFailure();
       }
+      _releaseNpmOperation(operation);
       operation.finish(state: NpmPackageOperationState.succeeded);
+      unawaited(_refreshNpmCliConnections());
       if (!_changes.isClosed) _changes.add(null);
     } on Object catch (error) {
       operation.finish(
@@ -917,7 +925,10 @@ final class AndroidRuntimePort
   @override
   Future<Connection> addConnection(ConnectionSpec spec) async {
     final report = await testConnectionSetup(
-      ConnectionSetupDraft(adapterId: 'mcp-http', spec: spec),
+      ConnectionSetupDraft(
+        adapterId: spec.npmCli == null ? 'mcp-http' : 'npm-cli',
+        spec: spec,
+      ),
     );
     if (!report.canSave) throw StateError(report.checks.last.detail);
     return saveConnectionSetup(report.draftId);
@@ -1012,6 +1023,25 @@ final class AndroidRuntimePort
   }
 
   void _validateSpec(ConnectionSpec spec, {bool saved = false}) {
+    spec.validate();
+    if (spec.label.trim().isEmpty || spec.label.length > 100) {
+      throw const FormatException('连接名称应为 1–100 个字符');
+    }
+    if (spec.npmCli != null) {
+      if (spec.kind != ConnectionKind.cli ||
+          spec.executionTarget.kind != ExecutionTargetKind.device ||
+          spec.executable != null ||
+          spec.arguments.isNotEmpty ||
+          spec.workingDirectory != null ||
+          spec.url != null ||
+          spec.manifestPath != null ||
+          spec.profileId != null ||
+          spec.hasCredential ||
+          spec.authToken != null) {
+        throw const FormatException('Android npm CLI 连接字段无效');
+      }
+      return;
+    }
     if (spec.kind != ConnectionKind.mcpHttp ||
         spec.executionTarget.kind != ExecutionTargetKind.device ||
         spec.executable != null ||
@@ -1019,10 +1049,7 @@ final class AndroidRuntimePort
         spec.workingDirectory != null ||
         spec.manifestPath != null ||
         spec.profileId != null) {
-      throw const FormatException('Android 当前仅支持本机 HTTP MCP 连接');
-    }
-    if (spec.label.trim().isEmpty || spec.label.length > 100) {
-      throw const FormatException('连接名称应为 1–100 个字符');
+      throw const FormatException('Android 当前仅支持本机 HTTP MCP 或已安装 npm CLI');
     }
     if (!saved &&
         spec.hasCredential &&
@@ -1048,9 +1075,10 @@ final class AndroidRuntimePort
       host.toLowerCase() == 'localhost' || host == '127.0.0.1';
 
   ConnectionSpec _storedSpec(ConnectionSpec spec) => ConnectionSpec(
-    kind: ConnectionKind.mcpHttp,
+    kind: spec.kind,
     label: spec.label.trim(),
     url: spec.url,
+    npmCli: spec.npmCli,
     hasCredential: spec.authToken?.isNotEmpty == true || spec.hasCredential,
   );
 
@@ -1076,6 +1104,45 @@ final class AndroidRuntimePort
   ) async {
     _expireDrafts();
     final id = _newId('setup');
+    if (draft.adapterId == 'npm-cli') {
+      try {
+        _validateSpec(draft.spec);
+        if (!await isLocalNpmPackageManagementAvailable()) {
+          throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
+        }
+        final reference = draft.spec.npmCli;
+        if (reference == null) {
+          throw const FormatException('请选择已安装的 npm CLI');
+        }
+        final capabilities = await _nodeProbeClient.capabilities();
+        final installed = capabilities.installedPackages
+            .where((item) => item.id.value == reference.packageId.value)
+            .firstOrNull;
+        if (installed == null || !installed.bins.contains(reference.bin)) {
+          throw const FormatException('所选 npm CLI 已不存在，请重新选择');
+        }
+        _stageConnectionDraft(id, draft.spec);
+        return ConnectionSetupReport(
+          draftId: id,
+          checks: const [
+            SetupCheck(
+              '本机 CLI',
+              SetupCheckStatus.passed,
+              '已安装的包与命令入口有效；测试阶段不会执行 CLI。',
+            ),
+          ],
+          canSave: true,
+        );
+      } on Object catch (cause) {
+        return ConnectionSetupReport(
+          draftId: id,
+          checks: [
+            SetupCheck('本机 CLI', SetupCheckStatus.failed, _safeFailure(cause)),
+          ],
+          canSave: false,
+        );
+      }
+    }
     if (draft.adapterId != 'mcp-http' || draft.values.isNotEmpty) {
       throw const FormatException('请选择受支持的 HTTP MCP 连接类型');
     }
@@ -1087,16 +1154,7 @@ final class AndroidRuntimePort
         draft.spec.authToken,
       );
       await session.close();
-      late final _AndroidDraft staged;
-      staged = _AndroidDraft(
-        draft.spec,
-        DateTime.now().add(_draftTtl),
-        Timer(_draftTtl, () {
-          staged.discarded = true;
-          _drafts.remove(id);
-        }),
-      );
-      _drafts[id] = staged;
+      _stageConnectionDraft(id, draft.spec);
       return ConnectionSetupReport(
         draftId: id,
         checks: const [
@@ -1115,6 +1173,19 @@ final class AndroidRuntimePort
     }
   }
 
+  void _stageConnectionDraft(String id, ConnectionSpec spec) {
+    late final _AndroidDraft staged;
+    staged = _AndroidDraft(
+      spec,
+      DateTime.now().add(_draftTtl),
+      Timer(_draftTtl, () {
+        staged.discarded = true;
+        _drafts.remove(id);
+      }),
+    );
+    _drafts[id] = staged;
+  }
+
   @override
   Future<Connection> saveConnectionSetup(String draftId) async {
     _expireDrafts();
@@ -1128,7 +1199,9 @@ final class AndroidRuntimePort
         if (!_draftIsCurrent(draftId, draft)) {
           throw StateError('连接测试已取消或过期，请重新测试');
         }
-        final id = _newId('android-http');
+        final id = _newId(
+          draft.spec.npmCli == null ? 'android-http' : 'android-npm-cli',
+        );
         final spec = _storedSpec(draft.spec);
         final token = draft.spec.authToken;
         var tokenWritten = false;
@@ -1197,6 +1270,31 @@ final class AndroidRuntimePort
     await previous?.close();
     entry.capabilities = const [];
     entry.status = ConnectionStatus.connecting;
+    if (entry.spec.npmCli case final reference?) {
+      try {
+        if (!await isLocalNpmPackageManagementAvailable()) {
+          entry.status = ConnectionStatus.unavailable;
+          entry.diagnostic = '当前 Android 构建未包含本地 npm 运行时。';
+          return;
+        }
+        final capabilities = await _nodeProbeClient.capabilities();
+        final installed = capabilities.installedPackages
+            .where((item) => item.id.value == reference.packageId.value)
+            .firstOrNull;
+        if (installed == null || !installed.bins.contains(reference.bin)) {
+          entry.status = ConnectionStatus.unavailable;
+          entry.diagnostic = '已安装的 npm CLI 不存在，请重新安装包或删除此连接。';
+          return;
+        }
+        entry.capabilities = [_npmCliCapability(entry, installed)];
+        entry.status = ConnectionStatus.ready;
+        entry.diagnostic = null;
+      } on Object {
+        entry.status = ConnectionStatus.unavailable;
+        entry.diagnostic = '无法读取本机 npm 包列表，请稍后刷新。';
+      }
+      return;
+    }
     try {
       final token = entry.spec.hasCredential
           ? await _credentials.read(entry.id)
@@ -1300,6 +1398,14 @@ final class AndroidRuntimePort
       );
     }
     final entry = _entries[id.connection.value];
+    if (entry?.spec.npmCli != null) {
+      return _invokeNpmCli(
+        entry!,
+        id,
+        arguments,
+        permissionGranted: permissionGranted,
+      );
+    }
     if (entry?.session == null) throw StateError('连接不可用，请先刷新');
     final matches = entry!.capabilities.where((item) => item.id.key == id.key);
     if (matches.isEmpty || id.kind != CapabilityKind.mcpTool) {
@@ -1344,6 +1450,218 @@ final class AndroidRuntimePort
     _emit(run, RunState.running);
     unawaited(_call(run, entry.session!, arguments));
     return RunHandle(run.id);
+  }
+
+  Future<RunHandle> _invokeNpmCli(
+    _AndroidEntry entry,
+    CapabilityId id,
+    JsonMap arguments, {
+    required bool permissionGranted,
+  }) async {
+    final capability = entry.capabilities
+        .where((item) => item.id.key == id.key)
+        .firstOrNull;
+    if (entry.status != ConnectionStatus.ready || capability == null) {
+      throw StateError('本机 npm CLI 不可用，请刷新连接');
+    }
+    final reference = entry.spec.npmCli!;
+    final argv = arguments['argv'] ?? const <String>[];
+    if (argv is! List || argv.any((value) => value is! String)) {
+      throw const FormatException('CLI 参数必须是字符串数组');
+    }
+    final run = _AndroidRun(RunId(_newId('run')), id)..localNpmCli = true;
+    _runs[run.id.value] = run;
+    _emit(run, RunState.created);
+    _emit(run, RunState.validating);
+    if (!permissionGranted) {
+      _emit(
+        run,
+        RunState.failed,
+        failure: const RuntimeFailure(
+          RuntimeErrorCode.permissionDenied,
+          '运行本机 CLI 需要确认执行权限',
+          phase: 'permission',
+        ),
+      );
+      return RunHandle(run.id);
+    }
+    if (_activeNpmCliRunId != null || _activeNpmOperationId != null) {
+      _emit(
+        run,
+        RunState.failed,
+        failure: const RuntimeFailure(
+          RuntimeErrorCode.connectionFailed,
+          '另一个本机 npm 操作正在运行，请稍后重试。',
+          phase: 'cli',
+        ),
+      );
+      return RunHandle(run.id);
+    }
+    try {
+      compileJsonSchemaValidator(
+        mcp.JsonSchema.fromJson(
+          Map<String, dynamic>.from(capability.inputSchema),
+        ),
+      )(arguments);
+    } on Object {
+      _emit(
+        run,
+        RunState.failed,
+        failure: const RuntimeFailure(
+          RuntimeErrorCode.invalidArguments,
+          'CLI 参数无效，请检查 argv 字符串数组。',
+          phase: 'validation',
+        ),
+      );
+      return RunHandle(run.id);
+    }
+    _activeNpmCliRunId = run.id.value;
+    _emit(run, RunState.running);
+    unawaited(_runNpmCli(run, reference, argv.cast<String>()));
+    return RunHandle(run.id);
+  }
+
+  Capability _npmCliCapability(
+    _AndroidEntry entry,
+    InstalledNpmPackage installed,
+  ) {
+    final reference = entry.spec.npmCli!;
+    return Capability(
+      id: CapabilityId(
+        ConnectionId(entry.id),
+        CapabilityKind.cliAction,
+        reference.bin,
+      ),
+      title:
+          '${installed.spec.name}@${installed.spec.version} · ${reference.bin}',
+      description: '在此 Android 设备上运行已安装 npm 包中的 JavaScript 命令。',
+      permission: PermissionLevel.unknown,
+      inputSchema: const {
+        'type': 'object',
+        'properties': {
+          'argv': {
+            'type': 'array',
+            'description': '传给命令的参数；不包含可执行文件路径。',
+            'items': {'type': 'string', 'maxLength': 2048},
+            'maxItems': 32,
+          },
+        },
+      },
+    );
+  }
+
+  Future<void> _runNpmCli(
+    _AndroidRun run,
+    NpmCliReference reference,
+    List<String> arguments,
+  ) async {
+    try {
+      final result = await _nodeProbeClient.runInstalledCli(
+        packageId: reference.packageId,
+        bin: reference.bin,
+        arguments: arguments,
+      );
+      if (run.terminal) return;
+      final payload = _decodeNpmCliResult(result, reference);
+      final rawStdout = payload['stdout']! as String;
+      final rawStderr = payload['stderr']! as String;
+      final outputTruncated =
+          payload['outputTruncated'] == true ||
+          rawStdout.length > 64 * 1024 ||
+          rawStderr.length > 64 * 1024;
+      final stdout = _redactNpmCliOutput(rawStdout);
+      final stderr = _redactNpmCliOutput(rawStderr);
+      final blocks = <ResultBlock>[
+        if (stdout.isNotEmpty) ResultBlock(ResultKind.text, stdout),
+        if (stderr.isNotEmpty) ResultBlock(ResultKind.text, 'stderr:\n$stderr'),
+        ResultBlock(ResultKind.json, {
+          'exitCode': result.exitCode,
+          'outputTruncated': outputTruncated,
+        }),
+      ];
+      final RunState state;
+      final RuntimeFailure? failure;
+      if (outputTruncated) {
+        state = RunState.failed;
+        failure = const RuntimeFailure(
+          RuntimeErrorCode.outputLimitExceeded,
+          'CLI 输出超过显示上限，结果可能不完整。',
+          phase: 'cli',
+        );
+      } else if (result.exitCode != 0) {
+        state = RunState.failed;
+        failure = RuntimeFailure(
+          RuntimeErrorCode.internal,
+          'CLI 以退出码 ${result.exitCode} 结束。',
+          phase: 'cli',
+        );
+      } else {
+        state = RunState.succeeded;
+        failure = null;
+      }
+      _emit(run, state, blocks: blocks, failure: failure);
+    } on Object {
+      if (!run.terminal) {
+        _emit(
+          run,
+          RunState.outcomeUnknown,
+          failure: const RuntimeFailure(
+            RuntimeErrorCode.outcomeUnknown,
+            '本机 CLI 已派发，但未收到有效结果；执行结果未知，请检查命令影响后再决定是否重试。',
+            phase: 'cli',
+          ),
+        );
+      }
+    } finally {
+      if (_activeNpmCliRunId == run.id.value) _activeNpmCliRunId = null;
+      if (!_changes.isClosed) _changes.add(null);
+    }
+  }
+
+  JsonMap _decodeNpmCliResult(
+    AndroidNodeProbeResult result,
+    NpmCliReference reference,
+  ) {
+    try {
+      final decoded = jsonDecode(result.detail);
+      if (decoded is! Map) throw const FormatException('CLI result is invalid');
+      final payload = jsonObject(decoded, 'androidNpmCliResult');
+      if (payload['action'] != 'run-cli' ||
+          payload['packageId'] != reference.packageId.value ||
+          payload['bin'] != reference.bin ||
+          payload['exitCode'] != result.exitCode ||
+          payload['stdout'] is! String ||
+          payload['stderr'] is! String ||
+          payload['outputTruncated'] is! bool) {
+        throw const FormatException('CLI result does not match its request');
+      }
+      return payload;
+    } on Object {
+      throw const FormatException('本机 CLI 未返回有效终态回执');
+    }
+  }
+
+  String _redactNpmCliOutput(String value) {
+    var safe = value;
+    final privateRoot = _store.directory.path;
+    if (privateRoot.isNotEmpty) {
+      safe = safe.replaceAll(privateRoot, '<private path>');
+    }
+    safe = safe.replaceAll(
+      RegExp(
+        r'''/(?:data/(?:user(?:_de)?/\d+|data)/|storage/emulated/\d+/Android/data/)[^\s"'(),;]+''',
+      ),
+      '<private path>',
+    );
+    return safe.length <= 64 * 1024 ? safe : '${safe.substring(0, 64 * 1024)}…';
+  }
+
+  Future<void> _refreshNpmCliConnections() async {
+    final entries = _entries.values
+        .where((entry) => entry.spec.npmCli != null)
+        .toList(growable: false);
+    await Future.wait(entries.map(_refresh));
+    if (entries.isNotEmpty && !_changes.isClosed) _changes.add(null);
   }
 
   Future<RunHandle> _startRemoteInvocation(
@@ -1737,6 +2055,22 @@ final class AndroidRuntimePort
         _failRemoteRun(run, error, afterDispatch: true);
       } finally {
         await run.remoteNotifications?.cancel();
+      }
+      return;
+    }
+    if (run.localNpmCli) {
+      try {
+        await _nodeProbeClient.cancel();
+      } finally {
+        _emit(
+          run,
+          RunState.outcomeUnknown,
+          failure: const RuntimeFailure(
+            RuntimeErrorCode.outcomeUnknown,
+            '已请求停止本机 CLI；命令是否已完成尚不确定。',
+            phase: 'cancel',
+          ),
+        );
       }
       return;
     }
@@ -2250,9 +2584,9 @@ final class _AndroidEntry {
 
   Connection toConnection() => Connection(
     id: ConnectionId(id),
-    kind: ConnectionKind.mcpHttp,
+    kind: spec.kind,
     label: spec.label,
-    location: spec.url!,
+    location: spec.npmCli == null ? spec.url! : '本机 npm · ${spec.npmCli!.bin}',
     status: status,
     protocolVersion: version,
     diagnostic: diagnostic,
@@ -2278,6 +2612,7 @@ final class _AndroidRun {
   String? remoteSubscriptionId;
   int? remoteSequence;
   StreamSubscription<Map<String, Object?>>? remoteNotifications;
+  bool localNpmCli = false;
   bool get terminal => {
     RunState.succeeded,
     RunState.failed,
@@ -2285,6 +2620,69 @@ final class _AndroidRun {
     RunState.timedOut,
     RunState.outcomeUnknown,
   }.contains(state);
+}
+
+final class _AndroidDeviceConnectionSetupPort
+    implements ConnectionSetupPort, LocalNpmPackagePort {
+  const _AndroidDeviceConnectionSetupPort(this.runtime, this.npmAvailable);
+
+  final AndroidRuntimePort runtime;
+  final bool npmAvailable;
+
+  @override
+  List<ConnectionAdapter> get connectionAdapters => [
+    ...runtime.connectionAdapters,
+    if (npmAvailable)
+      const ConnectionAdapter(
+        id: 'npm-cli',
+        label: '已安装 npm CLI',
+        kind: ConnectionKind.cli,
+        defaultLabel: '本机 npm CLI',
+        showGenericCliFields: false,
+      ),
+  ];
+
+  @override
+  Future<String?> detectExecutable(String adapterId) =>
+      runtime.detectExecutable(adapterId);
+
+  @override
+  Future<ConnectionSetupReport> testConnectionSetup(
+    ConnectionSetupDraft draft,
+  ) => runtime.testConnectionSetup(draft);
+
+  @override
+  Future<Connection> saveConnectionSetup(String draftId) =>
+      runtime.saveConnectionSetup(draftId);
+
+  @override
+  Future<void> discardConnectionSetup(String draftId) =>
+      runtime.discardConnectionSetup(draftId);
+
+  @override
+  Future<bool> isLocalNpmPackageManagementAvailable() =>
+      runtime.isLocalNpmPackageManagementAvailable();
+
+  @override
+  Future<List<InstalledNpmPackage>> listInstalledNpmPackages() =>
+      runtime.listInstalledNpmPackages();
+
+  @override
+  Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) =>
+      runtime.installNpmPackage(spec);
+
+  @override
+  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id) =>
+      runtime.removeNpmPackage(id);
+
+  @override
+  Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
+    NpmPackageOperationId id,
+  ) => runtime.watchNpmPackageOperation(id);
+
+  @override
+  Future<void> cancelNpmPackageOperation(NpmPackageOperationId id) =>
+      runtime.cancelNpmPackageOperation(id);
 }
 
 final class _AndroidRemoteTerminal {

@@ -2,7 +2,7 @@
 
 ## 目标与边界
 
-本文先记录 2026-12-04 Debug NodeProbe 桥接初版：固定 Node/npm/CLI 版本检查和 APK 内置离线 npm 样例安装，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。后续受控用户包/JavaScript bin 扩展见本文末尾，不替代初版阶段的历史记录。本文全部内容仍是实验原型，不代表产品功能完成。Android 本地 npm/CLI 已由 ADR 0004 确认为产品目标，但目前仍未接入普通产品 RuntimePort。
+本文先记录 2026-12-04 Debug NodeProbe 桥接初版：固定 Node/npm/CLI 版本检查和 APK 内置离线 npm 样例安装，用于证明 Flutter UI → MethodChannel → Android Messenger/JNI probe 的编译与打包路径可用。后续受控用户包/JavaScript bin 扩展见本文末尾，不替代初版阶段的历史记录。本文全部内容仍是实验原型，不代表产品功能完成。Android 本地 npm/CLI 已由 ADR 0004 确认为产品目标；本文件早期各节形成时尚未接入 RuntimePort，当前有限 Debug adapter 接线见末尾补记。普通 Release 仍不包含 NodeBridge。
 
 初版实验面板仅在 Android Debug 且显式传入 `--dart-define=A4_LOCAL_NODE_LAB=true` 时进入设置页。初版 Dart API 只接受 `nodeVersion`、`npmVersion`、`json5CliVersion`、`npmInstallFixture` 四个动作；原生端再把动作映射到固定入口和固定参数，不接受用户 package spec 或 CLI 参数。新增 `a4-node-version` 入口的结果 JSON 只包含 `process.version`；为遵守现有探针协议，它仍写入 app-private 结果文件和事件日志。初版 npm 安装动作仅安装 APK 内置的一个固定 fixture tarball，并以 `--offline` 和精确 `file:` 生命周期授权运行该 fixture。该桥接不提供终端、TTY、stdio MCP 或任意 shell。
 
@@ -89,3 +89,10 @@
 - 验证：Node fixture 5/5；Flutter NodeProbe client、Debug panel 与 `AndroidRuntimePort` 定向测试 21/21；shared contracts 9/9；A4 crash-gate runner tests 22/22。Dart analyze 无问题、format 无差异、`git diff --check` 通过；在 `app/android` 以 Gradle 9.3.1 离线编译 `:app:compileDebugKotlin` 与 `:nodebridge:compileDebugJavaWithJavac` 成功。workspace 根锁恢复并保持提交 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
 - 本轮没有组装 APK 或运行设备。operation ID/历史仅存内存，应用重启后的恢复未实现；普通产品 UI/Release 未接入；`ConnectionSpec.cli`/stdio MCP 的产品连接、长驻会话调用与取消仍未实现。此前 event-reader 隔离后的单次 4 KB semver 样本没有新增 SIGABRT，但更早 native SIGABRT 仍保留，单轮观察不证明长期稳定性。
 - 此提交只关闭 AndroidRuntimePort 的 Debug 本地包管理 adapter 接线子项，不关闭 Android 本地 npm/CLI 产品目标或 A4.7。Node 26 + NDK r30/A3.6 来源许可与 NOTICE、生命周期脚本/包信任决策、Play `.node` 分发、普通产品 Release/正式签名、产品包 4 KB 真机与 16 KB 真机运行仍未验收。
+
+### 2026-12-04 Android 连接 UI 到本机 npm bin 的 Debug 接线
+
+- `AndroidRuntimePort.setupForTarget(device)` 仅在 Debug NodeProbe 支持包管理时列出 `npm-cli` adapter。连接设置 UI 支持空包提示、精确 semver 安装、加载并选择已安装包/bin、测试及保存；安装可取消，取消或终态未知由操作事件决定。安装说明明确 lifecycle scripts 被禁用。
+- 保存后的连接以 `ConnectionSpec.npmCli` 表示，仅持有 package ID 与 bin，不写 executable/work directory 等绝对路径；AndroidRuntimePort 恢复连接时验证包/bin，并将它暴露为需明确权限确认的一次性 `cliAction`，经 `invoke/watchRun/cancelRun` 执行。
+- 两个 Flutter 测试文件共 31/31 通过，四个涉及源码/测试文件 `flutter analyze --no-pub` 无问题。390×844 Widget fake 覆盖空包→精确版本→包/bin 选择→测试→保存以及取消；MethodChannel fake 覆盖持久化、重载、权限门控、argv 与只含包/bin的 spec。根锁 SHA 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+- 这是 Debug-only Flutter/MethodChannel fake 测试，不是真实 npm、Node service、APK 或设备验收。NodeBridge 仅在 `-Pa3Probe=true` 的 Debug 构建进入；普通 Release 不具备此适配器。包卸载/引用处理、持久化 operation recovery、stdio MCP、交互式 CLI/TUI、任意 lifecycle scripts 和 native addons 未覆盖。A3.6/Node26+NDK r30 来源与许可/NOTICE、Play 对外部 native addons 的政策判断、正式签名、4 KB 产品包与 16 KB 真机仍是开放门槛。

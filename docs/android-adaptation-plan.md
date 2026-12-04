@@ -1549,3 +1549,10 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - `AndroidRuntimePort` 实现可选 `LocalNpmPackagePort`，在 Debug NodeProbe 可用时提供能力查询、已安装包列表、精确版本安装、按 opaque package ID 删除及有序操作事件/取消。NodeProbe 支持多个安装包与旧 `active.json` 状态迁移；CLI 请求必须显式绑定 package ID，避免执行最近安装包。
 - Node fixture 5/5、Flutter NodeProbe client/panel/RuntimePort 定向测试 21/21、contracts 9/9、A4 host-side crash-gate runner 22/22；Dart analyze/format 检查通过，Gradle Kotlin/Java 编译通过。未组装 APK、未操作设备。锁文件恢复为提交版 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
 - 本纵切未接入普通产品 UI/Release、`ConnectionSpec.cli`/stdio MCP 调用、持久化 operation recovery 或长期 CLI session。此前 `.integration` semver 仅有一次事件线程隔离后的 4 KB 无新增崩溃观察，历史 SIGABRT 保留，不能据单轮结果宣称稳定。A4 本地 npm/CLI 总目标、A3.6 来源/许可/NOTICE、Node 26 + NDK r30、包/脚本信任、Play 原生 addon 政策、签名及 16 KB 真机门槛仍开放；A5/A6/A7.6 不受此项关闭。
+
+## 2026-12-04 A4 Android 本机 npm CLI 设置与调用 Debug 纵切
+
+- Android `setupForTarget(device)` 在 Debug NodeProbe 可用时提供本机 npm CLI 适配器；设置对话框可显示空包状态、输入精确 semver、安装后读取已安装包/bin、选择 bin、测试并保存连接。保存的 `ConnectionSpec.npmCli` 只含 opaque package ID 与 bin 标识，连接不持久化可执行文件路径、工作目录、URL 或凭证。
+- `AndroidRuntimePort` 通过现有 `invoke`、`watchRun` 与取消路径执行一次性 bin action；连接恢复后会校验包/bin 是否仍可用，执行要求明确 permission confirmation。对话框允许取消安装，且未收到终态回执时将结果标为未知并重新读取包清单。npm lifecycle scripts 在安装时禁用；依赖 `postinstall` 的包可能无法工作。
+- 验证：390×844 Android Flutter Widget fixture 覆盖空包、输入精确版本、安装后选择包及 bin、测试/保存；另一用例覆盖取消安装。RuntimePort MethodChannel fake 覆盖保存后重载、权限拒绝不派发、允许后按原 argv 派发及只保存包 ID/bin。两个文件合计 31/31 通过；四个相关 Dart 文件 analyze 无问题，format 无变化。workspace 根 `pubspec.lock` SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+- 这些是 Flutter Widget 与 fake MethodChannel 验证；本轮没有组装 APK、运行实际 npm/Node 服务或操作设备。NodeBridge 仍仅由 `-Pa3Probe=true` Debug 构建接入，普通 Release 隐藏该适配器。包卸载 UI、删除仍被连接引用时的占用处理、持久化 operation recovery、stdio MCP、交互式终端及任意 npm 生命周期脚本均未覆盖。A4 本机 npm/CLI 总目标和 A3.6 来源/许可证/NOTICE、Play 原生 addon、正式签名、4 KB/16 KB 真机门槛继续开放；A5/A6/A7.6 不由此关闭。

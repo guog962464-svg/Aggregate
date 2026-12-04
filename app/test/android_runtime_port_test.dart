@@ -127,6 +127,154 @@ void main() {
   );
 
   test(
+    'Android npm bin connection persists and runs through RuntimePort',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': [
+              {
+                'schemaVersion': 1,
+                'id': {'value': '1796356075794-c2c22843'},
+                'spec': {
+                  'schemaVersion': 1,
+                  'name': 'semver',
+                  'version': '7.8.6',
+                },
+                'bins': ['semver'],
+              },
+            ],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          final arguments = (call.arguments! as Map).cast<Object?, Object?>();
+          calls.add(arguments);
+          return {
+            'kind': 3,
+            'exitCode': 0,
+            'detail': jsonEncode({
+              'action': 'run-cli',
+              'packageId': '1796356075794-c2c22843',
+              'bin': 'semver',
+              'exitCode': 0,
+              'stdout': '7.8.6\n',
+              'stderr': '',
+              'outputTruncated': false,
+            }),
+          };
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-npm-cli-connection-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      Future<AndroidRuntimePort> createRuntime() => AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+
+      var runtime = await createRuntime();
+      final setup = await runtime.setupForTarget(ExecutionTarget.device);
+      expect(setup.connectionAdapters.map((adapter) => adapter.id), [
+        'mcp-http',
+        'npm-cli',
+      ]);
+      final report = await setup.testConnectionSetup(
+        const ConnectionSetupDraft(
+          adapterId: 'npm-cli',
+          spec: ConnectionSpec(
+            kind: ConnectionKind.cli,
+            label: 'Semver',
+            npmCli: NpmCliReference(
+              packageId: NpmPackageId('1796356075794-c2c22843'),
+              bin: 'semver',
+            ),
+          ),
+        ),
+      );
+      expect(report.canSave, isTrue);
+      final connection = await setup.saveConnectionSetup(report.draftId);
+      expect(connection.kind, ConnectionKind.cli);
+      expect(connection.status, ConnectionStatus.ready);
+      expect(connection.location, isNot(contains('/')));
+      expect(await runtime.listConnections(), hasLength(1));
+      await runtime.dispose();
+
+      runtime = await createRuntime();
+      addTearDown(runtime.dispose);
+      final restored = (await runtime.listConnections()).single;
+      expect(restored.id.value, connection.id.value);
+      expect(restored.status, ConnectionStatus.ready);
+      final capability = (await runtime.searchCapabilities(
+        const SearchQuery('semver'),
+      )).single;
+      expect(capability.id.kind, CapabilityKind.cliAction);
+
+      final denied = await runtime.invoke(capability.id, const {
+        'argv': ['--version'],
+      });
+      final deniedEvent = await runtime
+          .watchRun(denied.id)
+          .firstWhere((event) => event.state == RunState.failed);
+      expect(deniedEvent.failure?.code, RuntimeErrorCode.permissionDenied);
+      expect(calls, isEmpty);
+
+      final handle = await runtime.invoke(capability.id, const {
+        'argv': ['--version'],
+      }, permissionGranted: true);
+      final completed = await runtime
+          .watchRun(handle.id)
+          .firstWhere((event) => event.state == RunState.succeeded);
+      expect(completed.blocks.first.value, '7.8.6\n');
+      expect(calls.single['action'], 'runInstalledCli');
+      expect(calls.single['packageId'], '1796356075794-c2c22843');
+      expect(calls.single['bin'], 'semver');
+      expect(calls.single['arguments'], ['--version']);
+      final persisted = jsonObject(
+        jsonDecode(
+          await File('${directory.path}/connections.json').readAsString(),
+        ),
+        'connections',
+      );
+      final persistedConnection = jsonObject(
+        (persisted['connections'] as List).single,
+        'connection',
+      );
+      final persistedSpec = jsonObject(
+        persistedConnection['spec'],
+        'connectionSpec',
+      );
+      expect(
+        persistedSpec.keys,
+        unorderedEquals(['kind', 'label', 'arguments', 'npmCli']),
+      );
+      expect(persistedSpec['npmCli'], {
+        'schemaVersion': 1,
+        'packageId': {'value': '1796356075794-c2c22843'},
+        'bin': 'semver',
+      });
+      expect(jsonEncode(persistedSpec), isNot(contains('/')));
+    },
+  );
+
+  test(
     'malformed npm install receipt is reported as an unknown outcome',
     () async {
       final messenger =

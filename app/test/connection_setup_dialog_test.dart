@@ -182,6 +182,117 @@ final class _SetupFixture
   }
 }
 
+final class _NpmSetupFixture
+    implements ConnectionSetupPort, LocalNpmPackagePort {
+  _NpmSetupFixture({this.waitForInstallCancellation = false});
+
+  final bool waitForInstallCancellation;
+  ConnectionSetupDraft? latest;
+  List<InstalledNpmPackage> installedPackages = const [];
+  InstalledNpmPackage? lastInstalled;
+  StreamController<NpmPackageOperationEvent>? pendingInstall;
+  final cancelledOperations = <NpmPackageOperationId>[];
+
+  @override
+  List<ConnectionAdapter> get connectionAdapters => const [
+    ConnectionAdapter(
+      id: 'npm-cli',
+      label: '已安装 npm CLI',
+      kind: ConnectionKind.cli,
+      defaultLabel: '本机 npm CLI',
+      showGenericCliFields: false,
+    ),
+  ];
+
+  @override
+  Future<String?> detectExecutable(String adapterId) async => null;
+
+  @override
+  Future<ConnectionSetupReport> testConnectionSetup(
+    ConnectionSetupDraft draft,
+  ) async {
+    latest = draft;
+    return const ConnectionSetupReport(
+      draftId: 'npm-cli-draft',
+      checks: [SetupCheck('本机 CLI', SetupCheckStatus.passed, '入口有效。')],
+      canSave: true,
+    );
+  }
+
+  @override
+  Future<Connection> saveConnectionSetup(String draftId) async =>
+      const Connection(
+        id: ConnectionId('npm-cli-connection'),
+        kind: ConnectionKind.cli,
+        label: 'Semver',
+        location: '本机 npm · semver',
+      );
+
+  @override
+  Future<void> discardConnectionSetup(String draftId) async {}
+
+  @override
+  Future<bool> isLocalNpmPackageManagementAvailable() async => true;
+
+  @override
+  Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async =>
+      installedPackages;
+
+  @override
+  Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) async {
+    lastInstalled = InstalledNpmPackage(
+      id: const NpmPackageId('typescript-package'),
+      spec: spec,
+      bins: spec.name == 'typescript'
+          ? const ['tsc', 'tsserver']
+          : const ['semver'],
+    );
+    return const NpmPackageOperationId('npm-install-1');
+  }
+
+  @override
+  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id) async =>
+      const NpmPackageOperationId('unused-remove');
+
+  @override
+  Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
+    NpmPackageOperationId id,
+  ) {
+    if (waitForInstallCancellation) {
+      pendingInstall = StreamController<NpmPackageOperationEvent>(sync: true);
+      return pendingInstall!.stream;
+    }
+    installedPackages = [lastInstalled!];
+    return Stream.value(
+      NpmPackageOperationEvent(
+        id: id,
+        kind: NpmPackageOperationKind.install,
+        sequence: 1,
+        state: NpmPackageOperationState.succeeded,
+        occurredAt: DateTime.utc(2026),
+        installedPackage: lastInstalled,
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancelNpmPackageOperation(NpmPackageOperationId id) async {
+    cancelledOperations.add(id);
+    final stream = pendingInstall;
+    if (stream == null) return;
+    stream.add(
+      NpmPackageOperationEvent(
+        id: id,
+        kind: NpmPackageOperationKind.install,
+        sequence: 1,
+        state: NpmPackageOperationState.cancelled,
+        occurredAt: DateTime.utc(2026),
+      ),
+    );
+    await stream.close();
+  }
+}
+
 void main() {
   testWidgets('macOS HTTP preview matches the safe memory-only design state', (
     tester,
@@ -907,6 +1018,146 @@ void main() {
       tester.getRect(find.byTooltip('关闭添加连接')).bottom,
       lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Android npm CLI setup installs an exact package and saves its bin',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
+      });
+      final setup = _NpmSetupFixture();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.android),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<Connection>(
+                  context: context,
+                  builder: (_) => ConnectionSetupDialog(
+                    setup: setup,
+                    initialKind: ConnectionKind.cli,
+                    allowedKinds: const {ConnectionKind.cli},
+                    selectedTargetLabel: '此 Android 设备',
+                  ),
+                ),
+                child: const Text('添加本机 npm CLI'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('添加本机 npm CLI'));
+      await tester.pumpAndSettle();
+      expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
+      expect(find.textContaining('安装时不会运行包脚本'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).at(1), 'typescript');
+      await tester.enterText(find.byType(TextFormField).at(2), '5.7.3');
+      await tester.tap(find.byKey(const Key('npm-cli-install')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(setup.lastInstalled?.spec.name, 'typescript');
+      expect(setup.lastInstalled?.spec.version, '5.7.3');
+      expect(find.byKey(const Key('npm-cli-package')), findsOneWidget);
+      expect(find.byKey(const Key('npm-cli-bin')), findsOneWidget);
+      expect(find.text('typescript@5.7.3'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('npm-cli-package')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('typescript@5.7.3').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('npm-cli-bin')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('tsserver').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('测试连接'));
+      await tester.pumpAndSettle();
+      expect(setup.latest?.adapterId, 'npm-cli');
+      final spec = setup.latest!.spec;
+      expect(spec.kind, ConnectionKind.cli);
+      expect(spec.npmCli?.packageId.value, 'typescript-package');
+      expect(spec.npmCli?.bin, 'tsserver');
+      expect(spec.executable, isNull);
+      expect(spec.workingDirectory, isNull);
+      expect(spec.url, isNull);
+      expect(spec.manifestPath, isNull);
+
+      await tester.tap(find.text('保存连接'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ConnectionSetupDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Android npm CLI setup can cancel an in-progress install', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetViewInsets();
+    });
+    final setup = _NpmSetupFixture(waitForInstallCancellation: true);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<Connection>(
+                context: context,
+                builder: (_) => ConnectionSetupDialog(
+                  setup: setup,
+                  initialKind: ConnectionKind.cli,
+                  allowedKinds: const {ConnectionKind.cli},
+                  selectedTargetLabel: '此 Android 设备',
+                ),
+              ),
+              child: const Text('添加本机 npm CLI'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('添加本机 npm CLI'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'typescript');
+    await tester.enterText(find.byType(TextFormField).at(2), '5.7.3');
+    await tester.tap(find.byKey(const Key('npm-cli-install')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('npm-cli-cancel-install')), findsOneWidget);
+    final testButton = tester.widget<AggregateActionButton>(
+      find.widgetWithText(AggregateActionButton, '测试连接'),
+    );
+    expect(testButton.enabled, isFalse);
+
+    await tester.tap(find.byKey(const Key('npm-cli-cancel-install')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pumpAndSettle();
+    expect(setup.cancelledOperations, [
+      const NpmPackageOperationId('npm-install-1'),
+    ]);
+    expect(find.text('npm 安装已取消。'), findsOneWidget);
+    expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

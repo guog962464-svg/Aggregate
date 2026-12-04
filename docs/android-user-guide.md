@@ -1,6 +1,6 @@
 # Android 内部测试指南
 
-> 更新：2026-11-20。Android 仍是实验版，当前没有可供分发的 Release APK/AAB；本指南用于开发和验收人员。仓库当前产品发布目标仍为 macOS。不要把 Debug 包上传应用商店或作为正式安装包传播。
+> 更新：2026-12-04。Android 仍是实验版，当前没有可供分发的 Release APK/AAB；本指南用于开发和验收人员。仓库当前产品发布目标仍为 macOS。不要把 Debug 包上传应用商店或作为正式安装包传播。
 
 ## 能力与执行位置
 
@@ -9,7 +9,7 @@
 | Streamable HTTP MCP | Android 手机 | A2.6 曾在 LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机完成回环与外部 HTTPS 闭环；2026-11-20 又用公开只读 HTTPS MCP endpoint 验证当前 setup、发现及 `get_site_info` 调用。该 fixture 不代表用户生产服务，且本轮未切换 Wi-Fi。远程地址必须使用 HTTPS；不要把 Token 放进 URL。 |
 | Mac CLI、TUI、stdio MCP | 已配对的 Mac Host | Android 不在手机上启动这些命令。Mac 必须在线、Host 服务必须启动，且本次配对授权必须覆盖目标连接和操作。 |
 | 网易云 CLI 与音乐 | 配对 Mac Host | 账号配置、CLI 和播放由 Mac 持有；实际声音从 Mac 的音频输出设备播放。 |
-| Android 本机 Node/npm/任意 CLI | 正式产品不支持 | Debug 内部实验面板还可在显式 opt-in 下安装精确版本 npm 包并运行其 JS bin；该实验与正式 Android App 分离，不是产品能力，也没有独立 UID 沙箱。安装禁用 lifecycle scripts，但运行 bin 会执行 JS 代码；不要在实验面板中运行不信任包。正式 Android App 仍不提供 `npm install`、任意 npm CLI、TUI 或 stdio Server。 |
+| Android 本机 Node/npm/任意 CLI | 正式 Release 不支持 | 显式 `-Pa3Probe=true` 的 Debug 构建可在连接设置中安装精确版本 npm 包，并把已安装 JS bin 作为一次性 `cliAction` 接到 AndroidRuntimePort。它仍是 Debug/实验能力，不是可分发产品功能，不具备独立 UID 沙箱。安装禁用 lifecycle scripts，依赖 `postinstall` 的包可能无法工作；运行 bin 会执行同一 app UID 下的 JS 代码。只使用审核过的可信包。通用 CLI、TUI、stdio MCP、原生 addon 和正式 Release 未覆盖。 |
 
 手机界面按 Android 的连接、调用、活动和播放器场景组织；它和 macOS 共用 Flutter/Dart 产品代码、领域模型及运行契约。共享页面不代表两端具有相同的本机执行能力。
 
@@ -49,12 +49,12 @@ Release APK/AAB 现已可构建，AAB 通过 Bundletool 1.18.3 校验；APK/AAB 
 | 现象 | 处理 |
 | --- | --- |
 | 无法安装或系统提示安装来源 | 只在内部测试设备安装本地 Debug APK，并核对包来源。当前没有正式 Release 签名或 Play 发布包。 |
-| 连接页没有手机 CLI/npm 适配器 | 这是当前能力边界。把普通 CLI、TUI 或 stdio MCP 配置在 Mac Host，再从手机选择 Mac 执行目标。 |
+| 普通 Release 没有手机 CLI/npm 适配器 | NodeBridge 仅包含在显式 opt-in Debug 构建。普通 CLI、TUI 或 stdio MCP 可配置在 Mac Host，再从手机选择 Mac 执行目标；Debug 本机 npm bin 的限制见下行和 [A4 实验记录](android-a4-progress.md)。 |
 | HTTP MCP 握手失败 | 检查 URL、服务进程、网络、HTTPS 证书、Token 和 Streamable HTTP 支持；Token 单独填写，不放入 URL。远程服务不要使用明文 HTTP。 |
 | Mac Host 离线或找不到 | 确认 Mac 和 Host 服务仍运行、两端网络可达、邀请未过期且配对未撤销；需要时从 Mac 重新生成邀请并批准。 |
 | 功能显示无权限 | 检查 Mac 上本设备的授权范围及该连接的逐项权限。仅重新连接不会自动扩大授权。 |
 | 网易云没有声音 | 播放输出在配对 Mac。检查 Mac CLI 登录状态、mpv、队列和 Mac 当前音频输出；Android 手机扬声器不是当前输出端。 |
-| Node 探针/固定 npm 样本失败 | 探针是独立 Debug 实验，不属于主 App 能力；只安装经过审核的可信包。固定 registry 不限制包元数据声明的传递 Git/URL 依赖。按 [A4 实验记录](android-a4-progress.md)查看入口和限制。 |
+| Node 探针或 Debug 本机 npm bin 失败 | 这是受限 Debug 实验，不等于普通 Release 能力。安装只接受 npm registry 精确版本且禁用 lifecycle scripts；依赖安装脚本的包可能不能工作，固定 registry 也不限制包元数据声明的传递 Git/URL 依赖。只安装经过审核的可信包，按 [A4 实验记录](android-a4-progress.md)查看范围和未完成门槛。 |
 | 运行结果待确认 | 到活动页检查目标服务状态。只有确认操作未执行后，才按该功能的恢复步骤再次操作。 |
 
 更多故障处理见[跨平台故障排查中的 Android 内部测试部分](troubleshooting.md#android-内部测试)。A8 验收证据和尚未通过的发行条件见 [Android A8 验收记录](android-a8-acceptance.md)。
