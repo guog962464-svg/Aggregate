@@ -11,7 +11,8 @@ const filesRoot = __dirname;
 const packageStore = path.join(filesRoot, 'a4-user-packages');
 const stagingRoot = path.join(packageStore, '.staging');
 const versionsRoot = path.join(packageStore, 'versions');
-const activePointerPath = path.join(packageStore, 'active.json');
+const packageRegistryPath = path.join(packageStore, 'packages.json');
+const legacyActivePointerPath = path.join(packageStore, 'active.json');
 const npmManifest = JSON.parse(fs.readFileSync(path.join(filesRoot, 'a4-npm-manifest.json'), 'utf8'));
 const npmCliPath = path.join(filesRoot, 'a4-npm-cli', 'bin', 'npm-cli.js');
 const requestPath = process.argv[6];
@@ -39,6 +40,7 @@ const MAX_CAPTURED_OUTPUT_BYTES = 16384;
 const MAX_ERROR_SUMMARY_BYTES = 1024;
 const MAX_PACKAGE_BINS = 128;
 const MAX_PACKAGE_METADATA_BYTES = 128 * 1024;
+const MAX_INSTALLED_PACKAGES = 128;
 
 function emit(type, payload = {}) {
   fs.appendFileSync(eventsPath, JSON.stringify({type, ...payload}) + '\n');
@@ -188,30 +190,151 @@ function resolvePackageFile(packageRoot, target, expectedRoot) {
   return {absolute: realFile, relative: path.relative(root, realFile).split(path.sep).join('/')};
 }
 
-function readActivePackage() {
-  const pointer = JSON.parse(fs.readFileSync(activePointerPath, 'utf8'));
-  const versionId = pointer.versionId;
-  if (typeof versionId !== 'string' || !/^\d+-[a-f0-9]{8}$/.test(versionId)) {
-    throw new Error('active package pointer is invalid');
-  }
-  const packageStoreReal = fs.realpathSync(packageStore);
-  if (packageStoreReal !== path.resolve(packageStore)) {
+function packageStoreRoots() {
+  if (fs.realpathSync(packageStore) !== path.resolve(packageStore)) {
     throw new Error('package store root is not canonical');
   }
-  const expectedVersionsRoot = path.join(packageStoreReal, 'versions');
-  if (fs.realpathSync(versionsRoot) !== expectedVersionsRoot) {
+  if (fs.realpathSync(versionsRoot) !== path.join(path.resolve(packageStore), 'versions')) {
     throw new Error('package versions root is not canonical');
   }
-  const versionRoot = path.join(expectedVersionsRoot, versionId);
-  if (fs.realpathSync(versionRoot) !== versionRoot) {
-    throw new Error('active package version directory is not canonical');
+  return {store: path.resolve(packageStore), versions: path.join(path.resolve(packageStore), 'versions')};
+}
+
+function isValidPackageId(value) {
+  return typeof value === 'string' && /^\d+-[a-f0-9]{8}$/.test(value);
+}
+
+function readPackageRegistry() {
+  packageStoreRoots();
+  if (fs.existsSync(packageRegistryPath)) {
+    if (fs.realpathSync(packageRegistryPath) !== path.resolve(packageRegistryPath)) {
+      throw new Error('package registry is not a regular canonical file');
+    }
+    const stat = fs.statSync(packageRegistryPath);
+    if (!stat.isFile() || stat.size > MAX_PACKAGE_METADATA_BYTES) {
+      throw new Error('package registry exceeds the size limit');
+    }
+    const registry = JSON.parse(fs.readFileSync(packageRegistryPath, 'utf8'));
+    if (registry.schemaVersion !== 1 || !Array.isArray(registry.packageIds) ||
+        registry.packageIds.length > MAX_INSTALLED_PACKAGES ||
+        registry.packageIds.some((id) => !isValidPackageId(id)) ||
+        new Set(registry.packageIds).size !== registry.packageIds.length) {
+      throw new Error('package registry is invalid');
+    }
+    return registry.packageIds;
   }
-  const metadata = JSON.parse(fs.readFileSync(path.join(versionRoot, 'aggregate-cli.json'), 'utf8'));
-  if (!isPackageName(metadata.packageName) || typeof metadata.packageVersion !== 'string' ||
-      typeof metadata.packageSpec !== 'string' || !metadata.binFiles || typeof metadata.binFiles !== 'object') {
+
+  if (!fs.existsSync(legacyActivePointerPath)) return [];
+  const legacy = JSON.parse(fs.readFileSync(legacyActivePointerPath, 'utf8'));
+  const legacyId = legacy.versionId;
+  if (!isValidPackageId(legacyId)) throw new Error('legacy package pointer is invalid');
+  readPackageMetadata(legacyId);
+  const packageIds = [legacyId];
+  writePackageRegistry(packageIds);
+  return packageIds;
+}
+
+function writePackageRegistry(packageIds) {
+  if (packageIds.length > MAX_INSTALLED_PACKAGES ||
+      packageIds.some((id) => !isValidPackageId(id)) ||
+      new Set(packageIds).size !== packageIds.length) {
+    throw new Error('package registry entries are invalid');
+  }
+  packageStoreRoots();
+  const temporary = path.join(packageStore, `packages.json.next-${crypto.randomBytes(4).toString('hex')}`);
+  try {
+    fs.writeFileSync(temporary, JSON.stringify({schemaVersion: 1, packageIds}) + '\n', {flag: 'wx'});
+    fs.renameSync(temporary, packageRegistryPath);
+  } catch (error) {
+    fs.rmSync(temporary, {force: true});
+    throw error;
+  }
+}
+
+function readPackageMetadata(packageId) {
+  if (!isValidPackageId(packageId)) throw new Error('package ID is invalid');
+  const roots = packageStoreRoots();
+  const versionRoot = path.join(roots.versions, packageId);
+  if (fs.realpathSync(versionRoot) !== versionRoot) {
+    throw new Error('installed package directory is not canonical');
+  }
+  const metadataPath = path.join(versionRoot, 'aggregate-cli.json');
+  if (fs.realpathSync(metadataPath) !== metadataPath) {
+    throw new Error('installed package metadata is not canonical');
+  }
+  const stat = fs.statSync(metadataPath);
+  if (!stat.isFile() || stat.size > MAX_PACKAGE_METADATA_BYTES) {
+    throw new Error('installed package metadata exceeds the size limit');
+  }
+  const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+  if ((metadata.schemaVersion !== undefined && metadata.schemaVersion !== 1) ||
+      !isPackageName(metadata.packageName) ||
+      typeof metadata.packageVersion !== 'string' ||
+      metadata.packageSpec !== `${metadata.packageName}@${metadata.packageVersion}` ||
+      !Array.isArray(metadata.packageCliBins) || !metadata.binFiles ||
+      typeof metadata.binFiles !== 'object' || Array.isArray(metadata.binFiles)) {
     throw new Error('installed package metadata is invalid');
   }
   return {versionRoot, metadata};
+}
+
+function readActivePackage(requestedPackageId) {
+  const packageId = requestedPackageId;
+  if (!isValidPackageId(packageId)) {
+    throw new Error('an installed npm package ID is required');
+  }
+  const packageIds = readPackageRegistry();
+  if (!packageIds.includes(packageId)) {
+    throw new Error('requested npm package is not installed');
+  }
+  return {packageId, ...readPackageMetadata(packageId)};
+}
+
+function readInstalledPackages() {
+  return readPackageRegistry().map((packageId) => {
+    const {metadata} = readPackageMetadata(packageId);
+    return {
+      id: packageId,
+      packageSpec: metadata.packageSpec,
+      packageName: metadata.packageName,
+      packageVersion: metadata.packageVersion,
+      packageCliBins: metadata.packageCliBins,
+    };
+  });
+}
+
+function writePackageMetadata(versionRoot, packageMetadata) {
+  const payload = JSON.stringify({schemaVersion: 1, ...packageMetadata});
+  if (Buffer.byteLength(payload, 'utf8') > MAX_PACKAGE_METADATA_BYTES) {
+    throw new Error('installed package metadata exceeds the size limit');
+  }
+  fs.writeFileSync(path.join(versionRoot, 'aggregate-cli.json'), payload);
+}
+
+function removeInstalledPackage() {
+  const packageId = request.packageId;
+  if (!isValidPackageId(packageId)) throw new Error('package ID is invalid');
+  const packageIds = readPackageRegistry();
+  if (!packageIds.includes(packageId)) throw new Error('requested npm package is not installed');
+  const {versionRoot, metadata} = readPackageMetadata(packageId);
+  writePackageRegistry(packageIds.filter((id) => id !== packageId));
+  let cleanupPending = false;
+  try {
+    fs.rmSync(versionRoot, {recursive: true, force: true});
+  } catch (_) {
+    cleanupPending = true;
+  }
+  return {packageId, packageSpec: metadata.packageSpec, removed: true, cleanupPending};
+}
+
+function installedPackageForResult(versionId, metadata) {
+  return {
+    packageId: versionId,
+    packageSpec: metadata.packageSpec,
+    packageName: metadata.packageName,
+    packageVersion: metadata.packageVersion,
+    packageCliBins: metadata.packageCliBins,
+  };
 }
 
 function discoverBins(packageRoot, manifest, expectedRoot) {
@@ -258,6 +381,13 @@ function configureNpmEnvironment(installRoot, stagePath) {
 
 function installRequestedPackage() {
   const {name, version} = parsePinnedSpec(request.packageSpec);
+  const existingPackages = readInstalledPackages();
+  if (existingPackages.some((item) => item.packageSpec === request.packageSpec)) {
+    throw new Error('exact npm package version is already installed');
+  }
+  if (existingPackages.length >= MAX_INSTALLED_PACKAGES) {
+    throw new Error('installed npm package limit reached');
+  }
   fs.mkdirSync(stagingRoot, {recursive: true});
   const stageId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   stagePath = path.join(stagingRoot, stageId);
@@ -328,25 +458,21 @@ function promoteInstalledPackage(npmExitCode) {
   if (Buffer.byteLength(packageMetadata, 'utf8') > MAX_PACKAGE_METADATA_BYTES) {
     throw new Error('installed package metadata exceeds the size limit');
   }
-  fs.writeFileSync(path.join(stagePath, 'aggregate-cli.json'), packageMetadata);
+  const metadata = JSON.parse(packageMetadata);
 
   const versionId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   promotedPath = path.join(versionsRoot, versionId);
   fs.mkdirSync(versionsRoot, {recursive: true});
   fs.renameSync(stagePath, promotedPath);
   stagePath = null;
-
-  const nextPointer = path.join(packageStore, `active.json.next-${crypto.randomBytes(4).toString('hex')}`);
-  fs.writeFileSync(nextPointer, JSON.stringify({versionId}) + '\n');
+  writePackageMetadata(promotedPath, metadata);
   try {
-    fs.renameSync(nextPointer, activePointerPath);
+    writePackageRegistry([...readPackageRegistry(), versionId]);
     promotionCommitted = true;
   } catch (error) {
-    fs.rmSync(nextPointer, {force: true});
     throw error;
   }
-  return {promoted: true, versionId, packageSpec: request.packageSpec,
-    packageName: name, packageVersion: version, packageCliBins};
+  return {promoted: true, ...installedPackageForResult(versionId, metadata)};
 }
 
 function runInstalledCli() {
@@ -356,7 +482,7 @@ function runInstalledCli() {
     generation: request.generation,
     bin: request.packageCliBin,
   };
-  const {versionRoot, metadata} = readActivePackage();
+  const {packageId, versionRoot, metadata} = readActivePackage(request.packageId);
   const binName = request.packageCliBin;
   if (!isValidBinName(binName) || !metadata.packageCliBins.includes(binName)) {
     throw new Error('requested CLI is not advertised by the active package');
@@ -375,7 +501,7 @@ function runInstalledCli() {
   cliResult = {packageSpec: metadata.packageSpec, packageName: metadata.packageName,
     packageVersion: metadata.packageVersion, bin: binName,
     action: request.action, requestId: request.requestId,
-    generation: request.generation};
+    generation: request.generation, packageId};
   emit('cliStarted', {packageSpec: metadata.packageSpec, bin: binName});
   Module.runMain();
 }
@@ -466,6 +592,22 @@ function finalize() {
       outputTruncated};
     fs.writeFileSync(outputPath, JSON.stringify(result));
     emit('packageInstallResult', {promoted: result.promoted, npmExitCode});
+  } else if (request.action === 'remove') {
+    let result;
+    try {
+      result = removeInstalledPackage();
+      process.exitCode = 0;
+    } catch (error) {
+      recordError(error);
+      result = {packageId: request.packageId, removed: false, error: errorSummary(error)};
+    }
+    result = {...result, action: request.action, requestId: request.requestId,
+      generation: request.generation, exitCode: process.exitCode ?? 1,
+      stdout: stdout.join(''), stderr: stderr.join(''),
+      error: commandError ? errorSummary(commandError) : result.error || null,
+      outputTruncated};
+    fs.writeFileSync(outputPath, JSON.stringify(result));
+    emit('packageRemoveResult', {removed: result.removed, packageId: result.packageId});
   } else {
     const exitCode = process.exitCode ?? explicitExitCode ?? (commandError ? 1 : 0);
     const result = {...cliResult, exitCode, stdout: stdout.join(''), stderr: stderr.join(''),
@@ -489,13 +631,16 @@ function finalizeCliAtExit(exitCode) {
   finalize();
 }
 
-fs.mkdirSync(packageStore, {recursive: true});
+fs.mkdirSync(versionsRoot, {recursive: true});
 process.on('uncaughtExceptionMonitor', handleFatalCliException);
 if (request.action === 'run-cli') installCliExitHooks();
 else process.once('beforeExit', finalize);
 try {
   if (request.action === 'install') installRequestedPackage();
   else if (request.action === 'run-cli') runInstalledCli();
+  else if (request.action === 'remove') {
+    // Defer the registry mutation to the bounded beforeExit finalizer.
+  }
   else throw new Error('unsupported package action');
 } catch (error) {
   recordError(error);

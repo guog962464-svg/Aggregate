@@ -117,6 +117,7 @@ void main() {
           'elapsedMs': 28,
           'detail': arguments['action'] == 'npmInstallPackage'
               ? '{"promoted":true,"packageSpec":"cowsay@1.6.0",'
+                    '"packageId":"1796356075794-c2c22843",'
                     '"packageCliBins":["cowsay"]}'
               : '{"bin":"cowsay","exitCode":0,"stdout":"cowsay 1.6.0\\n"}',
         };
@@ -159,6 +160,7 @@ void main() {
 
       expect(packageCalls.last, {
         'action': 'runInstalledCli',
+        'packageId': '1796356075794-c2c22843',
         'bin': 'cowsay',
         'arguments': ['--version'],
       });

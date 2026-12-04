@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -23,6 +24,7 @@ class _AndroidNodeRuntimeLabPanelState
   AndroidNodeProbeResult? _result;
   String? _error;
   String? _installedPackageSpec;
+  NpmPackageId? _installedPackageId;
   List<String> _packageCliBins = const <String>[];
   String? _selectedPackageCliBin;
   var _busy = false;
@@ -39,6 +41,7 @@ class _AndroidNodeRuntimeLabPanelState
       setState(() {
         _installedPackageSpec = capabilities.installedPackageSpec;
         _packageCliBins = capabilities.packageCliBins;
+        _installedPackageId = capabilities.installedPackages.lastOrNull?.id;
         _selectedPackageCliBin = _packageCliBins.firstOrNull;
         if (_packageSpecController.text.isEmpty &&
             _installedPackageSpec != null) {
@@ -74,11 +77,18 @@ class _AndroidNodeRuntimeLabPanelState
     if (result == null || result.exitCode != 0) return;
     try {
       final decoded = jsonDecode(result.detail);
-      if (decoded is! Map || decoded['packageSpec'] is! String) return;
+      if (decoded is! Map ||
+          decoded['packageSpec'] is! String ||
+          decoded['packageId'] is! String) {
+        return;
+      }
       final bins = decoded['packageCliBins'];
       if (bins is! List) return;
+      final packageId = NpmPackageId(decoded['packageId'] as String)
+        ..validate();
       setState(() {
         _installedPackageSpec = decoded['packageSpec'] as String;
+        _installedPackageId = packageId;
         _packageCliBins = bins.whereType<String>().toList(growable: false);
         _selectedPackageCliBin = _packageCliBins.firstOrNull;
       });
@@ -89,8 +99,9 @@ class _AndroidNodeRuntimeLabPanelState
   }
 
   Future<void> _runInstalledCli() async {
+    final packageId = _installedPackageId;
     final bin = _selectedPackageCliBin;
-    if (bin == null) return;
+    if (packageId == null || bin == null) return;
     late final List<String> arguments;
     try {
       final decoded = jsonDecode(_cliArgumentsController.text);
@@ -103,7 +114,11 @@ class _AndroidNodeRuntimeLabPanelState
       return;
     }
     await _runOperation(
-      () => widget.client.runInstalledCli(bin: bin, arguments: arguments),
+      () => widget.client.runInstalledCli(
+        packageId: packageId,
+        bin: bin,
+        arguments: arguments,
+      ),
     );
   }
 
@@ -204,6 +219,8 @@ class _AndroidNodeRuntimeLabPanelState
                             '安装离线 npm 示例包',
                           AndroidNodeProbeAction.npmInstallPackage =>
                             '安装指定 npm 包',
+                          AndroidNodeProbeAction.npmRemovePackage =>
+                            '删除指定 npm 包',
                           AndroidNodeProbeAction.runInstalledCli => '运行本机 CLI',
                         }),
                       ),
@@ -289,7 +306,9 @@ class _AndroidNodeRuntimeLabPanelState
                         _packageCliBins.isNotEmpty)
                       FilledButton.tonal(
                         key: const Key('android-node-package-cli-run'),
-                        onPressed: _busy ? null : _runInstalledCli,
+                        onPressed: _busy || _installedPackageId == null
+                            ? null
+                            : _runInstalledCli,
                         child: const Text('运行本机 CLI'),
                       ),
                     TextButton(

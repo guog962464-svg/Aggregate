@@ -229,11 +229,18 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(npmConfig.cwd, npmConfig.prefix);
   assert.equal(npmConfig.userConfigPath.includes(path.sep + '.staging' + path.sep), true);
   assert.equal(fs.existsSync(fixture.requestPath), false);
-  const activePath = path.join(fixture.packageStore, 'active.json');
-  const priorActivePointer = fs.readFileSync(activePath, 'utf8');
+  const registryPath = path.join(fixture.packageStore, 'packages.json');
+  const firstPackageId = installed.result.packageId;
+  const priorRegistry = fs.readFileSync(registryPath, 'utf8');
+  assert.match(firstPackageId, /^\d+-[a-f0-9]{8}$/);
+  assert.deepEqual(JSON.parse(priorRegistry), {
+    schemaVersion: 1,
+    packageIds: [firstPackageId],
+  });
 
   const cli = runProbe(fixture, {
     action: 'run-cli',
+    packageId: firstPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--token', 'private-test-token'],
   });
@@ -246,7 +253,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(Object.hasOwn(cli.result, 'arguments'), false);
   assert.equal(JSON.stringify(cli.result).includes('private-test-token'), false);
   assert.equal(fs.existsSync(fixture.requestPath), false);
-  const packageRoot = path.join(fixture.packageStore, 'versions', JSON.parse(priorActivePointer).versionId,
+  const packageRoot = path.join(fixture.packageStore, 'versions', firstPackageId,
     'install', 'node_modules', '@fixture', 'cli');
   const cliMain = JSON.parse(fs.readFileSync(path.join(packageRoot, 'bin', 'main.json'), 'utf8'));
   assert.equal(cliMain.isMain, true);
@@ -255,6 +262,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
 
   const oversized = runProbe(fixture, {
     action: 'run-cli',
+    packageId: firstPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--large-output'],
   });
@@ -267,6 +275,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
 
   const multibyte = runProbe(fixture, {
     action: 'run-cli',
+    packageId: firstPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--multibyte-output'],
   });
@@ -277,6 +286,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
 
   const binary = runProbe(fixture, {
     action: 'run-cli',
+    packageId: firstPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--binary-output'],
   });
@@ -295,7 +305,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(failed.result.npmExitCode, 7);
   assert.equal(failed.result.requestId, 6);
   assert.equal(fs.existsSync(fixture.requestPath), false);
-  assert.equal(fs.readFileSync(activePath, 'utf8'), priorActivePointer);
+  assert.equal(fs.readFileSync(registryPath, 'utf8'), priorRegistry);
   assert.deepEqual(fs.readdirSync(path.join(fixture.packageStore, '.staging')), []);
   assert.equal(fs.existsSync(path.join(fixture.root, 'a4-npm-cli', 'bin', 'after-npm-exit.txt')), false);
 
@@ -306,9 +316,10 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   });
   assert.equal(esmInstalled.status, 0, JSON.stringify(esmInstalled.result));
   assert.equal(esmInstalled.result.requestId, 7);
-  const esmPointer = fs.readFileSync(activePath, 'utf8');
+  const esmPackageId = esmInstalled.result.packageId;
   const esmCli = runProbe(fixture, {
     action: 'run-cli',
+    packageId: esmPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--version'],
   });
@@ -318,7 +329,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   const esmPackageRoot = path.join(
     fixture.packageStore,
     'versions',
-    JSON.parse(esmPointer).versionId,
+    esmPackageId,
     'install',
     'node_modules',
     '@fixture',
@@ -336,6 +347,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(esmFailureInstalled.status, 0, JSON.stringify(esmFailureInstalled.result));
   const esmFailure = runProbe(fixture, {
     action: 'run-cli',
+    packageId: esmFailureInstalled.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: [],
   });
@@ -347,7 +359,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(esmFailure.result.exitCode, 1);
   assert.match(esmFailure.result.error, /esm-entry-failure/);
 
-  const activeBeforeOversizedMetadata = fs.readFileSync(activePath, 'utf8');
+  const registryBeforeOversizedMetadata = fs.readFileSync(registryPath, 'utf8');
   const oversizedMetadata = runProbe(fixture, {
     action: 'install',
     packageSpec: '@fixture/oversized-meta@1.2.3',
@@ -356,7 +368,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(oversizedMetadata.status, 1);
   assert.equal(oversizedMetadata.result.promoted, false);
   assert.match(oversizedMetadata.result.error, /metadata exceeds the size limit/);
-  assert.equal(fs.readFileSync(activePath, 'utf8'), activeBeforeOversizedMetadata);
+  assert.equal(fs.readFileSync(registryPath, 'utf8'), registryBeforeOversizedMetadata);
   assert.deepEqual(fs.readdirSync(path.join(fixture.packageStore, '.staging')), []);
 
   const linked = runProbe(fixture, {
@@ -368,7 +380,7 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(linked.result.promoted, false);
   assert.match(linked.result.error, /outside the staged install directory/);
   assert.equal(linked.result.requestId, 12);
-  assert.equal(fs.readFileSync(activePath, 'utf8'), activeBeforeOversizedMetadata);
+  assert.equal(fs.readFileSync(registryPath, 'utf8'), registryBeforeOversizedMetadata);
   assert.equal(
     fs.existsSync(path.join(fixture.root, 'a4-npm-cli', 'bin', 'linked-package-outside-install', 'package.json')),
     true,
@@ -377,12 +389,13 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   const activeMetadata = path.join(
     fixture.packageStore,
     'versions',
-    JSON.parse(activeBeforeOversizedMetadata).versionId,
+    esmPackageId,
     'aggregate-cli.json',
   );
   fs.rmSync(activeMetadata);
   const invalidActivePackage = runProbe(fixture, {
     action: 'run-cli',
+    packageId: esmPackageId,
     packageCliBin: 'fixture-cli',
     cliArgs: [],
   });
@@ -391,6 +404,129 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(invalidActivePackage.result.action, 'run-cli');
   assert.equal(invalidActivePackage.result.generation, fixture.generation);
   assert.equal(invalidActivePackage.result.bin, 'fixture-cli');
+});
+
+test('keeps multiple exact packages addressable and removes only the selected package', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+
+  const first = runProbe(fixture, {
+    action: 'install',
+    packageSpec: '@fixture/cli@1.2.3',
+    cliArgs: [],
+  });
+  const second = runProbe(fixture, {
+    action: 'install',
+    packageSpec: '@fixture/esm-cli@2.0.0',
+    cliArgs: [],
+  });
+  assert.equal(first.status, 0, JSON.stringify(first.result));
+  assert.equal(second.status, 0, JSON.stringify(second.result));
+  assert.notEqual(first.result.packageId, second.result.packageId);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
+    {schemaVersion: 1, packageIds: [first.result.packageId, second.result.packageId]});
+
+  const firstRun = runProbe(fixture, {
+    action: 'run-cli',
+    packageId: first.result.packageId,
+    packageCliBin: 'fixture-cli',
+    cliArgs: ['--version'],
+  });
+  const secondRun = runProbe(fixture, {
+    action: 'run-cli',
+    packageId: second.result.packageId,
+    packageCliBin: 'fixture-cli',
+    cliArgs: ['--version'],
+  });
+  assert.equal(firstRun.status, 4, JSON.stringify(firstRun.result));
+  assert.equal(secondRun.status, 0, JSON.stringify(secondRun.result));
+  assert.equal(firstRun.result.packageSpec, '@fixture/cli@1.2.3');
+  assert.equal(secondRun.result.packageSpec, '@fixture/esm-cli@2.0.0');
+
+  const removed = runProbe(fixture, {
+    action: 'remove',
+    packageId: first.result.packageId,
+    cliArgs: [],
+  });
+  assert.equal(removed.status, 0, JSON.stringify(removed.result));
+  assert.deepEqual(removed.result, {
+    action: 'remove',
+    requestId: 5,
+    generation: fixture.generation,
+    packageId: first.result.packageId,
+    packageSpec: '@fixture/cli@1.2.3',
+    removed: true,
+    cleanupPending: false,
+    exitCode: 0,
+    stdout: '',
+    stderr: '',
+    error: null,
+    outputTruncated: false,
+  });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
+    {schemaVersion: 1, packageIds: [second.result.packageId]});
+  assert.equal(fs.existsSync(path.join(fixture.packageStore, 'versions', first.result.packageId)), false);
+
+  const removedRun = runProbe(fixture, {
+    action: 'run-cli',
+    packageId: first.result.packageId,
+    packageCliBin: 'fixture-cli',
+    cliArgs: [],
+  });
+  assert.equal(removedRun.status, 1);
+  assert.match(removedRun.result.error, /not installed/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
+    {schemaVersion: 1, packageIds: [second.result.packageId]});
+});
+
+test('CLI execution requires an explicit installed package ID', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+
+  const installed = runProbe(fixture, {
+    action: 'install',
+    packageSpec: '@fixture/cli@1.2.3',
+    cliArgs: [],
+  });
+  assert.equal(installed.status, 0, JSON.stringify(installed.result));
+
+  const missingId = runProbe(fixture, {
+    action: 'run-cli',
+    packageCliBin: 'fixture-cli',
+    cliArgs: ['--version'],
+  });
+  assert.equal(missingId.status, 1);
+  assert.match(missingId.result.error, /package ID is required/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
+    {schemaVersion: 1, packageIds: [installed.result.packageId]});
+});
+
+test('migrates the legacy active package pointer into the package registry', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+
+  const installed = runProbe(fixture, {
+    action: 'install',
+    packageSpec: '@fixture/cli@1.2.3',
+    cliArgs: [],
+  });
+  assert.equal(installed.status, 0, JSON.stringify(installed.result));
+  fs.rmSync(path.join(fixture.packageStore, 'packages.json'));
+  fs.writeFileSync(path.join(fixture.packageStore, 'active.json'), JSON.stringify({
+    versionId: installed.result.packageId,
+  }));
+
+  const cli = runProbe(fixture, {
+    action: 'run-cli',
+    packageId: installed.result.packageId,
+    packageCliBin: 'fixture-cli',
+    cliArgs: ['--version'],
+  });
+
+  assert.equal(cli.status, 4, JSON.stringify(cli.result));
+  assert.equal(cli.result.packageSpec, '@fixture/cli@1.2.3');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
+    {schemaVersion: 1, packageIds: [installed.result.packageId]});
 });
 
 test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', (t) => {
@@ -406,6 +542,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const uint8Output = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--uint8-output'],
   });
@@ -416,6 +553,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const handledException = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--handled-exception'],
   });
@@ -426,6 +564,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const handledExceptionExit = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--handled-exception-exit'],
   });
@@ -435,6 +574,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const beforeExitFinish = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--before-exit-finish'],
   });
@@ -445,6 +585,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const exitCodeOverride = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--exit-code-override'],
   });
@@ -454,6 +595,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const beforeExitExitListener = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--before-exit-exit-listener'],
   });
@@ -463,6 +605,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const exitListenerThrows = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--exit-listener-throws'],
   });
@@ -472,6 +615,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const nestedExit = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--nested-exit'],
   });
@@ -480,6 +624,7 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
 
   const handledExitListenerThrows = runProbe(fixture, {
     action: 'run-cli',
+    packageId: installed.result.packageId,
     packageCliBin: 'fixture-cli',
     cliArgs: ['--exit-listener-throws-handled'],
   });

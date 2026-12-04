@@ -1,13 +1,231 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:aggregate/platform/android/android_credential_store.dart';
+import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate/platform/android/android_host_manager.dart';
 import 'package:aggregate/platform/android/android_host_pairing_client.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+const _nodeProbeChannel = MethodChannel('aggregate/node_probe');
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'Android runtime exposes managed npm install, list, and remove',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var installed = false;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': installed
+                ? [
+                    {
+                      'schemaVersion': 1,
+                      'id': {'value': '1796356075794-c2c22843'},
+                      'spec': {
+                        'schemaVersion': 1,
+                        'name': 'semver',
+                        'version': '7.8.6',
+                      },
+                      'bins': ['semver'],
+                    },
+                  ]
+                : <Object?>[],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          final arguments = call.arguments! as Map<Object?, Object?>;
+          if (arguments['action'] == 'npmInstallPackage') {
+            installed = true;
+            return {
+              'kind': 3,
+              'exitCode': 0,
+              'detail': jsonEncode({
+                'promoted': true,
+                'packageId': '1796356075794-c2c22843',
+                'packageSpec': 'semver@7.8.6',
+                'packageName': 'semver',
+                'packageVersion': '7.8.6',
+                'packageCliBins': ['semver'],
+              }),
+            };
+          }
+          if (arguments['action'] == 'npmRemovePackage') {
+            installed = false;
+            return {
+              'kind': 3,
+              'exitCode': 0,
+              'detail': jsonEncode({
+                'removed': true,
+                'packageId': arguments['packageId'],
+                'packageSpec': 'semver@7.8.6',
+              }),
+            };
+          }
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-local-npm-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+
+      expect(await runtime.isLocalNpmPackageManagementAvailable(), isTrue);
+      expect(await runtime.listInstalledNpmPackages(), isEmpty);
+
+      final installId = await runtime.installNpmPackage(
+        const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+      );
+      final installEvents = await runtime
+          .watchNpmPackageOperation(installId)
+          .toList();
+      expect(installEvents.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.succeeded,
+      ]);
+      expect(installEvents.last.installedPackage?.spec.name, 'semver');
+      final packages = await runtime.listInstalledNpmPackages();
+      expect(packages, hasLength(1));
+      expect(packages.single.id.value, '1796356075794-c2c22843');
+
+      final removeId = await runtime.removeNpmPackage(packages.single.id);
+      final removeEvents = await runtime
+          .watchNpmPackageOperation(removeId)
+          .toList();
+      expect(removeEvents.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.succeeded,
+      ]);
+      expect(await runtime.listInstalledNpmPackages(), isEmpty);
+    },
+  );
+
+  test(
+    'Android runtime gates npm management when the worker is absent',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        expect(call.method, 'capabilities');
+        return {'packaged': false, 'entrypoints': <String>[]};
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-local-npm-unavailable-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+
+      expect(await runtime.isLocalNpmPackageManagementAvailable(), isFalse);
+      await expectLater(
+        runtime.installNpmPackage(
+          const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        ),
+        throwsUnsupportedError,
+      );
+    },
+  );
+
+  test('Android npm cancellation preserves an unknown final outcome', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final runStarted = Completer<void>();
+    final cancelRequested = Completer<void>();
+    final runResponse = Completer<Map<String, Object?>>();
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': <Object?>[],
+        };
+      }
+      if (call.method == 'runAllowlistedAction') {
+        runStarted.complete();
+        return runResponse.future;
+      }
+      if (call.method == 'cancel') {
+        cancelRequested.complete();
+        return null;
+      }
+      throw MissingPluginException('Unexpected probe call: ${call.method}');
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-android-local-npm-cancel-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+      nodeProbeClient: const AndroidNodeProbeClient(channel: _nodeProbeChannel),
+    );
+    addTearDown(runtime.dispose);
+
+    final operationId = await runtime.installNpmPackage(
+      const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+    );
+    await runStarted.future;
+    await runtime.cancelNpmPackageOperation(operationId);
+    expect(cancelRequested.isCompleted, isTrue);
+    runResponse.completeError(
+      PlatformException(
+        code: 'outcomeUnknown',
+        message: 'Node worker exited before reporting its final state',
+      ),
+    );
+
+    final events = await runtime.watchNpmPackageOperation(operationId).toList();
+    expect(events.map((event) => event.state), [
+      NpmPackageOperationState.running,
+      NpmPackageOperationState.outcomeUnknown,
+    ]);
+    expect(events.last.failure?.code, RuntimeErrorCode.outcomeUnknown);
+  });
+
   test(
     'Android runtime keeps local HTTP MCP and Host terminal separate',
     () async {
@@ -497,6 +715,20 @@ void main() {
 }
 
 const _hostId = 'host-0123456789abcdef0123456789abcdef';
+
+final class _MemoryCredentialStore implements AndroidCredentialStore {
+  @override
+  Future<void> write(String connectionId, String token) async {}
+
+  @override
+  Future<String?> read(String connectionId) async => null;
+
+  @override
+  Future<void> delete(String connectionId) async {}
+
+  @override
+  Future<void> removeOrphans(Set<String> activeIds) async {}
+}
 
 final class _FakeRemoteHostManager implements AndroidHostManagerPort {
   final _notifications = StreamController<Map<String, Object?>>.broadcast(

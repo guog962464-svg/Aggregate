@@ -100,11 +100,15 @@ public final class NodeProbeService extends Service {
                         .put("profiles", false)
                         .put("probeActions", new JSONArray()
                                 .put("nodeVersion").put("npmVersion").put("json5CliVersion")
-                                .put("npmInstallFixture").put("npmInstallPackage").put("runInstalledCli"));
-                JSONObject installedPackage = readInstalledPackageCapability();
-                if (installedPackage != null) {
-                    detail.put("installedPackageSpec", installedPackage.getString("packageSpec"));
-                    detail.put("packageCliBins", installedPackage.getJSONArray("packageCliBins"));
+                                .put("npmInstallFixture").put("npmInstallPackage")
+                                .put("npmRemovePackage").put("runInstalledCli"));
+                JSONArray installedPackages = readInstalledPackagesCapability();
+                detail.put("installedPackages", installedPackages);
+                if (installedPackages.length() > 0) {
+                    JSONObject installedPackage = installedPackages.getJSONObject(installedPackages.length() - 1);
+                    JSONObject spec = installedPackage.getJSONObject("spec");
+                    detail.put("installedPackageSpec", spec.getString("name") + "@" + spec.getString("version"));
+                    detail.put("packageCliBins", installedPackage.getJSONArray("bins"));
                 }
                 boolean willClose = request.getData().getBoolean("autoClose", false)
                         && !PROCESS_WORKER_ACTIVE.get();
@@ -128,6 +132,7 @@ public final class NodeProbeService extends Service {
         String cliArgsJson = request.getData().getString("cliArgsJson", "[\"--version\"]");
         final String npmAction = request.getData().getString("npmAction");
         final String packageSpec = request.getData().getString("packageSpec");
+        final String packageId = request.getData().getString("packageId");
         final String packageCliBin = request.getData().getString("packageCliBin");
         final int npmFixturePort = request.getData().getInt("npmFixturePort", 0);
         final String npmFixtureIntegrity = request.getData().getString("npmFixtureIntegrity");
@@ -150,13 +155,19 @@ public final class NodeProbeService extends Service {
             return true;
         }
         if ("a4-user-package".equals(entrypoint)
-                && !("install".equals(npmAction) || "run-cli".equals(npmAction))) {
+                && !("install".equals(npmAction) || "remove".equals(npmAction)
+                || "run-cli".equals(npmAction))) {
             reject(reply, requestId, autoClose, "invalidArgument", "package action is not supported");
             return true;
         }
         if ("a4-user-package".equals(entrypoint) && "install".equals(npmAction)
                 && !isPinnedPackageSpec(packageSpec)) {
             reject(reply, requestId, autoClose, "invalidArgument", "an exact npm package version is required");
+            return true;
+        }
+        if ("a4-user-package".equals(entrypoint) && "remove".equals(npmAction)
+                && !isValidPackageId(packageId)) {
+            reject(reply, requestId, autoClose, "invalidArgument", "package ID is invalid");
             return true;
         }
         if ("a4-user-package".equals(entrypoint) && "run-cli".equals(npmAction)) {
@@ -168,6 +179,10 @@ public final class NodeProbeService extends Service {
             }
             if (!isValidPackageBin(packageCliBin)) {
                 reject(reply, requestId, autoClose, "invalidArgument", "CLI command name is invalid");
+                return true;
+            }
+            if (!isValidPackageId(packageId)) {
+                reject(reply, requestId, autoClose, "invalidArgument", "package ID is invalid");
                 return true;
             }
         }
@@ -225,7 +240,7 @@ public final class NodeProbeService extends Service {
         send(reply, STARTED, "worker started", 0, 0, requestId);
         final String safeCliArgsJson = cliArgsJson;
         new Thread(() -> run(reply, requestId, autoClose, delayMs, fail, entrypoint,
-                safeCliArgsJson, npmAction, packageSpec, packageCliBin,
+                safeCliArgsJson, npmAction, packageSpec, packageId, packageCliBin,
                 npmFixturePort, npmFixtureIntegrity, boundaryAction, ncmAction,
                 ncmPlayArgumentsJson), "a3-node-worker").start();
         return true;
@@ -233,7 +248,7 @@ public final class NodeProbeService extends Service {
 
     private void run(Messenger reply, int requestId, boolean autoClose, int delayMs, boolean fail,
                      String entrypoint, String cliArgsJson, String npmAction,
-                     String packageSpec, String packageCliBin, int npmFixturePort,
+                     String packageSpec, String packageId, String packageCliBin, int npmFixturePort,
                      String npmFixtureIntegrity,
                      String boundaryAction,
                      String ncmAction, String ncmPlayArgumentsJson) {
@@ -319,6 +334,7 @@ public final class NodeProbeService extends Service {
                             .put("generation", PROCESS_GENERATION)
                             .put("cliArgs", new JSONArray(cliArgsJson));
                     if (packageSpec != null) userPackageRequest.put("packageSpec", packageSpec);
+                    if (packageId != null) userPackageRequest.put("packageId", packageId);
                     if (packageCliBin != null) userPackageRequest.put("packageCliBin", packageCliBin);
                     File requestFile = new File(getCacheDir(), "a4-user-package-request.json");
                     try (FileOutputStream requestOutput = new FileOutputStream(requestFile, false)) {
@@ -487,28 +503,91 @@ public final class NodeProbeService extends Service {
         return value != null && value.matches("[a-z0-9][a-z0-9._-]{0,127}");
     }
 
-    private JSONObject readInstalledPackageCapability() {
-        File metadataFile = new File(new File(getFilesDir(), "a4-user-packages"), "active.json");
-        try {
-            if (!metadataFile.isFile()) return null;
-            String pointerPayload = readFileBounded(metadataFile, MAX_PACKAGE_METADATA_BYTES);
-            if (pointerPayload == null) return null;
-            JSONObject pointer = new JSONObject(pointerPayload);
-            String versionId = pointer.optString("versionId", "");
-            if (!versionId.matches("[0-9]+-[a-f0-9]{8}")) return null;
-            File metadata = new File(new File(new File(metadataFile.getParentFile(), "versions"), versionId),
-                    "aggregate-cli.json");
-            if (!metadata.isFile()) return null;
-            String packagePayload = readFileBounded(metadata, MAX_PACKAGE_METADATA_BYTES);
-            if (packagePayload == null) return null;
+    private boolean isValidPackageId(String value) {
+        return value != null && value.matches("[0-9]+-[a-f0-9]{8}");
+    }
+
+    private JSONArray readInstalledPackagesCapability() throws Exception {
+        File packageStore = new File(getFilesDir(), "a4-user-packages");
+        File versions = new File(packageStore, "versions");
+        JSONArray result = new JSONArray();
+        if (!packageStore.exists()) return result;
+        if (!packageStore.getCanonicalFile().equals(packageStore.getAbsoluteFile())) {
+            throw new IllegalStateException("package store root is not canonical");
+        }
+        if (versions.exists() && !versions.getCanonicalFile().equals(versions.getAbsoluteFile())) {
+            throw new IllegalStateException("package versions root is not canonical");
+        }
+
+        File registryFile = new File(packageStore, "packages.json");
+        JSONArray packageIds;
+        if (registryFile.isFile()) {
+            if (!registryFile.getCanonicalFile().equals(registryFile.getAbsoluteFile())) {
+                throw new IllegalStateException("package registry is not canonical");
+            }
+            String payload = readFileBounded(registryFile, MAX_PACKAGE_METADATA_BYTES);
+            if (payload == null) throw new IllegalStateException("package registry exceeds the size limit");
+            JSONObject registry = new JSONObject(payload);
+            packageIds = registry.optJSONArray("packageIds");
+            if (registry.optInt("schemaVersion", -1) != 1 || packageIds == null
+                    || packageIds.length() > 128) {
+                throw new IllegalStateException("package registry is invalid");
+            }
+        } else {
+            File legacyPointer = new File(packageStore, "active.json");
+            if (!legacyPointer.isFile()) return result;
+            String payload = readFileBounded(legacyPointer, MAX_PACKAGE_METADATA_BYTES);
+            if (payload == null) throw new IllegalStateException("legacy package pointer is invalid");
+            JSONObject pointer = new JSONObject(payload);
+            packageIds = new JSONArray().put(pointer.optString("versionId", ""));
+        }
+
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < packageIds.length(); i++) {
+            String packageId = packageIds.optString(i, "");
+            if (!isValidPackageId(packageId) || !seen.add(packageId)) {
+                throw new IllegalStateException("package registry contains an invalid package ID");
+            }
+            File versionRoot = new File(versions, packageId);
+            File metadataFile = new File(versionRoot, "aggregate-cli.json");
+            if (!versionRoot.getCanonicalFile().equals(versionRoot.getAbsoluteFile())
+                    || !metadataFile.isFile()
+                    || !metadataFile.getCanonicalFile().equals(metadataFile.getAbsoluteFile())) {
+                throw new IllegalStateException("installed package metadata path is invalid");
+            }
+            String packagePayload = readFileBounded(metadataFile, MAX_PACKAGE_METADATA_BYTES);
+            if (packagePayload == null) throw new IllegalStateException("installed package metadata exceeds the size limit");
             JSONObject packageInfo = new JSONObject(packagePayload);
+            String name = packageInfo.optString("packageName", "");
+            String version = packageInfo.optString("packageVersion", "");
             String spec = packageInfo.optString("packageSpec", "");
             JSONArray bins = packageInfo.optJSONArray("packageCliBins");
-            if (spec.isEmpty() || bins == null) return null;
-            return new JSONObject().put("packageSpec", spec).put("packageCliBins", bins);
-        } catch (Exception ignored) {
-            return null;
+            if (packageInfo.optInt("schemaVersion", 1) != 1
+                    || !isPinnedPackageSpec(spec)
+                    || !spec.equals(name + "@" + version)
+                    || bins == null || bins.length() > 128) {
+                throw new IllegalStateException("installed package metadata is invalid");
+            }
+            JSONObject packageSpec = new JSONObject()
+                    .put("schemaVersion", 1).put("name", name).put("version", version);
+            JSONArray safeBins = new JSONArray();
+            java.util.HashSet<String> seenBins = new java.util.HashSet<>();
+            for (int binIndex = 0; binIndex < bins.length(); binIndex++) {
+                String bin = bins.optString(binIndex, "");
+                if (!isValidPackageBin(bin) || !seenBins.add(bin)) {
+                    throw new IllegalStateException("installed package bin list is invalid");
+                }
+                safeBins.put(bin);
+            }
+            result.put(new JSONObject().put("schemaVersion", 1)
+                    .put("id", new JSONObject().put("value", packageId))
+                    .put("spec", packageSpec).put("bins", safeBins));
         }
+        if (result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                > MAX_PACKAGE_RESULT_BYTES) {
+            throw new IllegalStateException("installed package capability exceeds the size limit");
+        }
+        return result;
     }
 
     private boolean isNpmActionAllowed(String action) {

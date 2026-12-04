@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mcp_dart/mcp_dart.dart' as mcp;
 // The pinned SDK keeps schema validation internal; isolate this in the adapter.
@@ -15,6 +16,7 @@ import 'android_host_manager.dart';
 import 'android_host_pairing_client.dart';
 import 'android_mcp_http_client.dart';
 import 'android_mcp_session.dart';
+import 'android_node_probe_client.dart';
 import 'android_runtime_store.dart';
 
 /// Android runtime combining local HTTP MCP and paired Mac Host execution.
@@ -25,6 +27,7 @@ final class AndroidRuntimePort
         ConnectionAccountPort,
         ConnectionSetupPort,
         ConnectionSetupTargetPort,
+        LocalNpmPackagePort,
         RuntimeChangeSource,
         RuntimePresentationPort {
   AndroidRuntimePort._(
@@ -32,6 +35,7 @@ final class AndroidRuntimePort
     this._credentials,
     this._draftTtl,
     this.hostManager,
+    this._nodeProbeClient,
   ) : _store = store {
     _hostStatusSubscription = hostManager.statusChanges.listen(
       _onHostStatusChange,
@@ -56,6 +60,7 @@ final class AndroidRuntimePort
     Directory? dataDirectory,
     AndroidCredentialStore? credentialStore,
     AndroidHostManagerPort? hostManager,
+    AndroidNodeProbeClient? nodeProbeClient,
     Duration draftTtl = const Duration(minutes: 10),
   }) async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -68,6 +73,7 @@ final class AndroidRuntimePort
       credentialStore ?? const SecureAndroidCredentialStore(),
       draftTtl,
       manager,
+      nodeProbeClient ?? const AndroidNodeProbeClient(),
     );
     if (manager case final AndroidHostManager concrete) await concrete.load();
     await runtime._load();
@@ -79,6 +85,7 @@ final class AndroidRuntimePort
   final AndroidCredentialStore _credentials;
   final Duration _draftTtl;
   final AndroidHostManagerPort hostManager;
+  final AndroidNodeProbeClient _nodeProbeClient;
   final _entries = <String, _AndroidEntry>{};
   final _drafts = <String, _AndroidDraft>{};
   final _savingDrafts = <String>{};
@@ -93,9 +100,12 @@ final class AndroidRuntimePort
       <String, Map<String, _AndroidRemoteConnection>>{};
   final _remoteCapabilities = <String, _AndroidRemoteCapability>{};
   final _remoteTerminals = <String, _AndroidRemoteTerminal>{};
+  final _npmOperations = <String, _AndroidNpmPackageOperation>{};
   final _notices = <String>[];
   UserPreferences _preferences = const UserPreferences();
   int _serial = 0;
+  String? _activeNpmOperationId;
+  Future<bool>? _npmPackageAvailability;
   Future<void> _mutationTail = Future<void>.value();
 
   Future<T> _mutate<T>(Future<T> Function() action) async {
@@ -314,6 +324,241 @@ final class AndroidRuntimePort
   Future<void> clearActivity() async {
     await _store.write('activity', const []);
     _activity.clear();
+  }
+
+  @override
+  Future<bool> isLocalNpmPackageManagementAvailable() =>
+      _npmPackageAvailability ??= _nodeProbeClient
+          .supportsLocalPackageManagement();
+
+  @override
+  Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async {
+    _ensureNpmOperationIdle();
+    if (!await isLocalNpmPackageManagementAvailable()) return const [];
+    final capabilities = await _nodeProbeClient.capabilities();
+    return capabilities.installedPackages;
+  }
+
+  @override
+  Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) async {
+    spec.validate();
+    _ensureNpmOperationIdle();
+    if (!await isLocalNpmPackageManagementAvailable()) {
+      throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
+    }
+    _ensureNpmOperationIdle();
+    final operation = _newNpmOperation(NpmPackageOperationKind.install);
+    unawaited(_finishNpmInstall(operation, spec));
+    return operation.id;
+  }
+
+  @override
+  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId packageId) async {
+    packageId.validate();
+    _ensureNpmOperationIdle();
+    if (!await isLocalNpmPackageManagementAvailable()) {
+      throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
+    }
+    _ensureNpmOperationIdle();
+    final operation = _newNpmOperation(NpmPackageOperationKind.remove);
+    unawaited(_finishNpmRemove(operation, packageId));
+    return operation.id;
+  }
+
+  @override
+  Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
+    NpmPackageOperationId id,
+  ) {
+    id.validate();
+    final operation = _npmOperations[id.value];
+    if (operation == null) {
+      return Stream.error(
+        ArgumentError('npm package operation does not exist'),
+      );
+    }
+    return Stream.multi((controller) {
+      for (final event in operation.history) {
+        controller.add(event);
+      }
+      if (operation.isTerminal) {
+        controller.close();
+        return;
+      }
+      final subscription = operation.events.stream.listen(
+        controller.add,
+        onError: controller.addError,
+        onDone: controller.close,
+      );
+      controller.onCancel = subscription.cancel;
+    });
+  }
+
+  @override
+  Future<void> cancelNpmPackageOperation(NpmPackageOperationId id) async {
+    id.validate();
+    final operation = _npmOperations[id.value];
+    if (operation == null) {
+      throw ArgumentError('npm package operation does not exist');
+    }
+    if (operation.isTerminal) return;
+    if (_activeNpmOperationId != id.value) {
+      throw StateError('npm package operation is not active');
+    }
+    // NodeProbe reports an unknown outcome if cancellation races with promotion.
+    // The terminal event is derived from the operation result, never guessed here.
+    await _nodeProbeClient.cancel();
+  }
+
+  _AndroidNpmPackageOperation _newNpmOperation(NpmPackageOperationKind kind) {
+    final id = NpmPackageOperationId(_newId('npm-op'))..validate();
+    final operation = _AndroidNpmPackageOperation(id, kind);
+    _npmOperations[id.value] = operation;
+    _activeNpmOperationId = id.value;
+    operation.emit(
+      NpmPackageOperationEvent(
+        id: id,
+        kind: kind,
+        sequence: 0,
+        state: NpmPackageOperationState.running,
+        occurredAt: DateTime.now(),
+        phase: kind == NpmPackageOperationKind.install ? 'install' : 'remove',
+      ),
+    );
+    _pruneNpmOperations();
+    return operation;
+  }
+
+  void _ensureNpmOperationIdle() {
+    if (_activeNpmOperationId != null) {
+      throw StateError('another local npm package operation is running');
+    }
+  }
+
+  Future<void> _finishNpmInstall(
+    _AndroidNpmPackageOperation operation,
+    NpmPackageSpec spec,
+  ) async {
+    try {
+      final result = await _nodeProbeClient.installPackage(
+        '${spec.name}@${spec.version}',
+      );
+      final payload = _packageActionPayload(result);
+      if (result.exitCode != 0 || payload['promoted'] != true) {
+        throw _AndroidNpmPackageFailure(
+          _packageActionError(payload, 'npm install failed'),
+        );
+      }
+      final returnedSpec = payload['packageSpec'];
+      final packageId = payload['packageId'];
+      final bins = payload['packageCliBins'];
+      if (returnedSpec != '${spec.name}@${spec.version}' ||
+          packageId is! String ||
+          bins is! List ||
+          bins.any((bin) => bin is! String)) {
+        throw const FormatException('Android npm install result is invalid');
+      }
+      final installed = InstalledNpmPackage(
+        id: NpmPackageId(packageId),
+        spec: spec,
+        bins: bins.cast<String>(),
+      )..validate();
+      operation.finish(
+        state: NpmPackageOperationState.succeeded,
+        installedPackage: installed,
+      );
+      if (!_changes.isClosed) _changes.add(null);
+    } on Object catch (error) {
+      operation.finish(
+        state: _npmFailureState(error),
+        failure: _npmFailure(error, 'install'),
+      );
+    } finally {
+      _releaseNpmOperation(operation);
+    }
+  }
+
+  Future<void> _finishNpmRemove(
+    _AndroidNpmPackageOperation operation,
+    NpmPackageId packageId,
+  ) async {
+    try {
+      final result = await _nodeProbeClient.removePackage(packageId);
+      final payload = _packageActionPayload(result);
+      if (result.exitCode != 0 ||
+          payload['removed'] != true ||
+          payload['packageId'] != packageId.value) {
+        throw _AndroidNpmPackageFailure(
+          _packageActionError(payload, 'npm package removal failed'),
+        );
+      }
+      operation.finish(state: NpmPackageOperationState.succeeded);
+      if (!_changes.isClosed) _changes.add(null);
+    } on Object catch (error) {
+      operation.finish(
+        state: _npmFailureState(error),
+        failure: _npmFailure(error, 'remove'),
+      );
+    } finally {
+      _releaseNpmOperation(operation);
+    }
+  }
+
+  JsonMap _packageActionPayload(AndroidNodeProbeResult result) {
+    final decoded = jsonDecode(result.detail);
+    if (decoded is! Map) {
+      throw const FormatException('Android npm result must be a JSON object');
+    }
+    return jsonObject(decoded, 'androidNpmResult');
+  }
+
+  String _packageActionError(JsonMap payload, String fallback) {
+    final error = payload['error'] ?? payload['stderr'];
+    if (error is! String || error.isEmpty) return fallback;
+    return _boundedNpmMessage(error);
+  }
+
+  NpmPackageOperationState _npmFailureState(Object error) => switch (error) {
+    PlatformException(code: 'outcomeUnknown') =>
+      NpmPackageOperationState.outcomeUnknown,
+    _ => NpmPackageOperationState.failed,
+  };
+
+  RuntimeFailure _npmFailure(Object error, String phase) {
+    final code = switch (error) {
+      PlatformException(code: 'outcomeUnknown') =>
+        RuntimeErrorCode.outcomeUnknown,
+      PlatformException(code: 'timeout') => RuntimeErrorCode.timedOut,
+      PlatformException(code: 'invalidArgument') =>
+        RuntimeErrorCode.invalidArguments,
+      PlatformException(code: 'unavailable') => RuntimeErrorCode.unsupported,
+      _ => RuntimeErrorCode.internal,
+    };
+    final message = error is PlatformException
+        ? (error.message ?? error.code)
+        : error.toString();
+    return RuntimeFailure(code, _boundedNpmMessage(message), phase: phase);
+  }
+
+  String _boundedNpmMessage(String value) {
+    if (value.length <= 512) return value;
+    return '${value.substring(0, 511)}…';
+  }
+
+  void _releaseNpmOperation(_AndroidNpmPackageOperation operation) {
+    if (_activeNpmOperationId == operation.id.value) {
+      _activeNpmOperationId = null;
+    }
+    _pruneNpmOperations();
+  }
+
+  void _pruneNpmOperations() {
+    while (_npmOperations.length > 32) {
+      final removable = _npmOperations.entries
+          .where((entry) => entry.value.isTerminal)
+          .firstOrNull;
+      if (removable == null) return;
+      _npmOperations.remove(removable.key);
+    }
   }
 
   @override
@@ -1900,6 +2145,52 @@ final class AndroidRuntimePort
     if (message != null) remote.output.add('\r\n[$message]\r\n');
     await remote.output.close();
   }
+}
+
+final class _AndroidNpmPackageOperation {
+  _AndroidNpmPackageOperation(this.id, this.kind);
+
+  final NpmPackageOperationId id;
+  final NpmPackageOperationKind kind;
+  final List<NpmPackageOperationEvent> history = [];
+  final StreamController<NpmPackageOperationEvent> events =
+      StreamController<NpmPackageOperationEvent>.broadcast(sync: true);
+  bool isTerminal = false;
+
+  void emit(NpmPackageOperationEvent event) {
+    history.add(event);
+    events.add(event);
+    if (event.state != NpmPackageOperationState.running) {
+      isTerminal = true;
+      unawaited(events.close());
+    }
+  }
+
+  void finish({
+    required NpmPackageOperationState state,
+    InstalledNpmPackage? installedPackage,
+    RuntimeFailure? failure,
+  }) {
+    emit(
+      NpmPackageOperationEvent(
+        id: id,
+        kind: kind,
+        sequence: history.length,
+        state: state,
+        occurredAt: DateTime.now(),
+        phase: kind == NpmPackageOperationKind.install ? 'install' : 'remove',
+        installedPackage: installedPackage,
+        failure: failure,
+      ),
+    );
+  }
+}
+
+final class _AndroidNpmPackageFailure implements Exception {
+  const _AndroidNpmPackageFailure(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }
 
 final class _AndroidEntry {

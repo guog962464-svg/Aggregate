@@ -210,3 +210,10 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 新增 ADR 0005 和平台无关的可选 `LocalNpmPackagePort`。`NpmPackageSpec` 只接收精确语义版本的 npm 包名；安装/删除返回 operation ID，并通过有序、可取消的事件跟踪。`NpmCliReference` 只保存不透明 package ID 与导出 bin 名；`ConnectionSpec` 仅允许设备本地 CLI/stdio MCP 使用该引用，不序列化文件系统路径。
 - 旧 `RuntimePort` 实现和既有连接 JSON 保持兼容。该契约本身不使 AndroidRuntimePort 或 Release 获得 npm 能力；Android adapter、包存储、Node 进程/会话生命周期、产品 UI、包与脚本信任策略及发布门槛仍未实现/关闭。
 - 提交版根锁 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` 下，`PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile` 成功。`packages/aggregate_contracts` 测试 9/9 通过；`dart analyze packages/aggregate_contracts/lib packages/aggregate_contracts/test` 无问题。该结果只验证共享数据/操作契约，不代表 Android 集成或真机行为。
+
+## 2026-12-04 AndroidRuntimePort 本地 npm 包管理 Debug 纵切
+
+- `AndroidRuntimePort` 通过平台无关的可选 `LocalNpmPackagePort` 接入 Debug NodeProbe：能力查询、包清单、固定精确版本安装、按 opaque ID 删除、可观察操作事件与取消。NodeProbe 维护多包 `packages.json` 并迁移旧 `active.json`；JS bin 调用必须携带明确 package ID，不回退到最近安装包。
+- 验证：Node fixture 5/5；Flutter `android_node_probe_client_test.dart`、`android_node_runtime_lab_panel_test.dart`、`android_runtime_port_test.dart` 21/21；`packages/aggregate_contracts` 9/9；A4 host-side crash-gate runner tests 22/22。Dart analyze 无问题、format 检查无差异；Gradle Kotlin/Java 编译成功。根锁 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`，Pub 镜像/版本漂移未提交。
+- 只关闭包管理 adapter 子项：本轮未组装 APK/操作设备；operation history 尚未持久化；普通产品 UI、`ConnectionSpec.cli`/stdio MCP、会话调用/取消/重启恢复未接入。此前一次 `.integration` 4 KB 无新增 SIGABRT 观察不消除历史 native 崩溃，不能证明长期稳定。
+- A4 本地 npm/CLI 总目标、A3.6 来源/许可/NOTICE、Node 26 + NDK r30、包与 lifecycle-script 信任、Play native addon 政策、普通产品 Release/签名、产品包 4 KB 真机与 16 KB 真机门槛继续开放；A5/A6/A7.6 不由此关闭。

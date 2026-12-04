@@ -48,6 +48,7 @@ internal class NodeProbeChannel(
     private var entrypoint = "a3-fixed"
     private var npmAction: String? = null
     private var packageSpec: String? = null
+    private var packageId: String? = null
     private var packageCliBin: String? = null
     private var cliArgsJson: String? = null
     private var profileRef: String? = null
@@ -98,6 +99,7 @@ internal class NodeProbeChannel(
         if (command == 1) {
             npmAction = null
             packageSpec = null
+            packageId = null
             packageCliBin = null
             cliArgsJson = null
             profileRef = null
@@ -134,8 +136,19 @@ internal class NodeProbeChannel(
                         npmAction = "install"
                         packageSpec = requestedSpec
                     }
+                    "npmRemovePackage" -> {
+                        val requestedId = call.argument<String>("packageId")
+                        if (!isValidPackageId(requestedId)) {
+                            result.error("invalidArgument", "Package ID is invalid", null)
+                            return
+                        }
+                        entrypoint = "a4-user-package"
+                        npmAction = "remove"
+                        packageId = requestedId
+                    }
                     "runInstalledCli" -> {
                         val requestedBin = call.argument<String>("bin")
+                        val requestedId = call.argument<String>("packageId")
                         val rawArguments = call.argument<List<*>>("arguments")
                         val arguments = rawArguments?.filterIsInstance<String>()
                         if (!isValidPackageBin(requestedBin) ||
@@ -148,8 +161,13 @@ internal class NodeProbeChannel(
                             result.error("invalidArgument", "CLI command or arguments are invalid", null)
                             return
                         }
+                        if (!isValidPackageId(requestedId)) {
+                            result.error("invalidArgument", "Package ID is invalid", null)
+                            return
+                        }
                         entrypoint = "a4-user-package"
                         npmAction = "run-cli"
+                        packageId = requestedId
                         packageCliBin = requestedBin
                         cliArgsJson = JSONArray(arguments).toString()
                     }
@@ -218,6 +236,7 @@ internal class NodeProbeChannel(
                 putString("entrypoint", entrypoint)
                 if (npmAction != null) putString("npmAction", npmAction)
                 if (packageSpec != null) putString("packageSpec", packageSpec)
+                if (packageId != null) putString("packageId", packageId)
                 if (packageCliBin != null) putString("packageCliBin", packageCliBin)
                 if (cliArgsJson != null) putString("cliArgsJson", cliArgsJson)
                 if (profileRef != null) putString("profileRef", profileRef)
@@ -256,6 +275,7 @@ internal class NodeProbeChannel(
         val expectedGeneration = generation
         val expectedAction = npmAction
         val expectedPackageSpec = packageSpec
+        val expectedPackageId = packageId
         val expectedBin = packageCliBin
         Thread({
             val packageResult = readPackageResultAfterProcessExit(
@@ -264,6 +284,7 @@ internal class NodeProbeChannel(
                 expectedGeneration,
                 expectedAction,
                 expectedPackageSpec,
+                expectedPackageId,
                 expectedBin,
             )
             handler.post {
@@ -284,6 +305,7 @@ internal class NodeProbeChannel(
         expectedGeneration: String?,
         expectedAction: String?,
         expectedPackageSpec: String?,
+        expectedPackageId: String?,
         expectedBin: String?,
     ): Map<String, Any?>? {
         if (expectedEntrypoint != "a4-user-package" ||
@@ -311,7 +333,15 @@ internal class NodeProbeChannel(
             ) {
                 return null
             }
+            if (expectedAction == "remove" && result.optString("packageId") != expectedPackageId) {
+                return null
+            }
             if (expectedAction == "run-cli" && result.optString("bin") != expectedBin) {
+                return null
+            }
+            if (expectedAction == "run-cli" &&
+                (expectedPackageId == null || result.optString("packageId") != expectedPackageId)
+            ) {
                 return null
             }
             mapOf(
@@ -445,6 +475,9 @@ internal class NodeProbeChannel(
     private fun isValidPackageBin(value: String?): Boolean =
         value != null && value.matches(Regex("[a-z0-9][a-z0-9._-]{0,127}"))
 
+    private fun isValidPackageId(value: String?): Boolean =
+        value != null && value.matches(Regex("[0-9]+-[a-f0-9]{8}"))
+
     private fun clear() {
         pending = null
         terminal = null
@@ -457,6 +490,7 @@ internal class NodeProbeChannel(
         entrypoint = "a3-fixed"
         npmAction = null
         packageSpec = null
+        packageId = null
         packageCliBin = null
         cliArgsJson = null
         profileRef = null

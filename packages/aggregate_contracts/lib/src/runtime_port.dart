@@ -50,6 +50,8 @@ abstract interface class RuntimePort {
 /// not claim npm support, and UI can expose package management only when a
 /// runtime object implements this interface.
 abstract interface class LocalNpmPackagePort {
+  /// Whether this runtime build currently has the npm worker packaged.
+  Future<bool> isLocalNpmPackageManagementAvailable();
   Future<List<InstalledNpmPackage>> listInstalledNpmPackages();
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec);
   Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id);

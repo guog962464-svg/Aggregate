@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
 
 enum AndroidNodeProbeAction {
@@ -8,6 +9,7 @@ enum AndroidNodeProbeAction {
   json5CliVersion('json5CliVersion'),
   npmInstallFixture('npmInstallFixture'),
   npmInstallPackage('npmInstallPackage'),
+  npmRemovePackage('npmRemovePackage'),
   runInstalledCli('runInstalledCli');
 
   const AndroidNodeProbeAction(this.identifier);
@@ -23,6 +25,7 @@ enum AndroidNodeProbeAction {
 
   static const packageActions = <AndroidNodeProbeAction>{
     npmInstallPackage,
+    npmRemovePackage,
     runInstalledCli,
   };
 }
@@ -34,6 +37,7 @@ final class AndroidNodeProbeCapabilities {
     this.nodeHeaderVersion,
     this.installedPackageSpec,
     this.packageCliBins = const <String>[],
+    this.installedPackages = const <InstalledNpmPackage>[],
   });
 
   final bool packaged;
@@ -41,6 +45,7 @@ final class AndroidNodeProbeCapabilities {
   final String? nodeHeaderVersion;
   final String? installedPackageSpec;
   final List<String> packageCliBins;
+  final List<InstalledNpmPackage> installedPackages;
 
   factory AndroidNodeProbeCapabilities.fromPlatform(
     Map<Object?, Object?>? response,
@@ -77,6 +82,13 @@ final class AndroidNodeProbeCapabilities {
     }
     final rawVersion =
         response['headerVersion'] ?? response['nodeHeaderVersion'];
+    final rawInstalledPackages = response['installedPackages'];
+    final installedPackages = <InstalledNpmPackage>[];
+    if (rawInstalledPackages is List) {
+      for (final rawPackage in rawInstalledPackages) {
+        installedPackages.add(InstalledNpmPackage.fromJson(rawPackage));
+      }
+    }
     return AndroidNodeProbeCapabilities(
       packaged: true,
       actions: Set.unmodifiable(actions),
@@ -89,6 +101,7 @@ final class AndroidNodeProbeCapabilities {
               (response['packageCliBins'] as List).whereType<String>(),
             )
           : const <String>[],
+      installedPackages: List.unmodifiable(installedPackages),
     );
   }
 }
@@ -166,10 +179,20 @@ final class AndroidNodeProbeClient {
     });
   }
 
+  Future<AndroidNodeProbeResult> removePackage(NpmPackageId packageId) {
+    packageId.validate();
+    return _run(AndroidNodeProbeAction.npmRemovePackage, {
+      'action': AndroidNodeProbeAction.npmRemovePackage.identifier,
+      'packageId': packageId.value,
+    });
+  }
+
   Future<AndroidNodeProbeResult> runInstalledCli({
+    required NpmPackageId packageId,
     required String bin,
     required List<String> arguments,
   }) {
+    packageId.validate();
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(bin)) {
       throw const FormatException('CLI 名称格式无效');
     }
@@ -183,9 +206,30 @@ final class AndroidNodeProbeClient {
     }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
+      'packageId': packageId.value,
       'bin': bin,
       'arguments': arguments,
     });
+  }
+
+  Future<bool> supportsLocalPackageManagement() async {
+    try {
+      final available = await capabilities();
+      return available.packaged &&
+          available.actions.containsAll({
+            AndroidNodeProbeAction.npmInstallPackage,
+            AndroidNodeProbeAction.npmRemovePackage,
+            AndroidNodeProbeAction.runInstalledCli,
+          });
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  Future<void> cancel() async {
+    await channel.invokeMethod<void>('cancel');
   }
 
   static bool isPinnedPackageSpec(String value) =>

@@ -1,4 +1,5 @@
 import 'package:aggregate/platform/android/android_node_probe_client.dart';
+import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,40 +29,48 @@ void main() {
     expect(capabilities.actions, isEmpty);
   });
 
-  test(
-    'capabilities decode the native event and expose recognized actions',
-    () async {
-      messenger.setMockMethodCallHandler(_channel, (call) async {
-        calls.add(call);
-        return {
-          'kind': 10,
-          'detail':
-              '{"packaged":true,"probeActions":["nodeVersion","npmVersion",'
-              '"json5CliVersion","npmInstallFixture","npmInstallPackage",'
-              '"runInstalledCli","arbitrary"],"headerVersion":"v24.22.1",'
-              '"installedPackageSpec":"cowsay@1.6.0",'
-              '"packageCliBins":["cowsay"]}',
-        };
-      });
-      final client = AndroidNodeProbeClient(channel: _channel);
+  test('capabilities decode the native event and expose recognized actions', () async {
+    messenger.setMockMethodCallHandler(_channel, (call) async {
+      calls.add(call);
+      return {
+        'kind': 10,
+        'detail':
+            '{"packaged":true,"probeActions":["nodeVersion","npmVersion",'
+            '"json5CliVersion","npmInstallFixture","npmInstallPackage",'
+            '"npmRemovePackage","runInstalledCli","arbitrary"],"headerVersion":"v24.22.1",'
+            '"installedPackageSpec":"cowsay@1.6.0",'
+            '"packageCliBins":["cowsay"],"installedPackages":[{"schemaVersion":1,'
+            '"id":{"value":"1796356075794-c2c22843"},"spec":{"schemaVersion":1,'
+            '"name":"cowsay","version":"1.6.0"},"bins":["cowsay"]}]}',
+      };
+    });
+    final client = AndroidNodeProbeClient(channel: _channel);
 
-      final capabilities = await client.capabilities();
+    final capabilities = await client.capabilities();
 
-      expect(capabilities.packaged, isTrue);
-      expect(capabilities.nodeHeaderVersion, 'v24.22.1');
-      expect(capabilities.actions, {
-        AndroidNodeProbeAction.nodeVersion,
-        AndroidNodeProbeAction.npmVersion,
-        AndroidNodeProbeAction.json5CliVersion,
-        AndroidNodeProbeAction.npmInstallFixture,
-        AndroidNodeProbeAction.npmInstallPackage,
-        AndroidNodeProbeAction.runInstalledCli,
-      });
-      expect(capabilities.installedPackageSpec, 'cowsay@1.6.0');
-      expect(capabilities.packageCliBins, ['cowsay']);
-      expect(calls.single.method, 'capabilities');
-    },
-  );
+    expect(capabilities.packaged, isTrue);
+    expect(capabilities.nodeHeaderVersion, 'v24.22.1');
+    expect(capabilities.actions, {
+      AndroidNodeProbeAction.nodeVersion,
+      AndroidNodeProbeAction.npmVersion,
+      AndroidNodeProbeAction.json5CliVersion,
+      AndroidNodeProbeAction.npmInstallFixture,
+      AndroidNodeProbeAction.npmInstallPackage,
+      AndroidNodeProbeAction.npmRemovePackage,
+      AndroidNodeProbeAction.runInstalledCli,
+    });
+    expect(capabilities.installedPackageSpec, 'cowsay@1.6.0');
+    expect(capabilities.packageCliBins, ['cowsay']);
+    expect(capabilities.installedPackages, hasLength(1));
+    expect(
+      capabilities.installedPackages.single.id.value,
+      '1796356075794-c2c22843',
+    );
+    expect(capabilities.installedPackages.single.spec.name, 'cowsay');
+    expect(capabilities.installedPackages.single.spec.version, '1.6.0');
+    expect(capabilities.installedPackages.single.bins, ['cowsay']);
+    expect(calls.single.method, 'capabilities');
+  });
 
   test('actions cross the channel only by their fixed identifiers', () async {
     messenger.setMockMethodCallHandler(_channel, (call) async {
@@ -103,22 +112,34 @@ void main() {
       final client = AndroidNodeProbeClient(channel: _channel);
 
       await client.installPackage('@scope/tool@2.3.4');
-      await client.runInstalledCli(bin: 'tool', arguments: ['--version']);
+      const packageId = NpmPackageId('1796356075794-c2c22843');
+      await client.runInstalledCli(
+        packageId: packageId,
+        bin: 'tool',
+        arguments: ['--version'],
+      );
+      await client.removePackage(packageId);
 
       expect(calls.map((call) => call.arguments), [
         {'action': 'npmInstallPackage', 'packageSpec': '@scope/tool@2.3.4'},
         {
           'action': 'runInstalledCli',
+          'packageId': '1796356075794-c2c22843',
           'bin': 'tool',
           'arguments': ['--version'],
         },
+        {'action': 'npmRemovePackage', 'packageId': '1796356075794-c2c22843'},
       ]);
       expect(() => client.installPackage('tool@latest'), throwsFormatException);
       expect(
-        () => client.runInstalledCli(bin: '../tool', arguments: const []),
+        () => client.runInstalledCli(
+          packageId: packageId,
+          bin: '../tool',
+          arguments: const [],
+        ),
         throwsFormatException,
       );
-      expect(calls, hasLength(2));
+      expect(calls, hasLength(3));
     },
   );
 
