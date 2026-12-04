@@ -80,6 +80,47 @@ void main() {
     },
   );
 
+  testWidgets('Android compact phone shell navigates with large system text', (
+    tester,
+  ) async {
+    await _withPlatform(TargetPlatform.android, () async {
+      tester.view.physicalSize = const Size(640, 1136);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final runtime = createPreviewRuntime();
+      addTearDown(runtime.dispose);
+      await tester.pumpWidget(AggregateApp(runtime: runtime));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      for (var index = 1; index < 4; index++) {
+        final navigationRect = tester.getRect(find.byType(NavigationBar));
+        await tester.tapAt(
+          Offset(
+            navigationRect.left + navigationRect.width * (index + .5) / 4,
+            navigationRect.center.dy,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          index,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
   testWidgets('Android tablet uses width-based rail layouts', (tester) async {
     await _withPlatform(TargetPlatform.android, () async {
       tester.view.devicePixelRatio = 1;
