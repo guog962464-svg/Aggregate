@@ -443,10 +443,19 @@ final class AndroidRuntimePort
         '${spec.name}@${spec.version}',
       );
       final payload = _packageActionPayload(result);
-      if (result.exitCode != 0 || payload['promoted'] != true) {
+      if (payload['promoted'] is! bool) {
+        throw const _AndroidNpmOutcomeUnknownFailure();
+      }
+      if (payload['promoted'] == false) {
+        if (result.exitCode == 0) {
+          throw const _AndroidNpmOutcomeUnknownFailure();
+        }
         throw _AndroidNpmPackageFailure(
           _packageActionError(payload, 'npm install failed'),
         );
+      }
+      if (result.exitCode != 0) {
+        throw const _AndroidNpmOutcomeUnknownFailure();
       }
       final returnedSpec = payload['packageSpec'];
       final packageId = payload['packageId'];
@@ -455,7 +464,7 @@ final class AndroidRuntimePort
           packageId is! String ||
           bins is! List ||
           bins.any((bin) => bin is! String)) {
-        throw const FormatException('Android npm install result is invalid');
+        throw const _AndroidNpmOutcomeUnknownFailure();
       }
       final installed = InstalledNpmPackage(
         id: NpmPackageId(packageId),
@@ -484,12 +493,18 @@ final class AndroidRuntimePort
     try {
       final result = await _nodeProbeClient.removePackage(packageId);
       final payload = _packageActionPayload(result);
-      if (result.exitCode != 0 ||
-          payload['removed'] != true ||
-          payload['packageId'] != packageId.value) {
+      if (payload['removed'] is! bool) {
+        throw const _AndroidNpmOutcomeUnknownFailure();
+      }
+      if (payload['removed'] == false && result.exitCode != 0) {
         throw _AndroidNpmPackageFailure(
           _packageActionError(payload, 'npm package removal failed'),
         );
+      }
+      if (result.exitCode != 0 ||
+          payload['removed'] != true ||
+          payload['packageId'] != packageId.value) {
+        throw const _AndroidNpmOutcomeUnknownFailure();
       }
       operation.finish(state: NpmPackageOperationState.succeeded);
       if (!_changes.isClosed) _changes.add(null);
@@ -504,11 +519,15 @@ final class AndroidRuntimePort
   }
 
   JsonMap _packageActionPayload(AndroidNodeProbeResult result) {
-    final decoded = jsonDecode(result.detail);
-    if (decoded is! Map) {
-      throw const FormatException('Android npm result must be a JSON object');
+    try {
+      final decoded = jsonDecode(result.detail);
+      if (decoded is! Map) {
+        throw const FormatException('Android npm result must be a JSON object');
+      }
+      return jsonObject(decoded, 'androidNpmResult');
+    } on Object {
+      throw const _AndroidNpmOutcomeUnknownFailure();
     }
-    return jsonObject(decoded, 'androidNpmResult');
   }
 
   String _packageActionError(JsonMap payload, String fallback) {
@@ -518,30 +537,52 @@ final class AndroidRuntimePort
   }
 
   NpmPackageOperationState _npmFailureState(Object error) => switch (error) {
+    _AndroidNpmOutcomeUnknownFailure() =>
+      NpmPackageOperationState.outcomeUnknown,
     PlatformException(code: 'outcomeUnknown') =>
       NpmPackageOperationState.outcomeUnknown,
+    PlatformException(code: 'transport') =>
+      NpmPackageOperationState.outcomeUnknown,
+    FormatException() => NpmPackageOperationState.outcomeUnknown,
     _ => NpmPackageOperationState.failed,
   };
 
   RuntimeFailure _npmFailure(Object error, String phase) {
     final code = switch (error) {
+      _AndroidNpmOutcomeUnknownFailure() => RuntimeErrorCode.outcomeUnknown,
       PlatformException(code: 'outcomeUnknown') =>
         RuntimeErrorCode.outcomeUnknown,
+      PlatformException(code: 'transport') => RuntimeErrorCode.outcomeUnknown,
+      FormatException() => RuntimeErrorCode.outcomeUnknown,
       PlatformException(code: 'timeout') => RuntimeErrorCode.timedOut,
       PlatformException(code: 'invalidArgument') =>
         RuntimeErrorCode.invalidArguments,
       PlatformException(code: 'unavailable') => RuntimeErrorCode.unsupported,
       _ => RuntimeErrorCode.internal,
     };
-    final message = error is PlatformException
-        ? (error.message ?? error.code)
-        : error.toString();
+    final message = switch (error) {
+      _AndroidNpmOutcomeUnknownFailure() => '本地 npm 操作结果未确认，请刷新已安装包列表后再继续。',
+      PlatformException() => error.message ?? error.code,
+      _AndroidNpmPackageFailure() => error.message,
+      _ => '本地 npm 操作失败。',
+    };
     return RuntimeFailure(code, _boundedNpmMessage(message), phase: phase);
   }
 
   String _boundedNpmMessage(String value) {
-    if (value.length <= 512) return value;
-    return '${value.substring(0, 511)}…';
+    var safe = value;
+    final privateRoot = _store.directory.path;
+    if (privateRoot.isNotEmpty) {
+      safe = safe.replaceAll(privateRoot, '<private path>');
+    }
+    safe = safe.replaceAll(
+      RegExp(
+        r'''/(?:data/(?:user(?:_de)?/\d+|data)/|storage/emulated/\d+/Android/data/)[^\s"'(),;]+''',
+      ),
+      '<private path>',
+    );
+    if (safe.length <= 512) return safe;
+    return '${safe.substring(0, 511)}…';
   }
 
   void _releaseNpmOperation(_AndroidNpmPackageOperation operation) {
@@ -2191,6 +2232,10 @@ final class _AndroidNpmPackageFailure implements Exception {
   final String message;
   @override
   String toString() => message;
+}
+
+final class _AndroidNpmOutcomeUnknownFailure implements Exception {
+  const _AndroidNpmOutcomeUnknownFailure();
 }
 
 final class _AndroidEntry {

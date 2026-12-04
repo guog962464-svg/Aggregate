@@ -40,6 +40,7 @@ const MAX_CAPTURED_OUTPUT_BYTES = 16384;
 const MAX_ERROR_SUMMARY_BYTES = 1024;
 const MAX_PACKAGE_BINS = 128;
 const MAX_PACKAGE_METADATA_BYTES = 128 * 1024;
+const MAX_PACKAGE_CAPABILITY_BYTES = 96 * 1024;
 const MAX_INSTALLED_PACKAGES = 128;
 
 function emit(type, payload = {}) {
@@ -303,6 +304,26 @@ function readInstalledPackages() {
   });
 }
 
+function installedPackageCapability(packageIds) {
+  return packageIds.map((packageId) => {
+    const {metadata} = readPackageMetadata(packageId);
+    return {
+      schemaVersion: 1,
+      id: {value: packageId},
+      spec: {
+        schemaVersion: 1,
+        name: metadata.packageName,
+        version: metadata.packageVersion,
+      },
+      bins: metadata.packageCliBins,
+    };
+  });
+}
+
+function installedPackageCapabilityBytes(packageIds) {
+  return Buffer.byteLength(JSON.stringify(installedPackageCapability(packageIds)), 'utf8');
+}
+
 function writePackageMetadata(versionRoot, packageMetadata) {
   const payload = JSON.stringify({schemaVersion: 1, ...packageMetadata});
   if (Buffer.byteLength(payload, 'utf8') > MAX_PACKAGE_METADATA_BYTES) {
@@ -384,6 +405,10 @@ function installRequestedPackage() {
   const existingPackages = readInstalledPackages();
   if (existingPackages.some((item) => item.packageSpec === request.packageSpec)) {
     throw new Error('exact npm package version is already installed');
+  }
+  if (installedPackageCapabilityBytes(existingPackages.map((item) => item.id)) >
+      MAX_PACKAGE_CAPABILITY_BYTES) {
+    throw new Error('installed package inventory exceeds the capability size limit');
   }
   if (existingPackages.length >= MAX_INSTALLED_PACKAGES) {
     throw new Error('installed npm package limit reached');
@@ -467,7 +492,11 @@ function promoteInstalledPackage(npmExitCode) {
   stagePath = null;
   writePackageMetadata(promotedPath, metadata);
   try {
-    writePackageRegistry([...readPackageRegistry(), versionId]);
+    const nextPackageIds = [...readPackageRegistry(), versionId];
+    if (installedPackageCapabilityBytes(nextPackageIds) > MAX_PACKAGE_CAPABILITY_BYTES) {
+      throw new Error('installed package inventory exceeds the capability size limit');
+    }
+    writePackageRegistry(nextPackageIds);
     promotionCommitted = true;
   } catch (error) {
     throw error;

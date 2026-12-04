@@ -127,6 +127,174 @@ void main() {
   );
 
   test(
+    'malformed npm install receipt is reported as an unknown outcome',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': <Object?>[],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          return {'kind': 3, 'exitCode': 0, 'detail': '{"promoted":true}'};
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-local-npm-unknown-receipt-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+
+      final operationId = await runtime.installNpmPackage(
+        const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+      );
+      final events = await runtime
+          .watchNpmPackageOperation(operationId)
+          .toList();
+
+      expect(events.last.state, NpmPackageOperationState.outcomeUnknown);
+      expect(events.last.failure?.code, RuntimeErrorCode.outcomeUnknown);
+    },
+  );
+
+  test(
+    'malformed npm removal receipt is reported as an unknown outcome',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': [
+              {
+                'schemaVersion': 1,
+                'id': {'value': '1796356075794-c2c22843'},
+                'spec': {
+                  'schemaVersion': 1,
+                  'name': 'semver',
+                  'version': '7.8.6',
+                },
+                'bins': ['semver'],
+              },
+            ],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          return {'kind': 3, 'exitCode': 0, 'detail': '{"removed":true}'};
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-local-npm-unknown-remove-receipt-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+
+      final operationId = await runtime.removeNpmPackage(
+        const NpmPackageId('1796356075794-c2c22843'),
+      );
+      final events = await runtime
+          .watchNpmPackageOperation(operationId)
+          .toList();
+
+      expect(events.last.state, NpmPackageOperationState.outcomeUnknown);
+      expect(events.last.failure?.code, RuntimeErrorCode.outcomeUnknown);
+    },
+  );
+
+  test('npm operation failure redacts the private package-store path', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-android-local-npm-redacted-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': <Object?>[],
+        };
+      }
+      if (call.method == 'runAllowlistedAction') {
+        return {
+          'kind': 3,
+          'exitCode': 1,
+          'detail': jsonEncode({
+            'promoted': false,
+            'error':
+                'rename failed ${directory.path}/a4-user-packages/.staging/tmp; also saw /data/user/0/io.example/files/a4-user-packages/versions/tmp',
+          }),
+        };
+      }
+      throw MissingPluginException('Unexpected probe call: ${call.method}');
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+      nodeProbeClient: const AndroidNodeProbeClient(channel: _nodeProbeChannel),
+    );
+    addTearDown(runtime.dispose);
+
+    final operationId = await runtime.installNpmPackage(
+      const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+    );
+    final events = await runtime.watchNpmPackageOperation(operationId).toList();
+    final message = events.last.failure!.message;
+
+    expect(events.last.state, NpmPackageOperationState.failed);
+    expect(message, isNot(contains(directory.path)));
+    expect(message, isNot(contains('/data/user/0/io.example')));
+    expect(message, contains('<private path>'));
+  });
+
+  test(
     'Android runtime gates npm management when the worker is absent',
     () async {
       final messenger =

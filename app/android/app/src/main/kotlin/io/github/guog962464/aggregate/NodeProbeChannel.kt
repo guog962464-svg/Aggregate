@@ -35,6 +35,7 @@ internal class NodeProbeChannel(
     private val channel = MethodChannel(messenger, "aggregate/node_probe")
     private val handler = Handler(Looper.getMainLooper()) { event -> onEvent(event) }
     private val incoming = Messenger(handler)
+    private val cancellation = PendingNodeProbeCancellation()
     private var pending: MethodChannel.Result? = null
     private var terminal: Map<String, Any?>? = null
     private var requestId = 0
@@ -68,18 +69,36 @@ internal class NodeProbeChannel(
             }
             return
         }
-        if (call.method == "crash" || call.method == "cancel") {
+        if (call.method == "crash") {
             val service = remote
             if (pending == null || service == null) {
                 result.error("unavailable", "No active Node probe", null)
                 return
             }
             try {
-                service.send(controlRequest(
-                    if (call.method == "cancel") SERVICE_CANCEL else SERVICE_CRASH,
-                    requestId,
-                ))
+                service.send(controlRequest(SERVICE_CRASH, requestId))
                 result.success(null)
+            } catch (failure: RemoteException) {
+                result.error("transport", failure.message, null)
+            }
+            return
+        }
+        if (call.method == "cancel") {
+            if (pending == null) {
+                result.error("unavailable", "No active Node probe", null)
+                return
+            }
+            val service = remote
+            try {
+                val accepted = cancellation.requestCancel(
+                    connected = service != null,
+                    bindingPending = bound,
+                    recovering = recovering,
+                ) {
+                    service?.send(controlRequest(SERVICE_CANCEL, requestId))
+                }
+                if (accepted) result.success(null)
+                else result.error("unavailable", "Node probe is not accepting cancellation", null)
             } catch (failure: RemoteException) {
                 result.error("transport", failure.message, null)
             }
@@ -245,9 +264,14 @@ internal class NodeProbeChannel(
             }
         }
         try {
-            remote?.send(request)
+            val service = remote ?: return
+            service.send(request)
+            cancellation.afterRunDispatched {
+                service.send(controlRequest(SERVICE_CANCEL, requestId))
+            }
         } catch (failure: RemoteException) {
-            finishError("transport", failure.message ?: "Node service disconnected")
+            val errorCode = if (entrypoint == "a4-user-package") "outcomeUnknown" else "transport"
+            finishError(errorCode, failure.message ?: "Node service disconnected")
         }
     }
 
@@ -481,6 +505,7 @@ internal class NodeProbeChannel(
     private fun clear() {
         pending = null
         terminal = null
+        cancellation.clear()
         recovering = false
         generation = null
         remote = null

@@ -62,6 +62,7 @@ function createFixture() {
     const isEsm = name === '@fixture/esm-cli' || name === '@fixture/esm-failure';
     const isEsmFailure = name === '@fixture/esm-failure';
     const isOversizedMetadata = name === '@fixture/oversized-meta';
+    const isLargeBinInventory = name.startsWith('@fixture/large-bins-');
     const binFile = isEsm ? 'bin/cli.mjs' : 'bin/cli.js';
     let bins = {'fixture-cli': binFile};
     if (isOversizedMetadata) {
@@ -71,6 +72,10 @@ function createFixture() {
       fs.writeFileSync(absoluteTarget, "console.log('oversized metadata fixture');");
       bins = Object.fromEntries(Array.from({length: 128}, (_, index) => [
         'c' + String(index).padStart(3, '0') + 'x'.repeat(124), target,
+      ]));
+    } else if (isLargeBinInventory) {
+      bins = Object.fromEntries(Array.from({length: 128}, (_, index) => [
+        'b' + String(index).padStart(3, '0') + 'x'.repeat(124), binFile,
       ]));
     }
     fs.writeFileSync(path.join(packageRoot, 'package.json'), JSON.stringify({
@@ -477,6 +482,68 @@ test('keeps multiple exact packages addressable and removes only the selected pa
   assert.match(removedRun.result.error, /not installed/);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')),
     {schemaVersion: 1, packageIds: [second.result.packageId]});
+});
+
+test('does not promote a package that would overflow installed-package capabilities', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const registryPath = path.join(fixture.packageStore, 'packages.json');
+  let rejected;
+
+  for (let index = 0; index < 10; index += 1) {
+    const before = fs.existsSync(registryPath)
+      ? fs.readFileSync(registryPath, 'utf8')
+      : null;
+    const installed = runProbe(fixture, {
+      action: 'install',
+      packageSpec: `@fixture/large-bins-${index}@1.2.3`,
+      cliArgs: [],
+    });
+    if (installed.status !== 0) {
+      rejected = installed;
+      assert.equal(installed.result.promoted, false);
+      assert.match(installed.result.error, /capability size limit/);
+      assert.equal(fs.readFileSync(registryPath, 'utf8'), before);
+      assert.deepEqual(
+        fs.readdirSync(path.join(fixture.packageStore, '.staging')),
+        [],
+      );
+      break;
+    }
+    assert.equal(installed.result.promoted, true);
+    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+    const capability = registry.packageIds.map((packageId) => {
+      const metadataPath = path.join(
+        fixture.packageStore,
+        'versions',
+        packageId,
+        'aggregate-cli.json',
+      );
+      const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+      return {
+        schemaVersion: 1,
+        id: {value: packageId},
+        spec: {
+          schemaVersion: 1,
+          name: metadata.packageName,
+          version: metadata.packageVersion,
+        },
+        bins: metadata.packageCliBins,
+      };
+    });
+    assert.ok(Buffer.byteLength(JSON.stringify(capability), 'utf8') <= 96 * 1024);
+  }
+
+  assert.ok(rejected, 'fixture must reach a package inventory size rejection');
+  const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+  assert.ok(registry.packageIds.length > 0);
+  const removed = runProbe(fixture, {
+    action: 'remove',
+    packageId: registry.packageIds[0],
+    cliArgs: [],
+  });
+  assert.equal(removed.status, 0, JSON.stringify(removed.result));
+  assert.equal(removed.result.removed, true);
 });
 
 test('CLI execution requires an explicit installed package ID', (t) => {

@@ -40,6 +40,7 @@ public final class NodeProbeService extends Service {
     private static final String TAG = "A3NodeProbe";
     private static final int MAX_PACKAGE_RESULT_BYTES = 128 * 1024;
     private static final int MAX_PACKAGE_METADATA_BYTES = 128 * 1024;
+    private static final int MAX_PACKAGE_CAPABILITY_BYTES = 96 * 1024;
     private static final int MAX_EVENT_BYTES = 64 * 1024;
     private static final int MAX_EVENT_LINES = 256;
 
@@ -253,6 +254,7 @@ public final class NodeProbeService extends Service {
                      String boundaryAction,
                      String ncmAction, String ncmPlayArgumentsJson) {
         long startedAt = System.nanoTime();
+        boolean nativeExecutionStarted = false;
         try {
             boolean packageProbe = entrypoint.startsWith("a4-json5");
             boolean nodeVersionProbe = "a4-node-version".equals(entrypoint);
@@ -414,6 +416,7 @@ public final class NodeProbeService extends Service {
             }
             int exitCode;
             try {
+                nativeExecutionStarted = true;
                 exitCode = nativeStart(entry.getAbsolutePath(), output.getAbsolutePath(), delayMs,
                         events.getAbsolutePath(), fail,
                         new File(getCacheDir(), "a4-user-package-request.json").getAbsolutePath());
@@ -437,8 +440,10 @@ public final class NodeProbeService extends Service {
             }
         } catch (Throwable failure) {
             Log.e(TAG, "Node probe failed", failure);
+            String errorCode = "a4-user-package".equals(entrypoint) && nativeExecutionStarted
+                    ? "outcomeUnknown" : null;
             send(reply, ERROR, failure.toString(), -1, (System.nanoTime() - startedAt) / 1_000_000,
-                    requestId, null, autoClose);
+                    requestId, errorCode, autoClose);
         } finally {
             if ("a4-user-package".equals(entrypoint)) {
                 deleteTemporaryFile(new File(getCacheDir(), "a4-user-package-request.json"));
@@ -584,7 +589,7 @@ public final class NodeProbeService extends Service {
                     .put("spec", packageSpec).put("bins", safeBins));
         }
         if (result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
-                > MAX_PACKAGE_RESULT_BYTES) {
+                > MAX_PACKAGE_CAPABILITY_BYTES) {
             throw new IllegalStateException("installed package capability exceeds the size limit");
         }
         return result;

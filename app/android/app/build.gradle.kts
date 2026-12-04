@@ -72,6 +72,7 @@ flutter {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     if (providers.gradleProperty("a3Probe").orNull == "true") {
         add("debugImplementation", project(":nodebridge"))
     }
