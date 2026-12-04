@@ -17,13 +17,21 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 
 /** Debug-only transport to the isolated, one-shot Node experiment. */
 internal class NodeProbeChannel(
     private val context: Context,
     messenger: BinaryMessenger,
 ) : MethodChannel.MethodCallHandler, ServiceConnection {
+    private companion object {
+        const val MAX_PACKAGE_RESULT_BYTES = 128 * 1024
+        const val SERVICE_CANCEL = 8
+        const val SERVICE_CRASH = 6
+    }
+
     private val channel = MethodChannel(messenger, "aggregate/node_probe")
     private val handler = Handler(Looper.getMainLooper()) { event -> onEvent(event) }
     private val incoming = Messenger(handler)
@@ -32,6 +40,7 @@ internal class NodeProbeChannel(
     private var requestId = 0
     private var generation: String? = null
     private var bound = false
+    private var recovering = false
     private var remote: Messenger? = null
     private var delayMs = 0
     private var fail = false
@@ -65,7 +74,10 @@ internal class NodeProbeChannel(
                 return
             }
             try {
-                service.send(Message.obtain(null, if (call.method == "cancel") 8 else 6, requestId, 0))
+                service.send(controlRequest(
+                    if (call.method == "cancel") SERVICE_CANCEL else SERVICE_CRASH,
+                    requestId,
+                ))
                 result.success(null)
             } catch (failure: RemoteException) {
                 result.error("transport", failure.message, null)
@@ -162,6 +174,7 @@ internal class NodeProbeChannel(
         }
         pending = result
         terminal = null
+        recovering = false
         generation = null
         requestId++
         val id = requestId
@@ -187,13 +200,13 @@ internal class NodeProbeChannel(
         }
         handler.postDelayed({
             if (pending != null && requestId == id) {
-                finishError("timeout", "Node probe did not finish in ${timeoutMs / 1000} seconds")
+                timeoutRequest(id, timeoutMs)
             }
         }, timeoutMs.toLong())
     }
 
     override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-        if (pending == null) return
+        if (pending == null || recovering) return
         remote = Messenger(binder)
         val request = Message.obtain(null, command, requestId, 0)
         request.replyTo = incoming
@@ -221,50 +234,90 @@ internal class NodeProbeChannel(
 
     override fun onServiceDisconnected(name: ComponentName) {
         remote = null
+        if (pending == null || recovering) return
+        recovering = true
+        if (bound) {
+            context.unbindService(this)
+            bound = false
+        }
         val completed = terminal
         if (completed == null) {
-            val packageResult = readPackageResultAfterProcessExit()
-            if (packageResult != null) {
-                pending?.success(packageResult)
-                clear()
-                return
-            }
-            finishError("outcomeUnknown", "Node process exited before returning a result")
-        } else if (completed["kind"] == 3 || completed["kind"] == 10) {
-            pending?.success(completed)
-            clear()
+            recoverPackageResultAfterProcessExit(requestId, entrypoint)
         } else {
-            finishError(
-                completed["errorCode"] as? String ?: "nodeFailure",
-                completed["detail"] as? String ?: "Node failed",
-            )
+            completeTerminal(completed)
         }
     }
 
     /**
-     * `process.exit()` ends the isolated `:node` Android process. The JS entry
-     * point writes its terminal result first; recover it here after Binder death.
+     * `process.exit()` ends the isolated `:node` Android process. Read its
+     * request-specific terminal result off the UI thread after Binder death.
      */
-    private fun readPackageResultAfterProcessExit(): Map<String, Any?>? {
-        if (entrypoint != "a4-user-package") return null
-        val output = File(context.filesDir, "a3-result.json")
+    private fun recoverPackageResultAfterProcessExit(id: Int, expectedEntrypoint: String) {
+        val expectedGeneration = generation
+        val expectedAction = npmAction
+        val expectedPackageSpec = packageSpec
+        val expectedBin = packageCliBin
+        Thread({
+            val packageResult = readPackageResultAfterProcessExit(
+                id,
+                expectedEntrypoint,
+                expectedGeneration,
+                expectedAction,
+                expectedPackageSpec,
+                expectedBin,
+            )
+            handler.post {
+                if (pending == null || requestId != id) return@post
+                if (packageResult != null) {
+                    pending?.success(packageResult)
+                    clear()
+                } else {
+                    finishError("outcomeUnknown", "Node process exited before returning a result")
+                }
+            }
+        }, "node-probe-result-recovery").start()
+    }
+
+    private fun readPackageResultAfterProcessExit(
+        id: Int,
+        expectedEntrypoint: String,
+        expectedGeneration: String?,
+        expectedAction: String?,
+        expectedPackageSpec: String?,
+        expectedBin: String?,
+    ): Map<String, Any?>? {
+        if (expectedEntrypoint != "a4-user-package" ||
+            expectedGeneration == null ||
+            !expectedGeneration.matches(Regex("[0-9a-f-]{36}"))
+        ) {
+            return null
+        }
+        val output = File(
+            context.filesDir,
+            "a4-user-package-result-$expectedGeneration-$id.json",
+        )
         return try {
-            if (!output.isFile) return null
-            val payload = output.readText(Charsets.UTF_8)
+            val payload = readBoundedText(output) ?: return null
             val result = JSONObject(payload)
-            if (result.optString("action") != npmAction ||
-                result.optInt("requestId", -1) != requestId ||
-                result.optString("generation") != generation ||
+            if (result.optString("action") != expectedAction ||
+                result.optInt("requestId", -1) != id ||
+                result.optString("generation") != expectedGeneration ||
                 result.optInt("exitCode", Int.MIN_VALUE) == Int.MIN_VALUE
             ) {
                 return null
             }
-            if (npmAction == "install" && result.optString("packageSpec") != packageSpec) return null
-            if (npmAction == "run-cli" && result.optString("bin") != packageCliBin) return null
+            if (expectedAction == "install" &&
+                result.optString("packageSpec") != expectedPackageSpec
+            ) {
+                return null
+            }
+            if (expectedAction == "run-cli" && result.optString("bin") != expectedBin) {
+                return null
+            }
             mapOf(
                 "kind" to 3,
-                "requestId" to requestId,
-                "generation" to generation,
+                "requestId" to id,
+                "generation" to expectedGeneration,
                 "detail" to payload,
                 "exitCode" to result.getInt("exitCode"),
                 "elapsedMs" to 0L,
@@ -276,6 +329,21 @@ internal class NodeProbeChannel(
         } finally {
             if (output.exists()) output.delete()
         }
+    }
+
+    private fun readBoundedText(file: File): String? {
+        if (!file.isFile || file.length() > MAX_PACKAGE_RESULT_BYTES) return null
+        val bytes = ByteArrayOutputStream()
+        FileInputStream(file).use { source ->
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = source.read(buffer)
+                if (count == -1) break
+                if (bytes.size() > MAX_PACKAGE_RESULT_BYTES - count) return null
+                bytes.write(buffer, 0, count)
+            }
+        }
+        return String(bytes.toByteArray(), Charsets.UTF_8)
     }
 
     private fun onEvent(event: Message): Boolean {
@@ -294,10 +362,74 @@ internal class NodeProbeChannel(
             "exitCode" to data.getInt("exitCode"),
             "elapsedMs" to data.getLong("elapsedMs"),
             "errorCode" to data.getString("errorCode"),
+            "willClose" to data.getBoolean("willClose", false),
         )
         channel.invokeMethod("event", payload)
         if (event.what == 3 || event.what == 4 || event.what == 10) terminal = payload
+        val willClose = data.getBoolean("willClose", false)
+        when (event.what) {
+            3, 4, 10 -> if (!willClose) completeTerminal(payload)
+        }
         return true
+    }
+
+    private fun completeTerminal(payload: Map<String, Any?>) {
+        if (payload["kind"] == 3 || payload["kind"] == 10) {
+            pending?.success(payload)
+            clear()
+        } else {
+            finishError(
+                payload["errorCode"] as? String ?: "nodeFailure",
+                payload["detail"] as? String ?: "Node failed",
+            )
+        }
+    }
+
+    private fun controlRequest(what: Int, id: Int): Message =
+        Message.obtain(null, what, id, 0).apply {
+            replyTo = incoming
+            data = Bundle().apply {
+                generation?.let { putString("generation", it) }
+            }
+        }
+
+    private fun timeoutRequest(id: Int, timeoutMs: Int) {
+        if (pending == null || requestId != id) return
+        val completed = terminal
+        if (completed != null && completed["willClose"] == true) {
+            completeTerminal(completed)
+            return
+        }
+        if (recovering) {
+            finishError("outcomeUnknown", "Node probe disconnected before its result was recovered")
+            return
+        }
+        val service = remote
+        if (service == null) {
+            finishError("timeout", "Node probe did not finish in ${timeoutMs / 1000} seconds")
+            return
+        }
+        try {
+            service.send(controlRequest(SERVICE_CANCEL, id))
+        } catch (_: RemoteException) {
+            // The service may already be exiting; the bounded fallback reports uncertainty.
+        }
+        handler.postDelayed({
+            if (pending == null || requestId != id) return@postDelayed
+            try {
+                remote?.send(controlRequest(SERVICE_CRASH, id))
+            } catch (_: RemoteException) {
+                // The process may already have died; wait once more for onServiceDisconnected.
+            }
+            handler.postDelayed({
+                if (pending != null && requestId == id) {
+                    finishError(
+                        "outcomeUnknown",
+                        "Node probe timed out and its final operation state is unknown",
+                    )
+                }
+            }, 1000)
+        }, 1000)
     }
 
     private fun finishError(code: String, message: String) {
@@ -316,6 +448,7 @@ internal class NodeProbeChannel(
     private fun clear() {
         pending = null
         terminal = null
+        recovering = false
         generation = null
         remote = null
         delayMs = 0
@@ -338,7 +471,7 @@ internal class NodeProbeChannel(
     fun close() {
         if (pending != null) {
             try {
-                remote?.send(Message.obtain(null, 8, requestId, 0))
+                remote?.send(controlRequest(SERVICE_CANCEL, requestId))
             } catch (_: RemoteException) {
                 // The Service is already gone; the pending result remains unknown.
             }

@@ -38,16 +38,24 @@ public final class NodeProbeService extends Service {
     public static final int CAPABILITIES = 9;
     public static final int CAPABILITIES_RESULT = 10;
     private static final String TAG = "A3NodeProbe";
+    private static final int MAX_PACKAGE_RESULT_BYTES = 128 * 1024;
+    private static final int MAX_PACKAGE_METADATA_BYTES = 128 * 1024;
+    private static final int MAX_EVENT_BYTES = 64 * 1024;
+    private static final int MAX_EVENT_LINES = 256;
 
     private static native int nativeStart(String entry, String output, int delayMs,
             String events, boolean fail, String requestFilePath);
     private static native String nativeHeaderVersion();
 
-    private final String generation = UUID.randomUUID().toString();
-    private final AtomicBoolean started = new AtomicBoolean();
+    // The native Node runtime and delayed PID shutdown outlive a bound Service instance.
+    // Keep one-shot state process-wide so a recreated Service cannot reset those gates.
+    private static final String PROCESS_GENERATION = UUID.randomUUID().toString();
+    private static final AtomicBoolean PROCESS_STARTED = new AtomicBoolean();
+    private static final AtomicBoolean PROCESS_WORKER_ACTIVE = new AtomicBoolean();
+    private static final AtomicBoolean PROCESS_CLOSE_SCHEDULED = new AtomicBoolean();
     private final Messenger incoming = new Messenger(new Handler(Looper.getMainLooper(), this::handle));
-    private Messenger activeReply;
-    private int activeRequestId;
+    private static volatile Messenger activeReply;
+    private static volatile int activeRequestId;
 
     @Override
     public android.os.IBinder onBind(Intent intent) {
@@ -55,15 +63,24 @@ public final class NodeProbeService extends Service {
     }
 
     private boolean handle(Message request) {
-        if (request.what == CRASH) {
-            android.os.Process.killProcess(android.os.Process.myPid());
-            return true;
-        }
-        if (request.what == CANCEL) {
-            if (activeReply != null && request.arg1 == activeRequestId) {
+        if (request.what == CRASH || request.what == CANCEL) {
+            if (isActiveControlRequest(request)) {
+                if (request.what == CRASH) {
+                    PROCESS_CLOSE_SCHEDULED.set(true);
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                    return true;
+                }
+                PROCESS_CLOSE_SCHEDULED.set(true);
                 send(activeReply, EVENT, "{\"type\":\"cancelRequested\"}", 0, 0, activeRequestId);
                 new Handler(Looper.getMainLooper()).postDelayed(
                         () -> android.os.Process.killProcess(android.os.Process.myPid()), 80);
+            }
+            return true;
+        }
+        if (PROCESS_CLOSE_SCHEDULED.get()) {
+            if (request.replyTo != null) {
+                send(request.replyTo, ERROR, "Node process is closing", -1, 0,
+                        request.arg1, "closing", true);
             }
             return true;
         }
@@ -89,9 +106,14 @@ public final class NodeProbeService extends Service {
                     detail.put("installedPackageSpec", installedPackage.getString("packageSpec"));
                     detail.put("packageCliBins", installedPackage.getJSONArray("packageCliBins"));
                 }
-                send(request.replyTo, CAPABILITIES_RESULT, detail.toString(), 0, 0, id);
+                boolean willClose = request.getData().getBoolean("autoClose", false)
+                        && !PROCESS_WORKER_ACTIVE.get();
+                send(request.replyTo, CAPABILITIES_RESULT, detail.toString(), 0, 0, id,
+                        null, willClose);
             } catch (Throwable failure) {
-                send(request.replyTo, ERROR, failure.toString(), -1, 0, id, "unavailable");
+                send(request.replyTo, ERROR, failure.toString(), -1, 0, id, "unavailable",
+                        request.getData().getBoolean("autoClose", false)
+                                && !PROCESS_WORKER_ACTIVE.get());
             }
             closeIfRequested(request.getData().getBoolean("autoClose", false), request.replyTo, id);
             return true;
@@ -173,7 +195,7 @@ public final class NodeProbeService extends Service {
             reject(reply, requestId, autoClose, "invalidReference", "profile and draft references are not supported");
             return true;
         }
-        if (expectedGeneration != null && !generation.equals(expectedGeneration)) {
+        if (expectedGeneration != null && !PROCESS_GENERATION.equals(expectedGeneration)) {
             reject(reply, requestId, autoClose, "staleGeneration", "Node process generation changed");
             return true;
         }
@@ -193,12 +215,13 @@ public final class NodeProbeService extends Service {
             reject(reply, requestId, autoClose, "invalidArgument", "request ID required");
             return true;
         }
-        if (!started.compareAndSet(false, true)) {
+        if (!PROCESS_STARTED.compareAndSet(false, true)) {
             reject(reply, requestId, autoClose, "busy", "Node instance already started");
             return true;
         }
         activeReply = reply;
         activeRequestId = requestId;
+        PROCESS_WORKER_ACTIVE.set(true);
         send(reply, STARTED, "worker started", 0, 0, requestId);
         final String safeCliArgsJson = cliArgsJson;
         new Thread(() -> run(reply, requestId, autoClose, delayMs, fail, entrypoint,
@@ -229,7 +252,9 @@ public final class NodeProbeService extends Service {
                     : nodeVersionProbe ? "a4-node-version-probe.js"
                     : npmProbe ? "a4-npm-probe.js" : packageProbe
                     ? (cliProbe ? "a4-cli-probe.js" : "a4-probe.js") : "a3-probe.js");
-            File output = new File(getFilesDir(), "a3-result.json");
+            File output = userPackageProbe
+                    ? packageResultFile(requestId)
+                    : new File(getFilesDir(), "a3-result.json");
             File events = new File(getFilesDir(), "a3-events.jsonl");
             if (packageProbe) {
                 File packageDirectory = new File(getFilesDir(), "node_modules/json5");
@@ -291,7 +316,7 @@ public final class NodeProbeService extends Service {
                     JSONObject userPackageRequest = new JSONObject()
                             .put("action", npmAction)
                             .put("requestId", requestId)
-                            .put("generation", generation)
+                            .put("generation", PROCESS_GENERATION)
                             .put("cliArgs", new JSONArray(cliArgsJson));
                     if (packageSpec != null) userPackageRequest.put("packageSpec", packageSpec);
                     if (packageCliBin != null) userPackageRequest.put("packageCliBin", packageCliBin);
@@ -372,26 +397,40 @@ public final class NodeProbeService extends Service {
                         new File(getCacheDir(), "a4-user-package-request.json").getAbsolutePath());
             } finally {
                 finished.set(true);
-                eventReader.join(1000);
+                stopEventReader(eventReader, finished);
             }
             long elapsed = (System.nanoTime() - startedAt) / 1_000_000;
             if ((!cliProbe && !npmProbe && !userPackageProbe && !boundaryProbe && !ncmProbe && exitCode != 0)
                     || !output.isFile()) {
-                send(reply, ERROR, "Node exit=" + exitCode + ", output missing=" + !output.isFile(), exitCode, elapsed, requestId);
+                String errorCode = userPackageProbe && !output.isFile() ? "outcomeUnknown" : null;
+                send(reply, ERROR, "Node exit=" + exitCode + ", output missing=" + !output.isFile(),
+                        exitCode, elapsed, requestId, errorCode, autoClose);
             } else {
-                String payload = readFile(output);
-                send(reply, RESULT, payload, exitCode, elapsed, requestId);
+                String payload = userPackageProbe
+                        ? readFileBounded(output, MAX_PACKAGE_RESULT_BYTES)
+                        : readFile(output);
+                if (payload == null) {
+                    throw new IllegalStateException("Node package result exceeds the size limit");
+                }
+                send(reply, RESULT, payload, exitCode, elapsed, requestId, null, autoClose);
             }
         } catch (Throwable failure) {
             Log.e(TAG, "Node probe failed", failure);
-            send(reply, ERROR, failure.toString(), -1, (System.nanoTime() - startedAt) / 1_000_000, requestId);
+            send(reply, ERROR, failure.toString(), -1, (System.nanoTime() - startedAt) / 1_000_000,
+                    requestId, null, autoClose);
         } finally {
             if ("a4-user-package".equals(entrypoint)) {
                 deleteTemporaryFile(new File(getCacheDir(), "a4-user-package-request.json"));
-                deleteTemporaryFile(new File(getFilesDir(), "a3-result.json"));
+                deleteTemporaryFile(packageResultFile(requestId));
             }
+            PROCESS_WORKER_ACTIVE.set(false);
             closeIfRequested(autoClose, reply, requestId);
         }
+    }
+
+    private File packageResultFile(int requestId) {
+        return new File(getFilesDir(),
+                "a4-user-package-result-" + PROCESS_GENERATION + "-" + requestId + ".json");
     }
 
     private void deleteTemporaryFile(File file) {
@@ -447,13 +486,17 @@ public final class NodeProbeService extends Service {
         File metadataFile = new File(new File(getFilesDir(), "a4-user-packages"), "active.json");
         try {
             if (!metadataFile.isFile()) return null;
-            JSONObject pointer = new JSONObject(readFile(metadataFile));
+            String pointerPayload = readFileBounded(metadataFile, MAX_PACKAGE_METADATA_BYTES);
+            if (pointerPayload == null) return null;
+            JSONObject pointer = new JSONObject(pointerPayload);
             String versionId = pointer.optString("versionId", "");
             if (!versionId.matches("[0-9]+-[a-f0-9]{8}")) return null;
             File metadata = new File(new File(new File(metadataFile.getParentFile(), "versions"), versionId),
                     "aggregate-cli.json");
             if (!metadata.isFile()) return null;
-            JSONObject packageInfo = new JSONObject(readFile(metadata));
+            String packagePayload = readFileBounded(metadata, MAX_PACKAGE_METADATA_BYTES);
+            if (packagePayload == null) return null;
+            JSONObject packageInfo = new JSONObject(packagePayload);
             String spec = packageInfo.optString("packageSpec", "");
             JSONArray bins = packageInfo.optJSONArray("packageCliBins");
             if (spec.isEmpty() || bins == null) return null;
@@ -585,39 +628,90 @@ public final class NodeProbeService extends Service {
     }
 
     private void reject(Messenger reply, int requestId, boolean autoClose, String code, String detail) {
-        send(reply, ERROR, detail, -1, 0, requestId, code);
+        send(reply, ERROR, detail, -1, 0, requestId, code,
+                autoClose && !PROCESS_WORKER_ACTIVE.get());
         closeIfRequested(autoClose, reply, requestId);
     }
 
     private void closeIfRequested(boolean autoClose, Messenger reply, int requestId) {
-        if (!autoClose) return;
-        send(reply, CLOSING, "Node process closing", 0, 0, requestId);
+        if (!autoClose || PROCESS_WORKER_ACTIVE.get()
+                || !PROCESS_CLOSE_SCHEDULED.compareAndSet(false, true)) return;
+        send(reply, CLOSING, "Node process closing", 0, 0, requestId, null, true);
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> android.os.Process.killProcess(android.os.Process.myPid()), 200);
+    }
+
+    private void stopEventReader(Thread eventReader, AtomicBoolean finished) {
+        // Let an in-flight poll finish and take its final bounded snapshot before joining.
+        finished.set(true);
+        boolean interrupted = false;
+        while (eventReader.isAlive()) {
+            try {
+                eventReader.join();
+            } catch (InterruptedException ignored) {
+                interrupted = true;
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt();
+    }
+
+    private boolean isActiveControlRequest(Message request) {
+        if (!PROCESS_WORKER_ACTIVE.get() || activeReply == null || request.replyTo == null
+                || request.arg1 != activeRequestId
+                || !activeReply.getBinder().equals(request.replyTo.getBinder())) {
+            return false;
+        }
+        String requestedGeneration = request.getData().getString("generation");
+        return requestedGeneration == null || PROCESS_GENERATION.equals(requestedGeneration);
     }
 
     private void watchEvents(File file, AtomicBoolean finished, Messenger reply, int requestId) {
         int delivered = 0;
         while (true) {
             try {
-                if (file.isFile()) {
-                    if (file.length() > 65536) {
-                        send(reply, EVENT, "{\"type\":\"truncated\"}", 0, 0, requestId);
-                        return;
-                    }
-                    String[] lines = readFile(file).split("\\n", -1);
-                    for (int index = delivered; index < lines.length - 1; index++) {
-                        if (!lines[index].isEmpty()) send(reply, EVENT, lines[index], 0, 0, requestId);
-                    }
-                    delivered = lines.length - 1;
+                delivered = drainAvailableEvents(file, delivered, reply, requestId);
+                if (delivered < 0) return;
+                if (finished.get()) {
+                    drainAvailableEvents(file, delivered, reply, requestId);
+                    return;
                 }
-                if (finished.get()) return;
                 Thread.sleep(10);
+            } catch (InterruptedException stopped) {
+                try {
+                    drainAvailableEvents(file, delivered, reply, requestId);
+                } catch (Exception failure) {
+                    Log.e(TAG, "Node final event drain failed", failure);
+                }
+                Thread.currentThread().interrupt();
+                return;
             } catch (Exception failure) {
                 Log.e(TAG, "Node event reader failed", failure);
                 return;
             }
         }
+    }
+
+    private int drainAvailableEvents(File file, int delivered, Messenger reply, int requestId)
+            throws Exception {
+        if (!file.isFile()) return delivered;
+        if (file.length() > MAX_EVENT_BYTES) {
+            send(reply, EVENT, "{\"type\":\"truncated\"}", 0, 0, requestId);
+            return -1;
+        }
+        String payload = readFileBounded(file, MAX_EVENT_BYTES);
+        if (payload == null) {
+            send(reply, EVENT, "{\"type\":\"truncated\"}", 0, 0, requestId);
+            return -1;
+        }
+        String[] lines = payload.split("\\n", -1);
+        if (lines.length - 1 > MAX_EVENT_LINES) {
+            send(reply, EVENT, "{\"type\":\"truncated\"}", 0, 0, requestId);
+            return -1;
+        }
+        for (int index = delivered; index < lines.length - 1; index++) {
+            if (!lines[index].isEmpty()) send(reply, EVENT, lines[index], 0, 0, requestId);
+        }
+        return lines.length - 1;
     }
 
     private String readFile(File file) throws Exception {
@@ -626,6 +720,20 @@ public final class NodeProbeService extends Service {
             byte[] buffer = new byte[8192];
             int count;
             while ((count = source.read(buffer)) != -1) bytes.write(buffer, 0, count);
+        }
+        return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    private String readFileBounded(File file, int maximumBytes) throws Exception {
+        if (maximumBytes < 0 || file.length() > maximumBytes) return null;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(Math.min(maximumBytes, 8192));
+        try (InputStream source = new FileInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = source.read(buffer)) != -1) {
+                if (bytes.size() > maximumBytes - count) return null;
+                bytes.write(buffer, 0, count);
+            }
         }
         return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
     }
@@ -641,18 +749,24 @@ public final class NodeProbeService extends Service {
     }
 
     private void send(Messenger reply, int kind, String detail, int exitCode, long elapsed, int requestId) {
-        send(reply, kind, detail, exitCode, elapsed, requestId, null);
+        send(reply, kind, detail, exitCode, elapsed, requestId, null, false);
     }
 
     private void send(Messenger reply, int kind, String detail, int exitCode, long elapsed, int requestId, String errorCode) {
+        send(reply, kind, detail, exitCode, elapsed, requestId, errorCode, false);
+    }
+
+    private void send(Messenger reply, int kind, String detail, int exitCode, long elapsed,
+                      int requestId, String errorCode, boolean willClose) {
         Message event = Message.obtain(null, kind);
         event.arg1 = requestId;
         Bundle data = new Bundle();
-        data.putString("generation", generation);
+        data.putString("generation", PROCESS_GENERATION);
         data.putString("detail", detail);
         data.putInt("exitCode", exitCode);
         data.putLong("elapsedMs", elapsed);
         if (errorCode != null) data.putString("errorCode", errorCode);
+        data.putBoolean("willClose", willClose);
         event.setData(data);
         try {
             reply.send(event);
