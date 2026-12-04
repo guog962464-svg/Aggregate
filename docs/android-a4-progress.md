@@ -52,7 +52,7 @@
 | `ncm-cli tui` | 报告 mpv 未安装，退出码 1 | TUI/本机播放器无法启动 |
 
 - 依赖定位：Android 下 CLI 输出 `Unsupported platform`；结合 `ffprobe-static@3.1.0` 的平台白名单（不含 Android/arm64）判断，它是当前音频依赖链的确定性兼容阻断。`fluent-ffmpeg` 仍需调用 `child_process.spawn`，而前述 A4.5 已发现 Node Service 不能可靠启动应用私有 Node 子进程；此项是依赖边界证据，不是本轮单独调用 ffmpeg 的结果。TUI 明确因缺少 mpv 退出。由于平台检查、API key 和播放器三项前置条件未满足，本轮不执行实际登录、播放控制、音频请求或出声测试，也不保存任何账号/App 密钥。
-- **阶段结论：A4.6 部分真机验收完成，整体未通过。** 单台 4 KB arm64 真机证明 npm 安装后可以启动并调用此包的版本/帮助入口；当前包无法在 Android 上完成可用的配置、搜索和本地播放链路。真实登录、搜索、播放控制、声音仍未验收；不应把此 npm 包列为 Android 本地能力。A4.7 需依据该边界形成 T1/T2/T3 的本地/Host/不支持决策。A3.6 的稳定维护库与真实 16 KB 设备门槛仍未完成。
+- **阶段结论：A4.6 部分真机验收完成，整体未通过。** 单台 4 KB arm64 真机证明 npm 安装后可以启动并调用此包的版本/帮助入口；当前包无法在 Android 上完成可用的配置、搜索和本地播放链路。真实登录、搜索、播放控制、声音仍未验收；不应把此 npm 包列为 Android 本地能力。A4.7 当时的范围决定记录于 ADR 0003，后续已由 ADR 0004 取代“Mac Host 可替代本地目标”的产品结论；该 npm 包的具体失败仍约束此包的适用性。A3.6 的稳定维护库与真实 16 KB 设备门槛仍未完成。
 - 复现入口：`app/android/nodeprobe/prepare_a4_ncm.sh`、`app/android/nodeprobe/verify_a4_ncm.py`。从 `app/android/` 运行 `./gradlew :nodeprobe:assembleDebug --offline -Pa3Probe=true`，再运行 `nodeprobe/prepare_a4_ncm.sh` 和 `python3 nodeprobe/verify_a4_ncm.py`。验证器只对固定 action 开放运行；成功后卸载独立 Debug 探针。应用不使用或归档用户登录凭证。
 
 ## A4.4 分发与安全规则（2026-11-12 查阅）
@@ -107,7 +107,7 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 ## 下一步
 
 1. A4.3 的 profile 契约和隔离 Debug 生命周期验收已通过；结果与限制记录在 [A4.3 内置包入口契约](android-a4-bundled-package-contract.md)。产品连接器仍不开放此探针。
-2. A4.4 受限 Debug npm 实验、A4.5 固定 API 边界样本已完成；A4.6 已在 LGE AN10 Android 15/API 35、arm64、4 KB 页运行固定包和 CLI 样本，但配置 TTY、Android 平台依赖、README 搜索命令差异和 mpv 阻断了业务链路，真实账号/搜索/播放/声音未验证。A4.7 的本地/Host/不支持决策已记录于 [ADR 0003](decisions/0003-android-local-execution.md)。A4.4/A4.5/A4.6 的失败、设备范围和文档差异不得反向打开用户可见适配器。后续产品门槛为 A3.6 维护版运行时与真实 16 KB 页设备，以及 A5/A6 Host 交付。
+2. A4.4 受限 Debug npm 实验、A4.5 固定 API 边界样本已完成；A4.6 已在 LGE AN10 Android 15/API 35、arm64、4 KB 页运行固定包和 CLI 样本，但配置 TTY、Android 平台依赖、README 搜索命令差异和 mpv 阻断了业务链路，真实账号/搜索/播放/声音未验证。A4.7 当时的本地/Host/不支持范围决策见 [ADR 0003](decisions/0003-android-local-execution.md)，用户确认的本地 npm/CLI 产品目标及当前门槛见 [ADR 0004](decisions/0004-android-local-npm-cli-target.md)。这些具体包的失败、设备范围和文档差异仍有效，但不取消本地目标。后续产品门槛为 A3.6 运行时闭合、正式集成与签名、真实 16 KB 页设备，以及 A5/A6 Host/业务验收。
 
 ## 2026-11-18 NodeProbe npm 后续复验
 
@@ -163,11 +163,11 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 
 - 隔离 NodeProbe Debug 新增 `promotion-transaction`：用本机 loopback SHA-512 fixture 执行 `npm ci` 到 `.staging`，再把 1.0.0 目录晋升并通过同目录 `renameSync` 更新 `active.json`。LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机一次通过；新包由活动指针加载成功，旧 0.9.0 目录及标记保留，staging/临时指针清理，Messenger `kind=3` 与 Node close `kind=5` 均到达。
 - APK SHA-256 `f20f820abe2b37d57bbc4f13154bf47e2f118e49a3d3c66642f6234028f472e8e`。仅运行 `python3 nodeprobe/verify_a4_npm.py --promotion-only`；测试包已卸载、ADB reverse 为空，普通 Aggregate 未被 force-stop，未清空系统 logcat。
-- 该结果只关闭固定 Debug promotion 子样本；没有做并发读、rename 边界强杀、掉电/fsync、16 KB、正式签名或产品集成验收。产品 npm/任意 CLI 仍关闭；A3.6 与 A4.7 的发布门槛不变。详见 [A4.4 npm 成功晋升研究](android-a4-npm-install-research.md#2026-12-03-nodeprobe-npm-成功晋升与-active-pointer-补验)。
+- 该结果只关闭固定 Debug promotion 子样本；没有做并发读、rename 边界强杀、掉电/fsync、16 KB、正式签名或产品集成验收。Android 产品 npm/CLI 仍未实现，不能将 Debug 子样本计作产品支持；A3.6 与 A4.7 发布门槛不变。详见 [A4.4 npm 成功晋升研究](android-a4-npm-install-research.md#2026-12-03-nodeprobe-npm-成功晋升与-active-pointer-补验)。
 
 ## 2026-12-04 Flutter Android Debug NodeProbe 桥接原型
 
-- 增加 Debug 且显式 `A4_LOCAL_NODE_LAB` 开关下的固定 Node/npm/JSON5 CLI 版本检查 UI 与 allowlist MethodChannel。Dart/Android 只接受三个固定动作和固定参数；未加入 Android 产品 RuntimePort。原始本地 npm/CLI 产品目标仍未完成，产品范围调整待用户确认。
+- 增加 Debug 且显式 `A4_LOCAL_NODE_LAB` 开关下的固定 Node/npm/JSON5 CLI 版本检查 UI 与 allowlist MethodChannel。Dart/Android 只接受三个固定动作和固定参数；未加入 Android 产品 RuntimePort。原始本地 npm/CLI 产品目标当时尚未完成；2026-12-04 后续已由用户确认继续作为目标，并记录在 ADR 0004。
 - 定向 Dart 单测 6/6、`flutter analyze --no-pub` 无问题；arm64 Debug APK 构建及静态签名、zipalign、16 KB ELF PT_LOAD 检查通过。Debug APK SHA-256 `bf13185f41fffc51a056544d42663be82586dbca63d4087c936298af852230d9`；普通 arm64 Release APK SHA-256 `18190e806348d0cbd5d569ddf4376f530f178af5f63b75ea026704658fdfc936`，回归构建哈希一致，静态检查确认 Release 不含 NodeBridge。Release 按项目配置未签名。
 - 4 KB LGE AN10 / Android 15 / API 35 真机使用 `.integration` 隔离包定向运行 1/1：Node `v24.22.1`、npm `12.2.2`、JSON5 CLI `2.2.3` 返回正确，未知 action 被拒绝；测试结束后隔离包已卸载且 Launcher 恢复。首次失败定位到该 APK 的 `extractNativeLibs=false` 和 worktree 缺失 `.gitignore` npm assets；只为 `aggregateIsolatedIntegration=true` 启用 legacy native packaging，并从主 checkout 复制 `.gitignore` 的 DSO、Node headers 和 npm/JSON5/fixture assets 后通过。未设置隔离属性重建的普通 Release 哈希一致；隔离属性为构建级配置，普通产品构建不设置。本次构建不具干净 checkout/hermetic 性。一般/用户指定 npm 安装、任意 CLI/TUI、产品 Release、A3.6 法律/SBOM、正式签名和 16 KB 真机验收仍开放。详见[本阶段记录](android-a4-flutter-debug-probe-2026-12-04.md)。
 
@@ -188,6 +188,13 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 ### 2026-12-04 Debug 指定 npm 包与 JavaScript bin 实验
 
 - 隔离分支 `codex/a4-local-npm-cli-20261204` 将 NodeProbe Debug 面板扩展为 `name@精确版本` / `@scope/name@精确版本` 安装，以及运行当前活动包登记的 JS bin。固定 npm registry 为 npm 官方 registry，安装禁用生命周期脚本；成功后以目录 rename 和 `active.json` rename 晋升，失败保留先前活动包。CLI argv 不经 shell，参数和输出都有界限，Node `process.exit()` 通过独立 `:node` 服务进程退出及结果文件恢复处理。
-- 这是 Debug 实验，不是 Android 产品本地 npm/任意 CLI 能力；NodeProbe 的 `:node` 是同一应用的私有进程，不设置 `isolatedProcess=true`，仍共用 app UID/权限，不能视为 OS 安全沙箱。实验不改变当前 `AndroidRuntimePort` 与普通 Release 的功能边界。用户重申本地执行目标后，ADR 0003 和用户指南的远程 CLI 决策需重新审视。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
-- 本轮未做真实 npm registry 下载或 Android 设备运行；Release APK 未签名。Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机，以及该原型在 Android 上遇到 `process.exit()` 后 Binder 结果恢复的运行时验收继续开放。
+- 这是 Debug 实验，不是 Android 产品本地 npm/CLI 能力；NodeProbe 的 `:node` 是同一应用的私有进程，不设置 `isolatedProcess=true`，仍共用 app UID/权限，不能视为 OS 安全沙箱。实验不改变当前 `AndroidRuntimePort` 与普通 Release 的功能边界。用户重申本地执行目标后，已接受 ADR 0004 取代 ADR 0003 的“远程 Host 可替代本地目标”范围决定；ADR 0003 对具体技术失败的证据仍保留。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
+- `semver@7.8.6` 的一次 Android registry 安装与 JS bin 调用结果见下节；Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机，以及 `process.exit()` 后 Binder 结果恢复仍开放。
 - **目标范围重申（2026-12-04）：**用户明确确认 Android 设备本地 npm/CLI 仍是最终目标，Mac Host 远程执行不作为替代。此范围已记录为[ADR 0004](decisions/0004-android-local-npm-cli-target.md)，并取代 ADR 0003 中的“远程 Host 是本地能力替代”决定。当前 `.integration` Debug 探针仅验证可行性，普通产品包仍未接入。正式产品集成继续受 A3.6 来源/许可/NOTICE、Node 26 + NDK r30 运行时闭包、包和脚本信任/隔离、Play 分发、正式签名及 16 KB 系统运行门槛约束。
+
+#### 2026-12-04 semver 真机用例与 Node Service 崩溃
+
+- 通过 `app/tool/run_android_a4_user_package_test.py --run-device` 的 host-side preflight/安装目标校验，使用 `.integration` APK SHA-256 `6dc6bd391a02fd85516b1a012e63facc89cb42df42a98a8d032d3c0591302ab1`。LGE AN10 / Android 15 / API 35 / arm64 / `PAGE_SIZE=4096` 上，Flutter 集成用例中的 `semver@7.8.6` 安装和有效/无效 JS bin 断言通过，包含 `process.exit(1)` 后 `processExitRecovered=true`；Flutter 输出 `All tests passed`，runner 退出 0。
+- 同一次运行的 logcat 记录 Node `:node` 进程线程 `a3-event-reader` 上 `pthread_mutex_lock called on a destroyed mutex`，随后 `SIGABRT`；ActivityManager 安排重启 `NodeProbeService`。当前日志不能精确关联到某个 npm/bin action，因此记录为“集成断言通过，但运行期间原生服务崩溃”；`process.exit()` 后 Binder 恢复尚未通过无崩溃验收。
+- Runner 清理与设备读回成功：`.integration`、`.integration.test` 在所有 Android users 下均已卸载；Launcher 前台、`PAGE_SIZE=4096`。普通产品包在测试前后均不存在，package snapshot 未变化。未触碰 Mac Host、LAN、macOS Keychain、模拟器或设备设置。禁止将这次记为无条件真机通过，也不在修复前重跑设备。
+- 证据边界：host-side runner 的 11/11 单测与 APK 静态签名、zipalign、35/35 PT_LOAD 16 KB 对齐检查仍通过；这些不能解释或豁免该 native SIGABRT。修复需落在 NodeProbe runtime 责任范围，之后重新构建并经相同 host-side gate 验证。普通 Android 产品 RuntimePort 尚未接入该能力，A3.6、A4 产品完成、正式签名与 16 KB 真机门槛仍开放。

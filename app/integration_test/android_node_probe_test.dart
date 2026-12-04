@@ -10,6 +10,7 @@ void main() {
   const enabled = bool.fromEnvironment('A3_PROBE_ENABLED');
   const localNodeLabEnabled = bool.fromEnvironment('A4_LOCAL_NODE_LAB');
   const liveNpmTestEnabled = bool.fromEnvironment('A4_LIVE_NPM_TEST');
+  const runGeneralProbeTests = enabled && !liveNpmTestEnabled;
   const backgroundTest = bool.fromEnvironment('A3_BACKGROUND_TEST');
   const longBackgroundTest = bool.fromEnvironment('A3_LONG_BACKGROUND_TEST');
   const repeatTest = bool.fromEnvironment('A3_REPEAT_TEST');
@@ -62,7 +63,7 @@ void main() {
         );
       });
     },
-    skip: !enabled,
+    skip: !runGeneralProbeTests,
   );
 
   testWidgets(
@@ -72,10 +73,16 @@ void main() {
         final capabilityEvent = await channel
             .invokeMethod<Map<Object?, Object?>>('capabilities');
         expect(capabilityEvent?['kind'], 10);
-        expect(jsonDecode(capabilityEvent?['detail'] as String), {
+        final advertised = jsonDecode(
+          capabilityEvent?['detail'] as String,
+        ) as Map<String, dynamic>;
+        expect(<String>[
+          'io.github.guog962464.aggregate',
+          'io.github.guog962464.aggregate.integration',
+        ], contains(advertised.remove('applicationId')));
+        expect(advertised, {
           'packaged': true,
           'protocol': 1,
-          'applicationId': 'io.github.guog962464.aggregate.integration',
           'entrypoints': ['a3-fixed', 'a4-node-version', 'a4-user-package'],
           'headerVersion': 'v24.22.1',
           'npm': false,
@@ -122,7 +129,7 @@ void main() {
         );
       });
     },
-    skip: !enabled,
+    skip: !runGeneralProbeTests,
   );
 
   testWidgets('Flutter can run only the fixed local Node npm and CLI checks', (
@@ -195,7 +202,7 @@ void main() {
         ),
       );
     });
-  }, skip: !enabled);
+  }, skip: !runGeneralProbeTests);
 
   testWidgets(
     'Android can install and invoke one trusted exact-version npm package',
@@ -301,7 +308,7 @@ void main() {
       );
       expect(types, containsAll(['ready', 'exception']));
     });
-  }, skip: !enabled);
+  }, skip: !runGeneralProbeTests);
 
   testWidgets('cancel emits an event and reports unknown outcome', (
     tester,
@@ -339,7 +346,7 @@ void main() {
         3,
       );
     });
-  }, skip: !enabled);
+  }, skip: !runGeneralProbeTests);
 
   testWidgets(
     'Node crash reports unknown outcome and next request uses a new generation',
@@ -379,7 +386,7 @@ void main() {
         expect(recovered?['generation'], isNot(firstGeneration));
       });
     },
-    skip: !enabled,
+    skip: !runGeneralProbeTests,
   );
 
   testWidgets('default Android APK keeps the Node probe unavailable', (
@@ -401,7 +408,7 @@ void main() {
         ),
       );
     });
-  }, skip: enabled);
+  }, skip: enabled || liveNpmTestEnabled);
 
   testWidgets('Node request survives a temporary app background', (
     tester,
@@ -428,7 +435,7 @@ void main() {
       final result = await pending.timeout(const Duration(seconds: 12));
       expect(result?['kind'], 3);
     });
-  }, skip: !enabled || !backgroundTest);
+  }, skip: !runGeneralProbeTests || !backgroundTest);
 
   testWidgets('idle background returns to a fresh Node generation', (
     tester,
@@ -444,7 +451,7 @@ void main() {
       expect(second?['kind'], 3);
       expect(second?['generation'], isNot(first?['generation']));
     });
-  }, skip: !enabled || !longBackgroundTest);
+  }, skip: !runGeneralProbeTests || !longBackgroundTest);
 
   testWidgets('repeated calls use fresh Node generations', (tester) async {
     await tester.runAsync(() async {
@@ -455,7 +462,7 @@ void main() {
         expect(generations.add(result?['generation'] as String), isTrue);
       }
     });
-  }, skip: !enabled || !repeatTest);
+  }, skip: !runGeneralProbeTests || !repeatTest);
 
   testWidgets('active Node request survives a minute in the background', (
     tester,
@@ -483,5 +490,5 @@ void main() {
       expect(result?['kind'], 3);
       expect(jsonDecode(result?['detail'] as String)['version'], 'v24.22.1');
     });
-  }, skip: !enabled || !activeBackgroundTest);
+  }, skip: !runGeneralProbeTests || !activeBackgroundTest);
 }
