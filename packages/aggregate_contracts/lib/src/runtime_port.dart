@@ -41,6 +41,24 @@ abstract interface class RuntimePort {
   Future<void> closeTerminal(TerminalSession session);
 }
 
+/// Optional, platform-neutral capability for managing npm packages in the
+/// runtime that owns a connection. Implementations keep installation paths,
+/// registry configuration, and process handles private to that runtime.
+/// They must validate [NpmPackageSpec] before starting side effects.
+///
+/// This is intentionally separate from [RuntimePort]: existing adapters do
+/// not claim npm support, and UI can expose package management only when a
+/// runtime object implements this interface.
+abstract interface class LocalNpmPackagePort {
+  Future<List<InstalledNpmPackage>> listInstalledNpmPackages();
+  Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec);
+  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id);
+  Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
+    NpmPackageOperationId id,
+  );
+  Future<void> cancelNpmPackageOperation(NpmPackageOperationId id);
+}
+
 /// Optional signal for shells that need to reload catalogs after an external
 /// runtime changes, such as a paired remote host connecting or disconnecting.
 abstract interface class RuntimeChangeSource {

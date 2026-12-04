@@ -199,6 +199,214 @@ final class ConnectionId {
       ConnectionId(jsonString(jsonObject(value, 'connectionId'), 'value'));
 }
 
+/// Opaque identity for an npm package installed in a runtime-owned store.
+/// It is deliberately not a filesystem path or a user-supplied package name.
+final class NpmPackageId {
+  const NpmPackageId(this.value);
+  final String value;
+
+  void validate() {
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$').hasMatch(value)) {
+      throw const FormatException('invalid npm package id');
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {'value': value};
+  }
+
+  factory NpmPackageId.fromJson(Object? value) =>
+      NpmPackageId(jsonString(jsonObject(value, 'npmPackageId'), 'value'))
+        ..validate();
+}
+
+/// An npm registry package pinned to one exact semantic version.
+/// Ranges, tags, local paths, tarball URLs, and git specs are not accepted by
+/// this first shared contract.
+final class NpmPackageSpec {
+  const NpmPackageSpec({required this.name, required this.version});
+  final String name;
+  final String version;
+
+  void validate() {
+    if (!_isValidNpmPackageName(name) || !_isExactSemanticVersion(version)) {
+      throw const FormatException(
+        'npm package must use a name and exact version',
+      );
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {'schemaVersion': 1, 'name': name, 'version': version};
+  }
+
+  factory NpmPackageSpec.fromJson(Object? value) {
+    final json = jsonObject(value, 'npmPackageSpec');
+    if (json['schemaVersion'] != 1) {
+      throw const FormatException('unsupported npmPackageSpec schemaVersion');
+    }
+    final spec = NpmPackageSpec(
+      name: jsonString(json, 'name'),
+      version: jsonString(json, 'version'),
+    );
+    spec.validate();
+    return spec;
+  }
+}
+
+bool _isValidNpmPackageName(String value) =>
+    value.length <= 214 &&
+    RegExp(r'^(?:@[a-z0-9][a-z0-9._~-]{0,127}/)?[a-z0-9][a-z0-9._~-]{0,127}$')
+        .hasMatch(value);
+
+bool _isExactSemanticVersion(String value) {
+  if (value.length > 128) return false;
+  final match = RegExp(
+    r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?$',
+  ).firstMatch(value);
+  if (match == null) return false;
+  final prerelease = match.group(4);
+  if (prerelease != null) {
+    for (final identifier in prerelease.split('.')) {
+      if (identifier.isEmpty ||
+          RegExp(r'^0[0-9]+$').hasMatch(identifier) ||
+          !RegExp(r'^[0-9A-Za-z-]+$').hasMatch(identifier)) {
+        return false;
+      }
+    }
+  }
+  if (match.group(5) != null &&
+      match
+          .group(5)!
+          .split('.')
+          .any(
+            (identifier) =>
+                identifier.isEmpty ||
+                !RegExp(r'^[0-9A-Za-z-]+$').hasMatch(identifier),
+          )) {
+    return false;
+  }
+  return true;
+}
+
+/// A bin exported by an installed package. The package id keeps the resolved
+/// command inside the runtime-managed package store; no path crosses the app
+/// contract.
+final class NpmCliReference {
+  const NpmCliReference({required this.packageId, required this.bin});
+  final NpmPackageId packageId;
+  final String bin;
+
+  void validate() {
+    packageId.validate();
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$').hasMatch(bin)) {
+      throw const FormatException('invalid npm package bin');
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {'schemaVersion': 1, 'packageId': packageId.toJson(), 'bin': bin};
+  }
+
+  factory NpmCliReference.fromJson(Object? value) {
+    final json = jsonObject(value, 'npmCliReference');
+    if (json['schemaVersion'] != 1) {
+      throw const FormatException('unsupported npmCliReference schemaVersion');
+    }
+    final reference = NpmCliReference(
+      packageId: NpmPackageId.fromJson(json['packageId']),
+      bin: jsonString(json, 'bin'),
+    );
+    reference.validate();
+    return reference;
+  }
+}
+
+final class InstalledNpmPackage {
+  const InstalledNpmPackage({
+    required this.id,
+    required this.spec,
+    required this.bins,
+  });
+  final NpmPackageId id;
+  final NpmPackageSpec spec;
+  final List<String> bins;
+
+  void validate() {
+    id.validate();
+    spec.validate();
+    final seen = <String>{};
+    for (final bin in bins) {
+      if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$').hasMatch(bin) ||
+          !seen.add(bin)) {
+        throw const FormatException('invalid or duplicate npm package bin');
+      }
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {
+      'schemaVersion': 1,
+      'id': id.toJson(),
+      'spec': spec.toJson(),
+      'bins': bins,
+    };
+  }
+
+  factory InstalledNpmPackage.fromJson(Object? value) {
+    final json = jsonObject(value, 'installedNpmPackage');
+    if (json['schemaVersion'] != 1 || json['bins'] is! List) {
+      throw const FormatException('invalid installed npm package');
+    }
+    final rawBins = json['bins'] as List;
+    if (rawBins.any((item) => item is! String)) {
+      throw const FormatException('npm package bins must be strings');
+    }
+    final package = InstalledNpmPackage(
+      id: NpmPackageId.fromJson(json['id']),
+      spec: NpmPackageSpec.fromJson(json['spec']),
+      bins: rawBins.cast<String>(),
+    );
+    package.validate();
+    return package;
+  }
+}
+
+final class NpmPackageOperationId {
+  const NpmPackageOperationId(this.value);
+  final String value;
+
+  void validate() {
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$').hasMatch(value)) {
+      throw const FormatException('invalid npm package operation id');
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {'value': value};
+  }
+
+  factory NpmPackageOperationId.fromJson(Object? value) =>
+      NpmPackageOperationId(
+        jsonString(jsonObject(value, 'npmPackageOperationId'), 'value'),
+      )..validate();
+}
+
+enum NpmPackageOperationKind { install, remove }
+
+enum NpmPackageOperationState {
+  running,
+  succeeded,
+  failed,
+  cancelled,
+  outcomeUnknown,
+}
+
 final class CapabilityId {
   const CapabilityId(this.connection, this.kind, this.name);
   final ConnectionId connection;
@@ -273,7 +481,8 @@ final class Connection {
   }
 }
 
-/// User supplied connection details. Executables must be absolute paths.
+/// User supplied connection details. External executable paths must be
+/// absolute; runtime-managed npm commands use [npmCli] instead of a path.
 final class ConnectionSpec {
   const ConnectionSpec({
     required this.kind,
@@ -285,6 +494,7 @@ final class ConnectionSpec {
     this.url,
     this.manifestPath,
     this.profileId,
+    this.npmCli,
     this.hasCredential = false,
     this.authToken,
   });
@@ -300,24 +510,48 @@ final class ConnectionSpec {
 
   /// Runtime-owned profile for a connector that supports isolated state.
   final String? profileId;
+
+  /// A runtime-managed npm bin. When present, [executable] and
+  /// [workingDirectory] must be omitted; only device-local CLI and stdio MCP
+  /// connections may use this reference.
+  final NpmCliReference? npmCli;
   final bool hasCredential;
 
   /// Only used while adding a connection; never written to config JSON.
   final String? authToken;
 
-  JsonMap toJson() => {
-    'kind': kind.name,
-    'label': label,
-    if (executionTarget.kind == ExecutionTargetKind.host)
-      'executionTarget': executionTarget.toJson(),
-    if (executable != null) 'executable': executable,
-    'arguments': arguments,
-    if (workingDirectory != null) 'workingDirectory': workingDirectory,
-    if (url != null) 'url': url,
-    if (manifestPath != null) 'manifestPath': manifestPath,
-    if (profileId != null) 'profileId': profileId,
-    if (hasCredential) 'hasCredential': true,
-  };
+  void validate() {
+    npmCli?.validate();
+    if (npmCli != null &&
+        (executionTarget.kind != ExecutionTargetKind.device ||
+            !{ConnectionKind.cli, ConnectionKind.mcpStdio}.contains(kind) ||
+            executable != null ||
+            workingDirectory != null ||
+            url != null ||
+            manifestPath != null)) {
+      throw const FormatException(
+        'npm CLI references require a device-local CLI or stdio MCP connection without paths',
+      );
+    }
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {
+      'kind': kind.name,
+      'label': label,
+      if (executionTarget.kind == ExecutionTargetKind.host)
+        'executionTarget': executionTarget.toJson(),
+      if (executable != null) 'executable': executable,
+      'arguments': arguments,
+      if (workingDirectory != null) 'workingDirectory': workingDirectory,
+      if (url != null) 'url': url,
+      if (manifestPath != null) 'manifestPath': manifestPath,
+      if (profileId != null) 'profileId': profileId,
+      if (npmCli != null) 'npmCli': npmCli!.toJson(),
+      if (hasCredential) 'hasCredential': true,
+    };
+  }
 
   factory ConnectionSpec.fromJson(Object? value) {
     final json = jsonObject(value, 'connectionSpec');
@@ -325,7 +559,7 @@ final class ConnectionSpec {
     if (rawArguments is! List || rawArguments.any((item) => item is! String)) {
       throw const FormatException('arguments must be a string list');
     }
-    return ConnectionSpec(
+    final spec = ConnectionSpec(
       kind: jsonEnum(ConnectionKind.values, json, 'kind'),
       label: jsonString(json, 'label'),
       executionTarget: ExecutionTarget.fromJson(json['executionTarget']),
@@ -335,8 +569,13 @@ final class ConnectionSpec {
       url: json['url'] as String?,
       manifestPath: json['manifestPath'] as String?,
       profileId: json['profileId'] as String?,
+      npmCli: json['npmCli'] == null
+          ? null
+          : NpmCliReference.fromJson(json['npmCli']),
       hasCredential: json['hasCredential'] == true,
     );
+    spec.validate();
+    return spec;
   }
 }
 
@@ -395,6 +634,83 @@ final class RuntimeFailure {
       jsonString(json, 'message'),
       phase: json['phase'] as String?,
     );
+  }
+}
+
+final class NpmPackageOperationEvent {
+  const NpmPackageOperationEvent({
+    required this.id,
+    required this.kind,
+    required this.sequence,
+    required this.state,
+    required this.occurredAt,
+    this.phase,
+    this.installedPackage,
+    this.failure,
+  });
+  final NpmPackageOperationId id;
+  final NpmPackageOperationKind kind;
+  final int sequence;
+  final NpmPackageOperationState state;
+  final DateTime occurredAt;
+  final String? phase;
+  final InstalledNpmPackage? installedPackage;
+  final RuntimeFailure? failure;
+
+  void validate() {
+    id.validate();
+    if (sequence < 0 ||
+        state == NpmPackageOperationState.succeeded &&
+            kind == NpmPackageOperationKind.install &&
+            installedPackage == null ||
+        {
+              NpmPackageOperationState.failed,
+              NpmPackageOperationState.outcomeUnknown,
+            }.contains(state) &&
+            failure == null ||
+        kind == NpmPackageOperationKind.remove && installedPackage != null) {
+      throw const FormatException('invalid npm package operation event');
+    }
+    installedPackage?.validate();
+  }
+
+  JsonMap toJson() {
+    validate();
+    return {
+      'id': id.toJson(),
+      'kind': kind.name,
+      'sequence': sequence,
+      'state': state.name,
+      'occurredAt': occurredAt.toUtc().toIso8601String(),
+      if (phase != null) 'phase': phase,
+      if (installedPackage != null)
+        'installedPackage': installedPackage!.toJson(),
+      if (failure != null) 'failure': failure!.toJson(),
+    };
+  }
+
+  factory NpmPackageOperationEvent.fromJson(Object? value) {
+    final json = jsonObject(value, 'npmPackageOperationEvent');
+    final sequence = json['sequence'];
+    if (sequence is! int || sequence < 0) {
+      throw const FormatException('invalid npm package operation sequence');
+    }
+    final event = NpmPackageOperationEvent(
+      id: NpmPackageOperationId.fromJson(json['id']),
+      kind: jsonEnum(NpmPackageOperationKind.values, json, 'kind'),
+      sequence: sequence,
+      state: jsonEnum(NpmPackageOperationState.values, json, 'state'),
+      occurredAt: DateTime.parse(jsonString(json, 'occurredAt')),
+      phase: json['phase'] as String?,
+      installedPackage: json['installedPackage'] == null
+          ? null
+          : InstalledNpmPackage.fromJson(json['installedPackage']),
+      failure: json['failure'] == null
+          ? null
+          : RuntimeFailure.fromJson(json['failure']),
+    );
+    event.validate();
+    return event;
   }
 }
 

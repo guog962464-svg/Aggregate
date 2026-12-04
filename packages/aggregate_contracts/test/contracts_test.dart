@@ -36,6 +36,167 @@ void main() {
     expect(() => ExecutionTarget.host('../mac'), throwsFormatException);
   });
 
+  test('npm package contract only accepts exact registry package versions', () {
+    const spec = NpmPackageSpec(
+      name: '@music163/ncm-cli',
+      version: '0.2.0-beta.1+build.5',
+    );
+    final restored = NpmPackageSpec.fromJson(
+      jsonDecode(jsonEncode(spec.toJson())),
+    );
+    expect(restored.name, spec.name);
+    expect(restored.version, spec.version);
+
+    for (final version in ['latest', '^1.2.3', '1.2', '01.2.3', '1.2.3-01']) {
+      expect(
+        () => NpmPackageSpec(name: 'package', version: version).toJson(),
+        throwsFormatException,
+        reason: 'reject non-exact or invalid npm version $version',
+      );
+    }
+    for (final name in ['../package', 'Package', '@scope/', 'https://x/y']) {
+      expect(
+        () => NpmPackageSpec(name: name, version: '1.2.3').toJson(),
+        throwsFormatException,
+        reason: 'reject non-registry package name $name',
+      );
+    }
+  });
+
+  test(
+    'installed npm bins use opaque ids and pathless connection references',
+    () {
+      const installed = InstalledNpmPackage(
+        id: NpmPackageId('pkg_4fd9'),
+        spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        bins: ['semver'],
+      );
+      final restoredPackage = InstalledNpmPackage.fromJson(
+        jsonDecode(jsonEncode(installed.toJson())),
+      );
+      expect(restoredPackage.id.value, 'pkg_4fd9');
+      expect(restoredPackage.bins, ['semver']);
+
+      final spec = ConnectionSpec(
+        kind: ConnectionKind.mcpStdio,
+        label: 'Local package server',
+        arguments: const ['--stdio'],
+        npmCli: const NpmCliReference(
+          packageId: NpmPackageId('pkg_4fd9'),
+          bin: 'semver',
+        ),
+      );
+      final encoded = spec.toJson();
+      expect(encoded.containsKey('executable'), isFalse);
+      expect(encoded.containsKey('workingDirectory'), isFalse);
+      final restoredSpec = ConnectionSpec.fromJson(
+        jsonDecode(jsonEncode(encoded)),
+      );
+      expect(restoredSpec.npmCli?.packageId.value, 'pkg_4fd9');
+      expect(restoredSpec.npmCli?.bin, 'semver');
+      expect(restoredSpec.arguments, ['--stdio']);
+
+      expect(
+        () => NpmCliReference(
+          packageId: const NpmPackageId('pkg_4fd9'),
+          bin: '../semver',
+        ).toJson(),
+        throwsFormatException,
+      );
+      expect(
+        () => ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Mixed path and package',
+          executable: '/tmp/semver',
+          npmCli: const NpmCliReference(
+            packageId: NpmPackageId('pkg_4fd9'),
+            bin: 'semver',
+          ),
+        ).toJson(),
+        throwsFormatException,
+      );
+      expect(
+        () => ConnectionSpec.fromJson({
+          'kind': 'cli',
+          'label': 'Persisted mixed path and package',
+          'executable': '/tmp/semver',
+          'npmCli': {
+            'schemaVersion': 1,
+            'packageId': {'value': 'pkg_4fd9'},
+            'bin': 'semver',
+          },
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Remote managed package',
+          executionTarget: ExecutionTarget.host('paired-mac-1'),
+          npmCli: const NpmCliReference(
+            packageId: NpmPackageId('pkg_4fd9'),
+            bin: 'semver',
+          ),
+        ).toJson(),
+        throwsFormatException,
+      );
+      expect(
+        ConnectionSpec.fromJson({
+          'kind': 'cli',
+          'label': 'Existing executable',
+          'executable': '/usr/bin/git',
+        }).npmCli,
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'npm package operations preserve cancelable terminal state and receipt',
+    () {
+      const installed = InstalledNpmPackage(
+        id: NpmPackageId('pkg_4fd9'),
+        spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        bins: ['semver'],
+      );
+      final event = NpmPackageOperationEvent(
+        id: const NpmPackageOperationId('op-1'),
+        kind: NpmPackageOperationKind.install,
+        sequence: 2,
+        state: NpmPackageOperationState.succeeded,
+        occurredAt: DateTime.utc(2026, 12, 4),
+        phase: 'promoted',
+        installedPackage: installed,
+      );
+      final restored = NpmPackageOperationEvent.fromJson(
+        jsonDecode(jsonEncode(event.toJson())),
+      );
+      expect(restored.state, NpmPackageOperationState.succeeded);
+      expect(restored.installedPackage?.spec.version, '7.8.6');
+
+      expect(
+        () => NpmPackageOperationEvent.fromJson({
+          'id': {'value': 'op-2'},
+          'kind': 'install',
+          'sequence': 0,
+          'state': 'succeeded',
+          'occurredAt': '2026-12-04T00:00:00.000Z',
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => NpmPackageOperationEvent.fromJson({
+          'id': {'value': 'op-3'},
+          'kind': 'install',
+          'sequence': 1,
+          'state': 'outcomeUnknown',
+          'occurredAt': '2026-12-04T00:00:00.000Z',
+        }),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('runtime features describe an HTTP-only execution surface', () {
     final restored = RuntimeFeatures.fromJson(
       jsonDecode(jsonEncode(RuntimeFeatures.httpOnly.toJson())),

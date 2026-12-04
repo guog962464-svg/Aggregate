@@ -204,3 +204,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 修复前的 10:16:29 真机运行在 `a3-event-reader` 线程复现 destroyed-mutex/SIGABRT。结合用户包/bin action 可调用 `process.exit()` 且 Service 的 `finally` 只有在 `nativeStart()` 返回后才 join 事件线程，将根因假设收敛到隔离 `:node` 进程退出与 Java event-reader 并发。用户包/bin action 不再启动 event-reader；STARTED Messenger 仍给 Dart 端建立 generation，最终结果继续通过 request-specific 文件和 Binder-death recovery 返回。其它 NodeProbe entrypoint 不变；该用户包操作不再转发实时事件。
 - 重新构建 APK SHA-256 `1932a08a467030d8158554b2e5b3e3bf256b67f9932b6a8b4479a24fac3b4fa2`。受保护 runner marker 已确认真机用例实际执行；`semver@7.8.6` registry install、有效/无效 bin 及 `processExitRecovered=true` 全部断言通过，Flutter 汇总 `+2 ~11: All tests passed`，其中唯一 live semver case 通过、11 项其它测试被跳过。Node 测试 2/2、runner 单测 13/13、Gradle Kotlin/Java compile 80 tasks（9 executed）通过。
 - LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 页本轮 runner 返回 0；crash buffer 未清除，最近 `a3-event-reader` SIGABRT 的 epoch `1796350589.192`（10:16:29）早于本轮开始 epoch `1796350894`（10:21:34），本轮没有新增该线程的 SIGABRT/destroyed-mutex。`.integration`/`.integration.test` 已卸载，普通包状态未变且未安装，Launcher 前台。一次无崩溃复验支持上述原因假设，但不证明长期稳定、所有 Node action 安全，或 Android 产品功能已集成。A3.6、产品级本地 npm/CLI、Node 26/NDK r30、发布签名、Play `.node` 分发判断及 16 KB 真机门槛保持开放。
+
+#### 2026-12-04 本地 npm 共享 Runtime 契约
+
+- 新增 ADR 0005 和平台无关的可选 `LocalNpmPackagePort`。`NpmPackageSpec` 只接收精确语义版本的 npm 包名；安装/删除返回 operation ID，并通过有序、可取消的事件跟踪。`NpmCliReference` 只保存不透明 package ID 与导出 bin 名；`ConnectionSpec` 仅允许设备本地 CLI/stdio MCP 使用该引用，不序列化文件系统路径。
+- 旧 `RuntimePort` 实现和既有连接 JSON 保持兼容。该契约本身不使 AndroidRuntimePort 或 Release 获得 npm 能力；Android adapter、包存储、Node 进程/会话生命周期、产品 UI、包与脚本信任策略及发布门槛仍未实现/关闭。
+- 提交版根锁 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` 下，`PUB_HOSTED_URL=https://pub.dev flutter pub get --enforce-lockfile` 成功。`packages/aggregate_contracts` 测试 9/9 通过；`dart analyze packages/aggregate_contracts/lib packages/aggregate_contracts/test` 无问题。该结果只验证共享数据/操作契约，不代表 Android 集成或真机行为。
