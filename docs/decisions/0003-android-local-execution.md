@@ -1,6 +1,6 @@
 # ADR 0003：Android 本地 Node、npm 与 CLI 能力边界
 
-状态：已接受，2026-11-13；适用于 Android 首版规划，不代表发布资格已通过。
+状态：已由 [ADR 0004](0004-android-local-npm-cli-target.md) 取代，2026-12-04。本 ADR 保留当时的技术依据和历史边界；“本地 npm/CLI 不作为 Android 目标、仅转交 Mac Host”的产品范围决策不再有效。
 
 ## 决定
 
