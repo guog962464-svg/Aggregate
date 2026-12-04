@@ -10,6 +10,10 @@ void main() {
   const enabled = bool.fromEnvironment('A3_PROBE_ENABLED');
   const localNodeLabEnabled = bool.fromEnvironment('A4_LOCAL_NODE_LAB');
   const liveNpmTestEnabled = bool.fromEnvironment('A4_LIVE_NPM_TEST');
+  const expectedNodeVersion = String.fromEnvironment(
+    'A4_EXPECTED_NODE_VERSION',
+    defaultValue: 'v24.22.1',
+  );
   const runGeneralProbeTests = enabled && !liveNpmTestEnabled;
   const backgroundTest = bool.fromEnvironment('A3_BACKGROUND_TEST');
   const longBackgroundTest = bool.fromEnvironment('A3_LONG_BACKGROUND_TEST');
@@ -229,6 +233,22 @@ void main() {
           advertised['applicationId'],
           'io.github.guog962464.aggregate.integration',
         );
+        final runtimeVersion = await channel
+            .invokeMethod<Map<Object?, Object?>>('runAllowlistedAction', {
+              'action': 'nodeVersion',
+            });
+        expect(
+          runtimeVersion?['kind'],
+          3,
+          reason: runtimeVersion?['detail'] as String?,
+        );
+        final runtimeVersionDetail = jsonDecode(
+          runtimeVersion?['detail'] as String,
+        ) as Map<String, dynamic>;
+        expect(runtimeVersionDetail['node'], expectedNodeVersion);
+        expect(runtimeVersionDetail['node'], advertised['headerVersion']);
+        // ignore: avoid_print
+        print('A4_NODE_VERSION=${runtimeVersionDetail['node']}');
 
         final install = await channel.invokeMethod<Map<Object?, Object?>>(
           'runAllowlistedAction',

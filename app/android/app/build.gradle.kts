@@ -7,7 +7,14 @@ plugins {
 android {
     namespace = "io.github.guog962464.aggregate"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
+    val a4Node26Probe = providers.gradleProperty("a4Node26Probe").orNull == "true"
+    val a3Probe = providers.gradleProperty("a3Probe").orNull == "true"
+    val isolatedIntegration =
+        providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
+    require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
+        "The Node 26 candidate is restricted to the isolated A4 Debug integration build"
+    }
+    ndkVersion = if (a4Node26Probe) "30.0.16248370" else "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -1542,3 +1542,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 
 - LLVM 官方 Developer Policy（页面标注 2026-12-03 更新）说明运行库 `compiler_rt` 同时存在 Apache-2.0 WITH LLVM-exception 新许可和旧 UIUC/NCSA、MIT 运行库许可选择，并描述 2024-06-01 的贡献许可切换边界。该政策补充了项目级许可背景，但页面可变且未将选项映射到候选 NDK 归档的保留对象/源码修订，不能据此定稿 SPDX 或 NOTICE。
 - `ndk_compiler_rt` 继续保持 unresolved；CycloneDX 未改，A3.6 的法律/NOTICE、构建 provenance、正式签名和 16 KB 真机门槛仍开放。详见[compiler-rt 来源与许可范围报告](android-a3-node26.14.0-compiler-rt-license-source-followup.md)，SHA-256 `1dc9bfaf06c8d0f892085324c4d1bed2c5c3f9c208c48eda4cdfc39d377ff110`。本轮仅做官方政策资料核对，无 build/test/设备/ADB/Host/LAN/Keychain/Keystore/UI 操作。
+
+## 2026-12-04 A4 Node 26.14.0 / NDK r30 Flutter Debug packaging probe
+
+- 新增 opt-in arm64 `.integration` Debug 构建路径，将固定 Node 26.14.0 candidate DSO 与 Node 源码头文件接入 Flutter NodeProbe JNI shim，并强制 NDK r30；默认 Node 24/r28 路径未改变。Release 与 Profile task 均被构建期开关拒绝。APK v2 Debug 签名、`zipalign -P 16`、10 个 arm64 DSO 的 29 个 PT_LOAD 静态对齐、Node/libc++ 符号闭包检查通过。详见[A4 Flutter NodeProbe 阶段记录](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-node-26140--ndk-r30-flutter-debug-packaging-probe)，构建 APK SHA-256 `e0850b25e37fc133eef1ad69373b8c52c6962cd5fd2a22210944ca637a3ead82`。
+- LGE AN10 4 KB 真机 runner 在安装前发现 News `SearchActivity` 位于前台，按安全前置条件拒绝执行；本次未安装或切换前台。因此 Node 26 的设备启动/npm/bin 运行验收仍待手机空闲，16 KB 真机仍不可用。Node 24 既有真机结果不外推为 Node 26 运行通过。
+- 该验证只覆盖 Debug NodeProbe packaging，不是 Node 26 源码构建或可复现上游 provenance，不接通普通产品 `AndroidRuntimePort`，不代表 Android 本地 npm/CLI 产品目标完成。A3.6 许可/NOTICE/SBOM、Node26设备验收、产品集成/正式签名、Play 原生 addon 分发政策判断、其他 ABI 与 16 KB 真机仍开放。Google Play 的外部 `.so` 下载约束及解释器例外已在阶段记录附官方链接；npm 原生 addon 的个案适用性仍属未决推论。

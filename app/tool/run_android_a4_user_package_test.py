@@ -92,7 +92,7 @@ def build_flutter_drive_command(flutter: str, serial: str) -> list[str]:
         f"--target={INTEGRATION_TEST}",
         f"--use-application-binary={APK_PATH}",
         "--no-pub",
-        *DART_DEFINES,
+        *dart_defines(),
         "-d",
         serial,
     ]
@@ -102,7 +102,82 @@ def gradle_environment() -> dict[str, str]:
     env = os.environ.copy()
     env["ORG_GRADLE_PROJECT_a3Probe"] = "true"
     env["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"] = "true"
+    if env.get("A4_NODE26_PROBE") == "1":
+        if env.get("A4_EXPECTED_NODE_VERSION") != "v26.14.0":
+            raise PreflightError("the Node 26 probe requires A4_EXPECTED_NODE_VERSION=v26.14.0")
+        input_root = Path(env.get("A4_NODE26_INPUT_ROOT", "")).expanduser()
+        if not input_root.is_absolute() or not input_root.is_dir():
+            raise PreflightError("A4_NODE26_INPUT_ROOT must be an existing absolute directory")
+        manifest_path = input_root / "input-manifest.json"
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise PreflightError(f"Node 26 input manifest could not be read: {error}") from error
+        if not isinstance(manifest, dict):
+            raise PreflightError("Node 26 input manifest is not a JSON object")
+        if (
+            manifest.get("nodeVersion") != "v26.14.0"
+            or manifest.get("abi") != "arm64-v8a"
+            or manifest.get("candidateApkSha256")
+            != "017c1b7f71dede9de47ee9a70e1eab18bf534ed361369a68f663fe1f2ae72ca8"
+            or manifest.get("sourceArchiveSha256")
+            != "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+        ):
+            raise PreflightError("Node 26 input manifest does not match the pinned candidate")
+        expected_libraries = {
+            "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+            "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
+        }
+        for name, expected_hash in expected_libraries.items():
+            library = input_root / "jniLibs" / "arm64-v8a" / name
+            if not library.is_file() or _sha256_file(library) != expected_hash:
+                raise PreflightError(f"Node 26 candidate input hash mismatch: {name}")
+        if manifest.get("libraries") != expected_libraries:
+            raise PreflightError("Node 26 candidate library hashes differ from its manifest")
+        archive_path = Path(str(manifest.get("sourceArchive", "")))
+        if (
+            not archive_path.is_file()
+            or _sha256_file(archive_path)
+            != "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+        ):
+            raise PreflightError("Node 26 source archive no longer matches its pinned SHA-256")
+        source_headers = input_root / "source" / "node-v26.14.0"
+        if not (source_headers / "src/node.h").is_file():
+            raise PreflightError("Node 26 source headers are missing")
+        header_hashes = manifest.get("headerFileSha256")
+        if not isinstance(header_hashes, dict) or len(header_hashes) != manifest.get(
+            "headerFilesExtracted"
+        ):
+            raise PreflightError("Node 26 extracted header hash inventory is incomplete")
+        for relative_path, expected_hash in header_hashes.items():
+            relative = Path(relative_path)
+            candidate = input_root / "source" / relative
+            if (
+                relative.is_absolute()
+                or ".." in relative.parts
+                or not candidate.is_file()
+                or _sha256_file(candidate) != expected_hash
+            ):
+                raise PreflightError(f"Node 26 extracted source input hash mismatch: {relative_path}")
+        env["ORG_GRADLE_PROJECT_a4Node26Probe"] = "true"
+        env["ORG_GRADLE_PROJECT_a4Node26InputRoot"] = str(input_root.resolve())
     return env
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def dart_defines() -> tuple[str, ...]:
+    defines = list(DART_DEFINES)
+    expected_version = os.environ.get("A4_EXPECTED_NODE_VERSION")
+    if expected_version:
+        defines.append(f"--dart-define=A4_EXPECTED_NODE_VERSION={expected_version}")
+    return tuple(defines)
 
 
 def flutter_build_command(flutter: str) -> list[str]:
@@ -116,7 +191,7 @@ def flutter_build_command(flutter: str) -> list[str]:
         "android-arm64",
         "--target",
         INTEGRATION_TEST,
-        *DART_DEFINES,
+        *dart_defines(),
     ]
 
 
