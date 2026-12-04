@@ -188,5 +188,6 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 ### 2026-12-04 Debug 指定 npm 包与 JavaScript bin 实验
 
 - 隔离分支 `codex/a4-local-npm-cli-20261204` 将 NodeProbe Debug 面板扩展为 `name@精确版本` / `@scope/name@精确版本` 安装，以及运行当前活动包登记的 JS bin。固定 npm registry 为 npm 官方 registry，安装禁用生命周期脚本；成功后以目录 rename 和 `active.json` rename 晋升，失败保留先前活动包。CLI argv 不经 shell，参数和输出都有界限，Node `process.exit()` 通过独立 `:node` 服务进程退出及结果文件恢复处理。
-- 这是同 UID、未隔离 JS sandbox 的 Debug 实验，不是 Android 产品本地 npm/任意 CLI 能力；已接受的 ADR 0003 和 Android 用户指南产品边界保持不变。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
+- 这是 Debug 实验，不是 Android 产品本地 npm/任意 CLI 能力；NodeProbe 的 `:node` 是同一应用的私有进程，不设置 `isolatedProcess=true`，仍共用 app UID/权限，不能视为 OS 安全沙箱。实验不改变当前 `AndroidRuntimePort` 与普通 Release 的功能边界。用户重申本地执行目标后，ADR 0003 和用户指南的远程 CLI 决策需重新审视。测试、编译、arm64 Debug/普通 Release APK 哈希和静态 16 KB 对齐证据见[阶段报告](android-a4-flutter-debug-probe-2026-12-04.md#2026-12-04-debug-指定-npm-包与-javascript-bin-原型扩展)。
 - 本轮未做真实 npm registry 下载或 Android 设备运行；Release APK 未签名。Node 26、完整许可/NOTICE/SBOM、正式签名、16 KB 真机，以及该原型在 Android 上遇到 `process.exit()` 后 Binder 结果恢复的运行时验收继续开放。
+- **目标范围重申（2026-12-04）：**用户明确确认 Android 设备本地 npm/CLI 仍是最终目标，Mac Host 远程执行不作为替代。当前 `.integration` Debug 探针仅验证可行性，普通产品包仍未接入；ADR 0003 与现有产品边界需结合该用户目标重新审视。正式产品集成继续受 A3.6 来源/许可/NOTICE、Node 26 + NDK r30 运行时闭包、包和脚本信任/隔离、Play 分发、正式签名及 16 KB 系统运行门槛约束。
