@@ -862,6 +862,68 @@ void main() {
     expect(find.byIcon(Icons.folder_open_outlined), findsNothing);
   });
 
+  testWidgets(
+    'Android connection form keeps actions visible at compact width with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(640, 1136);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(tester.view.resetViewInsets);
+
+      final setup = _SetupFixture(httpOnly: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.android),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<Connection>(
+                  context: context,
+                  builder: (_) => ConnectionSetupDialog(
+                    setup: setup,
+                    initialKind: ConnectionKind.mcpHttp,
+                    allowedKinds: const {ConnectionKind.mcpHttp},
+                  ),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+
+      final url = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == 'HTTP URL',
+      );
+      expect(url, findsOneWidget);
+      await tester.tap(url);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 440);
+      await tester.pumpAndSettle();
+
+      final visibleBottom = 568.0 - 220;
+      expect(
+        tester.getRect(find.text('测试连接')).bottom,
+        lessThanOrEqualTo(visibleBottom),
+      );
+      expect(
+        tester.getRect(find.text('保存连接')).bottom,
+        lessThanOrEqualTo(visibleBottom),
+      );
+      final appBar = tester.getRect(find.byType(AppBar));
+      expect(
+        tester.getRect(find.byTooltip('关闭添加连接')).bottom,
+        lessThanOrEqualTo(appBar.bottom),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Android HTTP actions remain above the keyboard inset', (
     tester,
   ) async {
