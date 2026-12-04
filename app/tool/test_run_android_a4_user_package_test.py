@@ -11,10 +11,12 @@ from run_android_a4_user_package_test import (
     PreflightError,
     _cleanup_package,
     _forward_flutter_output,
+    _package_crash_lines,
     _package_path,
     _top_resumed_activity,
     build_flutter_drive_command,
     flutter_build_command,
+    run_device_test,
     validate_apk_identity,
 )
 
@@ -112,6 +114,160 @@ class FlutterCommandTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             _forward_flutter_output(StringIO("All tests passed\n"), marker_seen)
         self.assertFalse(marker_seen.is_set())
+
+
+class DeviceCrashAuditTests(unittest.TestCase):
+    START = "A4_DEVICE_TEST_START_run123"
+    END = "A4_DEVICE_TEST_END_run123"
+
+    def test_finds_destroyed_mutex_abort_for_isolated_node_process(self):
+        logcat = "\n".join(
+            (
+                f"1796350000.000  100  100 I {CRASH_TAG}: {self.START}",
+                "1796350001.000  501  501 F DEBUG: pid: 23787, tid: 23901, "
+                "name: a3-event-reader >>> "
+                "io.github.guog962464.aggregate.integration:node <<<",
+                "1796350001.100 23787 23901 E libc: FORTIFY: "
+                "pthread_mutex_lock called on a destroyed mutex",
+                "1796350001.200  501  501 F DEBUG: Fatal signal 6 (SIGABRT), "
+                "pid 23787 (io.github.guog962464.aggregate.integration:node)",
+                f"1796350002.000  100  100 I {CRASH_TAG}: {self.END}",
+            )
+        )
+        crashes = _package_crash_lines(logcat, self.START, self.END)
+        self.assertEqual(len(crashes), 2)
+        self.assertIn("destroyed mutex", crashes[0])
+        self.assertIn("SIGABRT", crashes[1])
+
+    def test_ignores_unrelated_process_crash_in_same_log_window(self):
+        logcat = "\n".join(
+            (
+                f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}",
+                "1796350001.000 501 501 E ActivityManager: Process com.cbdn.news "
+                "(pid 22000) has crashed",
+                "1796350001.100 22000 22001 F libc: Fatal signal 6 (SIGABRT)",
+                f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}",
+            )
+        )
+        self.assertEqual(_package_crash_lines(logcat, self.START, self.END), [])
+
+    def test_ignores_old_isolated_app_crash_before_the_start_marker(self):
+        logcat = "\n".join(
+            (
+                "1796349999.000 501 501 E ActivityManager: Process "
+                "io.github.guog962464.aggregate.integration:node (pid 23787) has crashed",
+                "1796349999.100 23787 23901 E libc: FORTIFY: "
+                "pthread_mutex_lock called on a destroyed mutex",
+                f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}",
+                f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}",
+            )
+        )
+        self.assertEqual(_package_crash_lines(logcat, self.START, self.END), [])
+
+    def test_uses_marker_timestamps_when_logcat_buffers_are_not_ordered(self):
+        logcat = "\n".join(
+            (
+                f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}",
+                f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}",
+                "1796350001.000 501 501 F DEBUG: pid: 23787, tid: 23901, "
+                "name: a3-event-reader >>> "
+                "io.github.guog962464.aggregate.integration:node <<<",
+                "1796350001.100 23787 23901 E libc: FORTIFY: "
+                "pthread_mutex_lock called on a destroyed mutex",
+            )
+        )
+        crashes = _package_crash_lines(logcat, self.START, self.END)
+        self.assertEqual(len(crashes), 1)
+        self.assertIn("destroyed mutex", crashes[0])
+
+    def test_treats_missing_log_markers_as_unknown(self):
+        logcat = f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}"
+        with self.assertRaisesRegex(PreflightError, "status is unknown"):
+            _package_crash_lines(logcat, self.START, self.END)
+
+    def test_does_not_mistake_expected_node_process_exit_for_a_crash(self):
+        logcat = "\n".join(
+            (
+                f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}",
+                "1796350001.000 501 501 I ActivityManager: Process "
+                "io.github.guog962464.aggregate.integration:node (pid 23787) has died",
+                f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}",
+            )
+        )
+        self.assertEqual(_package_crash_lines(logcat, self.START, self.END), [])
+
+
+class DeviceTestExitTests(unittest.TestCase):
+    @patch.dict("os.environ", {"ALLOW_DEVICE_TEST": "1"})
+    @patch(
+        "run_android_a4_user_package_test._start_crash_audit",
+        return_value=("start", "end"),
+    )
+    @patch("run_android_a4_user_package_test._finish_crash_audit", return_value=[])
+    @patch("run_android_a4_user_package_test._finish_device_test", return_value=[])
+    @patch("run_android_a4_user_package_test.subprocess.Popen")
+    def test_runner_returns_success_only_with_live_marker_and_clean_audit(
+        self, popen, _finish, _audit, _start
+    ):
+        process = SimpleNamespace(
+            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            wait=lambda timeout: 0,
+        )
+        popen.return_value = process
+
+        with redirect_stdout(StringIO()):
+            self.assertEqual(run_device_test("/flutter", "serial", {}), 0)
+
+    @patch.dict("os.environ", {"ALLOW_DEVICE_TEST": "1"})
+    @patch(
+        "run_android_a4_user_package_test._start_crash_audit",
+        return_value=("start", "end"),
+    )
+    @patch(
+        "run_android_a4_user_package_test._finish_crash_audit",
+        return_value=["isolated app crash found in device log window: SIGABRT"],
+    )
+    @patch("run_android_a4_user_package_test._finish_device_test", return_value=[])
+    @patch("run_android_a4_user_package_test.subprocess.Popen")
+    def test_native_crash_fails_even_when_flutter_assertions_pass(
+        self, popen, _finish, _audit, _start
+    ):
+        process = SimpleNamespace(
+            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            wait=lambda timeout: 0,
+        )
+        popen.return_value = process
+
+        with redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(PreflightError, "isolated app crash.*SIGABRT"):
+                run_device_test("/flutter", "serial", {})
+
+    @patch.dict("os.environ", {"ALLOW_DEVICE_TEST": "1"})
+    @patch(
+        "run_android_a4_user_package_test._start_crash_audit",
+        return_value=("start", "end"),
+    )
+    @patch(
+        "run_android_a4_user_package_test._finish_crash_audit",
+        return_value=["device crash status is unknown: logcat denied"],
+    )
+    @patch("run_android_a4_user_package_test._finish_device_test", return_value=[])
+    @patch("run_android_a4_user_package_test.subprocess.Popen")
+    def test_unknown_crash_status_fails_closed(
+        self, popen, _finish, _audit, _start
+    ):
+        process = SimpleNamespace(
+            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            wait=lambda timeout: 0,
+        )
+        popen.return_value = process
+
+        with redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(PreflightError, "status is unknown"):
+                run_device_test("/flutter", "serial", {})
+
+
+CRASH_TAG = "A4UserPackageRunner"
 
 
 class CleanupTests(unittest.TestCase):
