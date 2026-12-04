@@ -13,99 +13,117 @@ void main() {
   const backgroundTest = bool.fromEnvironment('A3_BACKGROUND_TEST');
   const longBackgroundTest = bool.fromEnvironment('A3_LONG_BACKGROUND_TEST');
   const repeatTest = bool.fromEnvironment('A3_REPEAT_TEST');
-  const activeBackgroundTest = bool.fromEnvironment('A3_ACTIVE_BACKGROUND_TEST');
+  const activeBackgroundTest = bool.fromEnvironment(
+    'A3_ACTIVE_BACKGROUND_TEST',
+  );
   const channel = MethodChannel('aggregate/node_probe');
 
-  testWidgets('Flutter receives isolated Node results across process generations', (
-    tester,
-  ) async {
-    final events = <Map<Object?, Object?>>[];
-    channel.setMethodCallHandler((call) async {
-      if (call.method == 'event') {
-        events.add(Map<Object?, Object?>.from(call.arguments as Map));
-      }
-    });
-    addTearDown(() => channel.setMethodCallHandler(null));
-
-    await tester.runAsync(() async {
-      Future<Map<Object?, Object?>> run() async {
-        final result = await channel.invokeMethod<Map<Object?, Object?>>('run');
-        expect(result, isNotNull);
-        expect(result!['kind'], 3);
-        expect(result['exitCode'], 0);
-        expect(jsonDecode(result['detail'] as String), {
-          'version': 'v24.22.1',
-          'file': 'ok',
-          'network': 'network-ok',
-        });
-        return result;
-      }
-
-      final first = await run();
-      final second = await run();
-      expect(second['requestId'], greaterThan(first['requestId'] as int));
-      expect(second['generation'], isNot(first['generation']));
-      expect(
-        events.where((event) => event['kind'] == 2).length,
-        greaterThanOrEqualTo(2),
-      );
-      final types = events
-          .where((event) => event['kind'] == 7)
-          .map((event) => jsonDecode(event['detail'] as String)['type']);
-      expect(types, containsAll(['ready', 'console', 'network', 'fileWrite', 'fileRead']));
-    });
-  }, skip: !enabled);
-
-  testWidgets('capability query allows only the fixed entry and rejects stale references', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      final capabilityEvent = await channel.invokeMethod<Map<Object?, Object?>>(
-        'capabilities',
-      );
-      expect(capabilityEvent?['kind'], 10);
-      expect(jsonDecode(capabilityEvent?['detail'] as String), {
-        'packaged': true,
-        'protocol': 1,
-        'applicationId': 'io.github.guog962464.aggregate.integration',
-        'entrypoints': ['a3-fixed', 'a4-node-version', 'a4-user-package'],
-        'headerVersion': 'v24.22.1',
-        'npm': false,
-        'cli': false,
-        'profiles': false,
-        'probeActions': [
-          'nodeVersion',
-          'npmVersion',
-          'json5CliVersion',
-          'npmInstallFixture',
-          'npmInstallPackage',
-          'runInstalledCli',
-        ],
+  testWidgets(
+    'Flutter receives isolated Node results across process generations',
+    (tester) async {
+      final events = <Map<Object?, Object?>>[];
+      channel.setMethodCallHandler((call) async {
+        if (call.method == 'event') {
+          events.add(Map<Object?, Object?>.from(call.arguments as Map));
+        }
       });
+      addTearDown(() => channel.setMethodCallHandler(null));
 
-      Future<void> rejected(Map<String, Object?> arguments, String code) async {
-        await expectLater(
-          channel.invokeMethod<Map<Object?, Object?>>('run', arguments),
-          throwsA(
-            isA<PlatformException>().having(
-              (error) => error.code,
-              'code',
-              code,
-            ),
-          ),
+      await tester.runAsync(() async {
+        Future<Map<Object?, Object?>> run() async {
+          final result = await channel.invokeMethod<Map<Object?, Object?>>(
+            'run',
+          );
+          expect(result, isNotNull);
+          expect(result!['kind'], 3);
+          expect(result['exitCode'], 0);
+          expect(jsonDecode(result['detail'] as String), {
+            'version': 'v24.22.1',
+            'file': 'ok',
+            'network': 'network-ok',
+          });
+          return result;
+        }
+
+        final first = await run();
+        final second = await run();
+        expect(second['requestId'], greaterThan(first['requestId'] as int));
+        expect(second['generation'], isNot(first['generation']));
+        expect(
+          events.where((event) => event['kind'] == 2).length,
+          greaterThanOrEqualTo(2),
         );
-      }
+        final types = events
+            .where((event) => event['kind'] == 7)
+            .map((event) => jsonDecode(event['detail'] as String)['type']);
+        expect(
+          types,
+          containsAll(['ready', 'console', 'network', 'fileWrite', 'fileRead']),
+        );
+      });
+    },
+    skip: !enabled,
+  );
 
-      await rejected({'entrypoint': 'arbitrary-cli'}, 'invalidEntrypoint');
-      await rejected({'profileRef': 'old-profile'}, 'invalidReference');
-      await rejected({'draftId': 'old-draft'}, 'invalidReference');
-      final previous = await channel.invokeMethod<Map<Object?, Object?>>('run');
-      await rejected({
-        'expectedGeneration': previous?['generation'] as String,
-      }, 'staleGeneration');
-      expect((await channel.invokeMethod<Map<Object?, Object?>>('run'))?['kind'], 3);
-    });
-  }, skip: !enabled);
+  testWidgets(
+    'capability query allows only the fixed entry and rejects stale references',
+    (tester) async {
+      await tester.runAsync(() async {
+        final capabilityEvent = await channel
+            .invokeMethod<Map<Object?, Object?>>('capabilities');
+        expect(capabilityEvent?['kind'], 10);
+        expect(jsonDecode(capabilityEvent?['detail'] as String), {
+          'packaged': true,
+          'protocol': 1,
+          'applicationId': 'io.github.guog962464.aggregate.integration',
+          'entrypoints': ['a3-fixed', 'a4-node-version', 'a4-user-package'],
+          'headerVersion': 'v24.22.1',
+          'npm': false,
+          'cli': false,
+          'profiles': false,
+          'probeActions': [
+            'nodeVersion',
+            'npmVersion',
+            'json5CliVersion',
+            'npmInstallFixture',
+            'npmInstallPackage',
+            'runInstalledCli',
+          ],
+        });
+
+        Future<void> rejected(
+          Map<String, Object?> arguments,
+          String code,
+        ) async {
+          await expectLater(
+            channel.invokeMethod<Map<Object?, Object?>>('run', arguments),
+            throwsA(
+              isA<PlatformException>().having(
+                (error) => error.code,
+                'code',
+                code,
+              ),
+            ),
+          );
+        }
+
+        await rejected({'entrypoint': 'arbitrary-cli'}, 'invalidEntrypoint');
+        await rejected({'profileRef': 'old-profile'}, 'invalidReference');
+        await rejected({'draftId': 'old-draft'}, 'invalidReference');
+        final previous = await channel.invokeMethod<Map<Object?, Object?>>(
+          'run',
+        );
+        await rejected({
+          'expectedGeneration': previous?['generation'] as String,
+        }, 'staleGeneration');
+        expect(
+          (await channel.invokeMethod<Map<Object?, Object?>>('run'))?['kind'],
+          3,
+        );
+      });
+    },
+    skip: !enabled,
+  );
 
   testWidgets('Flutter can run only the fixed local Node npm and CLI checks', (
     tester,
@@ -159,8 +177,7 @@ void main() {
       final repeatedInstall = await run('npmInstallFixture');
       expect(repeatedInstall['npmExitCode'], 0);
       expect(repeatedInstall['scriptAllowedMarker'], isTrue);
-      final repeatedMarker =
-          repeatedInstall['scriptAllowedMarkerData'] as Map;
+      final repeatedMarker = repeatedInstall['scriptAllowedMarkerData'] as Map;
       expect(repeatedMarker['nodeVersion'], node['node']);
       expect(repeatedMarker['childStatus'], 0);
       expect(repeatedMarker['childSignal'], isNull);
@@ -317,48 +334,53 @@ void main() {
         ),
       );
       expect(types, contains('cancelRequested'));
-      expect((await channel.invokeMethod<Map<Object?, Object?>>('run'))?['kind'], 3);
+      expect(
+        (await channel.invokeMethod<Map<Object?, Object?>>('run'))?['kind'],
+        3,
+      );
     });
   }, skip: !enabled);
 
-  testWidgets('Node crash reports unknown outcome and next request uses a new generation', (
-    tester,
-  ) async {
-    final started = Completer<String>();
-    channel.setMethodCallHandler((call) async {
-      if (call.method != 'event') return;
-      final event = Map<Object?, Object?>.from(call.arguments as Map);
-      if (event['kind'] == 2 && !started.isCompleted) {
-        started.complete(event['generation'] as String);
-      }
-    });
-    addTearDown(() => channel.setMethodCallHandler(null));
-
-    await tester.runAsync(() async {
-      final pending = channel.invokeMethod<Map<Object?, Object?>>('run', {
-        'delayMs': 5000,
+  testWidgets(
+    'Node crash reports unknown outcome and next request uses a new generation',
+    (tester) async {
+      final started = Completer<String>();
+      channel.setMethodCallHandler((call) async {
+        if (call.method != 'event') return;
+        final event = Map<Object?, Object?>.from(call.arguments as Map);
+        if (event['kind'] == 2 && !started.isCompleted) {
+          started.complete(event['generation'] as String);
+        }
       });
-      final firstGeneration = await started.future.timeout(
-        const Duration(seconds: 5),
-      );
-      await channel.invokeMethod<void>('crash');
-      await expectLater(
-        pending,
-        throwsA(
-          isA<PlatformException>().having(
-            (error) => error.code,
-            'code',
-            'outcomeUnknown',
+      addTearDown(() => channel.setMethodCallHandler(null));
+
+      await tester.runAsync(() async {
+        final pending = channel.invokeMethod<Map<Object?, Object?>>('run', {
+          'delayMs': 5000,
+        });
+        final firstGeneration = await started.future.timeout(
+          const Duration(seconds: 5),
+        );
+        await channel.invokeMethod<void>('crash');
+        await expectLater(
+          pending,
+          throwsA(
+            isA<PlatformException>().having(
+              (error) => error.code,
+              'code',
+              'outcomeUnknown',
+            ),
           ),
-        ),
-      );
-      final recovered = await channel.invokeMethod<Map<Object?, Object?>>(
-        'run',
-      );
-      expect(recovered?['kind'], 3);
-      expect(recovered?['generation'], isNot(firstGeneration));
-    });
-  }, skip: !enabled);
+        );
+        final recovered = await channel.invokeMethod<Map<Object?, Object?>>(
+          'run',
+        );
+        expect(recovered?['kind'], 3);
+        expect(recovered?['generation'], isNot(firstGeneration));
+      });
+    },
+    skip: !enabled,
+  );
 
   testWidgets('default Android APK keeps the Node probe unavailable', (
     tester,
