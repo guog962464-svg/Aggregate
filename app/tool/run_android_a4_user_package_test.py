@@ -15,6 +15,8 @@ import signal
 import subprocess
 import sys
 import threading
+import time
+import uuid
 from typing import TextIO
 
 
@@ -32,6 +34,12 @@ DART_DEFINES = (
     "--dart-define=A4_LIVE_NPM_TEST=true",
 )
 LIVE_TEST_MARKER = "A4_LIVE_NPM_TEST_STARTED"
+CRASH_AUDIT_TAG = "A4UserPackageRunner"
+CRASH_INDICATOR = re.compile(
+    r"(?:pthread_mutex_lock called on a destroyed mutex|fatal signal|SIGABRT|"
+    r"SIGSEGV|SIGBUS|FATAL EXCEPTION|\bhas crashed\b|\bam_crash\b)",
+    re.IGNORECASE,
+)
 
 
 class PreflightError(RuntimeError):
@@ -323,6 +331,106 @@ def _forward_flutter_output(stream: TextIO, marker_seen: threading.Event) -> Non
     stream.close()
 
 
+def _logcat_pids(line: str) -> set[int]:
+    pids: set[int] = set()
+    header = re.match(r"^\s*\d+(?:\.\d+)?\s+(\d+)\s+\d+\s+", line)
+    if header:
+        pids.add(int(header.group(1)))
+    pids.update(
+        int(match.group(1))
+        for match in re.finditer(r"\bpid[:=\s]+(\d+)\b", line, re.IGNORECASE)
+    )
+    return pids
+
+
+def _explicit_logcat_pids(line: str) -> set[int]:
+    return {
+        int(match.group(1))
+        for match in re.finditer(r"\bpid[:=\s]+(\d+)\b", line, re.IGNORECASE)
+    }
+
+
+def _logcat_epoch(line: str) -> float | None:
+    match = re.match(r"^\s*(\d+(?:\.\d+)?)\s+", line)
+    return float(match.group(1)) if match else None
+
+
+def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> list[str]:
+    lines = logcat.splitlines()
+    starts = [i for i, line in enumerate(lines) if start_marker in line]
+    ends = [i for i, line in enumerate(lines) if end_marker in line]
+    if len(starts) != 1 or len(ends) != 1:
+        raise PreflightError(
+            "could not bound the device crash-log window; crash status is unknown"
+        )
+
+    start_epoch = _logcat_epoch(lines[starts[0]])
+    end_epoch = _logcat_epoch(lines[ends[0]])
+    if start_epoch is None or end_epoch is None or start_epoch >= end_epoch:
+        raise PreflightError(
+            "could not bound the device crash-log window; crash status is unknown"
+        )
+    window = [
+        line
+        for line in lines
+        if (timestamp := _logcat_epoch(line)) is not None
+        and start_epoch < timestamp < end_epoch
+    ]
+    package_pids: set[int] = set()
+    for line in window:
+        if EXPECTED_APPLICATION_ID in line:
+            package_pids.update(_explicit_logcat_pids(line) or _logcat_pids(line))
+
+    crashes: list[str] = []
+    for line in window:
+        if not CRASH_INDICATOR.search(line):
+            continue
+        if EXPECTED_APPLICATION_ID in line or package_pids.intersection(_logcat_pids(line)):
+            crashes.append(line.strip())
+    return crashes
+
+
+def _start_crash_audit(serial: str) -> tuple[str, str]:
+    run_id = uuid.uuid4().hex
+    start_marker = f"A4_DEVICE_TEST_START_{run_id}"
+    end_marker = f"A4_DEVICE_TEST_END_{run_id}"
+    _adb(serial, "shell", "log", "-t", CRASH_AUDIT_TAG, start_marker, timeout=20)
+    return start_marker, end_marker
+
+
+def _finish_crash_audit(
+    serial: str, start_marker: str, end_marker: str
+) -> list[str]:
+    try:
+        # Allow Android's crash reporter to finish writing its records before the end marker.
+        time.sleep(1)
+        _adb(serial, "shell", "log", "-t", CRASH_AUDIT_TAG, end_marker, timeout=20)
+        logcat = _adb(
+            serial,
+            "logcat",
+            "-b",
+            "all",
+            "-d",
+            "-v",
+            "epoch",
+            timeout=60,
+        )
+        crashes = _package_crash_lines(logcat, start_marker, end_marker)
+    except Exception as error:
+        return [f"device crash status is unknown: {error}"]
+
+    if crashes:
+        shown = " | ".join(line[-400:] for line in crashes[:5])
+        extra = f" (+{len(crashes) - 5} more)" if len(crashes) > 5 else ""
+        return [f"isolated app crash found in device log window: {shown}{extra}"]
+
+    print(
+        "A4 device crash audit passed: no isolated-app crash records in the marked log window.",
+        flush=True,
+    )
+    return []
+
+
 def _cleanup_package(serial: str, package: str) -> None:
     if not _package_path(serial, package):
         return
@@ -373,69 +481,85 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
 
     command = build_flutter_drive_command(flutter, serial)
     env = gradle_environment()
-    process = subprocess.Popen(
-        command,
-        cwd=APP_DIR,
-        env=env,
-        start_new_session=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        bufsize=1,
-    )
+    start_marker, end_marker = _start_crash_audit(serial)
+    process: subprocess.Popen[str] | None = None
+    output_thread: threading.Thread | None = None
     marker_seen = threading.Event()
-    assert process.stdout is not None
-    output_thread = threading.Thread(
-        target=_forward_flutter_output,
-        args=(process.stdout, marker_seen),
-        name="a4-flutter-drive-output",
-        daemon=True,
-    )
-    output_thread.start()
     test_error: str | None = None
     try:
-        exit_code = process.wait(timeout=900)
-        output_thread.join(timeout=10)
-        if output_thread.is_alive():
-            test_error = "Flutter test output did not close after the drive process exited"
-        if exit_code != 0:
-            test_error = f"Flutter integration test exited {exit_code}"
-        elif not marker_seen.is_set():
-            test_error = (
-                "Flutter drive exited without the A4 live-test marker; "
-                "the semver device test may have been skipped"
-            )
-    except subprocess.TimeoutExpired:
-        _terminate_process_group(process)
-        output_thread.join(timeout=10)
-        test_error = "Flutter integration test timed out after 900 seconds"
+        process = subprocess.Popen(
+            command,
+            cwd=APP_DIR,
+            env=env,
+            start_new_session=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+        assert process.stdout is not None
+        output_thread = threading.Thread(
+            target=_forward_flutter_output,
+            args=(process.stdout, marker_seen),
+            name="a4-flutter-drive-output",
+            daemon=True,
+        )
+        output_thread.start()
+        try:
+            exit_code = process.wait(timeout=900)
+            output_thread.join(timeout=10)
+            if output_thread.is_alive():
+                test_error = "Flutter test output did not close after the drive process exited"
+            if exit_code != 0:
+                test_error = f"Flutter integration test exited {exit_code}"
+            elif not marker_seen.is_set():
+                test_error = (
+                    "Flutter drive exited without the A4 live-test marker; "
+                    "the semver device test may have been skipped"
+                )
+        except subprocess.TimeoutExpired:
+            _terminate_process_group(process)
+            output_thread.join(timeout=10)
+            test_error = "Flutter integration test timed out after 900 seconds"
     except BaseException:
         cleanup_errors: list[str] = []
+        if process is not None and process.poll() is None:
+            try:
+                _terminate_process_group(process)
+            except Exception as error:
+                cleanup_errors.append(f"could not terminate Flutter test process: {error}")
+        if output_thread is not None:
+            output_thread.join(timeout=10)
         try:
-            _terminate_process_group(process)
+            cleanup_errors.extend(_finish_crash_audit(serial, start_marker, end_marker))
         except Exception as error:
-            cleanup_errors.append(f"could not terminate Flutter test process: {error}")
-        output_thread.join(timeout=10)
+            cleanup_errors.append(f"could not audit device crash logs: {error}")
         try:
             cleanup_errors.extend(_finish_device_test(serial, before))
         except Exception as error:
             cleanup_errors.append(f"device cleanup raised an error: {error}")
         if cleanup_errors:
             print(
-                "A4 cleanup after interruption was incomplete: " + "; ".join(cleanup_errors),
+                "A4 cleanup or crash audit after interruption was incomplete: "
+                + "; ".join(cleanup_errors),
                 file=sys.stderr,
                 flush=True,
             )
         raise
 
+    crash_errors = _finish_crash_audit(serial, start_marker, end_marker)
     cleanup_errors = _finish_device_test(serial, before)
 
+    failures = ([test_error] if test_error else []) + crash_errors
     if cleanup_errors:
-        raise PreflightError("device cleanup/ordinary-package verification failed: " + "; ".join(cleanup_errors))
-    if test_error:
-        raise PreflightError(test_error)
+        failures.append(
+            "device cleanup/ordinary-package verification failed: "
+            + "; ".join(cleanup_errors)
+        )
+    if failures:
+        raise PreflightError("; ".join(failures))
     return 0
 
 
@@ -465,7 +589,7 @@ def main() -> int:
         print(f"Running the isolated live npm test for {artifact['applicationId']}.", flush=True)
         return run_device_test(flutter, args.device, before)
     except (PreflightError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
-        print(f"A4 preflight refused to continue: {error}", file=sys.stderr)
+        print(f"A4 runner failed closed or the device test failed: {error}", file=sys.stderr)
         return 2
 
 
