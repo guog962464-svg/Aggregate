@@ -81,6 +81,9 @@ final class AndroidRuntimePort
     if (manager case final AndroidHostManager concrete) await concrete.load();
     await runtime._load();
     WidgetsBinding.instance.addObserver(runtime);
+    if (manager case final AndroidHostManager concrete) {
+      unawaited(concrete.restoreStartupConnections());
+    }
     return runtime;
   }
 

@@ -263,6 +263,53 @@ void main() {
     },
   );
 
+  test(
+    'startup reconnects a saved session but respects explicit disconnect',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-host-startup-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final connector = _FakeConnector();
+      final store = AndroidRuntimeStore(directory);
+
+      AndroidHostManager createManager() => AndroidHostManager(
+        store,
+        pairingClient: AndroidHostPairingClient(
+          identity: _FakeIdentity(),
+          connector: connector,
+          now: () => _now,
+        ),
+        discovery: const _NoopHostDiscovery(),
+        now: () => _now,
+      );
+
+      final paired = createManager();
+      await paired.completePairing(
+        invitation: _invitation(),
+        displayName: '家庭 Mac',
+      );
+      await paired.dispose();
+
+      final restored = createManager();
+      await restored.load();
+      await restored.restoreStartupConnections();
+      expect(restored.statusFor(_hostId), AndroidHostStatus.online);
+      await restored.restoreStartupConnections();
+      expect(connector.sockets, hasLength(2));
+      await restored.disconnect(_hostId);
+      await restored.dispose();
+
+      final disconnected = createManager();
+      await disconnected.load();
+      await disconnected.restoreStartupConnections();
+      expect(disconnected.hosts.single.hostId, _hostId);
+      expect(disconnected.statusFor(_hostId), AndroidHostStatus.offline);
+      expect(connector.sockets, hasLength(2));
+      await disconnected.dispose();
+    },
+  );
+
   test('automatically reconnects after session stream termination', () async {
     final directory = await Directory.systemTemp.createTemp(
       'aggregate-android-host-drop-',

@@ -85,6 +85,7 @@ final class AndroidPairedHost {
     required List<AndroidHostEndpoint> endpoints,
     required this.pairedAt,
     required this.lastConnectedAt,
+    this.reconnectOnStartup = false,
   }) : endpoints = List.unmodifiable(endpoints);
 
   final String hostId;
@@ -93,6 +94,7 @@ final class AndroidPairedHost {
   final List<AndroidHostEndpoint> endpoints;
   final DateTime pairedAt;
   final DateTime? lastConnectedAt;
+  final bool reconnectOnStartup;
 
   AndroidHostTarget get target => AndroidHostTarget(
     hostId: hostId,
@@ -107,12 +109,23 @@ final class AndroidPairedHost {
     endpoints: endpoints,
     pairedAt: pairedAt,
     lastConnectedAt: value,
+    reconnectOnStartup: reconnectOnStartup,
   );
 
   AndroidPairedHost withConnection({
     required List<AndroidHostEndpoint> endpoints,
     required DateTime lastConnectedAt,
   }) => AndroidPairedHost(
+    hostId: hostId,
+    displayName: displayName,
+    certificateSha256: certificateSha256,
+    endpoints: endpoints,
+    pairedAt: pairedAt,
+    lastConnectedAt: lastConnectedAt,
+    reconnectOnStartup: true,
+  );
+
+  AndroidPairedHost withoutStartupReconnect() => AndroidPairedHost(
     hostId: hostId,
     displayName: displayName,
     certificateSha256: certificateSha256,
@@ -128,6 +141,7 @@ final class AndroidPairedHost {
     'endpoints': endpoints.map((endpoint) => endpoint.toJson()).toList(),
     'pairedAt': pairedAt.toUtc().toIso8601String(),
     'lastConnectedAt': lastConnectedAt?.toUtc().toIso8601String(),
+    if (reconnectOnStartup) 'reconnectOnStartup': true,
   };
 
   factory AndroidPairedHost.fromJson(Object? value) {
@@ -143,8 +157,13 @@ final class AndroidPairedHost {
       'pairedAt',
       'lastConnectedAt',
     };
-    if (json.keys.toSet().difference(keys).isNotEmpty ||
+    if (json.keys.toSet().difference({
+          ...keys,
+          'reconnectOnStartup',
+        }).isNotEmpty ||
         keys.difference(json.keys.toSet()).isNotEmpty ||
+        (json.containsKey('reconnectOnStartup') &&
+            json['reconnectOnStartup'] is! bool) ||
         json['hostId'] is! String ||
         json['displayName'] is! String ||
         json['certificateSha256'] is! String ||
@@ -176,6 +195,7 @@ final class AndroidPairedHost {
       endpoints: endpoints,
       pairedAt: pairedAt.toUtc(),
       lastConnectedAt: lastConnectedAt?.toUtc(),
+      reconnectOnStartup: json['reconnectOnStartup'] == true,
     );
     host.target.validate();
     if (host.displayName.trim().isEmpty || host.displayName.length > 80) {
@@ -305,6 +325,20 @@ final class AndroidHostManager implements AndroidHostManagerPort {
     }
   }
 
+  Future<void> restoreStartupConnections() async {
+    for (final host in hosts) {
+      if (_disposed) return;
+      if (_hosts[host.hostId]?.reconnectOnStartup != true ||
+          _connectionGenerations.containsKey(host.hostId)) {
+        continue;
+      }
+      await _retryReconnect(
+        host.hostId,
+        _advanceConnectionGeneration(host.hostId),
+      );
+    }
+  }
+
   @override
   Future<AndroidHostPairingReceipt> requestPairing({
     required AndroidHostInvitation invitation,
@@ -335,6 +369,7 @@ final class AndroidHostManager implements AndroidHostManagerPort {
         endpoints: invitation.endpoints,
         pairedAt: previous?.pairedAt ?? now().toUtc(),
         lastConnectedAt: now().toUtc(),
+        reconnectOnStartup: true,
       );
       await _installSession(host, session, generation: generation);
       return host;
@@ -658,10 +693,20 @@ final class AndroidHostManager implements AndroidHostManagerPort {
   Future<void> disconnect(String hostId) async {
     _cancelReconnect(hostId: hostId, resetAttempts: true);
     _advanceConnectionGeneration(hostId);
-    await _sessionWatches.remove(hostId)?.cancel();
-    final session = _sessions.remove(hostId);
-    await session?.close();
-    _setStatus(hostId, AndroidHostStatus.offline);
+    await _mutate(() async {
+      final host = _hosts[hostId];
+      await _sessionWatches.remove(hostId)?.cancel();
+      final session = _sessions.remove(hostId);
+      _setStatus(hostId, AndroidHostStatus.offline);
+      try {
+        if (host?.reconnectOnStartup == true) {
+          _hosts[hostId] = host!.withoutStartupReconnect();
+          await _persist();
+        }
+      } finally {
+        await session?.close();
+      }
+    });
   }
 
   @override

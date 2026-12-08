@@ -944,3 +944,11 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-restart.py，退出 0，夹具定向 analyze 通过。日志 `product-remote-restart.log` SHA-256 `b9b60f50d7603243bfe8fd5df9fedfe89743a7cf554df0c501520a942ef9f434`，同目录结果截图 `product-restart-cli-result.png` SHA-256 `9c0787f966f8b5a960a8e5bcd1d77df6ffd73f1e58f28807bd0f4f7b5777edd1`。
 
 保留早期失败：等待自动上线未达到预期，显式重连首轮遇到夹具 TCP reset；单独处理监听器错误未让夹具通过，预先手动断开试验停在 UI 定位。最终夹具处理转发 socket 写入侧的异步终止错误并回收两端，复验通过。结论限冷启后手动重连测试 Host。生产身份、自动冷启连接、生产发现、正式签名和 16 KiB 真机仍未由本轮验收。
+
+### 2026-12-09 · 普通候选冷启后自动恢复 Mac Host
+
+成功配对或手动连通后保存冷启动恢复偏好；用户主动断开时清除该偏好。旧记录缺少该字段时保持原有手动连接方式，首次成功连通后启用恢复。恢复在运行时加载之后异步执行，沿用 Host 证书固定、身份认证和有限重试，只恢复连接。定向运行 `flutter test --no-pub test/android_host_pairing_client_test.dart test/android_host_setup_wss_e2e_test.dart test/android_runtime_port_test.dart` 60 项通过，新增用例验证恢复、重复调用不会建立额外会话及主动断开后冷启动保持离线。三个相关文件定向 analyze 通过。
+
+以 bd90110 加本次产品源码修改构建普通包名候选，沿用 Node 26.14.0 固定输入和上文的四个 Gradle 属性、Dart 定义及 APK/AAB 构建命令。APK SHA-256 `47b71f2b32c45941f7be19d246f057f8feccfeb8e9c19ebe2ebb9958095eb1df`，AAB `8ced14e31d1f26532951abb9ac1d95e6992a5af428a63cf0746a1d47f2f4d069`。Bundletool 1.18.3 校验及 AAB 对齐配置通过。四片测试签名、清单身份、1788 项载荷及 ELF/ZIP 对齐通过；`split-parity.json` SHA-256 `9781ddb96429f88cd92b4abe63938eb8bdeae6ae51990ad452bd337462600ef4`。
+
+在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-auto-restart.py。LGE-AN10 现场页大小 4096 字节，四片安装回读一致。普通 UI 配对 Wi-Fi 测试 Host 并执行远程 CLI，强停后 PID 从 15259 变为 16864。打开设置只读取在线状态，未点击重连或重新配对；恢复的远程 CLI 返回预期标记，Mac 夹具独立核对重启前后各一次执行。标记窗口无目标包崩溃，测试包卸载、Launcher 前台，runner 退出 0。日志 `product-auto-restart.log` SHA-256 `50d4f1dbfc5ece6d3bd467af508fea60c92be3293c058f499cb7e1657752fcff`，同目录截图 `product-restart-cli-result.png` SHA-256 `de9e2eecbae2ae365f3f61ac81d6eced4b6ef7d0845e717ed412b6bc2966cda7`。主动断开持久化由自动测试覆盖；该候选的生产 Host、其他业务、正式签名及 16 KiB 真机仍开放。
