@@ -332,3 +332,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 为 8e743cc 普通未签名候选重新导出 `releaseRuntimeClasspath`。使用原构建的 Node 输入、Gradle 开关与 Dart 定义，执行 `./gradlew --offline -I ../../tool/android/export_gradle_runtime.init.gradle :app:exportAggregateRuntimeGraph`，并传 `-PaggregateGraphConfiguration=releaseRuntimeClasspath`、`-Ptarget-platform=android-arm64` 和输出路径。初次缺少目标平台参数，图多列了 armeabi-v7a 与 x86_64 的 Flutter 引擎解析输入。补用实际构建参数重导后，95 个节点、347 条运行依赖、96 条约束与前一批 arm64 候选一致，APK 绑定摘要为本轮制品。
 
 证据目录 `/private/tmp/aggregate-host-autostart-product.1Y6F3k/`。`gradle-runtime-arm64.json` SHA-256 为 `f17138fdf962a77af786b033a5c6222b27dc02c5cf91df81970cb7e8cb0d15e1`。APK 清单 483 个组件、294 条依赖记录，SHA-256 `bf8bfe4bb306a9b5883dcf92d2ee4b4dba7a2a66981be1cda12db2f8e7f1d0e3`；AAB 清单 385 个组件、198 条依赖记录，SHA-256 `9324bd8c75248124412c7facaf46cfc5d9dbd7770b1961661138358cf1c4fadf`。两者的 39 条 Node 归档边均限定于同哈希 libnode.so，Gradle 图只用于 APK，旧候选的动态加载报告未复用。30 项生成器测试、CycloneDX 1.6 schema、引用、制品摘要和包内扫码通知哈希均通过。组成仍为 `incomplete`，完整平台库来源、构建证明和发行许可待复核。
+
+### 2026-12-09 · Gradle 图与 APK 的 Flutter ABI 一致性
+
+导出器在写报告前对照两组 ABI：解析到的 Flutter 引擎制品，以及留存 APK 中实际含有 `lib/<ABI>/libflutter.so` 的目录。同一份 8e743cc arm64 APK 上，沿用上一节 Gradle 命令，仅移除 `-Ptarget-platform=android-arm64`，解析得到 arm64-v8a、armeabi-v7a、x86_64，APK 仅有 arm64-v8a，任务退出 1 且未生成报告。恢复目标参数后退出 0，报告与上节 `gradle-runtime-arm64.json` 逐字节一致。两次运行日志见同目录 `abi-guard-missing-target.log` 和 `abi-guard-arm64.log`。
+
+此检查确认当前解析参数与 APK 中的 Flutter 引擎 ABI 一致；Gradle 图仍表示解析输入，不能证明各 AAR/JAR 的代码保留情况。未重建或安装制品。

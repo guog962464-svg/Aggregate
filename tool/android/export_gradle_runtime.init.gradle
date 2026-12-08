@@ -11,6 +11,7 @@ import org.gradle.api.artifacts.result.UnresolvedComponentResult
 import org.gradle.internal.exceptions.MultiCauseException
 import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
+import java.util.zip.ZipFile
 
 // Read-only inventory of the resolved configuration, including local Flutter
 // plugin projects. No claim is made that all source artifacts survive packaging.
@@ -66,6 +67,32 @@ gradle.projectsEvaluated {
                 componentFilter { it instanceof ModuleComponentIdentifier }
             }.artifacts.artifacts.groupBy { componentKey(it.id.componentIdentifier) }
             def moduleIds = resolution.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+            // Flutter resolves all engine ABIs when target-platform is omitted,
+            // even if the retained APK was built for a single ABI.
+            def flutterEngineAbis = [
+                armeabi_v7a: 'armeabi-v7a',
+                arm64_v8a: 'arm64-v8a',
+                x86: 'x86',
+                x86_64: 'x86_64',
+            ]
+            def resolvedEngineAbis = moduleIds.findAll { it.group == 'io.flutter' }
+                .collect { id ->
+                    def engine = (id.module =~ /^(.+)_(debug|profile|release)$/)
+                    engine.matches() ? flutterEngineAbis[engine.group(1)] : null
+                }
+                .findAll { it != null }.toSet()
+            def packagedEngineAbis = [] as Set
+            new ZipFile(apk).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def engine = (entry.name =~ /^lib\/([^\/]+)\/libflutter[.]so$/)
+                    if (engine.matches()) packagedEngineAbis.add(engine.group(1))
+                }
+            }
+            if (resolvedEngineAbis != packagedEngineAbis) {
+                throw new GradleException("Flutter engine ABIs differ from the retained APK: " +
+                    "resolved ${resolvedEngineAbis.sort()}, packaged ${packagedEngineAbis.sort()}. " +
+                    "Use the APK build's target-platform when exporting.")
+            }
             // Gradle 9.3 wraps verification exceptions in unresolved query results.
             def verificationFailed = { Throwable failure ->
                 def pending = [failure]
