@@ -196,20 +196,33 @@ final class AndroidNodeProbeClient {
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(bin)) {
       throw const FormatException('CLI 名称格式无效');
     }
-    if (arguments.length > 32 ||
-        arguments.any(
-          (argument) => argument.length > 2048 || argument.contains('\u0000'),
-        ) ||
-        arguments.fold<int>(0, (length, argument) => length + argument.length) >
-            8192) {
-      throw const FormatException('CLI 参数数量或总长度超出限制');
-    }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
       'packageId': packageId.value,
       'bin': bin,
-      'arguments': arguments,
+      'arguments': checkedCliArguments(arguments),
     });
+  }
+
+  static List<String> checkedCliArguments(Object? value) {
+    if (value is! List || value.length > 32) {
+      throw const FormatException('argv 必须是最多包含 32 项的字符串数组');
+    }
+    final arguments = <String>[];
+    var totalLength = 0;
+    for (final argument in value) {
+      if (argument is! String ||
+          argument.contains('\u0000') ||
+          argument.length > 2048) {
+        throw const FormatException('每个 CLI 参数须为字符串，长度不超过 2048，且不能包含空字符');
+      }
+      totalLength += argument.length;
+      if (totalLength > 8192) {
+        throw const FormatException('CLI 参数总长度不能超过 8192');
+      }
+      arguments.add(argument);
+    }
+    return arguments;
   }
 
   Future<bool> supportsLocalPackageManagement() async {

@@ -841,6 +841,133 @@ void main() {
     },
   );
 
+  test('local CLI reports validation and native refusals separately from lost receipts', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-cli-arguments-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    const id = NpmPackageId('installed-package');
+    await AndroidRuntimeStore(directory).saveConnections([
+      (
+        id: 'example',
+        spec: const ConnectionSpec(
+          label: 'Example',
+          kind: ConnectionKind.cli,
+          npmCli: NpmCliReference(packageId: id, bin: 'example'),
+        ),
+      ),
+    ]);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <List<Object?>>[];
+    String? error;
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': [
+            const InstalledNpmPackage(
+              id: id,
+              spec: NpmPackageSpec(name: 'example', version: '1.0.0'),
+              bins: ['example'],
+            ).toJson(),
+          ],
+        };
+      }
+      expect(call.method, 'runAllowlistedAction');
+      final args = call.arguments as Map;
+      calls.add(List<Object?>.from(args['arguments'] as List));
+      if (error != null) {
+        throw PlatformException(code: error, message: '/private/probe');
+      }
+      return {
+        'kind': 3,
+        'exitCode': 0,
+        'detail': jsonEncode({
+          'action': 'run-cli',
+          'packageId': id.value,
+          'bin': 'example',
+          'stdout': '',
+          'stderr': '',
+          'outputTruncated': false,
+          'exitCode': 0,
+        }),
+      };
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    addTearDown(runtime.dispose);
+    final capability = (await runtime.searchCapabilities(const SearchQuery('')))
+        .single;
+    Future<List<RunEvent>> invoke(JsonMap input) async {
+      final handle = await runtime.invoke(
+        capability.id,
+        input,
+        permissionGranted: true,
+      );
+      final events = <RunEvent>[];
+      await runtime
+          .watchRun(handle.id)
+          .firstWhere((e) {
+            events.add(e);
+            return {
+              RunState.succeeded,
+              RunState.failed,
+              RunState.outcomeUnknown,
+            }.contains(e.state);
+          })
+          .timeout(const Duration(seconds: 3));
+      return events;
+    }
+
+    for (final argv in <Object?>[
+      ['a\u0000b'],
+      List.filled(5, 'x' * 2048),
+      ['x' * 2049],
+      List.filled(33, ''),
+      [42],
+      'not-an-array',
+      null,
+    ]) {
+      final events = await invoke({'argv': argv});
+      expect(events.last.state, RunState.failed);
+      expect(events.last.failure?.code, RuntimeErrorCode.invalidArguments);
+      expect(events.map((e) => e.state), isNot(contains(RunState.running)));
+    }
+    expect(calls, isEmpty);
+    final misspelled = (await invoke({
+      'args': ['--version'],
+    })).last;
+    expect(misspelled.failure?.code, RuntimeErrorCode.invalidArguments);
+    expect(calls, isEmpty);
+    final valid = List.generate(4, (_) => 'x' * 2048);
+    expect((await invoke({'argv': valid})).last.state, RunState.succeeded);
+    expect(calls.single, valid);
+    expect((await invoke({})).last.state, RunState.succeeded);
+    expect(calls.last, isEmpty);
+    for (final entry in [
+      ('busy', RunState.failed, RuntimeErrorCode.connectionFailed),
+      ('invalidArgument', RunState.failed, RuntimeErrorCode.invalidArguments),
+      ('transport', RunState.outcomeUnknown, RuntimeErrorCode.outcomeUnknown),
+    ]) {
+      error = entry.$1;
+      final result = (await invoke({})).last;
+      expect(result.state, entry.$2);
+      expect(result.failure?.code, entry.$3);
+      expect(result.failure?.message, isNot(contains('/private/probe')));
+    }
+  });
+
   test(
     'Android npm bin connection persists and runs through RuntimePort',
     () async {

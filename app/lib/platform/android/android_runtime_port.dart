@@ -1680,10 +1680,6 @@ final class AndroidRuntimePort
       throw StateError('本机 npm CLI 不可用，请刷新连接');
     }
     final reference = entry.spec.npmCli!;
-    final argv = arguments['argv'] ?? const <String>[];
-    if (argv is! List || argv.any((value) => value is! String)) {
-      throw const FormatException('CLI 参数必须是字符串数组');
-    }
     final run = _AndroidRun(RunId(_newId('run')), id)..localNpmCli = true;
     _runs[run.id.value] = run;
     _emit(run, RunState.created);
@@ -1712,7 +1708,11 @@ final class AndroidRuntimePort
       );
       return RunHandle(run.id);
     }
+    late final List<String> argv;
     try {
+      argv = AndroidNodeProbeClient.checkedCliArguments(
+        arguments.containsKey('argv') ? arguments['argv'] : const <String>[],
+      );
       compileJsonSchemaValidator(
         mcp.JsonSchema.fromJson(
           Map<String, dynamic>.from(capability.inputSchema),
@@ -1724,7 +1724,7 @@ final class AndroidRuntimePort
         RunState.failed,
         failure: const RuntimeFailure(
           RuntimeErrorCode.invalidArguments,
-          'CLI 参数无效，请检查 argv 字符串数组。',
+          '请用 argv 字符串数组传参，最多 32 项，每项长度不超过 2048，总长度不超过 8192，不能包含空字符。',
           phase: 'validation',
         ),
       );
@@ -1732,7 +1732,7 @@ final class AndroidRuntimePort
     }
     _activeNpmCliRunId = run.id.value;
     _emit(run, RunState.running);
-    unawaited(_runNpmCli(run, reference, argv.cast<String>()));
+    unawaited(_runNpmCli(run, reference, argv));
     return RunHandle(run.id);
   }
 
@@ -1753,10 +1753,11 @@ final class AndroidRuntimePort
       permission: PermissionLevel.unknown,
       inputSchema: const {
         'type': 'object',
+        'additionalProperties': false,
         'properties': {
           'argv': {
             'type': 'array',
-            'description': '传给命令的参数；不包含可执行文件路径。',
+            'description': '每个参数单独填写为一个字符串，例如 ["--version"]。最多 32 项，不含命令名称。',
             'items': {'type': 'string', 'maxLength': 2048},
             'maxItems': 32,
           },
@@ -1815,18 +1816,34 @@ final class AndroidRuntimePort
         failure = null;
       }
       _emit(run, state, blocks: blocks, failure: failure);
-    } on Object {
-      if (!run.terminal) {
-        _emit(
-          run,
-          RunState.outcomeUnknown,
-          failure: const RuntimeFailure(
-            RuntimeErrorCode.outcomeUnknown,
-            '本机 CLI 已派发，但未收到有效结果；执行结果未知，请检查命令影响后再决定是否重试。',
-            phase: 'cli',
-          ),
-        );
-      }
+    } on Object catch (error) {
+      if (run.terminal) return;
+      // These native refusal codes are issued before starting the command.
+      // A lost or malformed receipt cannot establish whether it ran.
+      final failure = switch (error) {
+        PlatformException(code: 'busy') => const RuntimeFailure(
+          RuntimeErrorCode.connectionFailed,
+          '本机运行时正在处理其他请求，此命令未启动。请稍后重试。',
+          phase: 'cli',
+        ),
+        PlatformException(code: 'invalidArgument') => const RuntimeFailure(
+          RuntimeErrorCode.invalidArguments,
+          '本机运行时拒绝了命令参数，此命令未启动。',
+          phase: 'validation',
+        ),
+        _ => const RuntimeFailure(
+          RuntimeErrorCode.outcomeUnknown,
+          '本机 CLI 已派发，但未收到有效结果；执行结果未知，请检查命令影响后再决定是否重试。',
+          phase: 'cli',
+        ),
+      };
+      _emit(
+        run,
+        failure.code == RuntimeErrorCode.outcomeUnknown
+            ? RunState.outcomeUnknown
+            : RunState.failed,
+        failure: failure,
+      );
     } finally {
       if (_activeNpmCliRunId == run.id.value) _activeNpmCliRunId = null;
       if (!_changes.isClosed) _changes.add(null);

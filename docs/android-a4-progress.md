@@ -281,3 +281,9 @@ LGE-AN10（Android 15，4 KB 页）运行基线 `c40ffd3` 的隔离 Debug APK �
 在宿主 JVM 上直接运行 NodeProbeService 的清单读取方法。基线 `7dbf3fb` 的路径检查遇到指向同一应用数据目录的别名时，会把已有清单拒绝为 `package store root is not canonical`。修复后以 Android Context 提供的数据根目录的规范路径为基准，正常路径和该根目录的别名可读出同一份清单。应用根目录之下仍执行规范路径检查；测试确认重定向的 files 目录、包存储目录和旧版 active.json 指针均被拒绝，正常旧版指针仍可读取。
 
 `:nodebridge:testDebugUnitTest --tests '*NodeProbePackageInventoryTest'` 的四个 JVM 测试均通过。此次 Gradle 离线解析未命中测试专用 org.json 仓库元数据，通过临时 init 脚本使用本机缓存的同版本 JAR，仅用于宿主测试。Node 26 隔离 Debug APK 构建及静态检查通过，SHA-256 `c0862e608f2d6c42a8cf9db5a3a0e543239c15e207dd6c99f453b32b675fa8c7`。未操作手机，没有原设备的数据路径或当时的原生异常证据，不能将此复现认定为此前实机建连失败的原因。
+
+#### 12 月 8 日本机 CLI 参数和重试提示
+
+基线  的公开运行接口会把含空字符的参数报告为“结果未知”，尽管客户端还未向原生服务发送命令。另一个回归用例发现，输入  而非  时会静默按空参数执行。现在运行接口和原生通道客户端共用参数检查；运行接口在派发前拒绝错误字段、非字符串数组、空字符及超限输入。测试核对了拒绝时的运行事件和零次原生调用，以及合法空数组、8192 个 UTF-16 码元的边界输入。原生明确返回 busy 或 invalidArgument 时提示命令未启动；派发后传输中断仍报告结果未知，不自动重试。
+
+合入独立卸载记录恢复用例 （源提交 ）。五个 Flutter 定向文件合计 61/61，四个 Dart 文件分析无问题。Node 26 隔离 Debug APK 通过 build-only 检查，SHA-256 为 。本轮仅在宿主验证，未复验此前的真机建连失败。
