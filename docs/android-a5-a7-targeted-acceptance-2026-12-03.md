@@ -310,3 +310,9 @@ LGE-AN10 现场 4 KiB，安装四片回读一致。测试 Mac 启动命令后切
 发生派发超时且未收到远程运行编号时，「检查活动状态」可以使用当前手机进程中的原操作 ID 发出 `run.lookupOperation`。Host 仅在自身仍持有该操作对应运行、请求设备是原所有者且仍有相应能力授权时返回运行编号；查询不调用 `run.invoke`。手机随后按同一 Host、运行编号和能力核对已完成的活动。找不到记录、旧版 Host 不识别方法、仍未完成或身份失效时，保留原待确认结果。操作编号映射当前只在内存中，未覆盖手机冷启或 Host 重启恢复。
 
 运行 Android RuntimePort、回环 WSS、Host RPC schema/dispatcher/授权、运行页六个测试文件，107 项通过，8 个改动文件的定向 analyze 通过。新增客户端测试模拟首次回执丢失和查不到记录，随后按相同操作 ID 读取终态并确认 `run.invoke` 只发一次；Host 测试验证跨会话查回原编号、不同设备查不到、原设备失去能力授权后拒绝。此轮未重建或运行设备，未验证生产链路或真实网络中首个响应包被丢弃。
+
+### 2026-12-09 · 0fd3a1e 候选静态复验与 4 KiB 冷启动
+
+普通包名 Release 候选以 arm64、严格 npm 隔离配置构建。APK、AAB 与目标四分包的 1788 项载荷一致；四分包通过测试证书绑定与清单身份检查。16 KiB ELF 和 APK ZIP 对齐通过，AAB 声明 PAGE_ALIGNMENT_16K。原始 APK SHA-256 为 `51a87ccaedcbe48755bdd5c88bb3ada51de61943f541939d27fde39327447c5a`，AAB 为 `7478c29da90698c1771e4f09ef2208a10a38a160243299fdbdc6ce5ef6b68aef`，对照报告为 `48ff1f4c5f19421694faf6784ac3038a9fbf9981f3af183693b2a7b15c20bada`。
+
+LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启动 1964 ms。自动安全审核在首次派发回执丢失专项进入目标场景前中断执行。未观察到首次回执丢失、原作业查回或终态恢复。仅卸载本轮候选并确认 Launcher 前台；已采集的标记窗口未见目标包崩溃。记录位于 `/private/tmp/aggregate-first-receipt-device.l0daSB/product-lost-receipt.log`。生产 Host、正式签名与 16 KiB 实机仍开放。
