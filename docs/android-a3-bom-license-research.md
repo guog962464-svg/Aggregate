@@ -244,3 +244,11 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 生成器现支持显式为 AAB 启用 `--reuse-node26-static-link-by-library-hash`。仅当所有模块中恰有一份 `libnode.so`、位于 `base/lib/<ABI>/libnode.so` 且 SHA-256 与固定清单匹配时，才给出 `exact-libnode-only`。缺少开关、哈希不同、路径错误、多个模块含同名库均拒绝。APK 绑定的 Gradle 图仍独立校验 APK 哈希。随包许可和 NOTICE 沿用既有内容验证。
 
 27 项定向 Python 测试通过。对上一节同一个普通候选 AAB 加入静态链接证据后，`/private/tmp/aggregate-node-product-assets.TE0my5/product-bundle-static.cdx.json` 的 SHA-256 为 `f0495b8b8f99f3a0a2dda6b3421b7d3db8069de31700d5d35897ecc61639c472`，含 385 个组件、198 条依赖记录及 39 条 libnode 直接静态归档边。CycloneDX 1.6 格式与引用检查通过，状态仍为 `incomplete`。本轮未构建或操作真机。
+
+### 2026-12-08 · 普通候选的十个原生库打包来源
+
+以 `d0b67f1` 留存普通候选 APK（SHA-256 `2d929a3031bb619ba2bef9a66cd8d8ae1cdbca1eeaf3dc8435cb0cc0aaee72e9`）为终点，将 10 个 arm64 库分别与留存的 `mergeReleaseNativeLibs` 和 `stripReleaseDebugSymbols` 输出比较。包内 10/10 与 stripped 输出逐字节相同，merged 输出有 5 项已经相同。分别使用本机 NDK 28.2.13676358 和 30.0.16248370 的 `llvm-strip --strip-unneeded` 重放，每套工具均从 merged 输入复现 10/10 的包内字节。两套结果都匹配，因此单凭输出哈希无法区分原构建选择的 strip 工具。
+
+向上逐项核对 merged 输入，`libflutter.so` 来自固定引擎 JAR，`libbarhopper_v3.so` 来自 `com.google.mlkit:barcode-scanning:17.3.0` AAR，相机的两个 JNI 库来自 `androidx.camera:camera-core:1.6.1` AAR。每份 Maven 容器的 SHA-256 与 APK 绑定的 Gradle 图一致。其余六项分别匹配固定 Node 26 输入中的两库，以及本地 JNI/AOT/native assets 中间产物中的四库。逐库哈希、容器内成员名及两个 strip 工具的 SHA-256 记录在 `/private/tmp/aggregate-node-product-assets.TE0my5/product-native-strip-replay.json`，报告 SHA-256 `daa8b91c6caece448eadde5b2f23ee3c57eedda229a54818d4c16d21bd3d98e1`。
+
+本轮复现打包变换，读取留存 Java/Android 构建产物，无新编译和设备操作。AAR/JAR 和本地中间件的上游完整源码及编译证据、法律许可与 NOTICE 范围、系统依赖闭包仍开放。
