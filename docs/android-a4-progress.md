@@ -943,3 +943,9 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 对照设备保留的旧事件与 `/private/tmp/aggregate-worker-vm-entry.3F0fvb`，确认 12 月 8 日 19:09:11 的 PID 14695/TID 14712 属于已记录的旧 Worker 探针：`TriggerUncaughtException → node::Exit → libc exit → ART Mutex::~Mutex`。该事件与 12 月 4 日的 `a3-event-reader` SIGABRT 分开。
 
 在 `e4aadbc` 普通包名 Release 的测试签名四片上，用同证书 instrumentation 经私有 Binder 注入固定脚本。4 KiB 真机逐片回读匹配，应用 UID 11410、Worker UID 99044，Worker PID 21844、Node 26.14.0。脚本输出标记后异步抛出未捕获异常，Binder 返回退出码 1，预定后续输出未执行。Instrumentation 成功；前后 crash buffer 未有新增匹配目标包记录，两临时包已卸载，桌面恢复。日志 `/private/tmp/aggregate-release-worker-uncaught.ZYJXwz/probe.log`，SHA-256 `5b9229231ca05ad8eae49a3574a591c7d0a27bbda536dd6ffe8e928f689eaa5e`；探针 APK SHA-256 `7c9f0c66b92d65fd490420f47ed79c89bbb585d7e1f862ba43c493972fce3d02`。这补足普通 Release 固定脚本的回执证据，未验证 npm 包的异常 stderr、12 月 4 日历史根因或正式签名。
+
+### 2026-12-09 · 已安装隔离 CLI 的未捕获异常诊断
+
+给既有封存 CommonJS 测试入口增加异步抛错，走 AndroidRuntimePort 的正常运行与结果块路径。旧版本在 LGE-AN10 4 KiB 保留了异常前 stdout 并返回退出码 1，但无 stderr，新增断言先失败。独立快照加载器现在通过 Node 的 `uncaughtExceptionMonitor` 补充一条 stderr 诊断，消息截取最多 512 个 UTF-16 代码单元，去掉内嵌换行；保留已安装脚本自有异常处理器和 Node 正常退出语义。结果仍经原有输出限制与脱敏路径返回。
+
+同一 `--run-device --scenario isolated-cli` 复跑通过，结果块含预期 stderr 和退出码 1，原 stdout 保留。取消、60 秒 Worker 回收和既有 registry/MCP 场景仍通过，完成标记及标记窗口崩溃审计通过，测试包已卸载，桌面恢复。失败 APK SHA-256 `efd2bfad9c2ffc92cedcdced0d311bf37622c23eef11d8f4fca44ebb1ea4f1cf`，通过 APK SHA-256 `106417bcebd491d328faa0adfb19eda4238941df8fdad25b4791f0d2c7f5bb3c`。证据目录 `/private/tmp/aggregate-a4-cli-diagnostic.sU2KTi/`。16 项 Node 宿主测试和 Dart 定向分析通过。新的诊断验证覆盖隔离 Debug 预置封存入口，普通 Release 尚未重建，历史 SIGABRT 根因仍开放。

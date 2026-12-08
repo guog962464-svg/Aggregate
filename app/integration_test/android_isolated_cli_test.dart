@@ -142,6 +142,22 @@ void main() {
                 (item) =>
                     item.id.connection.value == cancellableConnection.id.value,
               );
+          final throwing = await runtime.invoke(cancellable.id, const {
+            'argv': ['--throw-cli-error'],
+          }, permissionGranted: true);
+          final thrown = await runtime
+              .watchRun(throwing.id)
+              .firstWhere((event) => event.failure != null)
+              .timeout(const Duration(seconds: 8));
+          expect(thrown.state, RunState.failed);
+          expect(thrown.blocks.first.value, 'before installed CLI failure\n');
+          expect(
+            thrown.blocks.map((block) => block.value),
+            contains(
+              'stderr:\nUncaught CLI exception: installed CLI diagnostic fixture\n',
+            ),
+          );
+          expect((thrown.blocks.last.value as Map)['exitCode'], 1);
           final activeRun = await runtime.invoke(cancellable.id, const {
             'argv': ['--hold-for-cancel'],
           }, permissionGranted: true);

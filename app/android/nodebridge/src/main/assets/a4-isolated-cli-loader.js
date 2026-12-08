@@ -260,6 +260,24 @@ registerHooks({
     };
   },
 });
+// Embedded Node returns the fatal exit receipt without printing its default
+// diagnostic. Observe unhandled failures without taking over exit handling.
+const {isNativeError} = require('node:util').types;
+const writeCliStderr = snapshotFs.writeSync;
+process.on('uncaughtExceptionMonitor', (error) => {
+  if (process.listenerCount('uncaughtException') || process.hasUncaughtExceptionCaptureCallback()) return;
+  const message = isNativeError(error)
+    ? Object.getOwnPropertyDescriptor(error, 'message')?.value
+    : error;
+  const detail = typeof message === 'string' && message.length
+    ? ': ' + message.slice(0, 512).replace(/[\r\n]+/g, ' ')
+    : '';
+  try {
+    writeCliStderr(2, 'Uncaught CLI exception' + detail + '\n');
+  } catch {
+    // A closed diagnostic stream must not interrupt Node's fatal exit path.
+  }
+});
 process.argv = [process.execPath, entry.pathname, ...process.argv.slice(2)];
 if (moduleFormat(entryPath) === 'module') {
   const vm = require('node:vm');

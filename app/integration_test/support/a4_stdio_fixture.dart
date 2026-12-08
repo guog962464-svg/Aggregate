@@ -116,6 +116,12 @@ if (process.argv[2] === '--exceed-installed-cli-budget') {
   setTimeout(() => process.exit(73), 95000);
   return;
 }
+if (process.argv[2] === '--throw-cli-error') {
+  console.log('before installed CLI failure');
+  setImmediate(() => { throw new Error('installed CLI diagnostic fixture'); });
+  setTimeout(() => console.log('unexpected continuation'), 2000);
+  return;
+}
 if (process.argv[2] === '--hold-for-cancel') {
   console.log('installed cli ready');
   setTimeout(() => process.exit(73), 30000);
