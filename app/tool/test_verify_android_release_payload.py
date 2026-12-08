@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -74,6 +75,17 @@ class ReleasePayloadTest(unittest.TestCase):
         aab_evidence = json.loads(report.read_text())["aab"]
         self.assertEqual(aab_evidence["verifiedPageAlignment"], "PAGE_ALIGNMENT_16K")
         self.assertEqual(aab_evidence["sha256"], hashlib.sha256(self.aab.read_bytes()).hexdigest())
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_bundle_validation_failure_skips_config_and_report(self, run):
+        jar = Path("bundletool.jar")
+        report = self.root / "report.json"
+        command = ["java", "-jar", str(jar), "validate", f"--bundle={self.aab}"]
+        run.side_effect = subprocess.CalledProcessError(1, command, stderr="invalid bundle")
+        with self.assertRaises(subprocess.CalledProcessError):
+            verify(self.apk, self.aab, [self.parts], bundletool=jar, report=report)
+        run.assert_called_once_with(command, check=True, capture_output=True, text=True)
+        self.assertFalse(report.exists())
 
     @patch("verify_android_release_payload.subprocess.run")
     def test_missing_or_wrong_bundle_alignment_prevents_report(self, run):

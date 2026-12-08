@@ -996,3 +996,14 @@ LGE-AN10 现场 4 KiB，四片回读一致。普通 UI 经 Wi-Fi 配对测试 Ma
 ### 2026-12-09 · AAB 配置纳入分包核验
 
 运行 `verify_android_release_payload.py` 时可传 `--bundletool <jar>`，对同一 AAB 执行 validate 和 dump config，要求原生库配置为 `PAGE_ALIGNMENT_16K`，并把该值记录到报告的 AAB 摘要旁。与 `--zipalign` 合用可分别记录容器配置、APK ZIP 和 ELF 对齐。23 项定向测试通过，包含配置缺失、4 KiB 值拒绝及报告绑定。用 bundletool 1.18.3 离线复核 873ca26 记录的留存制品，四分包与 1788 项载荷再通过，报告 SHA-256 为 `d55cf24e6c630a35c9f827777204c7119327a2ce3304a65a91e9650a749fdcf6`。本轮只读取留存制品，实体 16 KiB 和正式签名继续待验。
+
+从仓库根目录运行以下命令。将 APK、AAB、目标分包目录、SDK 工具和证书摘要设为本轮输入，`report` 指向尚不存在的文件。
+
+```sh
+python3 app/tool/verify_android_release_payload.py "$apk" "$aab" "$splits" \
+  --bundletool "$bundletool_jar" --zipalign "$zipalign" --aapt "$aapt" \
+  --apksigner "$apksigner" --split-signer-sha256 "$expected_signer_sha256" \
+  --report "$report"
+```
+
+Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告。此失败路径已加入离线回归。
