@@ -15,13 +15,14 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Embedded Node worker. Its descriptors and process lifetime belong to one MCP session. */
 public final class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
-    private static native void nativeRun(String entry, String id, String bin);
+    private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);
 
     private void requireClient() {
         if (Binder.getCallingUid() != Process.myUid() ||
@@ -31,7 +32,7 @@ public final class NodeStdioService extends Service {
     }
 
     private final INodeStdioWorker.Stub worker = new INodeStdioWorker.Stub() {
-        @Override public void start(IBinder token, String id, String bin, ParcelFileDescriptor input,
+        @Override public void start(IBinder token, String id, String bin, String[] arguments, ParcelFileDescriptor input,
                 ParcelFileDescriptor output, ParcelFileDescriptor diagnostic) throws RemoteException {
             boolean handedOff = false;
             try {
@@ -41,11 +42,12 @@ public final class NodeStdioService extends Service {
                         input == null || output == null || diagnostic == null) {
                     throw new IllegalArgumentException("Invalid stdio worker request");
                 }
+                final byte[][] argv = encodeArguments(arguments);
                 if (!owner.compareAndSet(null, token)) throw new IllegalStateException("Worker busy");
                 IBinder.DeathRecipient death = () -> stopOwnedWorker(token);
                 try {
                     token.linkToDeath(death, 0);
-                    new Thread(() -> runWorker(id, bin, input, output, diagnostic), "mcp-node").start();
+                    new Thread(() -> runWorker(id, bin, argv, input, output, diagnostic), "mcp-node").start();
                 } catch (RemoteException | RuntimeException | Error failure) {
                     owner.compareAndSet(token, null);
                     throw failure;
@@ -70,7 +72,22 @@ public final class NodeStdioService extends Service {
         if (token != null && token.equals(owner.get())) Process.killProcess(Process.myPid());
     }
 
-    private void runWorker(String id, String bin, ParcelFileDescriptor input,
+    private static byte[][] encodeArguments(String[] args) {
+        if (args == null || args.length > 32) throw new IllegalArgumentException("Invalid argv");
+        byte[][] bytes = new byte[args.length][];
+        int total = 0;
+        for (int i = 0; i < args.length; ++i) {
+            String arg = args[i];
+            if (arg == null || arg.length() > 2048 || arg.indexOf(0) >= 0 ||
+                    (total += arg.length()) > 8192 || !StandardCharsets.UTF_8.newEncoder().canEncode(arg)) {
+                throw new IllegalArgumentException("Invalid argv");
+            }
+            bytes[i] = arg.getBytes(StandardCharsets.UTF_8);
+        }
+        return bytes;
+    }
+
+    private void runWorker(String id, String bin, byte[][] arguments, ParcelFileDescriptor input,
             ParcelFileDescriptor output, ParcelFileDescriptor diagnostic) {
         try {
             File dir = getFilesDir().getCanonicalFile();
@@ -94,7 +111,7 @@ public final class NodeStdioService extends Service {
             close(input);
             close(output);
             close(diagnostic);
-            nativeRun(entry.getPath(), id, bin);
+            nativeRun(entry.getPath(), id, bin, arguments);
         } catch (Exception | LinkageError e) {
             Log.w("NodeStdio", "Worker startup failed: " + e.getClass().getSimpleName());
         } finally {

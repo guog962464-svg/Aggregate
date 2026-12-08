@@ -40,6 +40,7 @@ void main() {
           kind: ConnectionKind.mcpStdio,
           label: 'Android fixture',
           npmCli: ref,
+          arguments: a4StdioArguments,
         );
         final text = '设备 MCP\n' * 4096;
         Future<String> verifyTool(AndroidRuntimePort runtime) async {
@@ -78,6 +79,7 @@ void main() {
             isA<int>().having((p) => p, 'worker PID', isNot(pid)),
           );
           expect(body['text'], text);
+          expect(body['argv'], a4StdioArguments);
           expect(body['calls'], 1);
           expect(body['instance'], isNotEmpty);
           return body['instance'] as String;

@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
 
 import 'android_mcp_session.dart';
+import 'android_node_probe_client.dart';
 
 /// Opens only a managed package/bin. The platform owns the process and pipes.
 final class AndroidNodeStdioClient {
@@ -18,14 +20,24 @@ final class AndroidNodeStdioClient {
     }
   }
 
+  static List<String> validateArguments(List<String> input) {
+    final args = AndroidNodeProbeClient.checkedCliArguments(input);
+    if (args.any((arg) => utf8.decode(utf8.encode(arg)) != arg)) {
+      throw const FormatException('启动参数包含无效的 Unicode 字符');
+    }
+    return args;
+  }
+
   Future<AndroidMcpSession> connect(
     String id,
-    NpmCliReference reference,
-  ) async {
+    NpmCliReference reference, {
+    List<String> arguments = const [],
+  }) async {
     reference.validate();
     final session = await _channel.invokeMethod<String>('open', {
       'packageId': reference.packageId.value,
       'bin': reference.bin,
+      'arguments': validateArguments(arguments),
     });
     if (session == null || session.isEmpty) throw StateError('本机 MCP 未启动');
     final pipe = _Pipe(session);

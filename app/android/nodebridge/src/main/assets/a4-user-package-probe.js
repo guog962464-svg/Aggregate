@@ -17,8 +17,8 @@ const npmCliPath = path.join(filesRoot, 'a4-npm-cli', 'bin', 'npm-cli.js');
 const stdioWorker = process.argv[2] === '--aggregate-stdio';
 function readRequest() {
   if (stdioWorker) {
-    if (process.argv.length !== 5) throw new Error('expected package ID and bin');
-    return {packageId: process.argv[3], packageCliBin: process.argv[4]};
+    if (process.argv.length < 5) throw new Error('expected package ID and bin');
+    return {packageId: process.argv[3], packageCliBin: process.argv[4], cliArgs: process.argv.slice(5)};
   }
   const requestPath = process.argv[6];
   if (!requestPath) throw new Error('one-shot package request path is required');
@@ -682,7 +682,7 @@ if (stdioWorker) {
   // Leave the three streams and Node's exit behavior intact for MCP.
   const {resolved} = installedBin();
   configureNodeDirectories();
-  process.argv = [process.execPath, resolved.absolute];
+  process.argv = [process.execPath, resolved.absolute, ...request.cliArgs];
   Module.runMain();
 } else {
   fs.mkdirSync(versionsRoot, {recursive: true});

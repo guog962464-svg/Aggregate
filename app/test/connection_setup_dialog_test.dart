@@ -1160,6 +1160,12 @@ void main() {
         await tester.tap(find.text('tsserver').last);
         await tester.pumpAndSettle();
 
+        if (stdio) {
+          final field = find.byType(TextFormField).last;
+          await tester.ensureVisible(field);
+          await tester.enterText(field, '["--mode", "two words", ""]');
+        }
+
         await tester.tap(find.text('测试连接'));
         await tester.pumpAndSettle();
         expect(setup.latest?.adapterId, stdio ? 'npm-stdio' : 'npm-cli');
@@ -1167,6 +1173,7 @@ void main() {
         expect(spec.kind, kind);
         expect(spec.npmCli?.packageId.value, 'typescript-package');
         expect(spec.npmCli?.bin, 'tsserver');
+        expect(spec.arguments, stdio ? ['--mode', 'two words', ''] : isEmpty);
         expect(spec.executable, isNull);
         expect(spec.workingDirectory, isNull);
         expect(spec.url, isNull);

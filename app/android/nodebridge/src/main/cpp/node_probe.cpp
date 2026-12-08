@@ -60,7 +60,7 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectStdi
 
 extern "C" JNIEXPORT void JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
-    JNIEnv* env, jclass, jstring entry, jstring id, jstring bin) {
+    JNIEnv* env, jclass, jstring entry, jstring id, jstring bin, jobjectArray arguments) {
   auto append_string = [&](std::vector<std::string>& args, jstring value) {
     const char* text = env->GetStringUTFChars(value, nullptr);
     if (!text) return false;
@@ -72,5 +72,16 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
   if (!append_string(args, entry)) return;
   args.emplace_back("--aggregate-stdio");
   if (!append_string(args, id) || !append_string(args, bin)) return;
+  // POSIX argv requires standard UTF-8, including four-byte characters.
+  const auto count = env->GetArrayLength(arguments);
+  for (jsize i = 0; i < count; ++i) {
+    auto bytes = static_cast<jbyteArray>(env->GetObjectArrayElement(arguments, i));
+    if (!bytes) return;
+    const auto size = env->GetArrayLength(bytes);
+    auto& arg = args.emplace_back(size, '\0');
+    if (size) env->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte*>(arg.data()));
+    env->DeleteLocalRef(bytes);
+    if (env->ExceptionCheck()) return;
+  }
   _exit(start_node(args));
 }

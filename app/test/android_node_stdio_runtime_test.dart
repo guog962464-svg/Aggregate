@@ -14,6 +14,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const probe = MethodChannel('aggregate/node_probe');
     const stdio = MethodChannel('aggregate/node_stdio');
+    const argv = ['--mode', 'two words', '', '中文 🧪'];
     const pkg = '12345678-c2c22843';
     messenger.setMockMethodCallHandler(probe, (call) async {
       expect(call.method, 'capabilities');
@@ -47,9 +48,14 @@ void main() {
           return true;
         case 'open':
           expect(worker, isNull);
-          expect(call.arguments, {'packageId': pkg, 'bin': 'echo'});
+          expect(call.arguments, {
+            'packageId': pkg,
+            'bin': 'echo',
+            'arguments': argv,
+          });
           final process = await Process.start('node', [
             'test/fixtures/android_stdio_echo.cjs',
+            ...(call.arguments['arguments'] as List).cast<String>(),
           ]);
           worker = process;
           unawaited(process.stderr.drain<void>());
@@ -100,16 +106,39 @@ void main() {
     var runtime = await open();
     final setup = await runtime.setupForTarget(ExecutionTarget.device);
     expect(setup.connectionAdapters.map((x) => x.id), contains('npm-stdio'));
-    const spec = ConnectionSpec(
+    final input = [...argv];
+    final spec = ConnectionSpec(
       kind: ConnectionKind.mcpStdio,
       label: 'Echo',
+      arguments: input,
       npmCli: NpmCliReference(packageId: NpmPackageId(pkg), bin: 'echo'),
     );
+    for (final invalid in [
+      List.filled(33, 'x'),
+      ['bad\u0000'],
+      ['x' * 2049],
+      ['\udc00'],
+    ]) {
+      final rejected = await setup.testConnectionSetup(
+        ConnectionSetupDraft(
+          adapterId: 'npm-stdio',
+          spec: ConnectionSpec(
+            label: 'invalid',
+            kind: ConnectionKind.mcpStdio,
+            npmCli: spec.npmCli,
+            arguments: invalid,
+          ),
+        ),
+      );
+      expect(rejected.canSave, isFalse);
+    }
+    expect(opens, 0);
     final report = await setup.testConnectionSetup(
-      const ConnectionSetupDraft(adapterId: 'npm-stdio', spec: spec),
+      ConnectionSetupDraft(adapterId: 'npm-stdio', spec: spec),
     );
     expect(report.canSave, isTrue, reason: report.checks.last.detail);
     expect(closes, 1);
+    input.add('untested');
     final saved = await setup.saveConnectionSetup(report.draftId);
     expect(saved.status, ConnectionStatus.ready, reason: saved.diagnostic);
     final tool = (await runtime.searchCapabilities(const SearchQuery('echo')))

@@ -42,6 +42,7 @@ void main() {
         '--aggregate-stdio',
         a4StdioPackageId,
         a4StdioBin,
+        ...a4StdioArguments,
       ]);
       final err = p.stderr.transform(utf8.decoder).join();
       try {
@@ -59,6 +60,7 @@ void main() {
           final result = await session.call('echo', {'text': text});
           final value =
               jsonDecode(result.blocks.single.value! as String) as Map;
+          expect(value['argv'], a4StdioArguments);
           expect(value['calls'], 1);
           expect(value['pid'], p.pid);
           expect(value['text'], text);

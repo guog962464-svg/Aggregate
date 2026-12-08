@@ -10,7 +10,7 @@
 | Mac CLI、TUI、stdio MCP | 已配对的 Mac Host | Android 不在手机上启动这些命令。Mac 必须在线、Host 服务必须启动，且本次配对授权必须覆盖目标连接和操作。 |
 | 网易云 CLI 与音乐 | 配对 Mac Host | 账号配置、CLI 和播放由 Mac 持有；实际声音从 Mac 的音频输出设备播放。 |
 | Android 本机 Node/npm/任意 CLI | 正式 Release 不支持 | 显式 `-Pa3Probe=true` 的 Debug 构建可在连接设置中安装精确版本 npm 包，并把已安装 JS bin 作为一次性 `cliAction` 接到 AndroidRuntimePort。它仍是 Debug/实验能力，不是可分发产品功能，不具备独立 UID 沙箱。安装禁用 lifecycle scripts，依赖 `postinstall` 的包可能无法工作；运行 bin 会执行同一 app UID 下的 JS 代码。只使用审核过的可信包。本机 stdio MCP 的离线验证范围见下行。通用 CLI、TUI、原生 addon 和正式 Release 仍未覆盖。 |
-| Android 本机 stdio MCP | 含 NodeBridge 的内部 Debug 包 | 在“此 Android 设备”选择“已安装 npm MCP（stdio）”，再选择可信包及其 MCP bin。测试会启动该 bin、握手并读取功能目录；保存后打开应用会重新连接。一次支持一个本机 stdio 会话。此路径已通过宿主离线验证，尚待 Android 真机复验。 |
+| Android 本机 stdio MCP | 含 NodeBridge 的内部 Debug 包 | 在“此 Android 设备”选择“已安装 npm MCP（stdio）”，再选择可信包及其 MCP bin。需要启动参数时，在 JSON 数组中逐项填写，例如 `["--mode", "read only"]`。每个字符串作为一个参数传给 bin，没有 shell 展开。参数随连接明文保存在应用私有目录，请勿填写密码或 Token。测试会启动该 bin、握手并读取功能目录；保存后打开应用会重新连接。一次支持一个本机 stdio 会话。此路径已通过宿主离线验证，尚待 Android 真机复验。 |
 
 手机界面按 Android 的连接、调用、活动和播放器场景组织；它和 macOS 共用 Flutter/Dart 产品代码、领域模型及运行契约。共享页面不代表两端具有相同的本机执行能力。
 

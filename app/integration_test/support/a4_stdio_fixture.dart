@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 const a4StdioPackageId = '1700000000000-ec401234';
+const a4StdioArguments = ['--mode', 'two words', '', '中文 🧪', r'$HOME'];
 const a4StdioBin = 'aggregate-echo';
 const a4StdioAppId = 'io.github.guog962464.aggregate.integration';
 
@@ -72,7 +73,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
       if (params.name !== 'echo') throw Error('unexpected tool');
       process.stderr.write('diagnostic\n'.repeat(8192));
       result = {content:[{type:'text',text:JSON.stringify({text:params.arguments.text,
-        node:process.version,pid:process.pid,instance,calls:++calls})}]};
+        argv:process.argv.slice(2),node:process.version,pid:process.pid,instance,calls:++calls})}]};
       break;
     default:
       return send({error:{code:-32601,message:'unknown method'}});

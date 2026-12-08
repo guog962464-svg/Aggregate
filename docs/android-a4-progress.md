@@ -321,3 +321,9 @@ NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保�
 用例仅在隔离应用的空包目录中准备固定的 JS 包，不访问 registry，也不覆盖已有注册表。实机执行时将从 RuntimePort 测试和保存连接，检查第二会话被拒、未经授权的调用被拦截、长中文回包与 stderr 分离、服务报告 Node v26.14.0 且 PID 与 Flutter 进程不同。重新打开 RuntimePort 后须由新的 worker 实例完成调用，再删除连接。这项用例针对已保存 bin 的 Binder 运行路径，npm 在线安装仍由 semver 用例验证。
 
 本轮完成宿主 Flutter 相关用例 8/8、Python 运行器用例 37/37，三个 Dart 文件定向分析通过。宿主 Node 使用正式 JS 启动入口读取同一测试包并完成双向通信。隔离测试 APK SHA-256 为 `c337950a67a1c42e52a17413c77696a6f44b1cbde2495d3d90e292bd9b78fb6d`。已读回测试入口与服务声明，未执行 ADB 或设备测试。Binder 实机的通过条件是对应的完成标记、测试成功退出、崩溃检查和设备清理均通过。
+
+#### 12 月 8 日已安装 stdio MCP 的启动参数
+
+内部 Debug 包可在连接设置中为已登记的 MCP bin 保存启动参数。测试连接时固定参数副本，保存和重新打开时沿用该副本。最多 32 个字符串，每项最多 2048 个 UTF-16 码元，总计最多 8192 个。拒绝空字符和无效 Unicode，允许空字符串。Binder 将参数和 bin 分开传递，JNI 使用标准 UTF-8，JS 入口原样传给已选 bin。参数保存于普通连接配置，请勿填写凭证。一次性 CLI 仍在每次调用时传参。
+
+5 个 Flutter 测试文件共 53/53 通过，Node 测试文件 7/7 通过，8 个 Dart 文件分析通过。宿主实际 Node 子进程通过 MCP 回包确认了空参数、空格、中文、emoji 和字面量 `$HOME`。另一个 RuntimePort 用例覆盖保存、重启和调用方修改原参数列表后仍使用已测试的值。使用 `--scenario stdio` 仅构建并核验 Node 26.14.0 的隔离 Debug APK，SHA-256 为 `2f5add636c19fad7251191eb7f58b231db8f749524b286a3e3df13cf6a3c9c9d`。未连接手机，实际 Android Binder/JNI 参数回包留待实机执行。旧 semver 运行的 SIGABRT 仍为未通过证据，正式 Release 和 16 KB 真机门槛不变。

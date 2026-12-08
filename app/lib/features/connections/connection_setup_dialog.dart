@@ -479,7 +479,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
 
   String? _validateArguments(String? value) {
     if (adapter.kind == ConnectionKind.mcpHttp ||
-        !adapter.showGenericCliFields) {
+        (!adapter.showGenericCliFields && adapter.id != 'npm-stdio')) {
       return null;
     }
     try {
@@ -660,7 +660,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     }
     List<String> parsed = const [];
     if (adapter.kind != ConnectionKind.mcpHttp &&
-        adapter.showGenericCliFields) {
+        (adapter.showGenericCliFields || adapter.id == 'npm-stdio')) {
       final decoded = jsonDecode(arguments.text);
       if (decoded is! List || decoded.any((item) => item is! String)) {
         throw const FormatException('启动参数必须是 JSON 字符串数组');
@@ -1406,6 +1406,15 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                     '测试会在此设备启动所选 bin 并读取 MCP 工具目录。保存后会在重新打开连接时启动；同一时间支持一个本机会话。',
                   ),
                 ..._npmCliFields(context),
+                if (adapter.id == 'npm-stdio')
+                  _field(
+                    arguments,
+                    '启动参数 JSON 数组',
+                    lines: 3,
+                    keyboardType: TextInputType.multiline,
+                    hint: '将随连接保存在本机。请勿填写密码或 Token。',
+                    validator: _validateArguments,
+                  ),
               ] else ...[
                 if (musicSetup && canChooseRuntimePath) ...[
                   Padding(

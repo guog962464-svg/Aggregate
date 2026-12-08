@@ -1218,7 +1218,7 @@ final class AndroidRuntimePort
       if (!{ConnectionKind.cli, ConnectionKind.mcpStdio}.contains(spec.kind) ||
           spec.executionTarget.kind != ExecutionTargetKind.device ||
           spec.executable != null ||
-          spec.arguments.isNotEmpty ||
+          (spec.kind == ConnectionKind.cli && spec.arguments.isNotEmpty) ||
           spec.workingDirectory != null ||
           spec.url != null ||
           spec.manifestPath != null ||
@@ -1226,6 +1226,9 @@ final class AndroidRuntimePort
           spec.hasCredential ||
           spec.authToken != null) {
         throw const FormatException('Android npm CLI 连接字段无效');
+      }
+      if (spec.kind == ConnectionKind.mcpStdio) {
+        AndroidNodeStdioClient.validateArguments(spec.arguments);
       }
       return;
     }
@@ -1266,6 +1269,7 @@ final class AndroidRuntimePort
     label: spec.label.trim(),
     url: spec.url,
     npmCli: spec.npmCli,
+    arguments: List.unmodifiable(spec.arguments),
     hasCredential: spec.authToken?.isNotEmpty == true || spec.hasCredential,
   );
 
@@ -1300,10 +1304,11 @@ final class AndroidRuntimePort
           throw const FormatException('npm 连接类型不匹配');
         }
         _validateSpec(draft.spec);
+        final spec = _storedSpec(draft.spec);
         if (!await isLocalNpmPackageManagementAvailable()) {
           throw const FormatException('当前 Android 构建未包含本地 npm 运行时');
         }
-        final reference = draft.spec.npmCli;
+        final reference = spec.npmCli;
         if (reference == null) {
           throw const FormatException('请选择已安装的 npm CLI');
         }
@@ -1315,10 +1320,14 @@ final class AndroidRuntimePort
           throw const FormatException('所选 npm CLI 已不存在，请重新选择');
         }
         if (stdio) {
-          final session = await _stdio.connect(id, reference);
+          final session = await _stdio.connect(
+            id,
+            reference,
+            arguments: spec.arguments,
+          );
           await session.close();
         }
-        _stageConnectionDraft(id, draft.spec);
+        _stageConnectionDraft(id, spec);
         return ConnectionSetupReport(
           draftId: id,
           checks: [
@@ -1512,7 +1521,14 @@ final class AndroidRuntimePort
           return;
         }
         if (entry.spec.kind == ConnectionKind.mcpStdio) {
-          _attachSession(entry, await _stdio.connect(entry.id, reference));
+          _attachSession(
+            entry,
+            await _stdio.connect(
+              entry.id,
+              reference,
+              arguments: entry.spec.arguments,
+            ),
+          );
           return;
         }
         entry.capabilities = [_npmCliCapability(entry, installed)];

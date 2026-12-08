@@ -35,7 +35,11 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             val id = call.argument<String>("packageId")
             val bin = call.argument<String>("bin")
             if (id == null || bin == null) return result.error("invalidArgument", "Missing bin", null)
-            val next = Worker(id, bin, result)
+            val args = call.argument<Any>("arguments") ?: emptyList<String>()
+            if (args !is List<*> || args.size > 32 || args.any { it !is String }) {
+                return result.error("invalidArgument", "Invalid startup arguments", null)
+            }
+            val next = Worker(id, bin, args.map { it as String }.toTypedArray(), result)
             current = next
             next.bind()
             return
@@ -57,7 +61,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         current?.release(null)
     }
 
-    private inner class Worker(val pkg: String, val bin: String, var opening: MethodChannel.Result?) : ServiceConnection {
+    private inner class Worker(val pkg: String, val bin: String, val args: Array<String>, var opening: MethodChannel.Result?) : ServiceConnection {
         val id = UUID.randomUUID().toString()
         private val owner = Binder()
         private val control = Executors.newSingleThreadExecutor()
@@ -95,7 +99,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 stderr = errors
                 control.execute {
                     try {
-                        api.start(owner, pkg, bin, input[0], output[1], diagnostic[1])
+                        api.start(owner, pkg, bin, args, input[0], output[1], diagnostic[1])
                         main.post {
                             if (!disposed) {
                                 Thread({
