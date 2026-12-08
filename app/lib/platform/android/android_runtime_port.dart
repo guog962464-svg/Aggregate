@@ -2312,7 +2312,9 @@ final class AndroidRuntimePort
               ? RuntimeErrorCode.authenticationRequired
               : RuntimeErrorCode.connectionFailed,
           _hostStatusDiagnostic(status),
-          phase: 'remote',
+          phase: status == AndroidHostStatus.authenticationInvalid
+              ? RuntimeFailure.hostAuthenticationPhase
+              : 'remote',
         ),
       );
       return;
@@ -2473,7 +2475,9 @@ final class AndroidRuntimePort
               : authenticationRequired
               ? _hostStatusDiagnostic(AndroidHostStatus.authenticationInvalid)
               : _hostStatusDiagnostic(status),
-          phase: 'remote',
+          phase: authenticationRequired && !permissionDenied
+              ? RuntimeFailure.hostAuthenticationPhase
+              : 'remote',
         ),
       );
     }

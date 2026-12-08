@@ -630,6 +630,8 @@ final class Capability {
 }
 
 final class RuntimeFailure {
+  static const hostAuthenticationPhase = 'hostAuthentication';
+
   const RuntimeFailure(this.code, this.message, {this.phase});
   final RuntimeErrorCode code;
   final String message;

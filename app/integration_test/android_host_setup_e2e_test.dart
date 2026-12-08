@@ -677,7 +677,6 @@ void main() {
         tester,
         runtime,
         plainCliTool,
-        argument: 'ui-offline-check',
         theme: AggregateTheme.dark,
         recovery: '检查网络和执行端在线状态；若调用可能已发出，先检查活动记录，再由你决定是否重跑。',
         screenshot: capture ? 'a7-wss-host-offline-dark' : null,
@@ -738,7 +737,6 @@ void main() {
         tester,
         runtime,
         plainCliTool,
-        argument: 'ui-executable-check',
         theme: AggregateTheme.light,
         recovery: '检查 Mac Host 上的 CLI 是否安装，并在连接页刷新能力列表。',
         screenshot: capture ? 'a7-wss-executable-missing-light' : null,
@@ -810,6 +808,18 @@ void main() {
         revokedResult.failure?.code,
         RuntimeErrorCode.authenticationRequired,
       );
+      expect(
+        revokedResult.failure?.phase,
+        RuntimeFailure.hostAuthenticationPhase,
+      );
+      await _verifyFailurePage(
+        tester,
+        runtime,
+        plainCliTool,
+        theme: AggregateTheme.light,
+        recovery: '到设置中的 Mac Host 重新连接或配对，再手动运行。',
+        screenshot: capture ? 'a7-wss-host-authentication-light' : null,
+      );
     } finally {
       await runtime.dispose();
       await directory.delete(recursive: true);
@@ -822,7 +832,6 @@ Future<void> _verifyFailurePage(
   WidgetTester tester,
   AndroidRuntimePort runtime,
   Capability capability, {
-  required String argument,
   required ThemeData theme,
   required String recovery,
   String? screenshot,
@@ -831,7 +840,7 @@ Future<void> _verifyFailurePage(
     MaterialApp(
       theme: theme,
       home: CapabilityRunPage(
-        key: ValueKey(argument),
+        key: ValueKey(capability.id.key),
         runtime: runtime,
         capability: capability,
       ),
@@ -840,7 +849,7 @@ Future<void> _verifyFailurePage(
   await tester.pumpAndSettle();
   final field = find.byKey(const Key('field-value'));
   await tester.ensureVisible(field);
-  await tester.enterText(field, argument);
+  await tester.enterText(field, 'fixture-input');
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
   final run = find.byKey(const Key('capability-run'));

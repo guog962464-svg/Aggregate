@@ -670,16 +670,25 @@ void main() {
           code: RuntimeErrorCode.authenticationRequired,
           message: '访问令牌已失效',
           recovery: '到连接页完成登录或更新凭据',
+          phase: null,
+        ),
+        (
+          code: RuntimeErrorCode.authenticationRequired,
+          message: 'Mac Host 认证失效',
+          recovery: '到设置中的 Mac Host 重新连接或配对',
+          phase: RuntimeFailure.hostAuthenticationPhase,
         ),
         (
           code: RuntimeErrorCode.connectionFailed,
           message: 'Mac Host 离线',
           recovery: '检查网络和执行端在线状态',
+          phase: null,
         ),
         (
           code: RuntimeErrorCode.executableMissing,
           message: 'node: command not found',
           recovery: '检查 Mac Host 上的 CLI 是否安装',
+          phase: null,
         ),
       ];
       for (final scenario in scenarios) {
@@ -700,7 +709,11 @@ void main() {
             sequence: 1,
             state: RunState.failed,
             occurredAt: DateTime.utc(2026, 11, 14),
-            failure: RuntimeFailure(scenario.code, scenario.message),
+            failure: RuntimeFailure(
+              scenario.code,
+              scenario.message,
+              phase: scenario.phase,
+            ),
           ),
         );
         await tester.pump();

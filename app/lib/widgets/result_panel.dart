@@ -426,6 +426,9 @@ class _FailureRecovery extends StatelessWidget {
         '检查 Mac Host 上的 CLI 是否安装，并在连接页刷新能力列表。',
       RuntimeErrorCode.connectionFailed =>
         '检查网络和执行端在线状态；若调用可能已发出，先检查活动记录，再由你决定是否重跑。',
+      RuntimeErrorCode.authenticationRequired
+          when failure.phase == RuntimeFailure.hostAuthenticationPhase =>
+        '到设置中的 Mac Host 重新连接或配对，再手动运行。',
       RuntimeErrorCode.authenticationRequired => '到连接页完成登录或更新凭据，再手动运行。',
       RuntimeErrorCode.permissionDenied => '请在配对 Mac 的 Host 设置中检查此连接的授权范围。',
       RuntimeErrorCode.protocolError => '刷新连接或能力列表；若操作可能已发送，先检查执行端状态。',
