@@ -13,14 +13,20 @@ const stagingRoot = path.join(packageStore, '.staging');
 const versionsRoot = path.join(packageStore, 'versions');
 const packageRegistryPath = path.join(packageStore, 'packages.json');
 const legacyActivePointerPath = path.join(packageStore, 'active.json');
-const npmManifest = JSON.parse(fs.readFileSync(path.join(filesRoot, 'a4-npm-manifest.json'), 'utf8'));
 const npmCliPath = path.join(filesRoot, 'a4-npm-cli', 'bin', 'npm-cli.js');
-const requestPath = process.argv[6];
-if (typeof requestPath !== 'string' || requestPath.length === 0) {
-  throw new Error('one-shot package request path is required');
+const stdioWorker = process.argv[2] === '--aggregate-stdio';
+function readRequest() {
+  if (stdioWorker) {
+    if (process.argv.length !== 5) throw new Error('expected package ID and bin');
+    return {packageId: process.argv[3], packageCliBin: process.argv[4]};
+  }
+  const requestPath = process.argv[6];
+  if (!requestPath) throw new Error('one-shot package request path is required');
+  const value = JSON.parse(fs.readFileSync(requestPath, 'utf8'));
+  fs.rmSync(requestPath);
+  return value;
 }
-const request = JSON.parse(fs.readFileSync(requestPath, 'utf8'));
-fs.rmSync(requestPath);
+const request = readRequest();
 
 const stdout = [];
 const stderr = [];
@@ -372,12 +378,16 @@ function discoverBins(packageRoot, manifest, expectedRoot) {
   return bins;
 }
 
-function configureNodeExecutionEnvironment() {
+function configureNodeDirectories() {
   const homeRoot = path.join(packageStore, 'home');
   fs.mkdirSync(homeRoot, {recursive: true});
   process.chdir(filesRoot);
   process.env.HOME = homeRoot;
   process.env.PATH = `${path.join(filesRoot, 'node-bin')}:${process.env.PATH || ''}`;
+}
+
+function configureNodeExecutionEnvironment() {
+  configureNodeDirectories();
   process.stdout.write = (chunk, encoding, callback) => capture(stdout, chunk, encoding, callback);
   process.stderr.write = (chunk, encoding, callback) => capture(stderr, chunk, encoding, callback);
   interceptProcessExit();
@@ -438,6 +448,7 @@ function installRequestedPackage() {
     request.packageSpec,
   ];
   process.argv = [process.execPath, npmCliPath, ...args];
+  const npmManifest = JSON.parse(fs.readFileSync(path.join(filesRoot, 'a4-npm-manifest.json'), 'utf8'));
   emit('npmStarted', {version: npmManifest.version, packageSpec: request.packageSpec});
   try {
     const result = require(npmCliPath);
@@ -506,13 +517,7 @@ function promoteInstalledPackage(npmExitCode) {
   return {promoted: true, ...installedPackageForResult(versionId, metadata)};
 }
 
-function runInstalledCli() {
-  cliResult = {
-    action: request.action,
-    requestId: request.requestId,
-    generation: request.generation,
-    bin: request.packageCliBin,
-  };
+function installedBin() {
   const {packageId, versionRoot, metadata} = readActivePackage(request.packageId);
   const binName = request.packageCliBin;
   if (!isValidBinName(binName) || !metadata.packageCliBins.includes(binName)) {
@@ -527,6 +532,17 @@ function runInstalledCli() {
   const resolved = resolvePackageFile(packageRoot, metadata.binFiles[binName], expectedPackageRoot);
   if (!resolved) throw new Error('installed CLI entry is outside its package or is not JavaScript');
 
+  return {packageId, metadata, binName, resolved};
+}
+
+function runInstalledCli() {
+  cliResult = {
+    action: request.action,
+    requestId: request.requestId,
+    generation: request.generation,
+    bin: request.packageCliBin,
+  };
+  const {packageId, metadata, binName, resolved} = installedBin();
   configureNodeExecutionEnvironment();
   process.argv = [process.execPath, resolved.absolute, ...request.cliArgs];
   cliResult = {packageSpec: metadata.packageSpec, packageName: metadata.packageName,
@@ -662,17 +678,25 @@ function finalizeCliAtExit(exitCode) {
   finalize();
 }
 
-fs.mkdirSync(versionsRoot, {recursive: true});
-process.on('uncaughtExceptionMonitor', handleFatalCliException);
-if (request.action === 'run-cli') installCliExitHooks();
-else process.once('beforeExit', finalize);
-try {
-  if (request.action === 'install') installRequestedPackage();
-  else if (request.action === 'run-cli') runInstalledCli();
-  else if (request.action === 'remove') {
-    // Defer the registry mutation to the bounded beforeExit finalizer.
+if (stdioWorker) {
+  // Leave the three streams and Node's exit behavior intact for MCP.
+  const {resolved} = installedBin();
+  configureNodeDirectories();
+  process.argv = [process.execPath, resolved.absolute];
+  Module.runMain();
+} else {
+  fs.mkdirSync(versionsRoot, {recursive: true});
+  process.on('uncaughtExceptionMonitor', handleFatalCliException);
+  if (request.action === 'run-cli') installCliExitHooks();
+  else process.once('beforeExit', finalize);
+  try {
+    if (request.action === 'install') installRequestedPackage();
+    else if (request.action === 'run-cli') runInstalledCli();
+    else if (request.action === 'remove') {
+      // Defer the registry mutation to the bounded beforeExit finalizer.
+    }
+    else throw new Error('unsupported package action');
+  } catch (error) {
+    recordError(error);
   }
-  else throw new Error('unsupported package action');
-} catch (error) {
-  recordError(error);
 }

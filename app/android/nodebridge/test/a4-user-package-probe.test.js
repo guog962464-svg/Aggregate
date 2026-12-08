@@ -16,6 +16,8 @@ function createFixture() {
   fs.mkdirSync(path.dirname(npmCliPath), {recursive: true});
   fs.copyFileSync(probeAsset, path.join(root, 'a4-user-package-probe.js'));
   fs.writeFileSync(path.join(root, 'a4-npm-manifest.json'), JSON.stringify({version: '11.2.0'}));
+  fs.copyFileSync(path.resolve(__dirname, '../../../test/fixtures/android_stdio_echo.cjs'),
+    path.join(path.dirname(npmCliPath), 'stdio-fixture.cjs'));
   fs.writeFileSync(npmCliPath, `
     const fs = require('node:fs');
     const path = require('node:path');
@@ -176,7 +178,11 @@ function createFixture() {
       "process.exit();",
       "fs.writeFileSync(path.join(__dirname, 'after-cli-exit.txt'), 'must not run');",
     ].join('\\n');
-    fs.writeFileSync(path.join(packageRoot, binFile), cliSource);
+    if (name === '@fixture/stdio') {
+      fs.copyFileSync(path.join(__dirname, 'stdio-fixture.cjs'), path.join(packageRoot, binFile));
+    } else {
+      fs.writeFileSync(path.join(packageRoot, binFile), cliSource);
+    }
     process.exit(0);
     fs.writeFileSync(path.join(__dirname, 'after-npm-exit.txt'), 'must not run');
   `);
@@ -699,4 +705,30 @@ test('bounds Uint8Array output and preserves a CLI uncaught-exception handler', 
   });
   assert.equal(handledExitListenerThrows.status, 7);
   assert.equal(handledExitListenerThrows.result, null);
+});
+
+test('stdio worker resolves only a registered bin, with separate protocol and diagnostics', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const receipt = runProbe(fixture, {
+    action: 'install', packageSpec: '@fixture/stdio@1.2.3', cliArgs: [],
+  }).result;
+  assert.equal(receipt.promoted, true);
+  function run(id, bin) {
+    return spawnSync(process.execPath, [path.join(fixture.root, 'a4-user-package-probe.js'),
+      '--aggregate-stdio', id, bin], {
+      input: JSON.stringify({jsonrpc:'2.0', id:7, method:'tools/call',
+        params:{arguments:{text:'你好\nMCP'}}}) + '\n', encoding:'utf8', timeout:5000,
+    });
+  }
+  const ok = run(receipt.packageId, 'fixture-cli');
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(JSON.parse(ok.stdout).result.content[0].text, '你好\nMCP');
+  assert.match(ok.stderr, /fixture handled call/);
+  for (const [id, bin] of [['0-deadbeef', 'fixture-cli'], [receipt.packageId, '/absolute/cli.js']]) {
+    const rejected = run(id, bin);
+    assert.equal(rejected.status, 1);
+    assert.equal(rejected.stdout, '');
+    assert.doesNotMatch(rejected.stderr, /fixture handled call/);
+  }
 });

@@ -5,5 +5,9 @@
             android:name="io.github.guog962464.aggregate.nodeprobe.NodeProbeService"
             android:process=":node"
             android:exported="false" />
+        <service
+            android:name="io.github.guog962464.aggregate.nodeprobe.NodeStdioService"
+            android:process=":mcp_node"
+            android:exported="false" />
     </application>
 </manifest>

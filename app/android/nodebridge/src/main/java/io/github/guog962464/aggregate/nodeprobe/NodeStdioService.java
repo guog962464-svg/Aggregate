@@ -1,0 +1,116 @@
+package io.github.guog962464.aggregate.nodeprobe;
+
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.os.Binder;
+import android.os.IBinder;
+import android.os.ParcelFileDescriptor;
+import android.os.Process;
+import android.os.RemoteException;
+import android.system.Os;
+import android.util.Log;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Embedded Node worker. Its descriptors and process lifetime belong to one MCP session. */
+public final class NodeStdioService extends Service {
+    private static final AtomicReference<IBinder> owner = new AtomicReference<>();
+    private static native int nativeRun(String entry, String id, String bin,
+            int input, int output, int diagnostic);
+
+    private void requireClient() {
+        if (Binder.getCallingUid() != Process.myUid() ||
+                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+            throw new SecurityException("Local debug worker unavailable");
+        }
+    }
+
+    private final INodeStdioWorker.Stub worker = new INodeStdioWorker.Stub() {
+        @Override public void start(IBinder token, String id, String bin, ParcelFileDescriptor input,
+                ParcelFileDescriptor output, ParcelFileDescriptor diagnostic) throws RemoteException {
+            boolean handedOff = false;
+            try {
+                requireClient();
+                if (token == null || id == null || id.length() > 128 || !id.matches("[0-9]+-[a-f0-9]{8}") ||
+                        bin == null || !bin.matches("[a-z0-9][a-z0-9._-]{0,127}") ||
+                        input == null || output == null || diagnostic == null) {
+                    throw new IllegalArgumentException("Invalid stdio worker request");
+                }
+                if (!owner.compareAndSet(null, token)) throw new IllegalStateException("Worker busy");
+                IBinder.DeathRecipient death = () -> stopOwnedWorker(token);
+                try {
+                    token.linkToDeath(death, 0);
+                    new Thread(() -> runWorker(id, bin, input, output, diagnostic), "mcp-node").start();
+                } catch (RemoteException | RuntimeException | Error failure) {
+                    owner.compareAndSet(token, null);
+                    throw failure;
+                }
+                handedOff = true;
+            } finally {
+                if (!handedOff) {
+                    close(input);
+                    close(output);
+                    close(diagnostic);
+                }
+            }
+        }
+
+        @Override public void terminate(IBinder token) {
+            requireClient();
+            stopOwnedWorker(token);
+        }
+    };
+
+    private static void stopOwnedWorker(IBinder token) {
+        if (token != null && token.equals(owner.get())) Process.killProcess(Process.myPid());
+    }
+
+    private void runWorker(String id, String bin, ParcelFileDescriptor input,
+            ParcelFileDescriptor output, ParcelFileDescriptor diagnostic) {
+        try {
+            File dir = getFilesDir().getCanonicalFile();
+            File entry = new File(dir, "aggregate-stdio-worker.cjs");
+            File temporary = File.createTempFile("stdio-", ".tmp", dir);
+            try {
+                try (InputStream source = getAssets().open("a4-user-package-probe.js");
+                        FileOutputStream dest = new FileOutputStream(temporary)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = source.read(buf)) != -1) dest.write(buf, 0, n);
+                }
+                Os.rename(temporary.getPath(), entry.getPath());
+            } finally {
+                temporary.delete();
+            }
+            System.loadLibrary("aggregate_node_probe");
+            int status = nativeRun(entry.getPath(), id, bin, input.getFd(), output.getFd(),
+                    diagnostic.getFd());
+            if (status != 0) Log.w("NodeStdio", "Worker ended with status " + status);
+        } catch (Exception | LinkageError e) {
+            Log.w("NodeStdio", "Worker startup failed: " + e.getClass().getSimpleName());
+        } finally {
+            // node::Start is one-shot. Never re-enter Node in this PID.
+            close(input);
+            close(output);
+            close(diagnostic);
+            Process.killProcess(Process.myPid());
+        }
+    }
+
+    private static void close(ParcelFileDescriptor fd) {
+        if (fd != null) try { fd.close(); } catch (IOException ignored) { }
+    }
+
+    @Override public IBinder onBind(Intent intent) { return worker; }
+
+    @Override public boolean onUnbind(Intent intent) {
+        // The bound client also goes away on app process death.
+        stopOwnedWorker(owner.get());
+        return false;
+    }
+}

@@ -299,3 +299,9 @@ LGE-AN10（Android 15，4 KB 页）运行基线 `c40ffd3` 的隔离 Debug APK �
 Android MCP 客户端现在可以接管已启动 worker 的标准输入和输出，沿用 HTTP 路径的工具发现、目录限制和调用超时。会话层不选择可执行文件，不启动进程。启动方单独处理 stderr，并负责在关闭回调中结束 worker。对端退出、目录发现失败、调用超时或显式关闭都会释放会话；重复关闭只清理一次。
 
 在宿主机用固定 Node 子进程通过管道交换 MCP 消息。五个用例覆盖握手和工具发现、两次连续调用（含中文和换行）、发现失败、调用超时、调用中退出，以及退出后清理失败对调用方可见。连同现有 HTTP 运行时、HTTP 客户端和会话限制用例，共 22/22 通过，两个 Dart 文件静态分析通过。此阶段未安装应用或操作手机。Android 原生服务仍需按已保存的包与 bin 建立双向管道、约束进程关闭，并从 RuntimePort 接入；普通 Release 尚未提供本机 stdio MCP。
+
+#### 12 月 8 日 stdio MCP 原生进程和管道
+
+NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保存的包 ID、bin 名称、会话所有者和三条管道。每个专用 `:mcp_node` 进程只启动一次 Node；调用方可关闭输入请求正常结束，或持所有者令牌终止进程。它与应用使用相同 UID。JNI 在调用 node::Start 前检查管道类型和方向，并连接 stdin、stdout、stderr。JS 入口复用现有本机 CLI 的包注册表、路径和 bin 检查，保留 Node 的标准流和退出行为，不经 shell。
+
+宿主用受控安装器准备测试包，实际启动已登记的 JS bin，通过管道读取中文和换行参数的回包并单独读取 stderr。未知包 ID 和绝对路径均被拒绝；Node 文件共 7/7。POSIX C++ 子进程测试通过，覆盖管道方向、拒绝非管道、独立输出和输入 EOF。已有 MCP 会话及 HTTP 回归为 22/22。Node 26 隔离 Debug APK 构建通过，SHA-256 为 `9e2090bf0376476954a4cea4d67ed05ea22ad790b64d4b3311eed669624a664e`；已核对 APK 中的 Service 进程/导出属性、原生 JNI 符号和 JS 资源字节。未用 ADB 或启动应用。Flutter 端仍需绑定此服务、收发管道数据，并把连接的发现、调用和关闭接入 RuntimePort。Binder 断开/终止行为、Android 端实际通话、4 KB/16 KB 设备及 Release 分发尚未验收。

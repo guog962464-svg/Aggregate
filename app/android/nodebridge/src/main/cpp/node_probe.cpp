@@ -1,8 +1,31 @@
 #include <jni.h>
 #include <node.h>
 
+#include "stdio_pipes.h"
+
 #include <string>
 #include <vector>
+
+static int start_node(const std::vector<std::string>& arguments) {
+  size_t storage_size = 0;
+  for (const auto& argument : arguments) storage_size += argument.size() + 1;
+  std::string argv_storage;
+  argv_storage.reserve(storage_size);
+  for (const auto& argument : arguments) {
+    argv_storage.append(argument);
+    argv_storage.push_back('\0');
+  }
+  std::vector<char*> argv;
+  argv.reserve(arguments.size() + 1);
+  size_t argument_offset = 0;
+  for (const auto& argument : arguments) {
+    argv.push_back(argv_storage.data() + argument_offset);
+    argument_offset += argument.size() + 1;
+  }
+  argv.push_back(nullptr);
+  const int result = node::Start(static_cast<int>(argv.size() - 1), argv.data());
+  return result;
+}
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeProbeService_nativeHeaderVersion(
@@ -25,22 +48,25 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeProbeService_nativeStart(
   env->ReleaseStringUTFChars(output, output_chars);
   env->ReleaseStringUTFChars(events, event_chars);
   env->ReleaseStringUTFChars(request_file, request_chars);
-  size_t storage_size = 0;
-  for (const auto& argument : arguments) storage_size += argument.size() + 1;
-  std::string argv_storage;
-  argv_storage.reserve(storage_size);
-  for (const auto& argument : arguments) {
-    argv_storage.append(argument);
-    argv_storage.push_back('\0');
-  }
-  std::vector<char*> argv;
-  argv.reserve(arguments.size() + 1);
-  size_t argument_offset = 0;
-  for (const auto& argument : arguments) {
-    argv.push_back(argv_storage.data() + argument_offset);
-    argument_offset += argument.size() + 1;
-  }
-  argv.push_back(nullptr);
-  const int result = node::Start(static_cast<int>(argv.size() - 1), argv.data());
-  return result;
+  return start_node(arguments);
+}
+
+// Called only in the dedicated, one-shot :mcp_node service process.
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
+    JNIEnv* env, jclass, jstring entry, jstring id, jstring bin,
+    jint input, jint output, jint diagnostic) {
+  if (!aggregate_node::connect_stdio(input, output, diagnostic)) return 1;
+  auto append_string = [&](std::vector<std::string>& args, jstring value) {
+    const char* text = env->GetStringUTFChars(value, nullptr);
+    if (!text) return false;
+    args.emplace_back(text);
+    env->ReleaseStringUTFChars(value, text);
+    return true;
+  };
+  std::vector<std::string> args{"node"};
+  if (!append_string(args, entry)) return 1;
+  args.emplace_back("--aggregate-stdio");
+  if (!append_string(args, id) || !append_string(args, bin)) return 1;
+  return start_node(args);
 }
