@@ -6,6 +6,8 @@ import android.util.Log;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 public class Probe extends Activity {
@@ -54,11 +56,14 @@ public class Probe extends Activity {
  public void onCreate(Bundle b) {
   super.onCreate(b);
   try {
+   boolean cancel = getIntent().getBooleanExtra("cancel", false);
    boolean semver = getIntent().getBooleanExtra("semver", false);
    boolean npm = getIntent().getBooleanExtra("npm", false);
    boolean mcp = npm || getIntent().getBooleanExtra("mcp", false);
    File f=new File(getFilesDir(),"sentinel");
-   String program = mcp ? MCP_SCRIPT
+   String program = cancel
+       ? "process.stdout.write('ready\\n'); setTimeout(() => process.exit(42), 20000);"
+       : mcp ? MCP_SCRIPT
        : "const n = require('node:fs').readFileSync(0)[0]; process.stdout.write(Buffer.from([n + 1])); process.stderr.write('E'); process.exitCode = process.version === 'v26.14.0' ? 23 : 24;";
    try (FileOutputStream o = new FileOutputStream(f)) {
     if (npm || semver) {
@@ -72,6 +77,9 @@ public class Probe extends Activity {
    if (!bindService(new Intent(this,Worker.class),new ServiceConnection(){
     public void onServiceDisconnected(ComponentName n){}
     public void onServiceConnected(ComponentName n,IBinder remote){
+     new Thread(() -> runProbe(remote), "uid-fixture-client").start();
+    }
+    private void runProbe(IBinder remote) {
      Parcel q=Parcel.obtain(), r=Parcel.obtain();
      try {
       ParcelFileDescriptor[] input = ParcelFileDescriptor.createPipe();
@@ -104,6 +112,10 @@ public class Probe extends Activity {
        });
        new Thread(exchange, "mcp-fixture-client").start();
       }
+      if (cancel) {
+       verifyCancellation(this, remote, q, reader);
+       return;
+      }
       if (!remote.transact(1,q,r,0)) throw new IOException("transaction rejected");
       int uid = r.readInt(), direct = r.readInt(), passed = r.readInt();
       if (mcp) {
@@ -132,6 +144,44 @@ public class Probe extends Activity {
     }
    },BIND_AUTO_CREATE)) throw new IOException("bind rejected");
   }catch(Exception e){Log.e("AggregateUidProbe","failure",e);}
+ }
+
+ private void verifyCancellation(ServiceConnection connection, IBinder remote,
+                                 Parcel request, InputStream stdout) throws Exception {
+  CountDownLatch died = new CountDownLatch(1);
+  IBinder.DeathRecipient recipient = died::countDown;
+  remote.linkToDeath(recipient, 0);
+  Parcel runRequest = Parcel.obtain(), runReply = Parcel.obtain();
+  runRequest.appendFrom(request, 0, request.dataSize());
+  runRequest.setDataPosition(0);
+  FutureTask<Boolean> run = new FutureTask<>(() -> {
+   try { return remote.transact(1, runRequest, runReply, 0); }
+   finally { runRequest.recycle(); runReply.recycle(); }
+  });
+  new Thread(run, "uid-fixture-transaction").start();
+  long started = SystemClock.elapsedRealtime();
+  try {
+   if (!"ready".equals(readLine(stdout))) throw new IOException("Node did not report readiness");
+   Log.i("AggregateUidProbe", "cancel: Node ready; unbinding");
+  } finally {
+   unbindService(connection);
+  }
+  try {
+   run.get(14, TimeUnit.SECONDS);
+  } catch (ExecutionException failure) {
+   long elapsed = SystemClock.elapsedRealtime() - started;
+   boolean disconnected = died.await(2, TimeUnit.SECONDS);
+   if (failure.getCause() instanceof DeadObjectException && !remote.isBinderAlive() && elapsed < 16000) {
+    Log.i("AggregateUidProbe", "cancel passed: Binder unavailable before scheduled exit; ms=" + elapsed
+        + "; deathCallback=" + disconnected);
+    return;
+   }
+   Log.e("AggregateUidProbe", "cancel unconfirmed: Binder death=" + disconnected + "; ms=" + elapsed);
+   throw failure;
+  } finally {
+   if (remote.isBinderAlive()) remote.unlinkToDeath(recipient, 0);
+  }
+  throw new IOException("Worker returned a normal receipt after binding was released");
  }
 
  private static void exchangeMcp(OutputStream writer, InputStream reader, boolean npm) throws Exception {
