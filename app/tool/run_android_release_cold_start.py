@@ -56,12 +56,28 @@ def validate_release_apk(apk: Path) -> int:
     return count
 
 
+def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
+    output = subprocess.run(
+        [str(apksigner), "verify", "--print-certs", str(apk)],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout
+    digests = re.findall(
+        r"^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$",
+        output, re.MULTILINE,
+    )
+    if not digests:
+        raise PreflightError(f"could not verify signing certificate identity: {apk.name}")
+    return frozenset(digest.lower() for digest in digests)
+
+
 def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path, str]:
     splits = sorted(directory.glob("*.apk"))
     if len(splits) < 2:
         raise PreflightError("a split selection must contain multiple APKs")
     aapt = resolve_aapt()
     build_tools = Path(aapt).parent
+    apksigner = build_tools / "apksigner"
+    expected_signers = apk_signers(apksigner, apk)
     for split in splits:
         badging = subprocess.run(
             [aapt, "dump", "badging", str(split)],
@@ -71,10 +87,8 @@ def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path
             r"^application-debuggable(?:\s|$)", badging, re.MULTILINE,
         ):
             raise PreflightError(f"invalid isolated Release split: {split.name}")
-        subprocess.run(
-            [str(build_tools / "apksigner"), "verify", str(split)],
-            check=True, timeout=60,
-        )
+        if apk_signers(apksigner, split) != expected_signers:
+            raise PreflightError(f"split signing certificates differ from the standalone APK: {split.name}")
     verify_release_payload(apk, aab, [directory], zipalign=build_tools / "zipalign")
     return {split: hashlib.sha256(split.read_bytes()).hexdigest() for split in splits}
 

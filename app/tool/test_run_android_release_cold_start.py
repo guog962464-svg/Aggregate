@@ -1,11 +1,12 @@
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from run_android_release_cold_start import ACTIVITY, PACKAGE, PreflightError, main, validate_release_apk
+from run_android_release_cold_start import ACTIVITY, PACKAGE, PreflightError, main, validate_release_apk, validate_split_selection
 
 
 class ReleaseArtifactTests(unittest.TestCase):
@@ -37,6 +38,34 @@ class ReleaseArtifactTests(unittest.TestCase):
                 ["/sdk/zipalign", "-c", "-P", "16", "4", str(apk)],
             ],
         )
+
+
+    @patch("run_android_release_cold_start.resolve_aapt", return_value="/sdk/aapt")
+    @patch("run_android_release_cold_start.verify_release_payload")
+    @patch("run_android_release_cold_start.subprocess.run")
+    def test_split_selection_requires_matching_verified_signers(self, run, verify, _aapt):
+        for split_certificate in ("a" * 64, "b" * 64, ""):
+            with self.subTest(certificate=split_certificate), TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                (directory / "base.apk").touch()
+                (directory / "config.apk").touch()
+                verify.reset_mock()
+
+                def output(args, **_kwargs):
+                    if args[0] == "/sdk/aapt":
+                        return SimpleNamespace(stdout=f"package: name='{PACKAGE}'\n")
+                    self.assertIn("--print-certs", args)
+                    certificate = split_certificate if args[-1].endswith("config.apk") else "a" * 64
+                    return SimpleNamespace(stdout=f"Signer #1 certificate SHA-256 digest: {certificate}\n")
+
+                run.side_effect = output
+                if split_certificate == "a" * 64:
+                    self.assertEqual(len(validate_split_selection(Path("whole.apk"), Path("app.aab"), directory)), 2)
+                    verify.assert_called_once()
+                else:
+                    with self.assertRaises(PreflightError):
+                        validate_split_selection(Path("whole.apk"), Path("app.aab"), directory)
+                    verify.assert_not_called()
 
 
 class ReleaseCrashAuditTests(unittest.TestCase):

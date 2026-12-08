@@ -837,3 +837,5 @@ LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装
 `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s app/tool -p 'test_run_android*.py'` 通过 55 项，包括冷启动流程对干净审计、崩溃和审计未知的回归。本轮未运行设备；既有冷启动证据仍以各次记录的设备页大小和日志窗口为准。
 
 用 `db47a86` runner 在 LGE-AN10 的 4 KiB 系统上复验既有测试签名隔离 Release 分包。同组 APK SHA-256 为 `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`，AAB 为 `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`。现场回读四片 SHA-256 一致。MainActivity 报告 `LaunchState: COLD`、1564 ms，启动观察时 PID 5160 存活。标记日志窗口未见目标隔离包崩溃，runner 退出 0。结束后 user 0 无 Aggregate 包，HONOR Launcher 回到前台。留存 `/private/tmp/aggregate-a8-marked-cold.R0KDcq/cold-start.log` SHA-256 `55e48aa674b5b5ecfefdae69985588e75b5b48da04098cfe75958da612a3fc3c`。本轮仅验冷启动，正式签名、16 KiB 真机及历史 NodeProbe SIGABRT 的根因仍开放。
+
+分包冷启动 runner 在连接设备之前验证整包及每片 APK 的签名，并比较当前签名者证书 SHA-256 集合。证书不同或验签工具未提供证书摘要时拒绝该组分包。56 项 runner 测试通过，覆盖同签、异签和摘要缺失。既有四片测试签名包与整包实际执行 `--validate-only` 通过，包含 payload parity 与 16 KiB 静态对齐。本轮验证同签一致性，正式签名和签名轮换仍需单独验收，未操作设备。
