@@ -695,9 +695,16 @@ void main() {
         ),
         isTrue,
       );
-      final heldRun = await runtime.invoke(plainCliTool.id, const {
-        'value': 'hold-until-revoked',
-      }, permissionGranted: true);
+      final heldCli = mcpCapabilities.singleWhere(
+        (capability) =>
+            capability.id.connection.value == plainCli.id.value &&
+            capability.title == 'Fixture held CLI',
+      );
+      final heldRun = await runtime.invoke(
+        heldCli.id,
+        const {},
+        permissionGranted: true,
+      );
       final heldRunTerminal = runtime
           .watchRun(heldRun.id)
           .firstWhere(
@@ -740,6 +747,25 @@ void main() {
         theme: AggregateTheme.light,
         recovery: '检查 Mac Host 上的 CLI 是否安装，并在连接页刷新能力列表。',
         screenshot: capture ? 'a7-wss-executable-missing-light' : null,
+      );
+
+      final httpMcp = mcpConnections.singleWhere(
+        (connection) => connection.kind == ConnectionKind.mcpHttp,
+      );
+      final httpMcpTool = mcpCapabilities.singleWhere(
+        (capability) =>
+            capability.id.connection.value == httpMcp.id.value &&
+            capability.title == 'fixture_echo',
+      );
+      await _postFixtureControl(dropControlPort, '/expire-http-token');
+      await _verifyFailurePage(
+        tester,
+        runtime,
+        httpMcpTool,
+        theme: AggregateTheme.dark,
+        recovery: '操作可能已经执行。先检查活动记录和执行端状态，不要直接重跑。',
+        details: 'MCP 认证已失效。调用结果待确认，请检查执行端状态，再更新连接凭据。',
+        screenshot: capture ? 'a7-wss-mcp-token-expired-dark' : null,
       );
 
       final revocationTerminal = await runtime.openTerminal(
@@ -834,6 +860,7 @@ Future<void> _verifyFailurePage(
   Capability capability, {
   required ThemeData theme,
   required String recovery,
+  String? details,
   String? screenshot,
 }) async {
   await tester.pumpWidget(
@@ -866,6 +893,18 @@ Future<void> _verifyFailurePage(
   await tester.ensureVisible(hint);
   await tester.pumpAndSettle();
   expect(hint.hitTestable(), findsOneWidget);
+  if (details != null) {
+    final disclosure = find.text('查看错误详情');
+    await tester.ensureVisible(disclosure);
+    await tester.tap(disclosure);
+    await tester.pumpAndSettle();
+    final message = find.text(details);
+    expect(message, findsOneWidget);
+    await tester.ensureVisible(message);
+    await tester.pumpAndSettle();
+    expect(message.hitTestable(), findsOneWidget);
+    expect(find.textContaining('aggregate-synthetic-mcp-token'), findsNothing);
+  }
   expect(tester.takeException(), isNull);
   if (screenshot != null) {
     await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(

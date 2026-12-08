@@ -266,3 +266,9 @@ LGE-AN10 4 KiB 隔离 Debug 包挂载产品 CapabilityRunPage，通过输入参�
 撤销测试设备的配对授权并确认重连被拒后，从 Android 产品运行页输入并确认运行。已知 Host 认证失效时，RuntimePort 将该故障标为 hostAuthentication，结果页引导用户在设置中的 Mac Host 重新连接或配对。工具访问令牌失败仍显示登录或更新凭据提示。定向 Widget 测试先失败，修复后 62 项 Widget 与 RuntimePort/WSS 测试及 Dart 分析通过。
 
 以 acabf11 加本次修改执行同一无窗口 Wi-Fi 截图命令，4 KiB 真机、标记审计及隔离清理通过。APK SHA-256 edceec0338bdb2594221d1c960dad515434fdb5df934cf35a298dbf33ef6d55c。日志 /private/tmp/aggregate-a7-host-auth.J6q9kQ/runner.log，SHA-256 61e90df9d8077ecd95bbca16ccf0308afce1a31becfd57cec85900bb5f61141c。[认证失效浅色截图](screenshots/android-a7.6/a7-wss-host-authentication-light.png) 1312×2848，SHA-256 05da9a31cf61acbc2e1f42f76678ebbe861d26508e57bc0e01b3a0c8b65f1d0b。首轮重新挂载时恢复了同一功能的未确定活动，弹出不同确认文案，测试提前失败；后续在原运行页继续。此轮使用撤销测试 Host 授权触发故障，生产 Host 与真实工具 Token 失效的设备验收保持开放。
+
+### 2026-12-09 · 已连接 HTTP MCP 的 Token 失效
+
+MacRuntime 在独立内存凭证存储中保存合成 Bearer Token，经真实 HTTP MCP 完成发现和一次成功调用。随后夹具让相同 Token 的工具 POST 返回 HTTP 401。Android 产品页经 Wi-Fi WSS 发起工具调用，在结果面板显示“结果待确认”，展开错误详情后提示 MCP 认证失效并指引检查执行端、更新连接凭据。屏幕不回显 Token，Mac 已保存连接文件也不包含 Token。后续 Host 撤销、CLI 和 PTY 释放、Host 身份失效结果页仍通过。早期失败分别涉及会话活动恢复后的确认文案和夹具长作业缺少清单 schema 字段，最后使用独立长作业功能复验。
+
+以 685b913 加本次测试改动执行无窗口 Wi-Fi 截图命令，LGE-AN10 4 KiB，退出 0，崩溃审计和隔离清理通过。APK SHA-256 346fea0e2e930bf9120ef8161abc6962f526d92ce422a8e8ee8d5391131be97f。日志 /private/tmp/aggregate-a7-mcp-token.Zkyw13/runner.log，SHA-256 cc647ec34718a35233300ce6a66146107026a2516ce4fed227910acb128b9d9c。[Token 失效深色截图](screenshots/android-a7.6/a7-wss-mcp-token-expired-dark.png) 1312×2848，SHA-256 0c9b8367b848cc24b222ba279b9ebfecf202edd6cc4b681af28a9a7f0942b813。两个 Dart 文件的定向分析通过。使用真实 HTTP 状态及 WSS 传输、测试凭证和测试 Host，生产服务和正式签名仍需独立验收。

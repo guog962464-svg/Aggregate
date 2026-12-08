@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:aggregate/platform/macos/credential_store.dart';
 import 'package:aggregate/platform/macos/mac_runtime.dart';
 import 'package:aggregate/platform/macos/host/host_device_signature_verifier.dart';
 import 'package:aggregate/platform/macos/host/host_operation_ledger.dart';
@@ -64,8 +65,29 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     final executable = File('$fixtureHome/.local/bin/ncm-cli');
     expect(await executable.exists(), isTrue);
     final runtimeDirectory = Directory('${fixtureDirectory.path}/runtime');
-    final runtime = await MacRuntime.open(dataDirectory: runtimeDirectory);
+    final runtime = await MacRuntime.open(
+      dataDirectory: runtimeDirectory,
+      credentialStore: _FixtureCredentials(),
+    );
+    const httpToken = 'aggregate-synthetic-mcp-token';
+    var httpTokenExpired = false;
+    var rejectedAuthenticatedPosts = 0;
     final httpMcpServer = mcp.StreamableMcpServer(
+      authenticator: (request) {
+        final matches =
+            request.headers.value(HttpHeaders.authorizationHeader) ==
+            'Bearer $httpToken';
+        if (matches && httpTokenExpired && request.method == 'POST') {
+          rejectedAuthenticatedPosts++;
+        }
+        return matches && !httpTokenExpired;
+      },
+      oauthProtectedResource: mcp.OAuthProtectedResourceOptions(
+        metadata: mcp.OAuthProtectedResourceMetadata(
+          resource: Uri.parse('http://127.0.0.1/mcp'),
+          authorizationServers: [Uri.parse('http://127.0.0.1/fixture-issuer')],
+        ),
+      ),
       serverFactory: (_) {
         return createAndroidHostMcpFixture(
           name: 'aggregate-http-fixture',
@@ -121,6 +143,18 @@ exec /usr/bin/printf "$@"
               },
               'required': ['value'],
               'additionalProperties': false,
+            },
+            'output': 'text',
+            'permission': 'externalWrite',
+            'timeoutMs': 30000,
+          },
+          {
+            'id': 'hold',
+            'title': 'Fixture held CLI',
+            'argv': ['plain-cli:%s', 'hold-until-revoked'],
+            'inputSchema': {
+              'type': 'object',
+              'properties': <String, Object?>{},
             },
             'output': 'text',
             'permission': 'externalWrite',
@@ -200,6 +234,7 @@ exec /usr/bin/printf "$@"
           kind: ConnectionKind.mcpHttp,
           label: 'Android isolated HTTP MCP fixture',
           url: 'http://127.0.0.1:${httpMcpServer.boundPort}/mcp',
+          authToken: httpToken,
         ),
       );
       stdioMcpConnection = await runtime.addConnection(
@@ -299,7 +334,11 @@ exec /usr/bin/printf "$@"
       controlServer.listen((request) async {
         final path = request.uri.path;
         if (request.method != 'POST' ||
-            (path != '/drop-active-tunnels' && path != '/revoke-mcp-device')) {
+            !const {
+              '/drop-active-tunnels',
+              '/expire-http-token',
+              '/revoke-mcp-device',
+            }.contains(path)) {
           request.response.statusCode = HttpStatus.notFound;
           await request.response.close();
           return;
@@ -307,6 +346,8 @@ exec /usr/bin/printf "$@"
         try {
           if (path == '/drop-active-tunnels') {
             await proxy.dropActiveTunnels();
+          } else if (path == '/expire-http-token') {
+            httpTokenExpired = true;
           } else {
             final deviceId = approvedMcpDeviceId;
             if (deviceId == null) {
@@ -365,6 +406,7 @@ exec /usr/bin/printf "$@"
       final androidResult = await _waitForAndroidResult(androidResultFile);
       expect(androidResult, 'passed', reason: 'Android setup flow failed');
       expect(approvalError, isNull);
+      expect(rejectedAuthenticatedPosts, greaterThan(0));
       final checkedCliExecutions = File(
         '${plainCliExecutable.path}.checked-cli-executions',
       );
@@ -384,6 +426,7 @@ exec /usr/bin/printf "$@"
         '${fixtureDirectory.path}/setup-private-key.pem',
       ).readAsString()).trim();
       expect(savedJson, isNot(contains(fixtureSecret)));
+      expect(savedJson, isNot(contains(httpToken)));
       final root = jsonDecode(savedJson) as Map<String, Object?>;
       final connections = root['connections']! as List;
       expect(connections, hasLength(5));
@@ -471,6 +514,23 @@ Future<void> _waitForProcessExit(int pid) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
   throw TimeoutException('Host terminal process $pid remained alive');
+}
+
+final class _FixtureCredentials implements CredentialStore {
+  final _tokens = <String, String>{};
+
+  @override
+  Future<void> write(String connectionId, String token) async {
+    _tokens[connectionId] = token;
+  }
+
+  @override
+  Future<String?> read(String connectionId) async => _tokens[connectionId];
+
+  @override
+  Future<void> delete(String connectionId) async {
+    _tokens.remove(connectionId);
+  }
 }
 
 final class _LoopbackAddressProvider implements HostWssBindAddressProvider {
