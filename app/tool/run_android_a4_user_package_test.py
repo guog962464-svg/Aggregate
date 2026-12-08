@@ -55,7 +55,12 @@ ISOLATED_CLI = Scenario("integration_test/android_isolated_cli_test.dart", "A4_I
                          "--dart-define=A4_ISOLATED_NPM_CLI=true",
                          "--dart-define=A4_ISOLATED_NPM_MCP=true",
                          "--dart-define=A4_REQUIRE_ISOLATED_NPM=true"))
-SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI}
+HTTP_STATUS = Scenario(
+    "integration_test/android_http_status_test.dart",
+    "A7_HTTP_STATUS_TEST_COMPLETED",
+    ("--dart-define=A7_HTTP_STATUS_TEST=true",),
+)
+SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI, "http-status": HTTP_STATUS}
 
 NODE26_LIBRARIES = {
     "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
@@ -217,10 +222,15 @@ def build_flutter_drive_command(flutter: str, serial: str, scenario: Scenario = 
     ]
 
 
-def gradle_environment() -> dict[str, str]:
+def gradle_environment(scenario: Scenario = NPM) -> dict[str, str]:
     env = os.environ.copy()
-    env["ORG_GRADLE_PROJECT_a3Probe"] = "true"
     env["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"] = "true"
+    if scenario == HTTP_STATUS:
+        for flag in ("a3Probe", "a4Node26Probe", "a4IsolatedNodeRelease",
+                     "a4NodeProductCandidate", "a4RequireIsolatedNpm"):
+            env[f"ORG_GRADLE_PROJECT_{flag}"] = "false"
+        return env
+    env["ORG_GRADLE_PROJECT_a3Probe"] = "true"
     if env.get("A4_NODE26_PROBE") == "1":
         if env.get("A4_EXPECTED_NODE_VERSION") != "v26.14.0":
             raise PreflightError("the Node 26 probe requires A4_EXPECTED_NODE_VERSION=v26.14.0")
@@ -448,7 +458,7 @@ def validate_isolated_cli_artifact(manifest_dump: str, apk: Path) -> None:
 
 
 def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) -> dict[str, str]:
-    env = gradle_environment()
+    env = gradle_environment(scenario)
     if scenario in (STDIO, ISOLATED_CLI) and env.get("A4_NODE26_PROBE") != "1":
         raise PreflightError("the Binder case requires verified Node 26 inputs")
     command = flutter_build_command(flutter, scenario)
@@ -485,7 +495,7 @@ def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) ->
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         raise PreflightError(f"APK ELF alignment validation failed: {error}") from error
     print(f"Verified 16 KiB ZIP alignment and ELF headers for {native_count} arm64 libraries.", flush=True)
-    if env.get("A4_NODE26_PROBE") == "1":
+    if scenario != HTTP_STATUS and env.get("A4_NODE26_PROBE") == "1":
         validate_node26_apk(APK_PATH)
         print("Verified pinned Node 26 libraries and npm assets in APK.", flush=True)
     apk_hash = _sha256_file(APK_PATH)
@@ -898,7 +908,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object], scenar
         raise PreflightError("set ALLOW_DEVICE_TEST=1 to opt into the isolated physical-device test")
 
     command = build_flutter_drive_command(flutter, serial, scenario)
-    env = gradle_environment()
+    env = gradle_environment(scenario)
     capture = _start_crash_audit(serial)
     process: subprocess.Popen[str] | None = None
     output_thread: threading.Thread | None = None
@@ -987,7 +997,7 @@ def main() -> int:
     parser.add_argument("--page-size", type=int, choices=(4096, 16384), default=4096,
                         help="required PAGE_SIZE; 16384 also requires an explicit --device")
     parser.add_argument("--scenario", choices=SCENARIOS, default="npm",
-                        help="select the pinned npm, saved-bin stdio, or isolated UID CLI test")
+                        help="select the pinned npm, stdio, isolated CLI, or HTTP diagnostics test")
     args = parser.parse_args()
     scenario = SCENARIOS[args.scenario]
     if args.page_size == 16384 and (not args.run_device or not args.device):

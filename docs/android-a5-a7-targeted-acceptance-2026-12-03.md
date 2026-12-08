@@ -162,3 +162,9 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 这是 Android 本机 HTTP MCP 设置回归，未连接生产 Host 或操作设备。当前 MCP 依赖在测试控制台仍可能记录初始化异常正文，应用层诊断通过并不证明日志已脱敏。A7.6 生产错误矩阵保持开放。
 
 在同一真实 HTTP 回环夹具捕获 MCP SDK 日志，确认旧初始化日志会回显三个状态的响应正文和合成 Token。修正 workspace 使用的 `mcp_dart` 初始化日志，只保留失败事件和异常类型，原异常仍交给现有诊断逻辑。复验确认 500、401、403 的 Android 提示依旧区分，三次初始化失败日志均未包含合成 Token 或正文片段。Android HTTP、Host WSS 和 MacRuntime 三份定向测试 41/41，静态分析通过。本轮覆盖初始化日志，未跑生产 Host、设备或其他协议日志路径。
+
+### 4 KiB Android 真机复验
+
+为受保护的隔离 runner 新增 `http-status` 场景。使用不带 NodeBridge 的 `.integration` Debug 包，手机内回环服务返回 500、401、403 三类响应，正文均故意含合成 Token 与误导状态文本。测试从真实 RuntimePort 验证三类设置提示、禁止保存失败草稿、没有保留连接，以及三次 SDK 初始化日志均无合成 Token 或正文。
+
+在 LGE-AN10 执行 `ALLOW_DEVICE_TEST=1 python3 -u app/tool/run_android_a4_user_package_test.py --run-device --scenario http-status`，现场 PAGE_SIZE=4096，runner 退出 0。APK SHA-256 `024b00e7f5b15391b1da615bfa3bf1fe4164ed9d0a47fa2e4e97614a89988692`。业务用例与 tearDown 计数 2/2，完成标记和标记窗口崩溃审计均通过。隔离包已清理，user 0 无普通或隔离 Aggregate 包，桌面恢复。日志 `/private/tmp/aggregate-a7-http-device.nPWawR/runner.log` SHA-256 `695e1eef0f55ab380567cc537dc8b1d13fc169b030410b878c0e4a92f342479c`。59 项 Python runner 测试和 Dart 定向分析通过。本轮未连接生产 Host，也未验证生产 WSS 错误矩阵。
