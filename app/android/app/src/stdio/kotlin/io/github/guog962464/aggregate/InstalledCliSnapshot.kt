@@ -3,12 +3,13 @@ package io.github.guog962464.aggregate
 import android.content.Context
 import android.system.Os
 import android.system.OsConstants
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
-/** Builds a bounded script from a dependency-free CommonJS package sealed at install. */
+/** Builds a bounded script from a flat CommonJS lockfile closure sealed at install. */
 internal object InstalledCliSnapshot {
     private const val maxFiles = 128
     private const val maxBytes = 256 * 1024
@@ -49,10 +50,18 @@ internal object InstalledCliSnapshot {
         val entry = seal.getJSONObject("bins").getString(bin)
         val files = seal.getInt("files")
         val bytes = seal.getInt("bytes")
+        val schema = seal.optInt("schemaVersion")
+        require(schema == 1 || schema == 2)
+        val packages = if (schema == 2) seal.getJSONObject("packages") else null
+        val graph = packages?.keys()?.asSequence()?.toList().orEmpty()
+        if (packages != null) {
+            require(graph.size in 1..16 && name in graph && graph.all { it.matches(packageName) } &&
+                packages.getString(name) == metadata.getString("packageVersion"))
+        }
         require(name.matches(packageName) &&
             (entry.endsWith(".js") || entry.endsWith(".cjs")) &&
             metadata.getJSONObject("binFiles").optString(bin) == entry &&
-            seal.optInt("schemaVersion") == 1 && files in 1..maxFiles && bytes in 1..maxBytes)
+            files in 1..maxFiles && bytes in 1..maxBytes)
         val root = File(version, "install/node_modules/$name")
         val modules = JSONObject()
         val rows = sortedMapOf<String, String>()
@@ -77,11 +86,22 @@ internal object InstalledCliSnapshot {
             }
         }
 
-        visit(root, "", 1)
-        require(rows.size == files && remaining == 0 && modules.has(entry))
+        val prefix = if (packages == null) "" else "node_modules/$name/"
+        if (packages == null) {
+            visit(root, "", 1)
+        } else {
+            for (dependency in graph) {
+                val packagePrefix = "node_modules/$dependency/"
+                visit(File(version, "install/$packagePrefix"), packagePrefix, 1)
+                val manifest = JSONObject(modules.getString(packagePrefix + "package.json"))
+                require(manifest.optString("name") == dependency &&
+                    manifest.optString("version") == packages.getString(dependency))
+            }
+        }
+        require(rows.size == files && remaining == 0 && modules.has(prefix + entry))
         val identity = rows.entries.joinToString("") { (path, digest) -> "$digest  $path\n" }
         require(sha256(identity.toByteArray()) == seal.getString("sha256"))
-        val manifest = JSONObject(modules.getString("package.json"))
+        val manifest = JSONObject(modules.getString(prefix + "package.json"))
         require(manifest.optString("name") == name &&
             manifest.optString("version") == metadata.optString("packageVersion"))
         val manifestBin = manifest.opt("bin")
@@ -93,7 +113,9 @@ internal object InstalledCliSnapshot {
         require(declared != null && !File(declared).isAbsolute &&
             File(root, declared).canonicalFile == File(root, entry))
         val loader = app.assets.open("a4-isolated-cli-loader.js").bufferedReader().use { it.readText() }
-        val program = "const fixtureFiles = $modules;\nconst entryPath = ${JSONObject.quote(entry)};\n$loader"
+        val program = "const fixtureFiles = $modules;\n" +
+            "const graphPackages = ${JSONArray(graph)};\n" +
+            "const entryPath = ${JSONObject.quote(prefix + entry)};\n$loader"
         require(program.toByteArray().size <= 512 * 1024)
         return program
     }

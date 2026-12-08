@@ -1,32 +1,67 @@
-// This fixture resolves a sealed in-memory CommonJS package tree.
-// Built-ins are resolved by Node. No app-private directories are passed in.
-const fixtureRoot = 'file:///aggregate-semver-fixture/';
+// Built-ins are resolved by Node. Local modules come only from the snapshot.
+const fixtureRoot = 'file:///aggregate-cli-snapshot/';
 const {createRequire, isBuiltin, registerHooks} = require('node:module');
 const entry = new URL(entryPath, fixtureRoot);
+const packageRoots = graphPackages.map(name => 'node_modules/' + name + '/');
+const hasModule = name => Object.hasOwn(fixtureFiles, name);
+
+function fileCandidate(name) {
+  return [name, name + '.js', name + '.json'].find(hasModule);
+}
+
+function moduleCandidate(name, floor) {
+  if (!name.startsWith(floor)) return undefined;
+  const file = fileCandidate(name);
+  if (file) return file;
+  const directory = name && !name.endsWith('/') ? name + '/' : name;
+  const manifest = directory + 'package.json';
+  if (hasModule(manifest)) {
+    const {main} = JSON.parse(fixtureFiles[manifest]);
+    if (typeof main === 'string' && main.length > 0) {
+      const target = new URL(main, fixtureRoot + directory).href;
+      if (target.startsWith(fixtureRoot + floor)) {
+        const path = target.slice(fixtureRoot.length);
+        const candidate = fileCandidate(path) || fileCandidate(path.replace(/\/?$/, '/') + 'index');
+        if (candidate) return candidate;
+      }
+    }
+  }
+  return fileCandidate(directory + 'index');
+}
+
 registerHooks({
   resolve(specifier, context, next) {
     if (isBuiltin(specifier) || !context.parentURL?.startsWith(fixtureRoot)) {
       return next(specifier, context);
     }
-    if (!(specifier.startsWith('./') || specifier.startsWith('../'))) {
-      throw new Error('Unsupported fixture import: ' + specifier);
-    }
-    const resolved = new URL(specifier, context.parentURL).href;
-    if (!resolved.startsWith(fixtureRoot)) {
-      throw new Error('Fixture import escapes root');
-    }
-    const name = resolved.slice(fixtureRoot.length);
-    const index = !name || name.endsWith('/') ? name + 'index.js' : name + '/index.js';
-    for (const candidate of [name, name + '.js', name + '.json', index]) {
-      if (Object.hasOwn(fixtureFiles, candidate)) {
-        return {url: fixtureRoot + candidate, shortCircuit: true};
+    const parent = context.parentURL.slice(fixtureRoot.length);
+    let name;
+    let floor;
+    if (specifier.startsWith('./') || specifier.startsWith('../')) {
+      floor = packageRoots.find(root => parent.startsWith(root)) || '';
+      const target = new URL(specifier, context.parentURL).href;
+      if (!target.startsWith(fixtureRoot + floor)) throw new Error('Import escapes snapshot package');
+      name = target.slice(fixtureRoot.length);
+    } else {
+      const parts = specifier.split('/');
+      const owner = parts.slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
+      floor = 'node_modules/' + owner + '/';
+      if (!packageRoots.includes(floor)) throw new Error('Module absent from lock snapshot');
+      const target = new URL('node_modules/' + specifier, fixtureRoot).href;
+      if (target !== fixtureRoot + floor.slice(0, -1) && !target.startsWith(fixtureRoot + floor)) {
+        throw new Error('Import escapes snapshot dependency');
       }
+      name = target.slice(fixtureRoot.length);
+      if (name === floor.slice(0, -1)) name = floor;
     }
-    throw new Error('Unknown fixture import: ' + specifier);
+    const candidate = moduleCandidate(name, floor);
+    if (!candidate) throw new Error('Module absent from snapshot');
+    return {url: fixtureRoot + candidate, shortCircuit: true};
   },
   load(url, context, next) {
     if (!url.startsWith(fixtureRoot)) return next(url, context);
     const name = url.slice(fixtureRoot.length);
+    if (!hasModule(name)) throw new Error('Module absent from snapshot');
     return {
       format: name.endsWith('.json') ? 'json' : 'commonjs',
       source: fixtureFiles[name],

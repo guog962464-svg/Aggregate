@@ -762,3 +762,9 @@ LGE-AN10 4 KiB 真机 `--run-device --scenario isolated-cli` 退出 0。固定�
 显式启用独立 CLI 的隔离 Debug 包现在按已安装 package ID/bin 查询资格。npm 晋升前，对 lockfile 只有根项目和目标包、锁定到官方 HTTPS registry 且具备 SHA-512 SRI 的依赖空树封存本地模块摘要。封存限制为 CommonJS 入口、最多 128 个文件和 256 KiB 原始内容，拒绝符号链接、嵌套依赖目录和原生库。派发前重新核对注册表、树摘要和已验证的 `package.json` 入口，再由独立 Worker 读取只读快照。旧 semver 7.8.6 仍按固定归档摘要核对。封存绑定的是安装时内容，记录与包本身仍由应用 UID 管理；未达到资格的包保留原运行时路由，已选独立路由的内容核验失败会拒绝派发。
 
 LGE-AN10 4 KiB 以 `--run-device --scenario isolated-cli` 验证真实 registry 安装的 `semver@7.8.6` 和 `json5@2.2.3`。正常 RuntimePort 验证有效和无效 semver、JSON5 `--version` 返回 `2.2.3` / 退出 0，以及两包入口修改后派发前拒绝。固定脚本取消也通过，runner 退出 0，标记窗口无崩溃记录。APK SHA-256 `8e5465ec525a2a3f0518d1c7cec72dc639c8474995963e23ddf14dfea285a9cb`，日志 `/private/tmp/aggregate-commonjs-isolation.W3hzOJ`。隔离包已卸载，Launcher 前台。Dart 定向 41/41，分析通过；安装器 JS 13/13，runner 52/52，standalone semver loader 宿主输出 `1.2.3`。依赖图、完整 Node 文件系统/ESM 语义、MCP/PTY 的独立 UID 路由、正式 Release 与 16 KiB 真机仍开放。
+
+### 2026-12-08：独立 CLI 支持平铺 CommonJS 依赖闭包
+
+封存格式 v2 把 npm lockfile 中平铺、由入口包可达的每个 CommonJS 包纳入文件清单，校验 registry/SRI、包名/版本、路径和整棵闭包摘要。独立 Worker 从同一快照解析相对导入、已封存的裸包名、CommonJS package main/index 和 JSON。依赖内部的相对路径不能跨出自己的包。格式 v1 与固定 semver 7.8.6 仍可读。当前限制仍包括最多 16 包、128 文件和 256 KiB 原始内容，不支持嵌套重复版本、exports/imports、optional/peer、ESM 或原生附件。开关依然限定隔离 Debug 中选择这条执行路径。
+
+LGE-AN10 4 KiB 通过实际 npm 安装的 `semver@7.5.4`、`lru-cache` 和 `yallist` 运行范围计算 `-r ^1 1.2.3`，RuntimePort 收到 `1.2.3` 与退出码 0。更改传递依赖 `yallist/yallist.js` 后在 Binder 派发前拒绝。首轮安装和资格查询已通过，测试随后因比较连接 ID 对象而没有选中能力；改为比较 ID 值后复跑通过。同一场景也保留之前的 semver 7.8.6、json5 和固定脚本取消覆盖。最终 runner 退出 0，标记窗口内未检出崩溃；已卸载隔离包，Launcher 前台。APK SHA-256 `03ab00d8bd6e60b4c83a2be57c1215727b4134ab26c126e4715f244dc0ab9d34`，日志 `/private/tmp/aggregate-isolated-flat-graph.n9r5Jx`。安装器 JS 13/13、runner 52/52、Dart 分析通过，standalone loader 宿主输出 `1.2.3`。通用依赖解析、MCP/PTY、正式 Release 和 16 KiB 实机验收仍开放。

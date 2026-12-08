@@ -133,9 +133,13 @@ void main() {
             const SearchQuery('semver'),
           )).single;
 
-          Future<RunEvent> invoke(String value, {CapabilityId? id}) async {
+          Future<RunEvent> invoke(
+            String value, {
+            CapabilityId? id,
+            List<String>? arguments,
+          }) async {
             final handle = await runtime.invoke(id ?? capability.id, {
-              'argv': [value],
+              'argv': arguments ?? [value],
             }, permissionGranted: true);
             return runtime
                 .watchRun(handle.id)
@@ -230,6 +234,64 @@ void main() {
             expect(rejected.failure?.code, RuntimeErrorCode.invalidArguments);
           } finally {
             await json5Entry.writeAsBytes(json5Bytes, flush: true);
+          }
+          final withDepsId = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'semver', version: '7.5.4'),
+          );
+          final withDeps =
+              (await runtime
+                      .watchNpmPackageOperation(withDepsId)
+                      .toList()
+                      .timeout(const Duration(minutes: 3)))
+                  .last;
+          expect(
+            withDeps.state,
+            NpmPackageOperationState.succeeded,
+            reason: withDeps.failure?.message,
+          );
+          final graphId = withDeps.installedPackage!.id;
+          expect(
+            await isolatedClient.supportsIsolatedCli(graphId, 'semver'),
+            isTrue,
+          );
+          final graphConnection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated semver with dependencies',
+              npmCli: NpmCliReference(packageId: graphId, bin: 'semver'),
+            ),
+          );
+          final graph =
+              (await runtime.searchCapabilities(const SearchQuery('semver')))
+                  .singleWhere(
+                    (item) =>
+                        item.id.connection.value == graphConnection.id.value,
+                  );
+          final range = await invoke(
+            '1.2.3',
+            id: graph.id,
+            arguments: ['-r', '^1', '1.2.3'],
+          );
+          expect(
+            range.state,
+            RunState.succeeded,
+            reason: range.failure?.message,
+          );
+          expect(range.blocks.first.value, '1.2.3\n');
+          expect((range.blocks.last.value as Map)['exitCode'], 0);
+          final dependency = File(
+            '${support.path}/a4-user-packages/versions/${graphId.value}/install/node_modules/yallist/yallist.js',
+          );
+          final dependencyBytes = await dependency.readAsBytes();
+          try {
+            await dependency.writeAsString(
+              '\n// changed dependency\n',
+              mode: FileMode.append,
+            );
+            final rejected = await invoke('1.2.3', id: graph.id);
+            expect(rejected.failure?.code, RuntimeErrorCode.invalidArguments);
+          } finally {
+            await dependency.writeAsBytes(dependencyBytes, flush: true);
           }
         } finally {
           await runtime.dispose();

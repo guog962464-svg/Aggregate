@@ -556,9 +556,8 @@ function installRequestedPackage() {
   return {name, version};
 }
 
-// The first general isolated route handles a dependency-free CommonJS
-// package whose exact installed bytes can fit in one bounded snapshot.
-function isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binFiles) {
+// Seal a flat CommonJS lockfile closure into one bounded snapshot.
+function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
   const maxFiles = 128;
   const maxBytes = 256 * 1024;
   const segments = /^[a-zA-Z0-9._~-]+$/;
@@ -567,13 +566,43 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binF
     const lockStat = fs.lstatSync(lockFile);
     if (!lockStat.isFile() || lockStat.size > MAX_PACKAGE_METADATA_BYTES) return null;
     const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
-    const packageKey = 'node_modules/' + name;
-    const locked = lock.packages?.[packageKey];
-    if (lock.lockfileVersion !== 3 || Object.keys(lock.packages).length !== 2 ||
-        lock.packages['']?.dependencies?.[name] !== version || locked?.version !== version ||
-        !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity ?? '') ||
-        new URL(locked.resolved).origin !== 'https://registry.npmjs.org' ||
-        (manifest.type !== undefined && manifest.type !== 'commonjs')) return null;
+    const lockedPackages = lock.packages;
+    if (lock.lockfileVersion !== 3 ||
+        lockedPackages['']?.dependencies?.[name] !== version ||
+        lockedPackages['node_modules/' + name]?.version !== version) return null;
+
+    const candidates = new Map();
+    for (const [key, locked] of Object.entries(lockedPackages)) {
+      if (key === '') continue;
+      if (!key.startsWith('node_modules/')) return null;
+      const packageName = key.slice('node_modules/'.length);
+      if (!isPackageName(packageName) || candidates.size >= 16 ||
+          !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity ?? '') ||
+          new URL(locked.resolved).origin !== 'https://registry.npmjs.org') return null;
+      const root = resolvePackageRoot(installRoot, packageName);
+      if (!root) return null;
+      const packageFile = path.join(root, 'package.json');
+      const packageStat = fs.lstatSync(packageFile);
+      if (!packageStat.isFile() || packageStat.size > MAX_PACKAGE_METADATA_BYTES) return null;
+      const manifest = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+      if (manifest.name !== packageName || manifest.version !== locked.version ||
+          (manifest.type !== undefined && manifest.type !== 'commonjs') ||
+          manifest.exports !== undefined || manifest.imports !== undefined ||
+          Object.keys(manifest.optionalDependencies ?? {}).length !== 0 ||
+          Object.keys(manifest.peerDependencies ?? {}).length !== 0) return null;
+      candidates.set(packageName, {root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {})});
+    }
+    const reachable = new Set();
+    const pending = [name];
+    while (pending.length > 0) {
+      const current = pending.pop();
+      if (reachable.has(current)) continue;
+      const item = candidates.get(current);
+      if (!item) return null;
+      reachable.add(current);
+      pending.push(...item.dependencies);
+    }
+    if (reachable.size !== candidates.size || candidates.get(name)?.root !== packageRoot) return null;
     const bins = Object.entries(binFiles).filter(([, entry]) => /\.(?:cjs|js)$/.test(entry));
     if (bins.length === 0) return null;
 
@@ -612,11 +641,14 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binF
         }
       }
     }
-    visit(packageRoot, '', 1);
+    for (const [dependency, item] of candidates) {
+      visit(item.root, `node_modules/${dependency}/`, 1);
+    }
     rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     const index = rows.map(([file, digest]) => `${digest}  ${file}\n`).join('');
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      packages: Object.fromEntries([...candidates].map(([dependency, item]) => [dependency, item.version])),
       sha256: crypto.createHash('sha256').update(index).digest('hex'),
       files: rows.length,
       bytes,
@@ -656,7 +688,7 @@ function promoteInstalledPackage(npmExitCode) {
     packageVersion: version,
     packageCliBins,
     binFiles,
-    isolatedCliSeal: isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binFiles),
+    isolatedCliSeal: isolatedCliSeal(installRoot, packageRoot, name, version, binFiles),
   });
   if (Buffer.byteLength(packageMetadata, 'utf8') > MAX_PACKAGE_METADATA_BYTES) {
     throw new Error('installed package metadata exceeds the size limit');

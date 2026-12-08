@@ -87,7 +87,7 @@ def main() -> None:
               "app/android/nodebridge/src/main/assets/a4-isolated-cli-loader.js").read_text()
     args.output.write_text(
         f"const fixtureFiles = {json.dumps(files, sort_keys=True)};\n"
-        f"const entryPath = 'bin/semver.js';\nprocess.argv[2] = '1.2.3';\n{loader}"
+        f"const entryPath = 'bin/semver.js';\nconst graphPackages = [];\nprocess.argv[2] = '1.2.3';\n{loader}"
     )
 
 
