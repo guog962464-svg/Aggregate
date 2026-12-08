@@ -1,9 +1,11 @@
 package io.github.guog962464.aggregate
 
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import io.github.guog962464.aggregate.nodeprobe.INodeIsolatedCliWorker
@@ -16,11 +18,16 @@ import java.util.concurrent.TimeUnit
 /** A fixed integration test of the app's actual isolated Binder service. */
 internal object IsolatedCliDeviceProbe {
     private const val script = """
-        const {readFileSync} = require('node:fs');
-        if (readFileSync(0, 'utf8') !== 'input') throw new Error('stdin mismatch');
-        console.log(JSON.stringify([process.getuid(), process.version, ...process.argv.slice(1)]));
-        console.error('isolated diagnostic');
-        process.exitCode = 23;
+        const fs = require('node:fs');
+        try {
+          if (fs.readFileSync(0, 'utf8') !== 'input') throw new Error('stdin mismatch');
+          fs.writeSync(1, JSON.stringify([process.pid, process.version, ...process.argv.slice(1)]) + '\n');
+          fs.writeSync(2, 'isolated diagnostic\n');
+          process.exitCode = 23;
+        } catch (error) {
+          fs.writeSync(2, 'probe error: ' + error.name + ' ' + (error.code || error.message) + '\n');
+          process.exitCode = 24;
+        }
     """
 
     fun run(app: Context): Map<String, Any?> {
@@ -56,8 +63,11 @@ internal object IsolatedCliDeviceProbe {
             ParcelFileDescriptor.AutoCloseOutputStream(input[1]).use { it.write("input".toByteArray()) }
             val stdout = executor.submit<String> { readOutput(output[0]) }
             val stderr = executor.submit<String> { readOutput(diagnostic[0]) }
-            val workerUid = executor.submit<Int> { worker.workerUid() }.get(5, TimeUnit.SECONDS)
+            val identity = executor.submit<IntArray> { worker.workerIdentity() }.get(5, TimeUnit.SECONDS)
+            check(identity.size == 2 && identity[1] > 0) { "Invalid CLI worker identity" }
+            val (workerUid, workerPid) = identity
             check(workerUid != app.applicationInfo.uid) { "CLI worker shares the application UID" }
+            val startedAt = System.currentTimeMillis()
             val transaction = executor.submit<Int> {
                 try {
                     worker.run(scriptFd, arrayOf("中文", "😀", "--help"), input[0], output[1], diagnostic[1])
@@ -72,6 +82,8 @@ internal object IsolatedCliDeviceProbe {
                 "error" to exit.exceptionOrNull()?.let { it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName },
                 "appUid" to app.applicationInfo.uid,
                 "workerUid" to workerUid,
+                "workerPid" to workerPid,
+                "exitInfo" to if (exit.isFailure) workerExitInfo(app, workerUid, workerPid, startedAt) else null,
                 "stdout" to stdout.get(3, TimeUnit.SECONDS),
                 "stderr" to stderr.get(3, TimeUnit.SECONDS),
             )
@@ -81,6 +93,23 @@ internal object IsolatedCliDeviceProbe {
             executor.shutdownNow()
             source.delete()
         }
+    }
+
+    private fun workerExitInfo(app: Context, uid: Int, pid: Int, startedAt: Long): Map<String, Int>? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        val manager = app.getSystemService(ActivityManager::class.java) ?: return null
+        // The system records the exit asynchronously. Match this process
+        // before unbinding so cleanup cannot supply the diagnostic record.
+        repeat(5) {
+            val info = runCatching {
+                manager.getHistoricalProcessExitReasons(app.packageName, pid, 1)
+            }.getOrNull()?.firstOrNull()
+            if (info != null && info.realUid == uid && info.timestamp >= startedAt) {
+                return mapOf("reason" to info.reason, "status" to info.status)
+            }
+            Thread.sleep(100)
+        }
+        return null
     }
 
     private fun readOutput(fd: ParcelFileDescriptor): String =

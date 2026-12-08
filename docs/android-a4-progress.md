@@ -726,3 +726,9 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 新增受保护 runner 的 `--scenario isolated-cli`，通过 Flutter MethodChannel 绑定集成包内的真实独立服务，先核对 Binder 对端 UID，再传入固定只读脚本、argv 和三个标准流。测试要求 stdout 保留中文、非 BMP 字符及以连字符开头的参数，stderr 独立，并收到退出码 23。构建前置保证集成包身份、私有且启用独立进程的服务声明、目标 kernel marker 和 Node 26 输入。既有 npm 与 stdio 场景保持独立。
 
 LGE-AN10（4 KiB）最终诊断 APK SHA-256 `b59773caa6c550e0386083c3f086741d18e8776c8bcebb1c0159b5d921af6a4a`。独立 UID 查询通过，但真实执行在回执前出现 `DeadObjectException`，stdout/stderr 为空，runner 退出 2。先前加临时阶段标记的构建确认 Binder 执行入口、标准流接入、JNI 脚本读取及进入 `node::Start`，进程随后消失，未观察到 Node 返回。标记日志窗口未检出应用崩溃记录，仍不能把该运行记为通过或确定进程终止原因。独立场景日志 `/private/tmp/aggregate-actual-isolated-cli.WQhsPQ`，阶段诊断日志 `/private/tmp/aggregate-actual-isolated-cli.sglvSU`。隔离包已卸载，设备回到 Launcher。Python runner 测试 51/51，Dart 定向分析通过。RuntimePort 与已安装包仍未连接该服务。
+
+### 2026-12-08：集成包独立 CLI 真机固定脚本通过
+
+A/B 诊断中移除 argv 仍丢失 Binder 回执；复用 standalone 的 VM 入口也重现。后者在同一 Worker UID/PID 的 `ApplicationExitInfo` 返回 `REASON_CRASH_NATIVE`（5），设备原生回溯显示 `TriggerUncaughtException → node::Exit → libc exit → ART Mutex::~Mutex → SIGABRT`。给固定脚本加异常捕获后，真机返回退出码 24 和 `TypeError process.getuid is not a function`。早期日志窗口未检出崩溃的判定因此不能作为无崩溃证据；OEM 进程名可附加两段冒号限定符，runner 已覆盖该名字、对应 PID 与近似包名负例。无 argv 构建另观察到清理期间重启的不同 PID 报包已不存在，该 Java 崩溃与上述 Node 原生路径分开记录。
+
+修正后仍使用原本的只读描述符和 argv 路径。Binder 直接核对独立 UID，Node 的 `process.pid` 与 Binder 返回的 Worker PID 相同。LGE-AN10 4 KiB 使用 `--run-device --scenario isolated-cli` 成功，固定脚本验证 stdin、独立 stdout/stderr、标准 UTF-8 参数（中文、非 BMP 及 `--help`）和退出码 23；完成标记存在，runner 退出 0，标记窗口未发现崩溃。APK SHA-256 `e736f4b2ad161f2f761ca202bb00ab6a712d8586860a0047535155d85c36bf05`。隔离包已卸载，Launcher 前台。Python runner 52/52，Dart 定向分析通过。诊断日志位于 `/private/tmp/aggregate-worker-vm-entry.3F0fvb`、`/private/tmp/aggregate-worker-trap-js.HzuAGI`，通过日志位于 `/private/tmp/aggregate-worker-android-pid.ctnCWH`。此轮覆盖固定脚本自然结束；任意脚本显式退出或未捕获异常仍需受控回执设计，尚未接通 RuntimePort 或已安装 npm 包，也不能解释 12 月 4 日历史 NodeProbe 崩溃。

@@ -404,6 +404,21 @@ class DeviceCrashAuditTests(unittest.TestCase):
         self.assertIn("destroyed mutex", crashes[0])
         self.assertIn("SIGABRT", crashes[1])
 
+    def test_oem_isolated_service_process_matches_app_without_matching_reporter(self):
+        owner = EXPECTED_APPLICATION_ID + ":isolated_cli:io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService"
+        start = f"1796350000.000 100 100 I {CRASH_TAG}: {self.START}"
+        death = "1796350001.100 23787 23901 F libc: Fatal signal 6 (SIGABRT)"
+        reporter_crash = "1796350001.150 501 501 F libc: Fatal signal 6 (SIGABRT)"
+        native_event = f"1796350001.200 501 501 I am_crash: [501,0,{owner},0,Native crash,Aborted,unknown,0,0]"
+        unrelated = native_event.replace(EXPECTED_APPLICATION_ID, EXPECTED_APPLICATION_ID + ".other")
+        end = f"1796350002.000 100 100 I {CRASH_TAG}: {self.END}"
+        window = "\n".join([
+            start,
+            f"1796350001.000 501 501 I am_proc_start: [0,23787,99672,{owner},service,{{}}]",
+            death, reporter_crash, native_event, unrelated, end,
+        ])
+        self.assertEqual(_package_crash_lines(window, self.START, self.END), [death, native_event])
+
     def capture_lines(self, lines):
         capture = _CrashLogCapture.__new__(_CrashLogCapture)
         capture.start, capture.end, capture.ready_marker = self.START, self.END, "READY"

@@ -18,21 +18,26 @@ public final class NodeIsolatedCliService extends Service {
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
     private static native int nativeRun(int script, byte[][] arguments);
 
+    private void requireClient() {
+        int applicationUid = getApplicationInfo().uid;
+        if (Binder.getCallingUid() != applicationUid || Process.myUid() == applicationUid ||
+                !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
+                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+            throw new SecurityException("Isolated CLI worker unavailable");
+        }
+    }
+
     private final INodeIsolatedCliWorker.Stub worker = new INodeIsolatedCliWorker.Stub() {
-        @Override public int workerUid() {
-            return Process.myUid();
+        @Override public int[] workerIdentity() {
+            requireClient();
+            return new int[] {Process.myUid(), Process.myPid()};
         }
 
         @Override public int run(ParcelFileDescriptor script, String[] arguments,
                 ParcelFileDescriptor input, ParcelFileDescriptor output,
                 ParcelFileDescriptor diagnostic) {
             try (script; input; output; diagnostic) {
-                int applicationUid = getApplicationInfo().uid;
-                if (Binder.getCallingUid() != applicationUid || Process.myUid() == applicationUid ||
-                        !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
-                        (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
-                    throw new SecurityException("Isolated CLI worker unavailable");
-                }
+                requireClient();
                 if (script == null || input == null || output == null || diagnostic == null) {
                     throw new IllegalArgumentException("Missing worker descriptors");
                 }

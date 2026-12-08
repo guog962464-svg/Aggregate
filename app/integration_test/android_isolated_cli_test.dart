@@ -19,7 +19,8 @@ void main() {
         expect(result['exitCode'], 23, reason: result.toString());
         expect(result['stderr'], 'isolated diagnostic\n');
         final output = jsonDecode(result['stdout'] as String) as List<dynamic>;
-        expect(output, [result['workerUid'], 'v26.14.0', '中文', '😀', '--help']);
+        expect(result['workerPid'], isA<int>());
+        expect(output, [result['workerPid'], 'v26.14.0', '中文', '😀', '--help']);
         // The protected runner checks the marker as well as Flutter's exit.
         // ignore: avoid_print
         print('A4_ISOLATED_CLI_TEST_COMPLETED');

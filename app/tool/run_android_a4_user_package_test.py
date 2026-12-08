@@ -75,7 +75,7 @@ CRASH_INDICATOR = re.compile(
 
 
 # The ordinary app and the instrumentation package are different processes.
-_TARGET_NAME = re.escape(EXPECTED_APPLICATION_ID) + r"(?::[\w.-]+)?"
+_TARGET_NAME = re.escape(EXPECTED_APPLICATION_ID) + r"(?::[\w.-]+)*"
 _TARGET_TOKEN = re.compile(r"(?<![\w.:-])" + _TARGET_NAME + r"(?![\w.:-])")
 _DEBUG_LINE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+)\s+F\s+DEBUG\s*:\s*(.*)")
 _DUMP_HEADER = re.compile(r"pid:\s*(\d+),\s*tid:\s*(\d+),\s*name:\s*(.*?)\s*>>>\s*("
@@ -660,7 +660,7 @@ def _explicit_logcat_pids(line: str) -> set[int]:
     # am_proc_start records carry [user, pid, uid, process, ...].
     match = re.search(
         r"\bam_proc_start\s*:\s*\[\d+,\s*(\d+),\s*\d+,\s*"
-        + re.escape(EXPECTED_APPLICATION_ID) + r"(?::[\w.-]+)?\s*,",
+        + _TARGET_NAME + r"\s*,",
         line,
     )
     pids = {int(match.group(1))} if match else set()
