@@ -110,6 +110,10 @@ def prepare_fake_ncm(fixture_dir: Path) -> Path:
         "  fixture-tui) exec "
         + shlex.quote(sys.executable)
         + " \"$HOME/fixture_tui.py\" ;;\n"
+        "  fixture-terminal-revoked)\n"
+        "    printf '%s\\n' \"$$\" > \"$HOME/host-revoked-terminal-pid\"\n"
+        "    printf 'FIXTURE_REVOKED_TERMINAL_READY\\n'\n"
+        "    while :; do sleep 1; done ;;\n"
         "  fixture-terminal-held)\n"
         "    printf '%s\\n' \"$$\" > \"$HOME/host-terminal-pid\"\n"
         "    trap 'printf stopped > \"$HOME/host-terminal-stopped\"; exit 0' TERM\n"

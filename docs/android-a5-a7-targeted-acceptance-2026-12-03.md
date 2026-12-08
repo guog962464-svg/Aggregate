@@ -216,3 +216,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 回环 Mac 夹具撤销该轮批准的 Android 测试身份。Android 断开活动 WSS，重连被拒且状态为认证失效。已缓存功能在派发前返回 authenticationRequired。首轮实际重连触发同步状态流重入，第二轮暴露已失效认证被归为普通连接失败。修复以异步广播派发状态变化并保留即时状态读回，同时在调用前按已知认证状态选择错误码。两轮失败证据分别留存在 /private/tmp/aggregate-a5-revoke.hEpEKe/runner.log 和 /private/tmp/aggregate-a5-revoke.TKj1Ns/runner.log。
 
 以 102739e 加本次改动运行同一无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计与包清理通过。APK SHA-256 efa82dd57d4853075fd57a27a892dd7a79c83b14b1b1c17c06b8df703739eb45。日志 /private/tmp/aggregate-a5-revoke.Z3H3qH/runner.log，SHA-256 f0d191f74ba0dbd588cd90fcb944f4369fcb0e68ad9fc3933ec6b90a6c1d8216。64 项定向 Flutter 测试及分析通过。此轮未覆盖撤销瞬间仍在运行的任务及资源清理，也未使用生产 Host 或正式签名。
+
+### 2026-12-09 · 撤销活动 Mac PTY
+
+Android 通过产品 RuntimePort 经 WSS 打开 Mac PTY，等待终端输出就绪。Mac 夹具读取独立的进程 PID 文件，先验证该 PID 仍存活，再调用同一真实 Host 撤销入口，并在响应 Android 前有界等待该 PID 消失。Android 随后验证断开、重连拒绝和调用前认证拦截；期间客户端没有发送 terminal.close。由此覆盖撤销时活跃 PTY 的进程释放，普通长时 run.invoke 作业、其他子进程及生产 Host 仍待单独验收。
+
+以 db3f931 加本次测试改动执行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口崩溃审计及隔离清理通过。APK SHA-256 b0f3bfafa2a1543133f2b6eb89bd8d0250ee135ccee2c7b12adfaa7deed64b86。日志 /private/tmp/aggregate-a5-revoke-pty.r2mUNa/runner.log，SHA-256 049b6ca0c70cb77d392b22f04b099aafc635ff099280ccf3bf180404d33cdfc3。55 项 Python runner 测试及两份 Dart 集成测试定向分析通过。

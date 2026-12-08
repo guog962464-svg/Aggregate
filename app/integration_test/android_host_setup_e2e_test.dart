@@ -620,6 +620,24 @@ void main() {
       expect(missing.failure?.message, contains('无法启动程序'));
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
 
+      final revocationTerminal = await runtime.openTerminal(
+        CliCommand(
+          mcpConnections
+              .singleWhere(
+                (connection) =>
+                    connection.label == 'Android isolated Netease CLI fixture',
+              )
+              .id,
+          const ['fixture-terminal-revoked'],
+        ),
+      );
+      await runtime
+          .watchTerminal(revocationTerminal)
+          .firstWhere(
+            (chunk) => chunk.contains('FIXTURE_REVOKED_TERMINAL_READY'),
+          )
+          .timeout(const Duration(seconds: 15));
+
       final revoked = manager.statusChanges.firstWhere(
         (change) =>
             change.hostId == pairedMcpHost.hostId &&

@@ -224,7 +224,10 @@ exec /usr/bin/printf "$@"
             await transport.approvePending(
               request.deviceId,
               scopes: mcpToolsPairing
-                  ? const {HostGrantScope.readConnections}
+                  ? const {
+                      HostGrantScope.readConnections,
+                      HostGrantScope.terminal,
+                    }
                   : const {
                       HostGrantScope.connectionSetup,
                       HostGrantScope.readConnections,
@@ -295,7 +298,17 @@ exec /usr/bin/printf "$@"
               await request.response.close();
               return;
             }
+            final pidFile = File('$fixtureHome/host-revoked-terminal-pid');
+            final pid = int.parse(await pidFile.readAsString());
+            expect(pid, greaterThan(1));
+            final before = await Process.run('/bin/kill', ['-0', '$pid']);
+            expect(
+              before.exitCode,
+              0,
+              reason: 'Terminal was not alive before revocation',
+            );
             await transport.revokeDevice(deviceId);
+            await _waitForProcessExit(pid);
           }
           request.response.statusCode = HttpStatus.noContent;
         } on Object catch (error) {
