@@ -151,6 +151,11 @@ def main() -> int:
         action="store_true",
         help="require Bonjour/Android NSD during headless Wi-Fi reconnect",
     )
+    parser.add_argument(
+        "--screenshots",
+        action="store_true",
+        help="capture Android WSS failure pages in Flutter integration response data",
+    )
     options = parser.parse_args()
     if options.discover and not (options.headless and options.host_address):
         parser.error("--discover requires --headless and --host-address")
@@ -407,6 +412,11 @@ def main() -> int:
                 "--dart-define=aggregateHostMcpFixtureInvitationBase64="
                 + base64.b64encode(mcp_payload.encode()).decode(),
                 f"--dart-define=aggregateHostSetupFixtureDropControlPort={drop_control_port}",
+                *(
+                    ("--dart-define=aggregateHostSetupFixtureCaptureScreenshots=true",)
+                    if options.screenshots
+                    else ()
+                ),
                 *(
                     ("--dart-define=aggregateHostSetupFixtureRequireDiscovery=true",)
                     if options.discover

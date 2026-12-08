@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:aggregate/app/theme.dart';
+import 'package:aggregate/features/invocation/capability_run_page.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:aggregate/platform/android/android_host_device_identity.dart';
 import 'package:aggregate/platform/android/android_host_discovery.dart';
@@ -9,7 +11,7 @@ import 'package:aggregate/platform/android/android_host_manager.dart';
 import 'package:aggregate/platform/android/android_host_pairing_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate/platform/android/android_runtime_store.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -17,7 +19,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Android Keystore completes isolated Host connection setup', (
-    _,
+    tester,
   ) async {
     const encodedInvitation = String.fromEnvironment(
       'aggregateHostSetupFixtureInvitationBase64',
@@ -662,6 +664,25 @@ void main() {
       expect(offlineResult.failure?.code, RuntimeErrorCode.connectionFailed);
       expect(offlineResult.failure?.message, contains('离线'));
 
+      const capture = bool.fromEnvironment(
+        'aggregateHostSetupFixtureCaptureScreenshots',
+      );
+      if (capture) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await IntegrationTestWidgetsFlutterBinding.instance
+            .convertFlutterSurfaceToImage();
+        await tester.pump();
+      }
+      await _verifyFailurePage(
+        tester,
+        runtime,
+        plainCliTool,
+        argument: 'ui-offline-check',
+        theme: AggregateTheme.dark,
+        recovery: '检查网络和执行端在线状态；若调用可能已发出，先检查活动记录，再由你决定是否重跑。',
+        screenshot: capture ? 'a7-wss-host-offline-dark' : null,
+      );
+
       final reconnectedHost = await manager.connect(pairedMcpHost.hostId);
       expect(reconnectedHost.hostId, pairedMcpHost.hostId);
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
@@ -713,6 +734,15 @@ void main() {
       expect(missing.failure?.phase, 'spawn');
       expect(missing.failure?.message, contains('无法启动程序'));
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
+      await _verifyFailurePage(
+        tester,
+        runtime,
+        plainCliTool,
+        argument: 'ui-executable-check',
+        theme: AggregateTheme.light,
+        recovery: '检查 Mac Host 上的 CLI 是否安装，并在连接页刷新能力列表。',
+        screenshot: capture ? 'a7-wss-executable-missing-light' : null,
+      );
 
       final revocationTerminal = await runtime.openTerminal(
         CliCommand(
@@ -786,6 +816,53 @@ void main() {
     }
     debugPrint('A5_HOST_SETUP_TEST_COMPLETED');
   });
+}
+
+Future<void> _verifyFailurePage(
+  WidgetTester tester,
+  AndroidRuntimePort runtime,
+  Capability capability, {
+  required String argument,
+  required ThemeData theme,
+  required String recovery,
+  String? screenshot,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: CapabilityRunPage(
+        key: ValueKey(argument),
+        runtime: runtime,
+        capability: capability,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final field = find.byKey(const Key('field-value'));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, argument);
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+  final run = find.byKey(const Key('capability-run'));
+  await tester.ensureVisible(run);
+  await tester.tap(run);
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(FilledButton, '确认执行'));
+  final hint = find.text(recovery);
+  final deadline = DateTime.now().add(const Duration(seconds: 10));
+  while (hint.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(hint, findsOneWidget);
+  await tester.ensureVisible(hint);
+  await tester.pumpAndSettle();
+  expect(hint.hitTestable(), findsOneWidget);
+  expect(tester.takeException(), isNull);
+  if (screenshot != null) {
+    await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+      screenshot,
+    );
+  }
 }
 
 Future<void> _postFixtureControl(int port, String path) async {

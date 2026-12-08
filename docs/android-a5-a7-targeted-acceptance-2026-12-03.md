@@ -254,3 +254,9 @@ APK SHA-256 642d9335a078fa1476bc8453bfb5c20f8985000e981111b943f977e9b90d7fc7。�
 在 3aaca21 加本次改动，沿用无窗口 Wi-Fi 命令并增加 `--discover`，退出 0。测试 Mac 使用系统 dns-sd 在 en0 发布 _aggregate-host._tcp 与 Host ID，将服务指向同一 Wi-Fi WSS 代理。初始配对仍用邀请；断线后 Android 通过产品 MethodChannel 与系统 NsdManager 解析目标地址，必须匹配预期 WSS 端点后才交给 HostManager 重连。测试禁用保存地址回退，完成重发与其余业务断言。ADB reverse 仍仅转发控制端口，结束后广播进程退出、隔离包和 reverse 清理。
 
 APK SHA-256 c13232bad81731d7bcae5c3c2f38aaac289ce5abdceb3b1d10ff43c55d9d3c90。4 KiB、标记窗口崩溃审计及清理通过。日志 /private/tmp/aggregate-a5-nsd.GD5GFU/runner.log，SHA-256 de67c42d3ab3d079a4c4dddb63b0e72bb1dd00ad63177d11d48eb723898c3e86。55 项 Python 测试和 Dart 定向分析通过。此轮验收 Android 原生 NSD 和发现后的业务重连。Mac 生产 Bonjour MethodChannel、正式签名及 16 KiB 实机仍待独立验证。
+
+### 2026-12-09 · Wi-Fi WSS 失败的 Android 结果页
+
+LGE-AN10 4 KiB 隔离 Debug 包挂载产品 CapabilityRunPage，通过输入参数、点击运行和确认执行两次触发真实 RuntimePort。主动断线时，深色页面显示网络与活动记录恢复说明；重新连接后，移除 Mac 夹具 CLI 入口，浅色页面显示检查 CLI 安装和刷新能力列表的说明。两次都断言恢复提示进入可视区。截图为 Flutter 真机表面，1312×2848：[Host 离线](screenshots/android-a7.6/a7-wss-host-offline-dark.png) SHA-256 15f1950e8c97cc3e7bd907fc1b7c6f1dd2624a24916725fae07888d3077d1535，[CLI 缺失](screenshots/android-a7.6/a7-wss-executable-missing-light.png) SHA-256 16d760db0e5844297127b6bc905918dae6d9e9c8ac17fba5d75cab05deba1f4f。
+
+在 a1d5437 加本次修改，沿用无窗口 Wi-Fi 命令，增加 `--screenshots`，设置 `FLUTTER_TEST_OUTPUTS_DIR` 为本轮目录。runner 退出 0，APK SHA-256 2acea4d553fe96ea6888e0898dddeaeaa4ce1984ddb470e590f225362941a6de。日志 /private/tmp/aggregate-a7-wss-result.ETfA7v/runner.log，SHA-256 8123a118a1aaf3b8bf4066961606b7637627daff889ebc88b3e2eac50213d13d。标记窗口审计、隔离清理、16 项 Widget 测试与 Dart 定向分析通过。更早一轮加 `--discover` 在自动重连超时，未执行截图；另一轮尝试回读既有失败记录，产品页未还原已结束运行，随后改为从页面实际运行。分别保留 /private/tmp/aggregate-a7-wss-result.suBT6L/runner.log 和 /private/tmp/aggregate-a7-wss-result.DSl0eT/runner.log。当前截图覆盖真实 Wi-Fi 的回环测试 Host、全屏和两种主题各一个案例；生产身份、真实 Node 缺失、无效 Token 与多尺寸截图仍待验。
