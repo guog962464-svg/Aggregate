@@ -261,6 +261,44 @@ void main() {
               .timeout(const Duration(seconds: 8));
           expect(reused.state, RunState.succeeded);
           expect(reused.blocks.first.value, 'installed cli recovered\n');
+          final inventoryRun = await runtime.invoke(cancellable.id, const {
+            'argv': ['--loaded-native-libraries'],
+          }, permissionGranted: true);
+          final inventory = await runtime
+              .watchRun(inventoryRun.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 12));
+          expect(
+            inventory.state,
+            RunState.succeeded,
+            reason: inventory.failure?.message,
+          );
+          final libraryPaths = (jsonDecode(
+            inventory.blocks.first.value! as String,
+          ) as List).cast<String>();
+          expect(
+            libraryPaths,
+            containsAll([
+              'apk:libnode.so',
+              'apk:libaggregate_node_probe.so',
+              'apk:libc++_shared.so',
+            ]),
+          );
+          for (final name in ['libc.so', 'libdl.so', 'liblog.so', 'libm.so']) {
+            expect(
+              libraryPaths.any(
+                (path) => path.startsWith('/') && path.endsWith('/$name'),
+              ),
+              isTrue,
+              reason: 'Expected an Android load path for $name: $libraryPaths',
+            );
+          }
+          debugPrint(
+            'A3 isolated Node loaded libraries: ${jsonEncode(libraryPaths)}',
+          );
           await runtime.removeConnection(cancellableConnection.id);
           await verifyRegistryMcp(runtime);
           final installation = await runtime.installNpmPackage(

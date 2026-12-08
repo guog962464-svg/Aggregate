@@ -90,6 +90,27 @@ Future<void> stageA4StdioFixture(
 
 const _echoSource = r'''
 'use strict';
+if (process.argv[2] === '--loaded-native-libraries') {
+  const relevant = new Set([
+    'libaggregate_node_probe.so', 'libnode.so', 'libc++_shared.so',
+    'libc.so', 'libdl.so', 'liblog.so', 'libm.so',
+  ]);
+  const report = process.report;
+  report.excludeEnv = true;
+  report.excludeNetwork = true;
+  const names = new Set();
+  for (const path of report.getReport().sharedObjects) {
+    const name = path.split('/').pop();
+    if (!relevant.has(name)) continue;
+    if (/^\/data\/app\//.test(path)) {
+      names.add('apk:' + name);
+    } else if (/^\/(apex|system|system_ext|vendor|product|odm)\/[a-zA-Z0-9_./@+-]+$/.test(path)) {
+      names.add(path);
+    }
+  }
+  console.log(JSON.stringify([...names].sort()));
+  return;
+}
 if (process.argv[2] === '--exceed-installed-cli-budget') {
   console.log('installed cli ready for timeout');
   setTimeout(() => process.exit(73), 95000);

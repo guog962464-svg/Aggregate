@@ -276,3 +276,11 @@ Release 变体直接从其解析到的 `com.google.mlkit:barcode-scanning` AAR �
 对 `ea48766` 构建且后续完成 4 KiB 分包安装的普通候选重新导出 Gradle 图，并生成 APK/AAB 清单。Gradle 图含 95 个组件和 347 条运行边，除 APK 绑定哈希外与上一版图一致。APK 清单为 483 个组件及 294 条依赖记录，AAB 为 385 个组件及 198 条依赖记录，两者均复用经 libnode 哈希核对的 39 条静态链接边。APK 图仍独立绑定 APK。两份通知的路径和摘要均与 AAR 证据、分包对照一致。29 项 Python 定向测试、两份清单的 CycloneDX 1.6 格式与引用检查均通过，组成仍为 `incomplete`。
 
 证据位于 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23/`。SHA-256 分别为 `product-apk.cdx.json` 的 `45cc8924f5007129b0036eb04ee0ae002523bade979e507be49abea796e153be`、`product-aab.cdx.json` 的 `ed1dd269df492d067020c41d7a43184fd028ae1169387ed5281c814f74d27bfb`、`gradle-runtime.json` 的 `af55da054d2188903f8d4a27af9d648752ee8409c20febe48a350ba2eff66583`。本轮无新构建或设备操作。
+
+### 2026-12-08 · 独立 CLI Worker 的运行时加载路径
+
+以封存的已安装 CLI 夹具经 RuntimePort 在 LGE-AN10（4 KiB）启动独立 Node Worker。夹具从 `process.report.getReport().sharedObjects` 只输出七个关注库，禁用环境和网络字段，应用安装目录归一为 `apk:`。观测到 `libnode.so`、`libc++_shared.so` 和 `libaggregate_node_probe.so` 从应用安装目录加载。Bionic `libc.so`、`libdl.so`、`libm.so` 实际报告路径位于 `/apex/com.android.runtime/lib64/bionic/`，`liblog.so` 位于 `/system/lib64/`。此前目录搜索发现的同名系统路径不能据此视作 Worker 实际路径。
+
+对留存测试 APK 的三个库用 `llvm-readelf -d` 再查 `DT_NEEDED`，去重后的六个名称均出现在这一 Worker 快照中。只读核对了四个设备文件的 SHA-256。当前普通候选的 `libnode.so` 和 `libc++_shared.so` 与测试件同字节，桥接库哈希不同。观察限这一隔离 Debug Worker 和所选库，未证明普通 Release 的实际路径、完整源码许可证、延迟加载与整个应用进程闭包。
+
+`--run-device --scenario isolated-cli` 退出 0，完成标记和崩溃审计通过，定向 Dart 分析通过，测试包清理并回桌面。隔离 APK SHA-256 `473aa2cf1d7686107fe70f1a38d0771ccf4f3aa7f0d2626144c595f0e5149de8`。日志和报告位于 `/private/tmp/aggregate-a3-node-runtime-libs.5FsPJW/`，`native-loader-observation.json` SHA-256 `7699836f2e32296ef18d36d931f50e3a0991a399f7c962b9ead59845fa24e95b`。
