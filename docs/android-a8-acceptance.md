@@ -855,3 +855,9 @@ LGE-AN10 现场页大小 4096，user 0 预检无 Aggregate 包。两轮安装均
 新产物目录为 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz`。APK/AAB SBOM 分别含 483/385 个组件，通过 CycloneDX 1.6 格式及引用检查，组成仍 `incomplete`。`product-apk.cdx.json` SHA-256 `3cbe9760e0c63754db48bc3c0f0cf60a67e7a9db8c62c030359d7789fea83e66`，`product-aab.cdx.json` 为 `666124f1313a1d81b152773fc1f5d4336864cf269e059171894beaff00f8088d`。`split-parity.json` 为 `ed6e86f87bc20d22af5807198afd27da536bec06dd79e25c038b59b41b20d233`。
 
 LGE-AN10 现场 4096 bytes/page，确认普通与隔离包均不存在后以普通包名安装测试签名的四片，回读哈希均匹配。冷启动耗时 1835 ms，PID 11231 存活且 MainActivity 恢复。仅卸载本次安装包并确认桌面恢复，留存 `device-cold-start.log`。本轮没有在该候选上执行 npm 命令、超时或专项崩溃审计；正式签名、完整许可和 16 KiB 真机仍开放。
+
+### 2026-12-08 · 当前 Android 候选分支离线回归
+
+基线 `de46c84`，以 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 恢复提交锁定的依赖，锁文件 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。在 `app` 执行 `flutter test --no-pub --reporter expanded test/android_*_test.dart test/host_*_test.dart test/connection_setup_dialog_test.dart`，238 项通过；`flutter analyze --no-pub` 无问题。
+
+同一基线下，`flutter test --no-pub --reporter expanded` 为 499 通过、1 失败，退出 1。失败发生在 macOS 变体的 `glass button labels remain readable over the live scene`，普通按钮样本对比度约 4.00，低于 4.5；单独重跑同一用例仍失败。日志留在 `/private/tmp/aggregate-current-flutter.OUG2Xy/`。本轮仅执行宿主测试与分析，Android 定向组通过，全量 Flutter 回归门槛仍开放，同时未新增设备、生产 Host 或正式签名证据。
