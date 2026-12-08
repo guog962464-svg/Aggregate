@@ -35,6 +35,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     const verifyProductUi = bool.fromEnvironment(
       'aggregateHostSetupFixtureVerifyProductUi',
     );
+    const verifyProductMcpUi = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductMcpUi',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -297,12 +300,12 @@ exec /usr/bin/printf "$@"
                         PermissionLevel.read,
                         PermissionLevel.externalWrite,
                       },
-                      if (!verifyProductUi)
+                      if (!verifyProductUi || verifyProductMcpUi)
                         httpMcpConnection.id.value: const {
                           PermissionLevel.read,
                           PermissionLevel.externalWrite,
                         },
-                      if (!verifyProductUi)
+                      if (!verifyProductUi || verifyProductMcpUi)
                         stdioMcpConnection.id.value: const {
                           PermissionLevel.read,
                           PermissionLevel.externalWrite,

@@ -897,3 +897,11 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 使用 c5f4b71 的普通包名测试签名四片。在 LGE-AN10 4 KiB 安装并逐片回读，普通包冷启动后走产品设置页面输入邀请、请求配对和批准后连接，界面显示在线。通过产品工作台选择远程 CLI，确认执行页标明配对 Mac，结果显示 plain-cli:product-remote-cli 和退出码 0。Mac 独立检查真实进程只写入一次执行记录。WSS 走手机 wlan0 到 Mac en0，未创建 ADB reverse；无窗口 Mac 夹具用测试 TLS、独立 CryptoKit 和临时数据。此次只给测试设备的 CLI 连接授予业务权限。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-host.py，退出 0。同目录 product-remote-host.log SHA-256 5f990aff64283d422a421c9407e7c762d91d72588696a95c605ac40d757df5e9，结果截图 product-host-cli-result.png SHA-256 8f47a302a51f42a0e588fc2029b0a7bd12e87efd5d0ab89e06e51b119bde7908。实时崩溃审计和清理通过，Mac 夹具 Dart 分析通过。前两轮分别因在线状态定位和功能目录视口断言提前退出，单独保留日志。此次覆盖普通包名产品 UI 与测试 Host 的远程 CLI；生产 Mac 身份、真实音乐、正式签名以及 16 KiB 实机仍开放。
+
+### 2026-12-09 · 普通候选经 Wi-Fi Mac Host 调用 HTTP 与 stdio MCP
+
+沿用 c5f4b71 四片测试签名候选。LGE-AN10（4 KiB）逐片回读一致，普通包产品界面通过直连 Wi-Fi WSS 配对测试 Mac Host。夹具显式授予 HTTP MCP、stdio MCP 和 CLI 连接权限。工作台分别按连接来源筛选并调用 fixture_echo。HTTP 来源返回 tool-fixture:product-remote-http，stdio 来源返回 tool-fixture:product-remote-stdio，两页均显示执行端「配对 Mac」与「运行成功」。Mac 夹具同时验证 CLI 进程仅记录一次执行。标记窗口目标包崩溃审计与测试包清理通过，Launcher 恢复前台。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-mcp.py，退出 0。该目录日志 product-remote-mcp.log SHA-256 87d78f136952fe5cb786747fae3200aaa7c314b6e7497205045b17956e3a7eeb。截图 product-HTTP-echo.png 与 product-stdio-echo.png SHA-256 分别为 69340dddd257691a38f8ffb5ce4dc0e3714aafcc30dea9a88668efcdca14b4e9 和 8538acdc969b866401a9611c1a3a643b5a6647dfdac9e4f3e5fbf189c897dca7。夹具定向 Flutter analyze 无问题。范围限普通包名候选、测试证书与 Mac 夹具；生产 Host、真实音乐、正式签名与 16 KiB 真机仍开放。
+
+同一批分包随后完整复跑。工作台通过各自远程连接读取 aggregate://http-fixture/resource 和 aggregate://stdio-fixture/resource，分别核对正文 http-fixture-resource 和 stdio-fixture-resource、MIME text/plain 和「配对 Mac」执行端。两次 Echo 及 CLI 同轮复验，Mac 夹具通过，四片回读、实时崩溃审计及测试包清理通过。从仓库根设置相同环境变量，执行 python3 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-resources.py，退出 0。同目录 product-remote-resources.log SHA-256 56c0a29d95daa6ce75522a0139e68e469b67685bf074592512b3077b1d124ce3。资源截图 product-resources-HTTP-read.png 和 product-resources-stdio-read.png SHA-256 分别为 c4867488bcb3be6719cd9f986ab8a9c69b66d40ce79e7a0d8ef29974e71e836d 和 30a015843918e1280f94d2691db01f5b8b27a13de302abb4c20c75bab3100bf8。远程提示、生产身份及真实服务另验。
