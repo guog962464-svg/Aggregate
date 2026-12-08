@@ -54,7 +54,7 @@ Release APK/AAB 现已可构建，AAB 通过 Bundletool 1.18.3 校验；APK/AAB 
 | Mac Host 离线或找不到 | 确认 Mac 和 Host 服务仍运行、两端网络可达、邀请未过期且配对未撤销；需要时从 Mac 重新生成邀请并批准。 |
 | 功能显示无权限 | 检查 Mac 上本设备的授权范围及该连接的逐项权限。仅重新连接不会自动扩大授权。 |
 | 网易云没有声音 | 播放输出在配对 Mac。检查 Mac CLI 登录状态、mpv、队列和 Mac 当前音频输出；Android 手机扬声器不是当前输出端。 |
-| Node 探针或 Debug 本机 npm bin 失败 | 这是受限 Debug 实验，不等于普通 Release 能力。安装只接受 npm registry 精确版本且禁用 lifecycle scripts；安装明确禁止 Git、本地目录、本地 tarball 和非同源 tarball URL 依赖。同源 registry tarball 由 npm 正常处理。依赖这些来源或安装脚本的包可能无法工作。只安装经过审核的可信包，按 [A4 实验记录](android-a4-progress.md)查看范围和未完成门槛。 |
+| Node 探针或 Debug 本机 npm bin 失败 | 这是受限 Debug 实验，不等于普通 Release 能力。安装只接受 npm registry 精确版本且禁用 lifecycle scripts；安装明确禁止 Git、本地目录、本地 tarball 和显式 tarball URL 依赖。npm 解析出的 registry tarball 走正常下载和完整性校验。依赖这些来源或安装脚本的包可能无法工作。只安装经过审核的可信包，按 [A4 实验记录](android-a4-progress.md)查看范围和未完成门槛。 |
 | 运行结果待确认 | 到活动页检查目标服务状态。只有确认操作未执行后，才按该功能的恢复步骤再次操作。 |
 
 更多故障处理见[跨平台故障排查中的 Android 内部测试部分](troubleshooting.md#android-内部测试)。A8 验收证据和尚未通过的发行条件见 [Android A8 验收记录](android-a8-acceptance.md)。

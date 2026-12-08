@@ -248,6 +248,6 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 
 ## 2026-12-08 A4 Debug npm 依赖来源限制
 
-- 用户包安装显式设置 npm 的 `--allow-directory=none`、`--allow-file=none`、`--allow-git=none`、`--allow-remote=none`。同源 registry tarball 仍由 npm 下载与校验，安装继续禁用包脚本。此处约束 npm 安装来源，不能据此判定安装后的 JS 安全。
-- Node fixture 6/6 通过，核对实际派发的四个选项。另用宿主 Node v24.14.1 和 APK 使用的 npm 12.2.2 运行探针脚本，真实 registry 安装 `semver@7.8.6` 并晋升成功，lock 的 registry URL 和 SHA-512 SRI 与固定样本一致。用同一 npm 验证四类直接输入均未安装：目录、tarball、Git 和非同源 URL 均退出 1，后两项分别报 `EALLOWGIT` 与 `EALLOWREMOTE`。
+- 用户包安装显式设置 npm 的 `--allow-directory=none`、`--allow-file=none`、`--allow-git=none`、`--allow-remote=none`。npm 解析出的 registry tarball 仍可正常下载与校验，安装继续禁用包脚本。此处约束 npm 安装来源，不能据此判定安装后的 JS 安全。
+- Node fixture 6/6 通过，核对实际派发的四个选项。另用宿主 Node v24.14.1 和 APK 使用的 npm 12.2.2 运行探针脚本，真实 registry 安装 `semver@7.8.6` 并晋升成功，lock 的 registry URL 和 SHA-512 SRI 与固定样本一致。用同一 npm 验证四类直接输入均未安装：目录、tarball、Git 和测试用 tarball URL 均退出 1，后两项分别报 `EALLOWGIT` 与 `EALLOWREMOTE`。
 - Node 26 Debug 隔离 APK 重建并通过 runner 的包名、签名、ZIP 对齐、候选库哈希与 npm 资产检查，SHA-256 `53037042850ce3650a3e0d37ec473305b3846819d02cfcd3c753f54800fc56bb`。设备只读前置检查发现新闻 App 仍在前台，本轮未安装或运行。普通 Release、包信任策略、正式签名和 16 KB 真机门槛保持开放。
