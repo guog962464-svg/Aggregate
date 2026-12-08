@@ -6,23 +6,43 @@ import android.util.Log;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 public class Probe extends Activity {
  private static final String MCP_SCRIPT = """
-   const lines = require('node:fs').readFileSync(0,'utf8').trim().split('\\n');
-   const [init, ready, list, call] = lines.map(JSON.parse);
-   if (init.method !== 'initialize' || ready.method !== 'notifications/initialized' ||
-       list.method !== 'tools/list' || call.method !== 'tools/call' ||
-       call.params.name !== 'echo') { process.exitCode = 24; }
-   else {
-     const results = [
-       [init.id, {protocolVersion: init.params.protocolVersion, serverInfo: {name:'fixture',version:'1'}, capabilities:{tools:{}}}],
-       [list.id, {tools:[{name:'echo',inputSchema:{type:'object'}}]}],
-       [call.id, {content:[{type:'text',text:'Echo: '+call.params.arguments.message}]}],
-     ];
-     for (const [id,result] of results) process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\\n');
+   const reader = require('node:readline').createInterface({input:process.stdin});
+   let stage = 0;
+   let complete = false;
+   const deadline = setTimeout(() => { reader.close(); process.stdin.pause(); }, 6000);
+   reader.on('line', line => {
+     const request = JSON.parse(line);
+     let result;
+     switch (stage++) {
+       case 0:
+         if (request.method !== 'initialize') throw Error('initialize');
+         result = {protocolVersion:request.params.protocolVersion,serverInfo:{name:'fixture',version:'1'},capabilities:{tools:{}}};
+         break;
+       case 1:
+         if (request.method !== 'notifications/initialized') throw Error('initialized');
+         return;
+       case 2:
+         if (request.method !== 'tools/list') throw Error('tools/list');
+         result = {tools:[{name:'echo',inputSchema:{type:'object'}}]};
+         break;
+       case 3:
+         if (request.method !== 'tools/call' || request.params.name !== 'echo') throw Error('tools/call');
+         result = {content:[{type:'text',text:'Echo: '+request.params.arguments.message}]};
+         complete = true;
+         break;
+       default: throw Error('extra request');
+     }
+     process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:request.id,result})+'\\n');
+   });
+   reader.on('close', () => {
+     clearTimeout(deadline);
      process.stderr.write('fixture-diagnostic');
-     process.exitCode = process.version === 'v26.14.0' ? 23 : 24;
-   }
+     process.exitCode = complete && process.version === 'v26.14.0' ? 23 : 24;
+   });
    """;
  private static final String MCP_INPUT = """
    {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}}}
@@ -50,9 +70,10 @@ public class Probe extends Activity {
       ParcelFileDescriptor[] diagnostic = ParcelFileDescriptor.createPipe();
       int outputByte;
       int error;
-      try (OutputStream writer = new ParcelFileDescriptor.AutoCloseOutputStream(input[1])) {
-       if (mcp) writer.write(MCP_INPUT.getBytes(StandardCharsets.UTF_8));
-       else writer.write('I');
+      if (!mcp) {
+       try (OutputStream writer = new ParcelFileDescriptor.AutoCloseOutputStream(input[1])) {
+        writer.write('I');
+       }
       }
       try (ParcelFileDescriptor readEnd = input[0];
            ParcelFileDescriptor writeEnd = output[1];
@@ -64,24 +85,26 @@ public class Probe extends Activity {
       q.writeTypedObject(readEnd,0);
       q.writeTypedObject(writeEnd,0);
       q.writeTypedObject(errorEnd,0);
+      FutureTask<Void> exchange = null;
+      if (mcp) {
+       exchange = new FutureTask<>(() -> {
+        try (OutputStream writer = new ParcelFileDescriptor.AutoCloseOutputStream(input[1])) {
+         exchangeMcp(writer, reader);
+        }
+        return null;
+       });
+       new Thread(exchange, "mcp-fixture-client").start();
+      }
       if (!remote.transact(1,q,r,0)) throw new IOException("transaction rejected");
       int uid = r.readInt(), direct = r.readInt(), passed = r.readInt();
       if (mcp) {
-       String[] lines = readAvailable(reader).split("\n");
+       exchange.get(7, TimeUnit.SECONDS);
        String diagnosticText = readAvailable(errors);
-       if (lines.length != 3 || !"fixture-diagnostic".equals(diagnosticText)
+       if (reader.available() != 0 || !"fixture-diagnostic".equals(diagnosticText)
            || uid == android.os.Process.myUid() || direct != -1 || passed != 23) {
         throw new IOException("MCP fixture boundary check failed");
        }
-       JSONObject init = mcpResult(lines[0], 1);
-       JSONObject list = mcpResult(lines[1], 2);
-       JSONObject call = mcpResult(lines[2], 3);
-       if (!"2024-11-05".equals(init.getString("protocolVersion"))
-           || !"echo".equals(list.getJSONArray("tools").getJSONObject(0).getString("name"))
-           || !"Echo: binder".equals(call.getJSONArray("content").getJSONObject(0).getString("text"))) {
-        throw new IOException("MCP fixture response mismatch");
-       }
-       Log.i("AggregateUidProbe", "MCP initialize/list/call passed; stderr separate; nodeExit=23");
+       Log.i("AggregateUidProbe", "MCP sequential responses before EOF; stderr separate; nodeExit=23");
       } else {
        outputByte = reader.available() == 1 ? reader.read() : -1;
        error = errors.available() == 1 ? errors.read() : -1;
@@ -93,6 +116,42 @@ public class Probe extends Activity {
     }
    },BIND_AUTO_CREATE)) throw new IOException("bind rejected");
   }catch(Exception e){Log.e("AggregateUidProbe","failure",e);}
+ }
+
+ private static void exchangeMcp(OutputStream writer, InputStream reader) throws Exception {
+  String[] requests = MCP_INPUT.trim().split("\n");
+  send(writer, requests[0]);
+  JSONObject init = mcpResult(readLine(reader), 1);
+  send(writer, requests[1]);
+  send(writer, requests[2]);
+  JSONObject list = mcpResult(readLine(reader), 2);
+  send(writer, requests[3]);
+  JSONObject call = mcpResult(readLine(reader), 3);
+  if (!"2024-11-05".equals(init.getString("protocolVersion"))
+      || !"echo".equals(list.getJSONArray("tools").getJSONObject(0).getString("name"))
+      || !"Echo: binder".equals(call.getJSONArray("content").getJSONObject(0).getString("text"))) {
+   throw new IOException("MCP fixture response mismatch");
+  }
+ }
+
+ private static void send(OutputStream writer, String line) throws IOException {
+  writer.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+ }
+
+ private static String readLine(InputStream reader) throws Exception {
+  ByteArrayOutputStream line = new ByteArrayOutputStream();
+  long deadline = SystemClock.elapsedRealtime() + 2000;
+  while (SystemClock.elapsedRealtime() < deadline && line.size() < 4096) {
+   if (reader.available() == 0) {
+    Thread.sleep(10);
+    continue;
+   }
+   int value = reader.read();
+   if (value == '\n') return new String(line.toByteArray(), StandardCharsets.UTF_8);
+   if (value < 0) break;
+   line.write(value);
+  }
+  throw new IOException("Missing complete MCP response before deadline");
  }
 
  private static String readAvailable(InputStream response) throws IOException {
