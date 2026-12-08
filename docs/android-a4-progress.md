@@ -915,3 +915,7 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 将等待 11 秒后输出并退出的封存命令经 RuntimePort 在 4 KiB 真机运行。旧代码共用诊断探针的 10 秒 Binder 等待上限，实际返回 `outcomeUnknown`。修正后已安装命令使用现有本机 CLI 的 60 秒执行预算，诊断探针仍为 10 秒。达到等待上限时先释放 Worker 绑定，再收取流和诊断。没有终态回执时仍按结果未知呈现。
 
 同一个 `--run-device --scenario isolated-cli` 场景得到预期失败与修正后通过，后者也通过取消、后续调用和标记窗口崩溃审计。失败日志 `/private/tmp/aggregate-a4-cli-budget-red.5a0mTA/runner.log`，通过日志 `/private/tmp/aggregate-a4-cli-budget-green.U1NTyL/runner.log`。通过 APK SHA-256 `db3f5fa00f5f107564cee9c64be98459f8ba82a3314dde3167179e6a24b61655`。61 项 runner Python 测试和定向 Dart 分析通过，测试包已卸载且桌面恢复。此次真机测试覆盖超过原上限的正常结束，未专门等满 60 秒触发新上限。正式 Release、16 KiB 真机和历史崩溃根因仍待验收。
+
+补验 60 秒上限。在同一封存包中启动一个有 95 秒备用退出时间的已安装命令，等就绪后只观察 Binder，不调用取消。4 KiB 真机在 60,373 ms 收到 PID 7529 的 Binder 死亡通知；测试应用 PID 6030 仍运行时，设备进程表已无 7529。原调用报告 `outcomeUnknown`，随后同一连接成功再执行，既有主动取消和正常长命令回归也通过。测试观察时限仅可在隔离 Debug 入口调整。
+
+受保护的 `--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口崩溃审计通过。APK SHA-256 `8bd28a705e67f37e6ad7ca47b99af7013faace5e48ba00a65d52c0db9db08d81`。证据目录 `/private/tmp/aggregate-a4-cli-deadline.zNzmUC`，包括 `runner.log` 与 `deadline-pid-observation.log`。61 项 Python runner 测试、Dart 定向分析通过。测试包已清理，HONOR Launcher 在前台。

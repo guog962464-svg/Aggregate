@@ -145,24 +145,24 @@ void main() {
           final activeRun = await runtime.invoke(cancellable.id, const {
             'argv': ['--hold-for-cancel'],
           }, permissionGranted: true);
-          final readiness = Stopwatch()..start();
-          var ready = false;
-          while (!ready && readiness.elapsed < const Duration(seconds: 8)) {
-            try {
-              ready =
-                  await isolatedChannel.invokeMethod<bool>(
-                    'testIsolatedCliReady',
-                    {'runId': activeRun.id.value},
-                  ) ??
-                  false;
-            } on PlatformException catch (error) {
-              if (error.code != 'unavailable') rethrow;
-            }
-            if (!ready) {
+          Future<void> waitForInstalledOutput(RunId id) async {
+            final readiness = Stopwatch()..start();
+            while (readiness.elapsed < const Duration(seconds: 8)) {
+              try {
+                final ready = await isolatedChannel.invokeMethod<bool>(
+                  'testIsolatedCliReady',
+                  {'runId': id.value},
+                );
+                if (ready == true) return;
+              } on PlatformException catch (error) {
+                if (error.code != 'unavailable') rethrow;
+              }
               await Future<void>.delayed(const Duration(milliseconds: 30));
             }
+            fail('Installed CLI never produced output');
           }
-          expect(ready, isTrue, reason: 'Installed CLI never produced output');
+
+          await waitForInstalledOutput(activeRun.id);
           final terminatedWorker = isolatedChannel.invokeMethod<int>(
             'testAwaitIsolatedCliDeath',
             {'runId': activeRun.id.value},
@@ -219,6 +219,48 @@ void main() {
             longResult.blocks.first.value,
             'installed cli completed after probe budget\n',
           );
+          final overrunClock = Stopwatch()..start();
+          final overrun = await runtime.invoke(cancellable.id, const {
+            'argv': ['--exceed-installed-cli-budget'],
+          }, permissionGranted: true);
+          await waitForInstalledOutput(overrun.id);
+          final timedOutWorker = isolatedChannel.invokeMethod<int>(
+            'testAwaitIsolatedCliDeath',
+            {'runId': overrun.id.value, 'timeoutMs': 70000},
+          );
+          final exitedPid = await timedOutWorker.timeout(
+            const Duration(seconds: 72),
+          );
+          expect(exitedPid, greaterThan(0));
+          expect(
+            overrunClock.elapsed,
+            greaterThanOrEqualTo(const Duration(seconds: 59)),
+          );
+          final overrunResult = await runtime
+              .watchRun(overrun.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 8));
+          expect(overrunResult.state, RunState.outcomeUnknown);
+          expect(overrunResult.failure?.code, RuntimeErrorCode.outcomeUnknown);
+          debugPrint(
+            'A4 installed CLI deadline released worker: pid=$exitedPid elapsedMs=${overrunClock.elapsedMilliseconds}',
+          );
+
+          final afterTimeout = await runtime.invoke(cancellable.id, const {
+            'argv': ['--verify-after-cancel'],
+          }, permissionGranted: true);
+          final reused = await runtime
+              .watchRun(afterTimeout.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 8));
+          expect(reused.state, RunState.succeeded);
+          expect(reused.blocks.first.value, 'installed cli recovered\n');
           await runtime.removeConnection(cancellableConnection.id);
           await verifyRegistryMcp(runtime);
           final installation = await runtime.installNpmPackage(

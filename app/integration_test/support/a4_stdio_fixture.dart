@@ -90,6 +90,11 @@ Future<void> stageA4StdioFixture(
 
 const _echoSource = r'''
 'use strict';
+if (process.argv[2] === '--exceed-installed-cli-budget') {
+  console.log('installed cli ready for timeout');
+  setTimeout(() => process.exit(73), 95000);
+  return;
+}
 if (process.argv[2] === '--hold-for-cancel') {
   console.log('installed cli ready');
   setTimeout(() => process.exit(73), 30000);
