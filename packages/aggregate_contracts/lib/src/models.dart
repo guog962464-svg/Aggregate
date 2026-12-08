@@ -376,6 +376,18 @@ final class InstalledNpmPackage {
   }
 }
 
+/// A saved local connection that depends on an installed npm package.
+/// This deliberately exposes only the connection identity and display label.
+final class NpmPackageConnectionReference {
+  const NpmPackageConnectionReference({
+    required this.connectionId,
+    required this.label,
+  });
+
+  final ConnectionId connectionId;
+  final String label;
+}
+
 final class NpmPackageOperationId {
   const NpmPackageOperationId(this.value);
   final String value;

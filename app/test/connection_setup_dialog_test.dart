@@ -189,7 +189,13 @@ final class _NpmSetupFixture
   final bool waitForInstallCancellation;
   ConnectionSetupDraft? latest;
   List<InstalledNpmPackage> installedPackages = const [];
+  List<NpmPackageConnectionReference> packageConnections = const [];
+  bool failPackageConnectionLookup = false;
+  bool removePackageOnRequest = true;
+  NpmPackageOperationState removeTerminalState =
+      NpmPackageOperationState.succeeded;
   InstalledNpmPackage? lastInstalled;
+  NpmPackageId? lastRemovedPackageId;
   StreamController<NpmPackageOperationEvent>? pendingInstall;
   final cancelledOperations = <NpmPackageOperationId>[];
 
@@ -239,6 +245,16 @@ final class _NpmSetupFixture
       installedPackages;
 
   @override
+  Future<List<NpmPackageConnectionReference>> listNpmPackageConnections(
+    NpmPackageId id,
+  ) async {
+    if (failPackageConnectionLookup) {
+      throw StateError('reference lookup failed');
+    }
+    return packageConnections;
+  }
+
+  @override
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) async {
     lastInstalled = InstalledNpmPackage(
       id: const NpmPackageId('typescript-package'),
@@ -251,13 +267,31 @@ final class _NpmSetupFixture
   }
 
   @override
-  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id) async =>
-      const NpmPackageOperationId('unused-remove');
+  Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id) async {
+    lastRemovedPackageId = id;
+    if (removePackageOnRequest) {
+      installedPackages = installedPackages
+          .where((item) => item.id.value != id.value)
+          .toList();
+    }
+    return const NpmPackageOperationId('npm-remove-1');
+  }
 
   @override
   Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
     NpmPackageOperationId id,
   ) {
+    if (id.value.startsWith('npm-remove-')) {
+      return Stream.value(
+        NpmPackageOperationEvent(
+          id: id,
+          kind: NpmPackageOperationKind.remove,
+          sequence: 1,
+          state: removeTerminalState,
+          occurredAt: DateTime.utc(2026),
+        ),
+      );
+    }
     if (waitForInstallCancellation) {
       pendingInstall = StreamController<NpmPackageOperationEvent>(sync: true);
       return pendingInstall!.stream;
@@ -291,6 +325,41 @@ final class _NpmSetupFixture
     );
     await stream.close();
   }
+}
+
+Future<void> _openAndroidNpmSetupDialog(
+  WidgetTester tester,
+  _NpmSetupFixture setup,
+) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDialog<Connection>(
+              context: context,
+              builder: (_) => ConnectionSetupDialog(
+                setup: setup,
+                initialKind: ConnectionKind.cli,
+                allowedKinds: const {ConnectionKind.cli},
+                selectedTargetLabel: '此 Android 设备',
+              ),
+            ),
+            child: const Text('添加本机 npm CLI'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('添加本机 npm CLI'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -1099,6 +1168,119 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Android npm package removal shows and protects references', (
+    tester,
+  ) async {
+    final setup = _NpmSetupFixture()
+      ..installedPackages = const [
+        InstalledNpmPackage(
+          id: NpmPackageId('semver-package'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        ),
+      ]
+      ..packageConnections = const [
+        NpmPackageConnectionReference(
+          connectionId: ConnectionId('semver-connection'),
+          label: 'Semver CLI',
+        ),
+      ];
+    await _openAndroidNpmSetupDialog(tester, setup);
+
+    expect(find.textContaining('Semver CLI'), findsOneWidget);
+    final removeButton = tester.widget<AggregateActionButton>(
+      find.byKey(const Key('npm-cli-remove-package')),
+    );
+    expect(removeButton.enabled, isFalse);
+    expect(setup.lastRemovedPackageId, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Android npm removal stays disabled when references are unknown',
+    (tester) async {
+      final setup = _NpmSetupFixture()
+        ..installedPackages = const [
+          InstalledNpmPackage(
+            id: NpmPackageId('semver-package'),
+            spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+            bins: ['semver'],
+          ),
+        ]
+        ..failPackageConnectionLookup = true;
+      await _openAndroidNpmSetupDialog(tester, setup);
+
+      expect(find.text('无法确认此包是否被连接使用，暂不可移除。'), findsOneWidget);
+      final removeButton = tester.widget<AggregateActionButton>(
+        find.byKey(const Key('npm-cli-remove-package')),
+      );
+      expect(removeButton.enabled, isFalse);
+      expect(setup.lastRemovedPackageId, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Android npm setup confirms removal of an unreferenced package', (
+    tester,
+  ) async {
+    final setup = _NpmSetupFixture()
+      ..installedPackages = const [
+        InstalledNpmPackage(
+          id: NpmPackageId('semver-package'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        ),
+      ];
+    await _openAndroidNpmSetupDialog(tester, setup);
+
+    final removeButton = find.byKey(const Key('npm-cli-remove-package'));
+    expect(tester.widget<AggregateActionButton>(removeButton).enabled, isTrue);
+    await tester.ensureVisible(removeButton);
+    await tester.tap(removeButton);
+    await tester.pumpAndSettle();
+    expect(find.text('移除 npm 包？'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('npm-cli-confirm-remove')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(setup.lastRemovedPackageId?.value, 'semver-package');
+    expect(setup.installedPackages, isEmpty);
+    expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android npm removal refreshes after an unknown terminal', (
+    tester,
+  ) async {
+    final setup = _NpmSetupFixture()
+      ..installedPackages = const [
+        InstalledNpmPackage(
+          id: NpmPackageId('semver-package'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        ),
+      ]
+      ..removePackageOnRequest = false
+      ..removeTerminalState = NpmPackageOperationState.outcomeUnknown;
+    await _openAndroidNpmSetupDialog(tester, setup);
+
+    await tester.ensureVisible(find.byKey(const Key('npm-cli-remove-package')));
+    await tester.tap(find.byKey(const Key('npm-cli-remove-package')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('npm-cli-confirm-remove')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(setup.lastRemovedPackageId?.value, 'semver-package');
+    expect(find.text('没有收到有效移除回执，结果未知；已重新读取包清单。'), findsOneWidget);
+    expect(find.text('semver@7.8.6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Android npm CLI setup can cancel an in-progress install', (
     tester,

@@ -223,5 +223,13 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 在现有 Android 连接设置对话框加入 Debug-only npm CLI 适配器 UI：空包提示、精确版本输入和安装、读取包清单并选择包/bin，测试并保存连接。安装期间提供取消入口并禁用测试/保存/关闭；终态未知时刷新清单但不宣称成功。界面说明安装不会运行 lifecycle scripts，依赖 `postinstall` 的包可能不可用。
 - `AndroidRuntimePort` 将 `NpmCliReference(packageId, bin)` 持久化到现有 `ConnectionSpec`，连接路径/工作目录/URL/凭证均不保存；重载时确认包/bin仍存在并生成一次性 `cliAction`。权限未确认时不派发；确认后通过 AndroidNodeProbe `runInstalledCli`，并由现有 run event/history 传回结果。执行输出与失败消息剥离 app-private 路径并受长度限制。
 - 验证：`nice -n 19 flutter test --no-pub test/android_runtime_port_test.dart test/connection_setup_dialog_test.dart --reporter expanded` 31/31；`flutter analyze --no-pub lib/platform/android/android_runtime_port.dart lib/features/connections/connection_setup_dialog.dart test/android_runtime_port_test.dart test/connection_setup_dialog_test.dart` 无问题；Dart format 无变化。根 `pubspec.lock` SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
-- **范围边界：**Widget 使用内存 fake；RuntimePort 使用 MethodChannel fake。本轮未组装 APK、未调用实际 Node/npm、未运行设备/ADB。NodeBridge 仅在 `a3Probe=true` 的 Debug 构建引入，普通 Release 中该适配器不可用。本轮只覆盖 install→连接设置/保存→单次 bin invoke 的 Debug 代码接线；包卸载 UI与仍被连接引用时的处理、操作重启恢复、stdio MCP、交互式终端未完成。安装脚本禁用不等于 npm 包完全可信；任意包/原生 addon 的信任策略、Play 分发、A3.6 来源与许可/NOTICE、正式签名、4 KB 产品包与 16 KB 真机门槛仍开放。A4 总目标及 A5/A6/A7.6 未关闭。
+- **范围边界：**Widget 使用内存 fake；RuntimePort 使用 MethodChannel fake。本轮未组装 APK、未调用实际 Node/npm、未运行设备/ADB。NodeBridge 仅在 `a3Probe=true` 的 Debug 构建引入，普通 Release 中该适配器不可用。本轮覆盖 install→连接设置/保存→单次 bin invoke；包卸载 UI 与引用保护由下方 2026-12-08 定向补充完成。操作重启恢复、stdio MCP、交互式终端未完成。安装脚本禁用不等于 npm 包完全可信；任意包/原生 addon 的信任策略、Play 分发、A3.6 来源与许可/NOTICE、正式签名、4 KB 产品包与 16 KB 真机门槛仍开放。A4 总目标及 A5/A6/A7.6 未关闭。
 - **supersedes:** 本记录前一节将普通产品 UI 与 `ConnectionSpec.cli` invoke 标为“未接入”。当前只在 Debug NodeProbe 可用时接入有限本机 npm bin 流程；普通 Release、stdio/交互终端和产品发布资格仍未接入/验证，不替代原有开放项。
+
+## 2026-12-08 A4 本机 npm 包移除与连接引用保护
+
+- `LocalNpmPackagePort` 增加本机已保存连接引用查询，只向界面暴露连接 ID 与显示名称。连接设置页异步刷新所选包的引用；查到引用时显示占用项并禁用移除，查询失败时显示无法确认并同样禁用。无引用时要求二次确认，随后跟踪移除 operation 的终态；成功后刷新包清单，取消、失败或未知结果均保留状态并重新读取清单。
+- `AndroidRuntimePort` 在串行写入区内重查引用后才开始移除，并在操作未结束前阻止同包连接保存。保存此前已测试的 draft 时还会重查包/bin 是否仍存在，避免移除期间或移除完成后保存陈旧引用。
+- **验证：**两项 `android_runtime_port_test.dart` 用例覆盖引用阻止删除及移除中/后拒绝旧 draft 保存；四项 `connection_setup_dialog_test.dart` 用例覆盖已引用、引用查询失败、确认后成功移除并刷新，以及未知终态后刷新并保留包。六项定向测试均通过；contracts 文件 `dart analyze`、四个 Flutter 文件 `flutter analyze --no-pub` 无问题，六个文件 `dart format` 无变化，`git diff --check` 通过。验证使用提交锁输入 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`，没有重新解析依赖。
+- **范围边界：**本轮只完成 Debug NodeProbe adapter 的包移除与连接引用保护，不组装 APK、不运行真实 npm/Node、不操作设备/ADB/Host/Keychain/Keystore/模拟器。普通 Release 不含 NodeBridge；持久化 operation recovery、stdio MCP、交互式终端、任意 lifecycle scripts/native addons、A3.6 来源/许可/NOTICE、Play 原生 addon 政策判断、正式签名及 16 KB 真机仍未关闭。A4 本地 npm/CLI 总目标及 A5/A6/A7.6 不由此完成。
+- **supersedes:** 本文 2026-12-04 设置与调用纵切中“包卸载 UI与仍被连接引用时的处理未覆盖”这一局部状态；其他未完成门槛保持原状。

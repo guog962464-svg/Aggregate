@@ -101,6 +101,7 @@ final class AndroidRuntimePort
   final _remoteCapabilities = <String, _AndroidRemoteCapability>{};
   final _remoteTerminals = <String, _AndroidRemoteTerminal>{};
   final _npmOperations = <String, _AndroidNpmPackageOperation>{};
+  final _removingNpmPackageIds = <String>{};
   final _notices = <String>[];
   UserPreferences _preferences = const UserPreferences();
   int _serial = 0;
@@ -344,6 +345,14 @@ final class AndroidRuntimePort
   }
 
   @override
+  Future<List<NpmPackageConnectionReference>> listNpmPackageConnections(
+    NpmPackageId id,
+  ) async {
+    id.validate();
+    return _localNpmPackageConnections(id);
+  }
+
+  @override
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) async {
     spec.validate();
     _ensureNpmOperationIdle();
@@ -363,11 +372,32 @@ final class AndroidRuntimePort
     if (!await isLocalNpmPackageManagementAvailable()) {
       throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
     }
-    _ensureNpmOperationIdle();
-    final operation = _newNpmOperation(NpmPackageOperationKind.remove);
-    unawaited(_finishNpmRemove(operation, packageId));
-    return operation.id;
+    return _mutate(() async {
+      _ensureNpmOperationIdle();
+      if (_localNpmPackageConnections(packageId).isNotEmpty) {
+        throw StateError(
+          'npm package is still referenced by saved connections',
+        );
+      }
+      if (!_removingNpmPackageIds.add(packageId.value)) {
+        throw StateError('npm package removal is already running');
+      }
+      final operation = _newNpmOperation(NpmPackageOperationKind.remove);
+      unawaited(_finishNpmRemove(operation, packageId));
+      return operation.id;
+    });
   }
+
+  List<NpmPackageConnectionReference> _localNpmPackageConnections(
+    NpmPackageId id,
+  ) => [
+    for (final entry in _entries.values)
+      if (entry.spec.npmCli?.packageId.value == id.value)
+        NpmPackageConnectionReference(
+          connectionId: ConnectionId(entry.id),
+          label: entry.spec.label,
+        ),
+  ];
 
   @override
   Stream<NpmPackageOperationEvent> watchNpmPackageOperation(
@@ -522,6 +552,7 @@ final class AndroidRuntimePort
         failure: _npmFailure(error, 'remove'),
       );
     } finally {
+      _removingNpmPackageIds.remove(packageId.value);
       _releaseNpmOperation(operation);
     }
   }
@@ -1198,6 +1229,18 @@ final class AndroidRuntimePort
       return await _mutate(() async {
         if (!_draftIsCurrent(draftId, draft)) {
           throw StateError('连接测试已取消或过期，请重新测试');
+        }
+        if (draft.spec.npmCli case final reference?) {
+          if (_removingNpmPackageIds.contains(reference.packageId.value)) {
+            throw StateError('此 npm 包正在移除，请刷新包清单后重试');
+          }
+          final capabilities = await _nodeProbeClient.capabilities();
+          final installed = capabilities.installedPackages
+              .where((item) => item.id.value == reference.packageId.value)
+              .firstOrNull;
+          if (installed == null || !installed.bins.contains(reference.bin)) {
+            throw StateError('所选 npm CLI 已不存在，请重新选择');
+          }
         }
         final id = _newId(
           draft.spec.npmCli == null ? 'android-http' : 'android-npm-cli',
@@ -2666,6 +2709,11 @@ final class _AndroidDeviceConnectionSetupPort
   @override
   Future<List<InstalledNpmPackage>> listInstalledNpmPackages() =>
       runtime.listInstalledNpmPackages();
+
+  @override
+  Future<List<NpmPackageConnectionReference>> listNpmPackageConnections(
+    NpmPackageId id,
+  ) => runtime.listNpmPackageConnections(id);
 
   @override
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) =>

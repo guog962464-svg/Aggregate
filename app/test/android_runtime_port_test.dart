@@ -22,6 +22,7 @@ void main() {
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       var installed = false;
+      var removeCalls = 0;
       messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
         if (call.method == 'capabilities') {
           return {
@@ -65,6 +66,7 @@ void main() {
             };
           }
           if (arguments['action'] == 'npmRemovePackage') {
+            removeCalls++;
             installed = false;
             return {
               'kind': 3,
@@ -114,6 +116,34 @@ void main() {
       expect(packages, hasLength(1));
       expect(packages.single.id.value, '1796356075794-c2c22843');
 
+      final connection = await runtime.addConnection(
+        const ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Semver CLI',
+          npmCli: NpmCliReference(
+            packageId: NpmPackageId('1796356075794-c2c22843'),
+            bin: 'semver',
+          ),
+        ),
+      );
+      final references = await runtime.listNpmPackageConnections(
+        packages.single.id,
+      );
+      expect(references, hasLength(1));
+      expect(references.single.connectionId.value, connection.id.value);
+      expect(references.single.label, 'Semver CLI');
+      await expectLater(
+        runtime.removeNpmPackage(packages.single.id),
+        throwsA(isA<StateError>()),
+      );
+      expect(removeCalls, 0);
+
+      await runtime.removeConnection(connection.id);
+      expect(
+        await runtime.listNpmPackageConnections(packages.single.id),
+        isEmpty,
+      );
+
       final removeId = await runtime.removeNpmPackage(packages.single.id);
       final removeEvents = await runtime
           .watchNpmPackageOperation(removeId)
@@ -122,7 +152,107 @@ void main() {
         NpmPackageOperationState.running,
         NpmPackageOperationState.succeeded,
       ]);
+      expect(removeCalls, 1);
       expect(await runtime.listInstalledNpmPackages(), isEmpty);
+    },
+  );
+
+  test(
+    'Android npm removal blocks a connection draft tested before removal',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var installed = true;
+      final removeStarted = Completer<void>();
+      final removeResponse = Completer<Object?>();
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': installed
+                ? [
+                    {
+                      'schemaVersion': 1,
+                      'id': {'value': 'semver-package'},
+                      'spec': {
+                        'schemaVersion': 1,
+                        'name': 'semver',
+                        'version': '7.8.6',
+                      },
+                      'bins': ['semver'],
+                    },
+                  ]
+                : <Object?>[],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          final arguments = (call.arguments! as Map).cast<Object?, Object?>();
+          if (arguments['action'] == 'npmRemovePackage') {
+            removeStarted.complete();
+            return removeResponse.future;
+          }
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-npm-removal-race-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+      final setup = await runtime.setupForTarget(ExecutionTarget.device);
+      final npm = setup as LocalNpmPackagePort;
+      const packageId = NpmPackageId('semver-package');
+      final report = await setup.testConnectionSetup(
+        const ConnectionSetupDraft(
+          adapterId: 'npm-cli',
+          spec: ConnectionSpec(
+            kind: ConnectionKind.cli,
+            label: 'Semver CLI',
+            npmCli: NpmCliReference(packageId: packageId, bin: 'semver'),
+          ),
+        ),
+      );
+      expect(report.canSave, isTrue);
+
+      final operationId = await npm.removeNpmPackage(packageId);
+      await removeStarted.future;
+      await expectLater(
+        setup.saveConnectionSetup(report.draftId),
+        throwsA(isA<StateError>()),
+      );
+
+      installed = false;
+      removeResponse.complete({
+        'kind': 3,
+        'exitCode': 0,
+        'detail': jsonEncode({'removed': true, 'packageId': packageId.value}),
+      });
+      final terminal = await npm
+          .watchNpmPackageOperation(operationId)
+          .firstWhere(
+            (event) => event.state == NpmPackageOperationState.succeeded,
+          );
+      expect(terminal.state, NpmPackageOperationState.succeeded);
+      await expectLater(
+        setup.saveConnectionSetup(report.draftId),
+        throwsA(isA<StateError>()),
+      );
     },
   );
 

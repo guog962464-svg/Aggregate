@@ -53,6 +53,12 @@ abstract interface class LocalNpmPackagePort {
   /// Whether this runtime build currently has the npm worker packaged.
   Future<bool> isLocalNpmPackageManagementAvailable();
   Future<List<InstalledNpmPackage>> listInstalledNpmPackages();
+
+  /// Returns saved local connections that currently depend on [id]. A runtime
+  /// must recheck references atomically when removing a package.
+  Future<List<NpmPackageConnectionReference>> listNpmPackageConnections(
+    NpmPackageId id,
+  );
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec);
   Future<NpmPackageOperationId> removeNpmPackage(NpmPackageId id);
   Stream<NpmPackageOperationEvent> watchNpmPackageOperation(

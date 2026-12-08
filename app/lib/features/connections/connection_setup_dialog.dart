@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../../widgets/glass/aggregate_buttons.dart';
 import '../../widgets/glass/glass_action_button.dart';
+import '../../widgets/glass/glass_alert_dialog.dart';
 import '../../widgets/glass/glass_design_tokens.dart';
 import '../../widgets/glass/glass_glyph.dart';
 import '../../widgets/glass/glass_motion.dart';
@@ -70,12 +71,19 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   DetectedExecutableSelection? detectedExecutable;
   String? detectedExecutableInput;
   List<InstalledNpmPackage> installedNpmPackages = const [];
+  List<NpmPackageConnectionReference> selectedNpmPackageConnections = const [];
   String? selectedNpmPackageId;
   String? selectedNpmBin;
   bool loadingNpmPackages = false;
+  bool loadingNpmPackageConnections = false;
+  bool npmPackageConnectionsUnavailable = false;
   bool installingNpmPackage = false;
+  bool removingNpmPackage = false;
   bool cancellingNpmPackage = false;
+  bool cancellingNpmPackageRemoval = false;
   NpmPackageOperationId? activeNpmPackageOperationId;
+  int npmPackageConnectionRequest = 0;
+  int npmPackageListRequest = 0;
 
   @override
   void initState() {
@@ -139,35 +147,93 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   Future<void> _loadNpmPackages({String? preferredPackageId}) async {
     final port = _npmPackagePort;
     if (port == null) return;
-    setState(() => loadingNpmPackages = true);
+    final request = ++npmPackageListRequest;
+    npmPackageConnectionRequest++;
+    setState(() {
+      loadingNpmPackages = true;
+      loadingNpmPackageConnections = false;
+      selectedNpmPackageConnections = const [];
+      npmPackageConnectionsUnavailable = false;
+    });
     try {
       final packages = await port.listInstalledNpmPackages();
-      if (!mounted) return;
+      if (!mounted || request != npmPackageListRequest) return;
       final selected = packages
           .where(
             (item) =>
                 item.id.value == (preferredPackageId ?? selectedNpmPackageId),
           )
           .firstOrNull;
+      final selectedId = selected?.id.value ?? packages.firstOrNull?.id.value;
       setState(() {
         installedNpmPackages = packages;
-        selectedNpmPackageId =
-            selected?.id.value ?? packages.firstOrNull?.id.value;
+        selectedNpmPackageId = selectedId;
         final bins = selected?.bins ?? packages.firstOrNull?.bins ?? const [];
         selectedNpmBin = bins.contains(selectedNpmBin)
             ? selectedNpmBin
             : bins.firstOrNull;
+        selectedNpmPackageConnections = const [];
+        npmPackageConnectionsUnavailable = false;
+        if (selectedId == null) loadingNpmPackageConnections = false;
       });
+      if (selectedId == null) {
+        npmPackageConnectionRequest++;
+      } else {
+        await _loadNpmPackageConnections(selectedId);
+      }
     } catch (_) {
-      if (mounted) setState(() => error = '无法读取已安装的 npm 包，请稍后重试。');
+      if (mounted && request == npmPackageListRequest) {
+        setState(() {
+          selectedNpmPackageConnections = const [];
+          npmPackageConnectionsUnavailable = true;
+          loadingNpmPackageConnections = false;
+          error = '无法读取已安装的 npm 包，请稍后重试。';
+        });
+      }
     } finally {
-      if (mounted) setState(() => loadingNpmPackages = false);
+      if (mounted && request == npmPackageListRequest) {
+        setState(() => loadingNpmPackages = false);
+      }
+    }
+  }
+
+  Future<void> _loadNpmPackageConnections(String packageId) async {
+    final port = _npmPackagePort;
+    if (port == null) return;
+    final request = ++npmPackageConnectionRequest;
+    setState(() {
+      loadingNpmPackageConnections = true;
+      npmPackageConnectionsUnavailable = false;
+      selectedNpmPackageConnections = const [];
+    });
+    try {
+      final references = await port.listNpmPackageConnections(
+        NpmPackageId(packageId),
+      );
+      if (!mounted ||
+          request != npmPackageConnectionRequest ||
+          selectedNpmPackageId != packageId) {
+        return;
+      }
+      setState(() => selectedNpmPackageConnections = references);
+    } on Object {
+      if (mounted && request == npmPackageConnectionRequest) {
+        setState(() {
+          npmPackageConnectionsUnavailable = true;
+        });
+      }
+    } finally {
+      if (mounted && request == npmPackageConnectionRequest) {
+        setState(() => loadingNpmPackageConnections = false);
+      }
     }
   }
 
   Future<void> _installNpmPackage() async {
     final port = _npmPackagePort;
-    if (port == null || installingNpmPackage || busy) return;
+    if (port == null || installingNpmPackage || removingNpmPackage || busy) {
+      return;
+    }
     var installRequested = false;
     setState(() {
       installingNpmPackage = true;
@@ -256,6 +322,130 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       if (mounted) setState(() => error = '取消请求未确认，仍在等待安装终态。');
     } finally {
       if (mounted) setState(() => cancellingNpmPackage = false);
+    }
+  }
+
+  Future<void> _removeNpmPackage() async {
+    final port = _npmPackagePort;
+    final package = _selectedNpmPackage;
+    if (port == null ||
+        package == null ||
+        removingNpmPackage ||
+        installingNpmPackage ||
+        busy ||
+        loadingNpmPackages ||
+        loadingNpmPackageConnections ||
+        npmPackageConnectionsUnavailable ||
+        selectedNpmPackageConnections.isNotEmpty) {
+      return;
+    }
+    final confirmed = await showGlassDialog<bool>(
+      context: context,
+      builder: (dialogContext) => GlassAlertDialog(
+        title: const Text('移除 npm 包？'),
+        content: Text('将从此设备移除 ${package.spec.name}@${package.spec.version}。'),
+        actions: [
+          AggregateActionButton(
+            label: '取消',
+            icon: Icons.close,
+            style: AggregateActionStyle.quiet,
+            onPressed: () => Navigator.pop(dialogContext, false),
+          ),
+          AggregateActionButton(
+            key: const Key('npm-cli-confirm-remove'),
+            label: '确认移除',
+            icon: Icons.delete_outline,
+            style: AggregateActionStyle.danger,
+            onPressed: () => Navigator.pop(dialogContext, true),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    var removeRequested = false;
+    setState(() {
+      removingNpmPackage = true;
+      error = null;
+    });
+    try {
+      final operationId = await port.removeNpmPackage(package.id);
+      removeRequested = true;
+      if (mounted) {
+        setState(() => activeNpmPackageOperationId = operationId);
+      }
+      NpmPackageOperationEvent? terminal;
+      await for (final event in port.watchNpmPackageOperation(operationId)) {
+        if ({
+          NpmPackageOperationState.succeeded,
+          NpmPackageOperationState.failed,
+          NpmPackageOperationState.cancelled,
+          NpmPackageOperationState.outcomeUnknown,
+        }.contains(event.state)) {
+          terminal = event;
+          break;
+        }
+      }
+      if (terminal?.state == NpmPackageOperationState.succeeded) {
+        _changed();
+        await _loadNpmPackages();
+      } else {
+        if (mounted) {
+          setState(
+            () => error = switch (terminal?.state) {
+              NpmPackageOperationState.cancelled => 'npm 包移除已取消。',
+              NpmPackageOperationState.outcomeUnknown ||
+              null => '没有收到有效移除回执，结果未知；已重新读取包清单。',
+              _ => terminal?.failure?.message ?? 'npm 包移除失败。',
+            },
+          );
+        }
+        await _loadNpmPackages(preferredPackageId: package.id.value);
+      }
+    } on Object {
+      List<NpmPackageConnectionReference> currentReferences = const [];
+      try {
+        currentReferences = await port.listNpmPackageConnections(package.id);
+      } on Object {
+        // The package refresh below keeps removal disabled if inspection fails.
+      }
+      if (mounted) {
+        setState(() {
+          selectedNpmPackageConnections = currentReferences;
+          error = currentReferences.isNotEmpty
+              ? '此包仍被已保存连接引用，请先移除相关连接。'
+              : removeRequested
+              ? '没有收到有效移除回执，结果未知；已重新读取包清单。'
+              : 'npm 包移除未能开始。';
+        });
+      }
+      await _loadNpmPackages(preferredPackageId: package.id.value);
+    } finally {
+      if (mounted) {
+        setState(() {
+          removingNpmPackage = false;
+          cancellingNpmPackageRemoval = false;
+          activeNpmPackageOperationId = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelNpmPackageRemoval() async {
+    final port = _npmPackagePort;
+    final operationId = activeNpmPackageOperationId;
+    if (port == null || operationId == null || cancellingNpmPackageRemoval) {
+      return;
+    }
+    setState(() {
+      cancellingNpmPackageRemoval = true;
+      error = null;
+    });
+    try {
+      await port.cancelNpmPackageOperation(operationId);
+    } on Object {
+      if (mounted) setState(() => error = '取消请求未确认，仍在等待移除终态。');
+    } finally {
+      if (mounted) setState(() => cancellingNpmPackageRemoval = false);
     }
   }
 
@@ -541,7 +731,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   }
 
   Future<void> _test() async {
-    if (busy || installingNpmPackage) return;
+    if (busy || installingNpmPackage || removingNpmPackage) return;
     setState(() => validationAttempted = true);
     if (formKey.currentState?.validate() != true) return;
     final current = ++generation;
@@ -583,7 +773,12 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
 
   Future<void> _save() async {
     final current = report;
-    if (busy || installingNpmPackage || current?.canSave != true) return;
+    if (busy ||
+        installingNpmPackage ||
+        removingNpmPackage ||
+        current?.canSave != true) {
+      return;
+    }
     setState(() {
       busy = true;
       saving = true;
@@ -823,7 +1018,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                 child: Text('${item.spec.name}@${item.spec.version}'),
               ),
           ],
-          onChanged: busy || installingNpmPackage
+          onChanged:
+              busy ||
+                  installingNpmPackage ||
+                  removingNpmPackage ||
+                  loadingNpmPackages
               ? null
               : (value) {
                   if (value == null) return;
@@ -833,7 +1032,10 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   setState(() {
                     selectedNpmPackageId = value;
                     selectedNpmBin = package?.bins.firstOrNull;
+                    selectedNpmPackageConnections = const [];
+                    npmPackageConnectionsUnavailable = false;
                   });
+                  unawaited(_loadNpmPackageConnections(value));
                   _changed();
                 },
         ),
@@ -846,7 +1048,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
               for (final bin in selected!.bins)
                 DropdownMenuItem(value: bin, child: Text(bin)),
             ],
-            onChanged: busy || installingNpmPackage
+            onChanged:
+                busy ||
+                    installingNpmPackage ||
+                    removingNpmPackage ||
+                    loadingNpmPackages
                 ? null
                 : (value) {
                     if (value == null) return;
@@ -859,23 +1065,89 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Text('此包没有可运行的 bin 命令。'),
           ),
+        if (loadingNpmPackageConnections)
+          const LinearProgressIndicator()
+        else if (npmPackageConnectionsUnavailable)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('无法确认此包是否被连接使用，暂不可移除。'),
+          )
+        else if (selectedNpmPackageConnections.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.only(top: 10, bottom: 4),
+            child: Text('此包仍被以下连接使用，请先移除相关连接：'),
+          ),
+          for (final reference in selectedNpmPackageConnections)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, bottom: 3),
+              child: Text(
+                '${reference.label} · ${reference.connectionId.value}',
+              ),
+            ),
+        ] else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('此包没有被已保存连接引用。'),
+          ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: removingNpmPackage
+              ? AggregateActionButton(
+                  key: const Key('npm-cli-cancel-remove'),
+                  label: cancellingNpmPackageRemoval ? '正在请求取消…' : '取消移除',
+                  icon: Icons.close,
+                  style: AggregateActionStyle.quiet,
+                  onPressed:
+                      activeNpmPackageOperationId == null ||
+                          cancellingNpmPackageRemoval
+                      ? null
+                      : _cancelNpmPackageRemoval,
+                  enabled:
+                      activeNpmPackageOperationId != null &&
+                      !cancellingNpmPackageRemoval,
+                  busy: cancellingNpmPackageRemoval,
+                )
+              : AggregateActionButton(
+                  key: const Key('npm-cli-remove-package'),
+                  label: '移除已安装包',
+                  icon: Icons.delete_outline,
+                  style: AggregateActionStyle.quiet,
+                  onPressed: _removeNpmPackage,
+                  enabled:
+                      !busy &&
+                      !installingNpmPackage &&
+                      !loadingNpmPackages &&
+                      !loadingNpmPackageConnections &&
+                      !npmPackageConnectionsUnavailable &&
+                      selectedNpmPackageConnections.isEmpty,
+                ),
+        ),
       ],
       const Divider(height: 24),
       _field(
         npmPackageName,
         '安装 npm 包名',
         hint: '只接受 npm registry 上的精确版本包',
-        enabled: !installingNpmPackage,
+        enabled: !installingNpmPackage && !removingNpmPackage,
       ),
       _field(
         npmPackageVersion,
         '精确版本',
         placeholder: '例如 1.2.3',
-        enabled: !installingNpmPackage,
+        enabled: !installingNpmPackage && !removingNpmPackage,
       ),
       Align(
         alignment: Alignment.centerRight,
-        child: installingNpmPackage
+        child: removingNpmPackage
+            ? const AggregateActionButton(
+                label: '正在移除…',
+                icon: Icons.delete_outline,
+                style: AggregateActionStyle.quiet,
+                onPressed: null,
+                enabled: false,
+                busy: true,
+              )
+            : installingNpmPackage
             ? AggregateActionButton(
                 key: const Key('npm-cli-cancel-install'),
                 label: cancellingNpmPackage ? '正在请求取消…' : '取消安装',
@@ -1419,10 +1691,18 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     final testButton = AggregateActionButton(
       label: '测试连接',
       icon: Icons.refresh,
-      onPressed: busy || installingNpmPackage || detectingExecutable
+      onPressed:
+          busy ||
+              installingNpmPackage ||
+              removingNpmPackage ||
+              detectingExecutable
           ? null
           : _test,
-      enabled: !busy && !installingNpmPackage && !detectingExecutable,
+      enabled:
+          !busy &&
+          !installingNpmPackage &&
+          !removingNpmPackage &&
+          !detectingExecutable,
       busy: busy && !saving,
       busyLabel: '正在测试…',
       size: macDesign
@@ -1433,10 +1713,18 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       label: '保存连接',
       icon: Icons.check,
       style: AggregateActionStyle.primary,
-      onPressed: busy || installingNpmPackage || report?.canSave != true
+      onPressed:
+          busy ||
+              installingNpmPackage ||
+              removingNpmPackage ||
+              report?.canSave != true
           ? null
           : _save,
-      enabled: !busy && !installingNpmPackage && report?.canSave == true,
+      enabled:
+          !busy &&
+          !installingNpmPackage &&
+          !removingNpmPackage &&
+          report?.canSave == true,
       busy: saving,
       busyLabel: '正在保存…',
       size: macDesign
@@ -1444,7 +1732,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           : GlassButtonSize.secondary,
     );
     return PopScope(
-      canPop: !saving && !installingNpmPackage,
+      canPop: !saving && !installingNpmPackage && !removingNpmPackage,
       child: macDesign
           ? _macDialog(
               context,
@@ -1466,10 +1754,12 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   leading: AggregateIconButton(
                     tooltip: '关闭添加连接',
                     icon: Icons.close,
-                    onPressed: saving || installingNpmPackage
+                    onPressed:
+                        saving || installingNpmPackage || removingNpmPackage
                         ? null
                         : () => Navigator.pop(context),
-                    enabled: !saving && !installingNpmPackage,
+                    enabled:
+                        !saving && !installingNpmPackage && !removingNpmPackage,
                   ),
                 ),
                 body: SafeArea(
@@ -1502,10 +1792,12 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   label: '取消',
                   icon: Icons.close,
                   style: AggregateActionStyle.quiet,
-                  onPressed: saving || installingNpmPackage
+                  onPressed:
+                      saving || installingNpmPackage || removingNpmPackage
                       ? null
                       : () => Navigator.pop(context),
-                  enabled: !saving && !installingNpmPackage,
+                  enabled:
+                      !saving && !installingNpmPackage && !removingNpmPackage,
                 ),
                 testButton,
                 saveButton,
