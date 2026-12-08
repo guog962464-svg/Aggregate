@@ -143,3 +143,14 @@ A4 npm 运行器以 build-only 重建了 APK，SHA-256 与 LGE-AN10 已验工件
 - /private/tmp/aggregate-a4-node26-with-gradle-1208.cdx.json SHA-256 084c687f801cc188ae57ea98a433eba8ede51e59764619ed1b211b08083e3c52
 
 生成器测试 24/24 通过。正式构建来源证明、逐组件发行许可与系统原生库版本仍待验收。
+
+### 2026-12-08 A4 Gradle 组件的 POM 许可声明
+
+针对已验 APK c56075a277b44e506a5016823bc40d958445724594d3300b5cf14d1e65f4df29，离线导出 debugRuntimeClasspath 时随 104 个 Maven 坐标记录 POM SHA-256、直接声明和父坐标。Gradle artifact query 返回 1 个 POM，其余 103 个来自同 group/artifact/version 下唯一的缓存 POM，并在字段中注明不同来源。未找到或出现多个缓存 POM 时有独立状态，也不会用相邻版本代替。CycloneDX 只在 aggregate:pom-license-evidence 保存这些资料，原样保留声明词句。
+
+94 个 POM 有直接声明，另 10 个无直接声明。其中两项是 Flutter engine/embedding，其余八项指向五个父 POM（AutoValue、两个 Guava 版本、Animal Sniffer、Hamcrest）。离线核对这五个父 POM，只记录字面声明：两个 Guava 父 POM 分别列 Apache 2.0，Animal Sniffer 列 MIT，Hamcrest 列 New BSD License，AutoValue 的直接父 POM 也未列许可。没有自动套用父许可。
+
+直接声明中 4 项写 Android Software Development Kit License（play-services-base、play-services-basement、play-services-tasks、odml:image），6 项写 ML Kit Terms of Service（play-services-mlkit-barcode-scanning 及五个 com.google.mlkit 组件）。这些为指定版本 POM 的声明，适用条款、分发权利和实际 NOTICE 仍需核对。
+
+- 外部解析图 /private/tmp/aggregate-a4-gradle-pom-evidence-1208.json SHA-256 54b06a04e7aae3db45713e8bb77f0df02f1d63e3825afab75d9109bfd426fadf。
+- 500 组件 BOM /private/tmp/aggregate-a4-node26-with-pom-1208.cdx.json SHA-256 4f9db41a1b834c96c4aa3e9ed0388a96888d586d48ea8214596e521ad63a5358。104 项证据均可读，composition 仍为 incomplete，生成器 25/25 测试通过。

@@ -416,6 +416,36 @@ def gradle_runtime_components(
     return components, refs_by_coordinate
 
 
+def validate_gradle_pom_evidence(evidence: object, coordinate: str) -> dict[str, object]:
+    if not isinstance(evidence, dict):
+        raise ValueError(f"invalid POM evidence for {coordinate}")
+    status = evidence.get("status")
+    if status in ("no-pom-found", "ambiguous-cache-pom"):
+        return {"status": status}
+    if status not in ("direct-declarations", "no-direct-declarations"):
+        raise ValueError(f"invalid POM evidence status for {coordinate}")
+    source = evidence.get("source")
+    if source not in ("gradle-query", "single-coordinate-cache-pom"):
+        raise ValueError(f"invalid POM evidence source for {coordinate}")
+    digest = validate_inventory_digest(evidence.get("sha256"), f"POM for {coordinate}")
+    declarations = evidence.get("declarations")
+    if not isinstance(declarations, list) or bool(declarations) != (status == "direct-declarations"):
+        raise ValueError(f"invalid POM license declaration list for {coordinate}")
+    for row in declarations:
+        if (
+            not isinstance(row, dict) or not isinstance(row.get("name"), str)
+            or not isinstance(row.get("url"), str) or not (row["name"] or row["url"])
+        ):
+            raise ValueError(f"invalid POM license declaration for {coordinate}")
+    normalized = {
+        "status": status, "source": source, "sha256": digest,
+        "declarations": [{"name": row["name"], "url": row["url"]} for row in declarations],
+    }
+    if isinstance(parent := evidence.get("parent"), str) and parent:
+        normalized["parent"] = parent
+    return normalized
+
+
 def resolved_gradle_components(
     manifest: dict[str, object], archive_hash: str,
 ) -> tuple[list[dict[str, object]], dict[str, str]]:
@@ -462,6 +492,9 @@ def resolved_gradle_components(
                 validate_inventory_digest(artifact.get("sha256"), f"source artifact for {coordinate}")
             component.update(group=group, version=version, purl=ref)
             properties.append(property_item("aggregate:resolved-source-artifacts", json.dumps(artifacts)))
+            if "pomLicenseEvidence" in row:
+                evidence = validate_gradle_pom_evidence(row["pomLicenseEvidence"], coordinate)
+                properties.append(property_item("aggregate:pom-license-evidence", json.dumps(evidence)))
         elif row.get("kind") == "project" and coordinate == "project:" + name:
             ref = "urn:aggregate:gradle-project:" + quote(name, safe="")
             properties.append(property_item("aggregate:gradle-project", name))

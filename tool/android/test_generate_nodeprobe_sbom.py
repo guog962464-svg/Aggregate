@@ -254,6 +254,22 @@ class ResolvedGradleComponentTest(unittest.TestCase):
         self.assertEqual(refs["org.example:library:2"], "pkg:maven/org.example/library@2")
         self.assertTrue(refs["project::nodebridge"].startswith("urn:aggregate:gradle-project:"))
 
+    def test_records_pom_declaration_as_evidence_without_emitting_a_license(self):
+        row = self.manifest["components"][1]
+        row["pomLicenseEvidence"] = {
+            "status": "direct-declarations",
+            "source": "single-coordinate-cache-pom",
+            "sha256": "c" * 64,
+            "declarations": [{"name": "Example License", "url": ""}],
+        }
+        components, _ = GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+        self.assertNotIn("licenses", components[1])
+        properties = {p["name"]: p["value"] for p in components[1]["properties"]}
+        self.assertEqual(json.loads(properties["aggregate:pom-license-evidence"]), row["pomLicenseEvidence"])
+        row["pomLicenseEvidence"]["declarations"] = []
+        with self.assertRaisesRegex(ValueError, "POM license declaration list"):
+            GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+
     def test_rejects_mismatched_apk_and_invalid_artifact_hash(self):
         with self.assertRaisesRegex(ValueError, "APK SHA-256"):
             GENERATOR.resolved_gradle_components(self.manifest, "c" * 64)

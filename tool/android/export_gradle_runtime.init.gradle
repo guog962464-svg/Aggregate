@@ -1,8 +1,12 @@
 import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
 import java.security.MessageDigest
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
 
 // Read-only inventory of the resolved configuration, including local Flutter
 // plugin projects. No claim is made that all source artifacts survive packaging.
@@ -41,6 +45,45 @@ gradle.projectsEvaluated {
             def artifacts = configuration.incoming.artifactView {
                 componentFilter { it instanceof ModuleComponentIdentifier }
             }.artifacts.artifacts.groupBy { componentKey(it.id.componentIdentifier) }
+            def moduleIds = resolution.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+            def poms = app.dependencies.createArtifactResolutionQuery()
+                .forComponents(moduleIds)
+                .withArtifacts(MavenModule, MavenPomArtifact)
+                .execute().resolvedComponents.collectEntries { component ->
+                    def candidates = component.getArtifacts(MavenPomArtifact).findAll {
+                        it instanceof ResolvedArtifactResult
+                    }
+                    if (candidates.size() > 1) {
+                        throw new GradleException("Multiple POM files resolved for ${component.id}")
+                    }
+                    [(componentKey(component.id)): candidates ? candidates.first().file : null]
+                }
+            def pomEvidence = { ModuleComponentIdentifier id ->
+                def pom = poms[componentKey(id)]
+                def source = 'gradle-query'
+                if (pom == null) {
+                    def cache = new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1')
+                    def coordinate = new File(cache, "${id.group}/${id.module}/${id.version}")
+                    def filename = "${id.module}-${id.version}.pom"
+                    def candidates = (coordinate.listFiles() ?: []).findAll { it.isDirectory() }
+                        .collect { new File(it, filename) }.findAll { it.isFile() }
+                    if (candidates.size() > 1) return [status: 'ambiguous-cache-pom']
+                    if (candidates.isEmpty()) return [status: 'no-pom-found']
+                    pom = candidates.first()
+                    source = 'single-coordinate-cache-pom'
+                }
+                def document = new XmlSlurper(false, false).parse(pom)
+                def declarations = document.licenses.license.collect { license ->
+                    [name: license.name.text().trim(), url: license.url.text().trim()]
+                }.findAll { it.name || it.url }
+                def evidence = [status: declarations ? 'direct-declarations' : 'no-direct-declarations',
+                                source: source, sha256: digest(pom), declarations: declarations]
+                if (document.parent.size() == 1) {
+                    def parent = document.parent
+                    evidence.parent = [parent.groupId.text(), parent.artifactId.text(), parent.version.text()].join(':')
+                }
+                evidence
+            }
             def components = resolution.allComponents.findAll { it.id != root.id }.collect { component ->
                 def id = component.id
                 def key = componentKey(id)
@@ -49,7 +92,8 @@ gradle.projectsEvaluated {
                         [name: artifact.file.name, sha256: digest(artifact.file)]
                     }.sort { it.name }
                     return [coordinate: key, kind: 'maven', group: id.group, name: id.module,
-                            version: id.version, artifacts: files]
+                            version: id.version, artifacts: files,
+                            pomLicenseEvidence: pomEvidence(id)]
                 }
                 return [coordinate: key, kind: 'project', name: id.buildTreePath]
             }.sort { it.coordinate }
