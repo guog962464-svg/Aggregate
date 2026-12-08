@@ -101,6 +101,8 @@ final class AndroidRuntimePort
   final _remoteCapabilities = <String, _AndroidRemoteCapability>{};
   final _remoteTerminals = <String, _AndroidRemoteTerminal>{};
   final _npmOperations = <String, _AndroidNpmPackageOperation>{};
+  static const _npmJournal = 'npm-package-operations';
+  static const _npmHistoryLimit = 32;
   final _removingNpmPackageIds = <String>{};
   final _notices = <String>[];
   UserPreferences _preferences = const UserPreferences();
@@ -311,6 +313,7 @@ final class AndroidRuntimePort
       _notices.add('活动记录无法读取。');
     }
     _pruneActivity();
+    await _loadNpmOperations();
     await Future.wait(_entries.values.map(_refresh));
   }
 
@@ -360,7 +363,7 @@ final class AndroidRuntimePort
       throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
     }
     _ensureNpmOperationIdle();
-    final operation = _newNpmOperation(NpmPackageOperationKind.install);
+    final operation = await _startNpmOperation(NpmPackageOperationKind.install);
     unawaited(_finishNpmInstall(operation, spec));
     return operation.id;
   }
@@ -382,9 +385,16 @@ final class AndroidRuntimePort
       if (!_removingNpmPackageIds.add(packageId.value)) {
         throw StateError('npm package removal is already running');
       }
-      final operation = _newNpmOperation(NpmPackageOperationKind.remove);
-      unawaited(_finishNpmRemove(operation, packageId));
-      return operation.id;
+      try {
+        final operation = await _startNpmOperation(
+          NpmPackageOperationKind.remove,
+        );
+        unawaited(_finishNpmRemove(operation, packageId));
+        return operation.id;
+      } on Object {
+        _removingNpmPackageIds.remove(packageId.value);
+        rethrow;
+      }
     });
   }
 
@@ -443,7 +453,9 @@ final class AndroidRuntimePort
     await _nodeProbeClient.cancel();
   }
 
-  _AndroidNpmPackageOperation _newNpmOperation(NpmPackageOperationKind kind) {
+  Future<_AndroidNpmPackageOperation> _startNpmOperation(
+    NpmPackageOperationKind kind,
+  ) async {
     final id = NpmPackageOperationId(_newId('npm-op'))..validate();
     final operation = _AndroidNpmPackageOperation(id, kind);
     _npmOperations[id.value] = operation;
@@ -459,7 +471,112 @@ final class AndroidRuntimePort
       ),
     );
     _pruneNpmOperations();
+    try {
+      await _persistNpmOperations();
+    } on Object {
+      _npmOperations.remove(id.value);
+      _releaseNpmOperation(operation);
+      await operation.events.close();
+      rethrow;
+    }
     return operation;
+  }
+
+  Future<void> _loadNpmOperations() async {
+    final restored = <String, _AndroidNpmPackageOperation>{};
+    try {
+      final raw = await _store.read(_npmJournal);
+      if (raw == null) return;
+      final journal = jsonObject(raw, _npmJournal);
+      final histories = journal['operations'];
+      if (journal['schemaVersion'] != 1 ||
+          histories is! List ||
+          histories.length > _npmHistoryLimit) {
+        throw const FormatException('invalid npm operation journal');
+      }
+      for (final history in histories) {
+        if (history is! List || history.isEmpty || history.length > 2) {
+          throw const FormatException('invalid npm operation history');
+        }
+        final first = NpmPackageOperationEvent.fromJson(history.first);
+        if (first.sequence != 0 ||
+            first.state != NpmPackageOperationState.running ||
+            restored.containsKey(first.id.value)) {
+          throw const FormatException('invalid npm operation start');
+        }
+        final operation = _AndroidNpmPackageOperation(first.id, first.kind);
+        if (history.length == 2) {
+          final terminal = NpmPackageOperationEvent.fromJson(history.last);
+          if (terminal.id.value != first.id.value ||
+              terminal.kind != first.kind ||
+              terminal.sequence != 1 ||
+              terminal.state == NpmPackageOperationState.running) {
+            throw const FormatException('invalid npm operation terminal');
+          }
+          operation.emit(first);
+          operation.emit(terminal);
+        } else {
+          operation.emit(first);
+        }
+        restored[first.id.value] = operation;
+      }
+    } on Object {
+      _notices.add('无法读取 npm 操作记录。请检查已安装包清单。');
+      return;
+    }
+    _npmOperations.addAll(restored);
+    final interrupted = restored.values.where((item) => !item.isTerminal);
+    if (interrupted.isEmpty) return;
+    _notices.add('上次有 npm 操作中断，结果未知。请先检查已安装包清单。');
+    for (final operation in interrupted.toList()) {
+      operation.emit(
+        operation.terminalEvent(
+          state: NpmPackageOperationState.outcomeUnknown,
+          failure: const RuntimeFailure(
+            RuntimeErrorCode.outcomeUnknown,
+            '应用重启前未记录操作结果。请检查已安装包清单。',
+          ),
+        ),
+      );
+    }
+    try {
+      await _persistNpmOperations();
+    } on Object {
+      _notices.add('无法保存恢复后的 npm 操作记录。');
+    }
+  }
+
+  Future<void> _persistNpmOperations([NpmPackageOperationEvent? terminal]) =>
+      _store.write(_npmJournal, {
+        'schemaVersion': 1,
+        'operations': [
+          for (final operation in _npmOperations.values)
+            [
+              for (final event in operation.history) event.toJson(),
+              if (terminal != null && terminal.id.value == operation.id.value)
+                terminal.toJson(),
+            ],
+        ],
+      });
+
+  Future<void> _finishNpmOperation(
+    _AndroidNpmPackageOperation operation, {
+    required NpmPackageOperationState state,
+    InstalledNpmPackage? installedPackage,
+    RuntimeFailure? failure,
+  }) async {
+    final terminal = operation.terminalEvent(
+      state: state,
+      installedPackage: installedPackage,
+      failure: failure,
+    );
+    try {
+      await _persistNpmOperations(terminal);
+    } on Object {
+      _notices.add('无法保存 npm 操作结果。请检查已安装包清单。');
+    }
+    _releaseNpmOperation(operation);
+    operation.emit(terminal);
   }
 
   void _ensureNpmOperationIdle() {
@@ -505,15 +622,16 @@ final class AndroidRuntimePort
         spec: spec,
         bins: bins.cast<String>(),
       )..validate();
-      _releaseNpmOperation(operation);
-      operation.finish(
+      await _finishNpmOperation(
+        operation,
         state: NpmPackageOperationState.succeeded,
         installedPackage: installed,
       );
       unawaited(_refreshNpmCliConnections());
       if (!_changes.isClosed) _changes.add(null);
     } on Object catch (error) {
-      operation.finish(
+      await _finishNpmOperation(
+        operation,
         state: _npmFailureState(error),
         failure: _npmFailure(error, 'install'),
       );
@@ -542,12 +660,15 @@ final class AndroidRuntimePort
           payload['packageId'] != packageId.value) {
         throw const _AndroidNpmOutcomeUnknownFailure();
       }
-      _releaseNpmOperation(operation);
-      operation.finish(state: NpmPackageOperationState.succeeded);
+      await _finishNpmOperation(
+        operation,
+        state: NpmPackageOperationState.succeeded,
+      );
       unawaited(_refreshNpmCliConnections());
       if (!_changes.isClosed) _changes.add(null);
     } on Object catch (error) {
-      operation.finish(
+      await _finishNpmOperation(
+        operation,
         state: _npmFailureState(error),
         failure: _npmFailure(error, 'remove'),
       );
@@ -632,7 +753,7 @@ final class AndroidRuntimePort
   }
 
   void _pruneNpmOperations() {
-    while (_npmOperations.length > 32) {
+    while (_npmOperations.length > _npmHistoryLimit) {
       final removable = _npmOperations.entries
           .where((entry) => entry.value.isTerminal)
           .firstOrNull;
@@ -2584,24 +2705,20 @@ final class _AndroidNpmPackageOperation {
     }
   }
 
-  void finish({
+  NpmPackageOperationEvent terminalEvent({
     required NpmPackageOperationState state,
     InstalledNpmPackage? installedPackage,
     RuntimeFailure? failure,
-  }) {
-    emit(
-      NpmPackageOperationEvent(
-        id: id,
-        kind: kind,
-        sequence: history.length,
-        state: state,
-        occurredAt: DateTime.now(),
-        phase: kind == NpmPackageOperationKind.install ? 'install' : 'remove',
-        installedPackage: installedPackage,
-        failure: failure,
-      ),
-    );
-  }
+  }) => NpmPackageOperationEvent(
+    id: id,
+    kind: kind,
+    sequence: history.length,
+    state: state,
+    occurredAt: DateTime.now(),
+    phase: kind == NpmPackageOperationKind.install ? 'install' : 'remove',
+    installedPackage: installedPackage,
+    failure: failure,
+  );
 }
 
 final class _AndroidNpmPackageFailure implements Exception {

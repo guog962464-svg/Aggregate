@@ -244,8 +244,8 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
         name: npmPackageName.text.trim(),
         version: npmPackageVersion.text.trim(),
       )..validate();
-      installRequested = true;
       final operationId = await port.installNpmPackage(spec);
+      installRequested = true;
       if (mounted) {
         setState(() => activeNpmPackageOperationId = operationId);
       }

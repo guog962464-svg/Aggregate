@@ -101,6 +101,19 @@ void main() {
       expect(await runtime.isLocalNpmPackageManagementAvailable(), isTrue);
       expect(await runtime.listInstalledNpmPackages(), isEmpty);
 
+      final blockedJournal = Directory(
+        '${directory.path}/npm-package-operations.json.tmp',
+      );
+      await blockedJournal.create();
+      await expectLater(
+        runtime.installNpmPackage(
+          const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(installed, isFalse);
+      await blockedJournal.delete();
+
       final installId = await runtime.installNpmPackage(
         const NpmPackageSpec(name: 'semver', version: '7.8.6'),
       );
@@ -154,6 +167,77 @@ void main() {
       ]);
       expect(removeCalls, 1);
       expect(await runtime.listInstalledNpmPackages(), isEmpty);
+      final reopened = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(reopened.dispose);
+      for (final history in [installEvents, removeEvents]) {
+        final replay = await reopened
+            .watchNpmPackageOperation(history.first.id)
+            .toList();
+        expect(
+          replay.map((event) => event.toJson()),
+          history.map((event) => event.toJson()),
+        );
+      }
+      expect(removeCalls, 1);
+    },
+  );
+
+  test(
+    'Android npm restart reports interrupted operations without replay',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-npm-recovery-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final journal = File('${directory.path}/npm-package-operations.json');
+      final running = NpmPackageOperationEvent(
+        id: const NpmPackageOperationId('interrupted-remove'),
+        kind: NpmPackageOperationKind.remove,
+        sequence: 0,
+        state: NpmPackageOperationState.running,
+        occurredAt: DateTime.utc(2026),
+      );
+      await journal.writeAsString(
+        jsonEncode({
+          'schemaVersion': 1,
+          'operations': [
+            [running.toJson()],
+          ],
+        }),
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final probeCalls = <String>[];
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        probeCalls.add(call.method);
+        throw MissingPluginException();
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(runtime.dispose);
+      final history = await runtime
+          .watchNpmPackageOperation(running.id)
+          .toList();
+      expect(history.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.outcomeUnknown,
+      ]);
+      expect(history.last.failure?.code, RuntimeErrorCode.outcomeUnknown);
+      expect(runtime.startupNotices, contains(contains('结果未知')));
+      expect(probeCalls, isEmpty);
+      final persisted = jsonDecode(await journal.readAsString()) as Map;
+      expect(persisted['operations'], [
+        [for (final event in history) event.toJson()],
+      ]);
     },
   );
 

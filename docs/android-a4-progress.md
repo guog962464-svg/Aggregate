@@ -233,3 +233,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - **验证：**两项 `android_runtime_port_test.dart` 用例覆盖引用阻止删除及移除中/后拒绝旧 draft 保存；四项 `connection_setup_dialog_test.dart` 用例覆盖已引用、引用查询失败、确认后成功移除并刷新，以及未知终态后刷新并保留包。六项定向测试均通过；contracts 文件 `dart analyze`、四个 Flutter 文件 `flutter analyze --no-pub` 无问题，六个文件 `dart format` 无变化，`git diff --check` 通过。验证使用提交锁输入 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`，没有重新解析依赖。
 - **范围边界：**本轮只完成 Debug NodeProbe adapter 的包移除与连接引用保护，不组装 APK、不运行真实 npm/Node、不操作设备/ADB/Host/Keychain/Keystore/模拟器。普通 Release 不含 NodeBridge；持久化 operation recovery、stdio MCP、交互式终端、任意 lifecycle scripts/native addons、A3.6 来源/许可/NOTICE、Play 原生 addon 政策判断、正式签名及 16 KB 真机仍未关闭。A4 本地 npm/CLI 总目标及 A5/A6/A7.6 不由此完成。
 - **supersedes:** 本文 2026-12-04 设置与调用纵切中“包卸载 UI与仍被连接引用时的处理未覆盖”这一局部状态；其他未完成门槛保持原状。
+
+## 2026-12-08 A4 npm 操作记录恢复
+
+- AndroidRuntimePort 在派发安装或移除前写入应用私有操作记录。开始记录写入失败时拒绝派发。最多保留 32 项，已确认的终态可按原 operation ID 回读。
+- 重启后发现只有开始记录的操作时，补写“结果未知”，并在工作台提示查看已安装包清单。没有自动重试，也没有根据包清单推断旧操作是否成功。实时收到终态但保存失败时，当前会话仍显示该终态。下一次启动以已保存记录为准。
+- RuntimePort 与连接设置两个测试文件通过 37/37。覆盖已确认安装和移除的重启回读、缺失终态的恢复且没有再次派发、开始记录写入失败时阻止安装。测试使用临时目录、内存凭证和 MethodChannel 夹具。Dart 格式和定向静态分析通过。真实 Android 进程强杀、Node Service 跨进程恢复和普通 Release 仍待验收。
