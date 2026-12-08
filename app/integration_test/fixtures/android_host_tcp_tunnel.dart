@@ -1,10 +1,15 @@
 import 'dart:io';
 
 final class AndroidHostTcpTunnelProxy {
-  AndroidHostTcpTunnelProxy._(this._server, this._targetPort);
+  AndroidHostTcpTunnelProxy._(
+    this._server,
+    this._targetPort,
+    this._peerAddress,
+  );
 
   final ServerSocket _server;
   final int _targetPort;
+  final InternetAddress? _peerAddress;
   final List<_AndroidHostTcpTunnel> _tunnels = [];
 
   int get port => _server.port;
@@ -12,17 +17,23 @@ final class AndroidHostTcpTunnelProxy {
   static Future<AndroidHostTcpTunnelProxy> start({
     required int targetPort,
     InternetAddress? bindAddress,
+    InternetAddress? peerAddress,
   }) async {
     final server = await ServerSocket.bind(
       bindAddress ?? InternetAddress.loopbackIPv4,
       0,
     );
-    final proxy = AndroidHostTcpTunnelProxy._(server, targetPort);
+    final proxy = AndroidHostTcpTunnelProxy._(server, targetPort, peerAddress);
     server.listen(proxy._accept);
     return proxy;
   }
 
   Future<void> _accept(Socket downstream) async {
+    if (_peerAddress != null &&
+        downstream.remoteAddress.address != _peerAddress.address) {
+      downstream.destroy();
+      return;
+    }
     try {
       final upstream = await Socket.connect(
         InternetAddress.loopbackIPv4,

@@ -242,3 +242,9 @@ Android 用真实 Keystore 签名的同一 WSS 会话发送两个 operationId �
 4 KiB Android 真机通过 Keystore 签名发送 run.invoke，使用有效、可见的 CLI 功能 ID，但把外部写入声明成 read。Mac 回环 Host 返回 -32002；同一功能用正确权限仍能调用。Mac 进程级执行日志检查同时确认三条禁止路径没有执行：Android 未确认、Host 对连接未授予写入权，以及客户端声明权限不匹配。实际执行日志仍只有允许的原始幂等操作一条。
 
 以 a53064a 加本次测试改动运行上述无窗口真机命令，退出 0，标记窗口崩溃审计及隔离清理通过。APK SHA-256 c0a62d19130b13557fd02548d2de6352b82d283394d3c91d8df30bb1f76f5cc5。日志 /private/tmp/aggregate-a5-host-permission.zcmnCM/runner.log，SHA-256 d76f90ef60c86502ca34577fe2a9738344a51b1b238535109abd2182fcecb0ee。两份 Dart 集成测试定向分析通过。范围限测试身份与回环 Host。
+
+### 2026-12-09 · 无窗口 Wi-Fi 直连 WSS
+
+在 8e4ec50 加本次 runner 改动执行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 python3 -u app/tool/run_android_host_setup_e2e.py --headless --host-address 192.168.8.4 --device AEMN022427001360`，退出 0。LGE-AN10 现场为 4 KiB，路由从 192.168.8.7 经 wlan0 直达 Mac en0。代理只接受预检得出的手机源地址并转发到回环测试 Host，测试控制端口仍只经 ADB reverse。运行中独立观察 Wi-Fi 代理监听 TCP 55887，ADB reverse 只有控制端口 TCP 55888，WSS 未经过 USB 转发。通过真实 Android Keystore 配对、业务调用、断线重连、幂等和拒绝越权及撤销清理。结束后测试包和 reverse 均已清理，桌面恢复。
+
+APK SHA-256 642d9335a078fa1476bc8453bfb5c20f8985000e981111b943f977e9b90d7fc7。日志 /private/tmp/aggregate-a5-headless-wifi.jh07bK/runner.log，SHA-256 dd23d92e9cd4693c022ec3240fae6bca791c6bfe47e8e083c3baf37f73306e12。标记窗口崩溃审计、55 项 Python runner 测试及 Dart 定向分析通过。使用固定测试证书、独立 CryptoKit 和无窗口夹具；Bonjour/NSD、生产 Host、音乐账户和 16 KiB 真机仍待验。

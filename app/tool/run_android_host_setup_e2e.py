@@ -144,11 +144,9 @@ def main() -> int:
     parser.add_argument(
         "--headless",
         action="store_true",
-        help="use a loopback-only Flutter tester and standalone CryptoKit verifier",
+        help="use a headless Flutter tester and standalone CryptoKit verifier",
     )
     options = parser.parse_args()
-    if options.headless and options.host_address:
-        parser.error("--headless is available only for the loopback fixture")
     if not options.device:
         parser.error("pass --device or set ANDROID_SERIAL")
 
@@ -175,6 +173,22 @@ def main() -> int:
         preflight_device(device)
     except PreflightError as error:
         parser.error(str(error))
+
+    peer_address: ipaddress.IPv4Address | None = None
+    if options.headless and host_address is not None:
+        route = run(
+            ["adb", "-s", device, "shell", "ip", "route", "get", str(host_address)],
+            capture_output=True,
+            text=True,
+        ).stdout.partition("\n")[0].split()
+        try:
+            if "via" in route or route[route.index("dev") + 1] != "wlan0":
+                raise ValueError("not a direct Wi-Fi route")
+            peer_address = ipaddress.IPv4Address(route[route.index("src") + 1])
+            if not peer_address.is_private or peer_address.is_loopback:
+                raise ValueError("not a private Android Wi-Fi address")
+        except (ValueError, IndexError):
+            parser.error("headless LAN mode requires a direct private Android wlan0 route")
 
     fixture_dir = Path(tempfile.mkdtemp(prefix="aggregate-host-setup-e2e-"))
     mac_log = fixture_dir / "mac.log"
@@ -243,6 +257,11 @@ def main() -> int:
                     "expanded",
                     *mac_target,
                     f"--dart-define=aggregateHostSetupFixtureDirectory={fixture_dir}",
+                    *(
+                        [f"--dart-define=aggregateHostSetupFixtureTcpPeerAddress={peer_address}"]
+                        if peer_address is not None
+                        else []
+                    ),
                     *(
                         [
                             "--dart-define=aggregateHostSetupFixtureTcpBindAddress="
@@ -401,7 +420,10 @@ def main() -> int:
         print(f"Android physical device page size: {before['pageSize']} bytes")
         print("Android marked-window crash audit and isolation cleanup: PASS")
         if options.headless:
-            print("Mac host mode: headless loopback with standalone CryptoKit verifier")
+            print("Mac host mode: headless with standalone CryptoKit verifier")
+        if peer_address is not None:
+            print(f"Android direct WSS: {peer_address} over wlan0 to {host_address}")
+            print("ADB reverse forwarded only the loopback fixture control port.")
         print(
             "Scope: direct private-LAN WSS proxy, test certificate, fake "
             "Node/npm/mpv/CLI, isolated HOME and MacRuntime data"

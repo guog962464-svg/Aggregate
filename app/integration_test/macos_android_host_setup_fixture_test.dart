@@ -41,6 +41,13 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
                 'Fixture bind address must be an IPv4 literal',
               ));
     expect(tcpBindAddress.type, InternetAddressType.IPv4);
+    const tcpPeerAddressValue = String.fromEnvironment(
+      'aggregateHostSetupFixtureTcpPeerAddress',
+    );
+    final tcpPeerAddress = tcpPeerAddressValue.isEmpty
+        ? null
+        : InternetAddress(tcpPeerAddressValue, type: InternetAddressType.IPv4);
+
     final fixtureDirectory = Directory(fixtureDirectoryPath);
     await fixtureDirectory.create(recursive: true);
 
@@ -281,6 +288,7 @@ exec /usr/bin/printf "$@"
       final proxy = await AndroidHostTcpTunnelProxy.start(
         targetPort: hostPort,
         bindAddress: tcpBindAddress,
+        peerAddress: tcpPeerAddress,
       );
       tcpTunnelProxy = proxy;
       final controlServer = await HttpServer.bind(
