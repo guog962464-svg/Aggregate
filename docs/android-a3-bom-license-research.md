@@ -298,3 +298,7 @@ Release 候选三个 APK 库的直接 `DT_NEEDED` 共六个名称，全部出现
 将同证书测试探针白名单增加 `ld-android.so` 和平台 `libc++.so`，复用四个原测试签名 split，在同一 4 KiB 真机重新运行。分包回读一致；应用 UID 11391、Worker UID 99041，Node 26.14.0、脚本退出 23，runner 退出 0。原七项均再次出现。额外报告了 system、ART APEX、Conscrypt APEX 和 VNDK v31 APEX 的四个 `libc++.so` 路径；前 3 个文件回读摘要相同，VNDK 文件摘要不同。该进程快照无法确定 `liblog.so` 的重定位具体绑定哪一份。未报告 `ld-android.so` 路径，它仍只有静态声明证据；也不据此判断动态链接器未参与。前后 crash buffer 未见新增匹配目标进程记录，两测试包均已卸载，恢复桌面。
 
 证据目录 `/private/tmp/aggregate-loader-extended.7wzTEK/`。探针 APK SHA-256 `d8a9fd29686642caaa2251681b30bb000d86833b0390e1d2d808ecba719648dc`，`loadercheck.log` SHA-256 `411425a2a51eb3b648d9b40758f121ada46347f4e09fe30a14e20ac69f4c253a`。四个文件摘要在同目录 `platform-libcxx-digests.txt`。
+
+同一测试签名四片增加 Worker 自读 `/proc/self/maps` 的对照，仅输出白名单路径。4 KiB 真机上四份平台 `libc++.so` 均与 Node report 对应，另外直接观测到 `/apex/com.android.runtime/bin/linker64`。回读字节与设备 SHA-256 一致（`af7354445d28020b0d28b1b396117dcfaa0b556f2fb4a47cd304d4288a7bd139`），NDK r30 读取 ELF 的 SONAME 为 `ld-android.so`、Build ID 为 `a42657f0b647e1e113ac4e6f606a1ac3`，无 `DT_NEEDED`。设备另有同 SONAME 的 `/system/lib64/ld-android.so`，SHA-256 `5a1993124254d58d9adc0078064e4bb5a818b57d3ec224f96c39ebc8072dabb5`，未出现在该快照的过滤结果中。该证据将已映射链接器路径与 SONAME 对上，未逐重定位跟踪命名空间对每条依赖的绑定。
+
+Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23，runner 退出 0，无新增匹配目标进程的 crash-buffer 记录。两测试包已卸载，回到桌面。证据目录 `/private/tmp/aggregate-loader-maps.IQhIQP/`，探针 APK SHA-256 `0d99c4addb9abcc73c78c23952ac722e8b29f35b5f511d4ba9a9787803b9306a`，日志 SHA-256 `2295a1855363b5389edb2ad612f365286c2aff3d2732fcf7dbc52bf1cb9f9116`。
