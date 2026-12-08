@@ -62,6 +62,53 @@ void main() {
     expect(runtime.terminalCloseCalls, 1);
   }, variant: TargetPlatformVariant({TargetPlatform.android}));
 
+  testWidgets(
+    'Android local CLI without a terminal keeps single-run available',
+    (tester) async {
+      _usePhoneSize(tester);
+      final runtime = _RunRuntime()
+        ..connectionLookup = (Completer<List<Connection>>()
+          ..complete([
+            Connection(
+              id: ConnectionId('connection-1'),
+              kind: ConnectionKind.cli,
+              label: '本机命令',
+              location: '此设备',
+            ),
+          ]));
+      addTearDown(runtime.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CapabilityRunPage(
+            runtime: runtime,
+            capability: const Capability(
+              id: CapabilityId(
+                ConnectionId('connection-1'),
+                CapabilityKind.cliAction,
+                'bin',
+              ),
+              title: '本机命令',
+              description: '测试 npm 命令。',
+              permission: PermissionLevel.unknown,
+              inputSchema: {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('执行单次命令'), findsOneWidget);
+      expect(find.byIcon(Icons.terminal), findsNothing);
+      await tester.tap(find.byKey(const Key('capability-run')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('确认执行').last);
+      await tester.pump();
+      expect(runtime.invocations, 1);
+      expect(runtime.terminalCommand, isNull);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant({TargetPlatform.android}),
+  );
+
   test('mobile themes keep body text at accessible contrast', () {
     for (final theme in [AggregateTheme.light, AggregateTheme.dark]) {
       expect(

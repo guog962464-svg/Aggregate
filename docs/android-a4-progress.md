@@ -989,3 +989,5 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 ### 2026-12-09 · 严格隔离本机终端拒绝路径
 
 使用 RuntimePort 公开接口构造已就绪、能走独立 UID 单次执行的本机 npm CLI。断言能力不显示交互入口，直接请求打开终端也不会调用 Worker。旧拒绝提示未告知可单次运行；新提示指向运行页。stdio 与运行页两个测试文件共 24 项通过，定向 analyze 通过。日志 `/private/tmp/aggregate-a4-pty-policy-green.log`。此改动不增加 PTY 支持，本轮无构建或设备操作。
+
+Android 运行页在确认目标为本机 CLI 且无交互终端时，直接提示仍可点「运行」执行单次命令。新增手机布局 Widget 用例，断言提示存在、终端按钮隐藏、确认单次执行后仅派发一次且未打开终端。运行页与 stdio 共 25 项测试、定向 analyze 通过，日志 `/private/tmp/aggregate-a7-single-run-hint.log`。尚未重建或实机验证此界面改动。

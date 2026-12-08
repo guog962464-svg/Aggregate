@@ -792,16 +792,20 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     };
   }
 
+  bool get _canOpenTerminal {
+    final runtime = widget.runtime;
+    final id = widget.capability.id;
+    final supported = runtime is TerminalCapabilityPort
+        ? (runtime as TerminalCapabilityPort).canOpenTerminal(id)
+        : id.kind == CapabilityKind.cliCommand;
+    return supported && !runtime.isPreview && runtime.features.terminal;
+  }
+
   Widget _actionControls(
     String action, {
     required bool compact,
     bool macDesignPrimary = false,
   }) {
-    final runtime = widget.runtime;
-    final id = widget.capability.id;
-    final canOpenTerminal = runtime is TerminalCapabilityPort
-        ? (runtime as TerminalCapabilityPort).canOpenTerminal(id)
-        : id.kind == CapabilityKind.cliCommand;
     final primary = AggregateActionButton(
       key: const Key('capability-run'),
       style: AggregateActionStyle.primary,
@@ -820,7 +824,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
       runSpacing: 8,
       children: [
         primaryControl,
-        if (canOpenTerminal && !runtime.isPreview && runtime.features.terminal)
+        if (_canOpenTerminal)
           AggregateActionButton(
             style: AggregateActionStyle.secondary,
             onPressed: _isActiveRunState(state) ? null : openTerminal,
@@ -1132,6 +1136,18 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                           ),
                         ),
                       ],
+                      if (defaultTargetPlatform == TargetPlatform.android &&
+                          executionTargetKind == ExecutionTargetKind.device &&
+                          kind == CapabilityKind.cliAction &&
+                          !widget.runtime.isPreview &&
+                          !_canOpenTerminal)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '此设备无法打开交互终端。可点“运行”执行单次命令。',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
                       if (!compactPhone) ...[
                         const SizedBox(height: 8),
                         if (macEmbedded)
