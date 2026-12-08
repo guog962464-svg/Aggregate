@@ -163,14 +163,14 @@ internal class NodeProbeChannel(
                         npmAction = "install"
                         packageSpec = requestedSpec
                     }
-                    "npmRemovePackage" -> {
+                    "npmRemovePackage", "npmCleanupRemovedPackage" -> {
                         val requestedId = call.argument<String>("packageId")
                         if (!isValidPackageId(requestedId)) {
                             result.error("invalidArgument", "Package ID is invalid", null)
                             return
                         }
                         entrypoint = "a4-user-package"
-                        npmAction = "remove"
+                        npmAction = if (call.argument<String>("action") == "npmRemovePackage") "remove" else "cleanup-removed"
                         packageId = requestedId
                     }
                     "runInstalledCli" -> {
@@ -220,7 +220,7 @@ internal class NodeProbeChannel(
         cancellation.begin(
             when (if (command == 1) npmAction else null) {
                 "run-cli" -> call.argument<String>("runId")?.let { NodeProbeCancellationOwner.CliRun(it) }
-                "install", "remove" -> call.argument<String>("operationId")?.let {
+                "install", "remove", "cleanup-removed" -> call.argument<String>("operationId")?.let {
                     NodeProbeCancellationOwner.PackageOperation(it)
                 }
                 else -> null
@@ -374,7 +374,7 @@ internal class NodeProbeChannel(
             ) {
                 return null
             }
-            if (expectedAction == "remove" && result.optString("packageId") != expectedPackageId) {
+            if ((expectedAction == "remove" || expectedAction == "cleanup-removed") && result.optString("packageId") != expectedPackageId) {
                 return null
             }
             if (expectedAction == "run-cli" && result.optString("bin") != expectedBin) {

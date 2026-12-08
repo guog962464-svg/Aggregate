@@ -96,7 +96,54 @@ void main() {
           );
         }
 
+        // Seed only the isolated test directory with a completed removal
+        // receipt and a separate unregistered orphan. The registered stdio
+        // package must remain usable after the explicit cleanup.
+        const orphanId = NpmPackageId('1700000000001-ec401234');
+        const removalId = NpmPackageOperationId('fixture-removal');
+        final orphan = Directory(
+          '${files.path}/a4-user-packages/versions/${orphanId.value}',
+        );
+        await orphan.create();
+        await File('${orphan.path}/orphan-marker').writeAsString('fixture');
+        final start = NpmPackageOperationEvent(
+          id: removalId,
+          kind: NpmPackageOperationKind.remove,
+          sequence: 0,
+          state: NpmPackageOperationState.running,
+          occurredAt: DateTime.utc(2026),
+        );
+        final terminal = NpmPackageOperationEvent(
+          id: removalId,
+          kind: NpmPackageOperationKind.remove,
+          sequence: 1,
+          state: NpmPackageOperationState.succeeded,
+          occurredAt: DateTime.utc(2026),
+          cleanupPending: true,
+        );
+        await File('${dir.path}/npm-package-operations.json').writeAsString(
+          jsonEncode({
+            'schemaVersion': 1,
+            'operations': [
+              [
+                {...start.toJson(), 'target': orphanId.toJson()},
+                terminal.toJson(),
+              ],
+            ],
+          }),
+        );
         final first = await open();
+        expect(
+          (await first.listPendingNpmCleanups()).single.packageId.value,
+          orphanId.value,
+        );
+        await first.retryNpmCleanup(removalId);
+        expect(await orphan.exists(), isFalse);
+        expect(await first.listPendingNpmCleanups(), isEmpty);
+        expect(
+          (await first.listInstalledNpmPackages()).single.id.value,
+          a4StdioPackageId,
+        );
         late ConnectionId id;
         late ConnectionId otherId;
         late String firstInstance;

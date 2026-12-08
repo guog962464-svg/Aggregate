@@ -221,6 +221,8 @@ class _AndroidNodeRuntimeLabPanelState
                             '安装指定 npm 包',
                           AndroidNodeProbeAction.npmRemovePackage =>
                             '删除指定 npm 包',
+                          AndroidNodeProbeAction.npmCleanupRemovedPackage =>
+                            '清理已移除 npm 包',
                           AndroidNodeProbeAction.runInstalledCli => '运行本机 CLI',
                         }),
                       ),

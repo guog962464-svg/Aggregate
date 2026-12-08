@@ -104,7 +104,7 @@ public final class NodeProbeService extends Service {
                         .put("probeActions", new JSONArray()
                                 .put("nodeVersion").put("npmVersion").put("json5CliVersion")
                                 .put("npmInstallFixture").put("npmInstallPackage")
-                                .put("npmRemovePackage").put("runInstalledCli"));
+                                .put("npmRemovePackage").put("npmCleanupRemovedPackage").put("runInstalledCli"));
                 JSONArray installedPackages = readInstalledPackagesCapability(getDataDir(), getFilesDir());
                 detail.put("installedPackages", installedPackages);
                 if (installedPackages.length() > 0) {
@@ -159,7 +159,7 @@ public final class NodeProbeService extends Service {
         }
         if ("a4-user-package".equals(entrypoint)
                 && !("install".equals(npmAction) || "remove".equals(npmAction)
-                || "run-cli".equals(npmAction))) {
+                || "run-cli".equals(npmAction) || "cleanup-removed".equals(npmAction))) {
             reject(reply, requestId, autoClose, "invalidArgument", "package action is not supported");
             return true;
         }
@@ -168,7 +168,7 @@ public final class NodeProbeService extends Service {
             reject(reply, requestId, autoClose, "invalidArgument", "an exact npm package version is required");
             return true;
         }
-        if ("a4-user-package".equals(entrypoint) && "remove".equals(npmAction)
+        if ("a4-user-package".equals(entrypoint) && ("remove".equals(npmAction) || "cleanup-removed".equals(npmAction))
                 && !isValidPackageId(packageId)) {
             reject(reply, requestId, autoClose, "invalidArgument", "package ID is invalid");
             return true;

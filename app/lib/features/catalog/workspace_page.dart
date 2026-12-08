@@ -58,6 +58,12 @@ class WorkspacePageState extends State<WorkspacePage> {
   String? selectedCapabilityKey;
   Capability? _selectedCapability;
   _WorkspaceDirectoryScope _directoryScope = _WorkspaceDirectoryScope.all;
+  List<NpmPendingCleanup> _pendingCleanups = const [];
+  bool _cleaningNpm = false;
+  bool _cancellingCleanup = false;
+  String? _activeCleanupId;
+  int _cleanupGeneration = 0;
+  String? _cleanupMessage;
 
   bool _usesGlassButtons(BuildContext context) =>
       defaultTargetPlatform == TargetPlatform.macOS &&
@@ -69,6 +75,93 @@ class WorkspacePageState extends State<WorkspacePage> {
     reloadCatalog();
   }
 
+  Future<void> _loadPendingCleanups() async {
+    final runtime = widget.runtime;
+    if (runtime is! LocalNpmCleanupPort) return;
+    final request = ++_cleanupGeneration;
+    try {
+      final pending = await (runtime as LocalNpmCleanupPort)
+          .listPendingNpmCleanups();
+      if (mounted && request == _cleanupGeneration) {
+        setState(() => _pendingCleanups = pending);
+      }
+    } on Object {
+      if (mounted && request == _cleanupGeneration) {
+        setState(() => _cleanupMessage = '无法读取待清理记录，请稍后重试。');
+      }
+    }
+  }
+
+  Future<void> _retryNpmCleanup(NpmPendingCleanup pending) async {
+    final runtime = widget.runtime;
+    if (runtime is! LocalNpmCleanupPort || _cleaningNpm) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('重试清理已移除的包？'),
+        content: Text(
+          '将删除安装 ID ${pending.packageId.value} 的遗留文件。仍在包列表中的安装不会被清理。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            key: const Key('npm-cleanup-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('确认清理'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() {
+      _cleaningNpm = true;
+      _activeCleanupId = pending.operationId.value;
+      _cleanupMessage = null;
+    });
+    try {
+      await (runtime as LocalNpmCleanupPort).retryNpmCleanup(
+        pending.operationId,
+      );
+      await _loadPendingCleanups();
+      if (mounted) setState(() => _cleanupMessage = '遗留文件已清理。');
+    } on Object {
+      if (mounted) setState(() => _cleanupMessage = '清理结果未确认。记录仍保留，请稍后核对并重试。');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _cleaningNpm = false;
+          _cancellingCleanup = false;
+          _activeCleanupId = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelNpmCleanup(NpmPendingCleanup pending) async {
+    final runtime = widget.runtime;
+    if (runtime is! LocalNpmCleanupPort ||
+        _cancellingCleanup ||
+        _activeCleanupId != pending.operationId.value) {
+      return;
+    }
+    setState(() {
+      _cancellingCleanup = true;
+      _cleanupMessage = '正在请求取消，等待清理结果。';
+    });
+    try {
+      await (runtime as LocalNpmCleanupPort).cancelNpmCleanup(
+        pending.operationId,
+      );
+    } on Object {
+      if (mounted) setState(() => _cleanupMessage = '取消请求未确认，仍在等待清理结果。');
+    } finally {
+      if (mounted) setState(() => _cancellingCleanup = false);
+    }
+  }
+
   void focusSearch() {
     searchFocus.requestFocus();
     search.selection = TextSelection(
@@ -78,6 +171,7 @@ class WorkspacePageState extends State<WorkspacePage> {
   }
 
   Future<void> reloadCatalog() async {
+    unawaited(_loadPendingCleanups());
     final current = ++generation;
     setState(() {
       capabilities = null;
@@ -206,6 +300,39 @@ class WorkspacePageState extends State<WorkspacePage> {
           : '从一个地方找到并运行 CLI 与 MCP 功能。',
       lazyChildren: visible.length >= 40,
       children: [
+        if (_cleanupMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(_cleanupMessage!),
+          ),
+        for (final pending in _pendingCleanups)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('已移除的 npm 包可能仍有遗留文件。安装 ID：${pending.packageId.value}'),
+                  TextButton(
+                    key: ValueKey('npm-cleanup-${pending.operationId.value}'),
+                    onPressed: _cleaningNpm
+                        ? null
+                        : () => _retryNpmCleanup(pending),
+                    child: Text(_cleaningNpm ? '正在清理…' : '重试清理'),
+                  ),
+                  if (_cleaningNpm &&
+                      _activeCleanupId == pending.operationId.value)
+                    TextButton(
+                      key: const Key('npm-cleanup-cancel'),
+                      onPressed: _cancellingCleanup
+                          ? null
+                          : () => _cancelNpmCleanup(pending),
+                      child: Text(_cancellingCleanup ? '正在请求取消…' : '取消清理'),
+                    ),
+                ],
+              ),
+            ),
+          ),
         for (final notice in widget.runtime.startupNotices) ...[
           Card(
             child: Padding(

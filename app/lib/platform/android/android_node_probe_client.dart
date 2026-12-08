@@ -10,6 +10,7 @@ enum AndroidNodeProbeAction {
   npmInstallFixture('npmInstallFixture'),
   npmInstallPackage('npmInstallPackage'),
   npmRemovePackage('npmRemovePackage'),
+  npmCleanupRemovedPackage('npmCleanupRemovedPackage'),
   runInstalledCli('runInstalledCli');
 
   const AndroidNodeProbeAction(this.identifier);
@@ -26,6 +27,7 @@ enum AndroidNodeProbeAction {
   static const packageActions = <AndroidNodeProbeAction>{
     npmInstallPackage,
     npmRemovePackage,
+    npmCleanupRemovedPackage,
     runInstalledCli,
   };
 }
@@ -193,6 +195,19 @@ final class AndroidNodeProbeClient {
       'action': AndroidNodeProbeAction.npmRemovePackage.identifier,
       if (operationId != null) 'operationId': operationId.value,
       'packageId': packageId.value,
+    });
+  }
+
+  Future<AndroidNodeProbeResult> cleanupRemovedPackage(
+    NpmPackageId packageId, {
+    required NpmPackageOperationId operationId,
+  }) {
+    packageId.validate();
+    operationId.validate();
+    return _run(AndroidNodeProbeAction.npmCleanupRemovedPackage, {
+      'action': AndroidNodeProbeAction.npmCleanupRemovedPackage.identifier,
+      'packageId': packageId.value,
+      'operationId': operationId.value,
     });
   }
 

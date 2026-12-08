@@ -67,6 +67,23 @@ abstract interface class LocalNpmPackagePort {
   Future<void> cancelNpmPackageOperation(NpmPackageOperationId id);
 }
 
+/// An explicit retry for file cleanup after a recorded successful removal.
+final class NpmPendingCleanup {
+  const NpmPendingCleanup({required this.operationId, required this.packageId});
+  final NpmPackageOperationId operationId;
+  final NpmPackageId packageId;
+}
+
+abstract interface class LocalNpmCleanupPort {
+  Future<List<NpmPendingCleanup>> listPendingNpmCleanups();
+
+  /// Call only after the user confirms the specific ID to clean.
+  Future<void> retryNpmCleanup(NpmPackageOperationId operationId);
+
+  /// Requests cancellation without claiming the cleanup has stopped.
+  Future<void> cancelNpmCleanup(NpmPackageOperationId operationId);
+}
+
 /// Optional signal for shells that need to reload catalogs after an external
 /// runtime changes, such as a paired remote host connecting or disconnecting.
 abstract interface class RuntimeChangeSource {

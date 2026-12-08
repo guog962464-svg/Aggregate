@@ -29,6 +29,7 @@ final class AndroidRuntimePort
         ConnectionSetupPort,
         ConnectionSetupTargetPort,
         LocalNpmPackagePort,
+        LocalNpmCleanupPort,
         RuntimeChangeSource,
         RuntimePresentationPort {
   AndroidRuntimePort._(
@@ -103,6 +104,9 @@ final class AndroidRuntimePort
   final _remoteCapabilities = <String, _AndroidRemoteCapability>{};
   final _remoteTerminals = <String, _AndroidRemoteTerminal>{};
   final _npmOperations = <String, _AndroidNpmPackageOperation>{};
+  String? _activeNpmCleanupId;
+  NpmPackageOperationId? _activeNpmCleanupOwner;
+  Completer<void>? _activeNpmCleanupDone;
   static const _npmJournal = 'npm-package-operations';
   static const _npmHistoryLimit = 32;
   final _removingNpmPackageIds = <String>{};
@@ -133,6 +137,7 @@ final class AndroidRuntimePort
     WidgetsBinding.instance.removeObserver(this);
     _clearDrafts();
     await _mutationTail;
+    await _activeNpmCleanupDone?.future;
     for (final run in _runs.values) {
       await run.remoteNotifications?.cancel();
     }
@@ -424,6 +429,88 @@ final class AndroidRuntimePort
   }
 
   @override
+  Future<List<NpmPendingCleanup>> listPendingNpmCleanups() async => [
+    for (final operation in _npmOperations.values)
+      if (operation.isTerminal &&
+          operation.history.last.cleanupPending &&
+          operation.packageId != null)
+        NpmPendingCleanup(
+          operationId: operation.id,
+          packageId: operation.packageId!,
+        ),
+  ];
+
+  @override
+  Future<void> retryNpmCleanup(NpmPackageOperationId id) async {
+    id.validate();
+    if (_disposing) throw StateError('Android runtime is disposing');
+    _ensureNpmOperationIdle();
+    final operation = _npmOperations[id.value];
+    if (operation == null ||
+        !operation.isTerminal ||
+        !operation.history.last.cleanupPending ||
+        operation.packageId == null) {
+      throw StateError(
+        'npm package cleanup does not have a pending removal receipt',
+      );
+    }
+    final owner = NpmPackageOperationId(_newId('npm-cleanup'))..validate();
+    _activeNpmOperationId = id.value;
+    _activeNpmCleanupId = id.value;
+    _activeNpmCleanupOwner = owner;
+    final done = Completer<void>();
+    _activeNpmCleanupDone = done;
+    try {
+      final result = await _nodeProbeClient.cleanupRemovedPackage(
+        operation.packageId!,
+        operationId: owner,
+      );
+      final payload = _packageActionPayload(result);
+      if (result.exitCode != 0 ||
+          payload['cleaned'] != true ||
+          payload['packageId'] != operation.packageId!.value) {
+        throw StateError('npm package cleanup was not confirmed');
+      }
+      final previous = operation.history.last;
+      final resolved = NpmPackageOperationEvent(
+        id: previous.id,
+        kind: previous.kind,
+        sequence: previous.sequence,
+        state: previous.state,
+        occurredAt: previous.occurredAt,
+        phase: previous.phase,
+        installedPackage: previous.installedPackage,
+        failure: previous.failure,
+      );
+      // Keep the pending state visible until durable persistence succeeds.
+      await _writeNpmOperations(replacement: resolved);
+      operation.history[operation.history.length - 1] = resolved;
+      _notices.remove(_npmCleanupNotice(operation.packageId));
+      if (!_changes.isClosed) _changes.add(null);
+    } finally {
+      _activeNpmCleanupId = null;
+      _activeNpmCleanupOwner = null;
+      _releaseNpmOperation(operation);
+      _activeNpmCleanupDone = null;
+      done.complete();
+    }
+  }
+
+  @override
+  Future<void> cancelNpmCleanup(NpmPackageOperationId id) async {
+    id.validate();
+    final owner = _activeNpmCleanupOwner;
+    if (_activeNpmCleanupId != id.value || owner == null) {
+      throw StateError('npm cleanup is not active');
+    }
+    await _nodeProbeClient.cancelPackageOperation(owner);
+  }
+
+  String _npmCleanupNotice(NpmPackageId? packageId) => packageId == null
+      ? '此前移除 npm 包时文件清理未完成，可能仍占用空间。'
+      : '此前移除安装 ID ${packageId.value} 时文件清理未完成，可能仍占用空间。';
+
+  @override
   Future<NpmPackageOperationId> installNpmPackage(NpmPackageSpec spec) async {
     spec.validate();
     _ensureNpmOperationIdle();
@@ -530,6 +617,16 @@ final class AndroidRuntimePort
     NpmPackageSpec? spec,
     NpmPackageId? packageId,
   }) async {
+    if (_npmOperations.length >= _npmHistoryLimit &&
+        _npmOperations.values.every(
+          (item) =>
+              !item.isTerminal ||
+              (item.history.last.cleanupPending && item.packageId != null),
+        )) {
+      throw StateError(
+        'pending npm cleanup records must be resolved before starting another operation',
+      );
+    }
     final previousOperations = Map<String, _AndroidNpmPackageOperation>.of(
       _npmOperations,
     );
@@ -614,12 +711,7 @@ final class AndroidRuntimePort
     _npmOperations.addAll(restored);
     for (final operation in restored.values) {
       if (operation.isTerminal && operation.history.last.cleanupPending) {
-        final id = operation.packageId?.value;
-        _notices.add(
-          id == null
-              ? '此前移除 npm 包时文件清理未完成，可能仍占用空间。'
-              : '此前移除安装 ID $id 时文件清理未完成，可能仍占用空间。',
-        );
+        _notices.add(_npmCleanupNotice(operation.packageId));
       }
     }
     final interrupted = restored.values.where((item) => !item.isTerminal);
@@ -642,21 +734,30 @@ final class AndroidRuntimePort
   }
 
   Future<void> _persistNpmOperations([NpmPackageOperationEvent? terminal]) =>
-      _store.write(_npmJournal, {
-        'schemaVersion': 1,
-        'operations': [
-          for (final operation in _npmOperations.values)
-            [
-              for (final event in operation.history)
-                {
-                  ...event.toJson(),
-                  if (event.sequence == 0) 'target': ?operation.targetJson,
-                },
-              if (terminal != null && terminal.id.value == operation.id.value)
-                terminal.toJson(),
-            ],
+      _writeNpmOperations(terminal: terminal);
+
+  Future<void> _writeNpmOperations({
+    NpmPackageOperationEvent? terminal,
+    NpmPackageOperationEvent? replacement,
+  }) => _store.write(_npmJournal, {
+    'schemaVersion': 1,
+    'operations': [
+      for (final operation in _npmOperations.values)
+        [
+          for (final event in operation.history)
+            {
+              ...(replacement != null &&
+                      event.id.value == replacement.id.value &&
+                      event.sequence == replacement.sequence
+                  ? replacement.toJson()
+                  : event.toJson()),
+              if (event.sequence == 0) 'target': ?operation.targetJson,
+            },
+          if (terminal != null && terminal.id.value == operation.id.value)
+            terminal.toJson(),
         ],
-      });
+    ],
+  });
 
   Future<void> _finishNpmOperation(
     _AndroidNpmPackageOperation operation, {
@@ -865,7 +966,12 @@ final class AndroidRuntimePort
   void _pruneNpmOperations() {
     while (_npmOperations.length > _npmHistoryLimit) {
       final removable = _npmOperations.entries
-          .where((entry) => entry.value.isTerminal)
+          .where(
+            (entry) =>
+                entry.value.isTerminal &&
+                (!entry.value.history.last.cleanupPending ||
+                    entry.value.packageId == null),
+          )
           .firstOrNull;
       if (removable == null) return;
       _npmOperations.remove(removable.key);
