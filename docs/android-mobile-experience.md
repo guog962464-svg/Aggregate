@@ -401,3 +401,5 @@ flowchart LR
 日志、界面 XML 与截图位于 `/private/tmp/aggregate-a7-release-http.FmKEoV/`。`system-ime.png` SHA-256 `08fb34ed36083e4b67b7309dcaf59e6c87b10c445cd6e540834afbc275744349`，`http-401.png` SHA-256 `109d61b75eb674a4e2721746de3006e981f8d895581547c4f59497395a9c7fda`。本轮验收范围为全屏系统键盘与回环 HTTP 设置诊断；短窗键盘组合和生产 WSS 错误矩阵仍开放。
 
 同一候选四片再次经真机回读校验，此次用同一个产品向导先后请求 403 和 500。两条响应正文均含合成的 HTTP 401 文案，验证客户端按真实状态分类。403 显示「MCP 服务拒绝访问，请检查账号权限」，500 显示「MCP 连接失败，请检查地址、协议与服务状态」。两条均未在界面显示正文标记，保存控件均禁用。完成标记 `A7_RELEASE_HTTP_403_500_PASS`，退出 0；临时包、ADB reverse 和设备 UI XML 清理并恢复桌面。留存 `/private/tmp/aggregate-a7-release-http-errors.zUix4K/` 下的 `check.log`、两个结果 XML 与截图。此处验证向导错误提示及保存限制，底层日志泄露和生产 WSS 不在本轮证据范围。
+
+同一 4 KiB 设备用相同测试签名四片验证本机 HTTP MCP 成功路径。宿主回环的固定测试服务通过 ADB reverse 收到 initialize、initialized 通知、tools/list 和 tools/call。产品界面完成连接测试并保存，工作台发现唯一工具 `Release Echo Fixture`，从运行页执行后显示「运行成功」与固定结果 `A7-RELEASE-HTTP-ECHO-OK`。四片安装回读哈希匹配，完成标记 `A7_RELEASE_HTTP_ECHO_PASS`，退出 0；临时连接随测试包卸载，转发与设备 UI XML 已清理，手机回到桌面。第一轮脚本定位同时命中工具与收藏控件，未执行调用；收紧对工具行的选择后完成上述闭环。证据目录 `/private/tmp/aggregate-a7-release-http-echo.Mr9pm4/`。此验收仅覆盖本机 HTTP 测试服务和该候选，生产 WSS Host 仍待验收。
