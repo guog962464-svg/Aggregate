@@ -150,7 +150,7 @@ def main() -> int:
     if installed.returncode == 0 and installed.stdout.strip().startswith("package:"):
         parser.error(f"{PACKAGE} is already installed; refusing to replace an existing test package")
 
-    before = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch", check=False)
+    before = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch")
     previous = epoch_lines(before.stdout)
     baseline = max((timestamp for timestamp, _ in previous), default=0.0)
     installed_by_this_run = False
@@ -182,7 +182,7 @@ def main() -> int:
         activity_state = adb(
             args.device, "shell", "dumpsys", "activity", "activities", check=False
         ).stdout
-        current = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch", check=False)
+        current = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch")
         new_lines = [line for timestamp, line in epoch_lines(current.stdout) if timestamp > baseline]
         app_crash = [
             line
