@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import redirect_stdout
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 from io import StringIO
 import json
@@ -60,6 +60,82 @@ CRASH_INDICATOR = re.compile(
     r"SIGSEGV|SIGBUS|FATAL EXCEPTION|\bhas crashed\b|\bam_crash\b)",
     re.IGNORECASE,
 )
+
+
+# The ordinary app and the instrumentation package are different processes.
+_TARGET_NAME = re.escape(EXPECTED_APPLICATION_ID) + r"(?::[\w.-]+)?"
+_TARGET_TOKEN = re.compile(r"(?<![\w.:-])" + _TARGET_NAME + r"(?![\w.:-])")
+_DEBUG_LINE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+)\s+F\s+DEBUG\s*:\s*(.*)")
+_DUMP_HEADER = re.compile(r"pid:\s*(\d+),\s*tid:\s*(\d+),\s*name:\s*(.*?)\s*>>>\s*("
+                          + _TARGET_NAME + r")\s*<<<\s*$")
+_FRAME = re.compile(r"#(\d{2,3})\s+pc\s+([0-9a-fA-F]{1,16})\s+(\S+)")
+_MODULES = {"libc.so", "libart.so", "libartbase.so", "libbase.so", "liblog.so", "libnode.so",
+            "libaggregate_node_probe.so", "libc++_shared.so", "libandroid_runtime.so", "libflutter.so"}
+
+
+@dataclass
+class _NativeDump:
+    epoch: float
+    process: str
+    pid: str
+    tid: str
+    thread: str
+    signal: tuple[float, str] | None = None
+    backtrace: bool = False
+    frames: list[tuple[float, str]] = field(default_factory=list)
+
+
+class _DebuggerdReports:
+    """Keep only structural fields for the matching debuggerd reporter PID/TID."""
+
+    def __init__(self):
+        self.current: dict[tuple[str, str], _NativeDump] = {}
+        self.dumps: list[_NativeDump] = []
+
+    def consume(self, line: str) -> None:
+        record = _DEBUG_LINE.match(line)
+        if not record:
+            return
+        stamp, reporter, writer, msg = record.groups()
+        key = reporter, writer
+        if msg.startswith(("pid:", "Cmdline:", "*** ***", "-----")):
+            self.current.pop(key, None)
+            header = _DUMP_HEADER.fullmatch(msg)
+            if header:
+                if len(self.dumps) >= 32:
+                    raise PreflightError("native report count exceeds the crash audit limit")
+                pid, tid, thread, process = header.groups()
+                dump = _NativeDump(float(stamp), process, pid, tid,
+                                   thread if thread in {"a3-event-reader", "mcp-node", "main"} else "<other>")
+                self.current[key] = dump
+                self.dumps.append(dump)
+            return
+        dump = self.current.get(key)
+        if dump is None:
+            return
+        sig = re.match(r"signal \d+ \((SIG(?:ABRT|SEGV|BUS|ILL|FPE|TRAP|SYS))\)", msg)
+        if sig and dump.signal is None:
+            dump.signal = float(stamp), sig[1]
+        elif msg == "backtrace:" and dump.signal:
+            dump.backtrace = True
+        elif dump.backtrace and len(dump.frames) < 24:
+            frame = _FRAME.match(msg)
+            if frame and int(frame[1]) == len(dump.frames):
+                module = re.split(r"[/!]", frame[3])[-1]
+                build = re.search(r"\(BuildId:\s*([a-fA-F0-9]{8,128})\)\s*$", msg)
+                label = module if module in _MODULES else "<other>"
+                info = f"#{frame[1]} {label} pc={frame[2]}" + (f" build={build[1]}" if build else "")
+                dump.frames.append((float(stamp), info))
+
+    def summaries(self, start: float, end: float) -> list[str]:
+        reports = []
+        for dump in self.dumps:
+            if not dump.signal or not start <= dump.epoch <= dump.signal[0] <= end:
+                continue
+            frames = [f for stamp, f in dump.frames if dump.signal[0] <= stamp <= end]
+            reports.append(f"{dump.signal[1]} {dump.process} pid={dump.pid} tid={dump.tid} "
+                           f"thread={dump.thread} " + ("; ".join(frames) or "(no matching frames)"))
+        return reports
 
 
 class PreflightError(RuntimeError):
@@ -513,8 +589,7 @@ def _logcat_epoch(line: str) -> float | None:
     return float(match.group(1)) if match else None
 
 
-def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> list[str]:
-    lines = logcat.splitlines()
+def _log_window(lines: list[str], start_marker: str, end_marker: str) -> tuple[float, float]:
     starts = [i for i, line in enumerate(lines) if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {start_marker}")]
     ends = [i for i, line in enumerate(lines) if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {end_marker}")]
     if len(starts) != 1 or len(ends) != 1:
@@ -528,6 +603,12 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
         raise PreflightError(
             "could not bound the device crash-log window; crash status is unknown"
         )
+    return start_epoch, end_epoch
+
+
+def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> list[str]:
+    lines = logcat.splitlines()
+    start_epoch, end_epoch = _log_window(lines, start_marker, end_marker)
     window = [
         line
         for line in lines
@@ -536,7 +617,7 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
     ]
     package_pids: set[int] = set()
     for line in window:
-        if EXPECTED_APPLICATION_ID in line:
+        if _TARGET_TOKEN.search(line):
             # Package names in system_server records describe their subject, not
             # the log emitter. Only bind a PID when the record spells it out;
             # otherwise a system_server crash could inherit the emitter PID.
@@ -546,7 +627,7 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
     for line in window:
         if not CRASH_INDICATOR.search(line):
             continue
-        if EXPECTED_APPLICATION_ID in line or package_pids.intersection(_logcat_pids(line)):
+        if _TARGET_TOKEN.search(line) or package_pids.intersection(_logcat_pids(line)):
             crashes.append(line.strip())
     return crashes
 
@@ -577,6 +658,7 @@ class _CrashLogCapture:
     def _read(self):
         try:
             total_bytes = 0
+            self.native = _DebuggerdReports()
             with self.process.stdout as stream:
                 for line in stream:
                     if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.ready_marker}"):
@@ -587,7 +669,9 @@ class _CrashLogCapture:
                         continue
                     start = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.start}")
                     end = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.end}")
-                    if not (start or end or EXPECTED_APPLICATION_ID in line
+                    if self.ready.is_set() or self.started.is_set():
+                        self.native.consume(line.rstrip())
+                    if not (start or end or _TARGET_TOKEN.search(line)
                             or CRASH_INDICATOR.search(line)):
                         continue
                     if not start and not self.ready.is_set() and not self.started.is_set():
@@ -655,12 +739,17 @@ def _finish_crash_audit(capture: _CrashLogCapture) -> list[str]:
         return [f"device crash status is unknown: {capture.error or 'log reader did not finish'}"]
     try:
         crashes = _package_crash_lines("\n".join(capture.lines), capture.start, capture.end)
+        native = capture.native.summaries(*_log_window(capture.lines, capture.start, capture.end))
     except PreflightError as error:
         return [f"device crash status is unknown: {error}"]
-    if crashes:
-        shown = " | ".join(line[-400:] for line in crashes[:5])
-        extra = f" (+{len(crashes) - 5} more)" if len(crashes) > 5 else ""
-        return [f"isolated app crash found in device log window: {shown}{extra}"]
+    if crashes or native:
+        # Log text can include command arguments, paths and credentials. Return
+        # indicator names and sanitized debuggerd frames, never a raw message.
+        indicators = list(dict.fromkeys(
+            match.group(0) for line in crashes for match in CRASH_INDICATOR.finditer(line)
+        ))
+        shown = " | ".join(indicators + native)
+        return [f"isolated app crash found in device log window: {shown}"]
 
     print(
         "A4 device crash audit passed: no isolated-app crash records in the marked log window.",

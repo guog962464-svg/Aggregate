@@ -277,6 +277,72 @@ class DeviceCrashAuditTests(unittest.TestCase):
         capture._read()
         return capture
 
+    def crash_report(self, records):
+        capture = self.capture_lines([
+            f"1.0 1 1 I {CRASH_TAG}: READY",
+            f"2.0 1 1 I {CRASH_TAG}: {self.START}",
+            *records,
+            f"4.0 1 1 I {CRASH_TAG}: {self.END}",
+        ])
+        capture.reader = SimpleNamespace(is_alive=lambda: False)
+        capture.close = lambda: None
+        capture.marker = lambda *_: None
+        with patch("time.sleep"), redirect_stdout(StringIO()):
+            return " ".join(_finish_crash_audit(capture))
+
+    def test_debuggerd_signal_and_frames_from_target_thread_without_libc_fatal_line(self):
+        header = f"pid: 500, tid: 510, name: a3-event-reader  >>> {EXPECTED_APPLICATION_ID}:node <<<"
+        records = [
+            f"2.1 900 901 F DEBUG : {header}",
+            "2.2 900 901 F DEBUG : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------",
+            "2.3 900 901 F DEBUG : backtrace:",
+            "2.3 850 855 F DEBUG : #00 pc bad0 /system/lib64/libc.so",
+            "2.4 900 901 F DEBUG :   #00 pc 00001234  /private/secret/libc.so (abort+54) (BuildId: deadbeef)",
+            "2.5 900 901 F DEBUG :   #01 pc 00005678  /private/secret/base.apk!libnode.so (sensitive symbol)",
+            "2.6 900 901 F DEBUG : pid: 600, tid: 605, name: other >>> example.other <<<",
+            "2.7 900 901 F DEBUG : #02 pc bad1 /system/lib64/libc.so",
+        ]
+        report = self.crash_report(records)
+        for wanted in ("SIGABRT", "pid=500", "tid=510", "a3-event-reader", "libc.so", "00001234",
+                       "deadbeef", "libnode.so", "00005678"):
+            self.assertIn(wanted, report)
+        for forbidden in ("bad0", "bad1", "/private", "sensitive symbol"):
+            self.assertNotIn(forbidden, report)
+
+    def test_tombstone_context_cannot_cross_package_or_window(self):
+        header = "pid: 500, tid: 510, name: a3-event-reader >>> "
+        for target, stamp in [(EXPECTED_APPLICATION_ID + ".other", "2.1"),
+                              (EXPECTED_APPLICATION_ID + ":node", "1.9")]:
+            with self.subTest(target=target, stamp=stamp):
+                self.assertEqual(self.crash_report([
+                    f"{stamp} 900 901 F DEBUG : {header}{target} <<<",
+                    "2.2 900 901 F DEBUG : signal 6 (SIGABRT), code -1",
+                    "2.3 900 901 F DEBUG : backtrace:",
+                    "2.4 900 901 F DEBUG : #00 pc 00001234 /system/lib64/libc.so",
+                ]), "")
+
+    def test_frame_limit_window_and_diagnostic_dump_without_fatal_signal(self):
+        reporter = "900 901 F DEBUG :"
+        base = [f"2.1 {reporter} pid: 501, tid: 505, name: secret >>> {EXPECTED_APPLICATION_ID}:node <<<"]
+        self.assertEqual(self.crash_report(base + [f"2.2 {reporter} signal 3 (SIGQUIT)"]), "")
+        base += [f"2.2 {reporter} signal 6 (SIGABRT)", f"2.3 {reporter} backtrace:"]
+        frames = [f"2.4 {reporter} #{i:02d} pc {i:08x} /data/private/undisclosed.so" for i in range(25)]
+        report = self.crash_report(base + frames)
+        self.assertIn("#23 <other> pc=", report)
+        for forbidden in ("#24", "undisclosed", "secret"):
+            self.assertNotIn(forbidden, report)
+        report = self.crash_report(base + [f"4.1 {reporter} #00 pc bad9 /system/lib64/libc.so"])
+        self.assertIn("no matching frames", report)
+        self.assertNotIn("bad9", report)
+
+    def test_simple_crash_output_omits_raw_message_and_prefix_siblings(self):
+        def line(name):
+            return f"2.5 80 81 F libc : Fatal signal 6 (SIGABRT) {name} arbitrary-private-text"
+        self.assertEqual(self.crash_report([line(EXPECTED_APPLICATION_ID + ".test")]), "")
+        report = self.crash_report([line(EXPECTED_APPLICATION_ID + ":node")])
+        self.assertIn("SIGABRT", report)
+        self.assertNotIn("arbitrary-private-text", report)
+
     def test_live_reader_keeps_target_crash_and_bounds_without_a_final_buffer_dump(self):
         lines = [
             f"1.0 1 1 I {CRASH_TAG}: READY",
@@ -332,6 +398,10 @@ class DeviceCrashAuditTests(unittest.TestCase):
                 "        print(stamp, '1 1 I A4UserPackageRunner:', sys.argv[-1], file=stream)\n"
                 "        if sys.argv[-1].startswith('A4_DEVICE_TEST_END_'):\n"
                 f"            print(stamp, '501 501 F libc: Fatal signal 6 (SIGABRT) {EXPECTED_APPLICATION_ID}:node', file=stream)\n"
+                f"            print(stamp, '910 911 F DEBUG : pid: 501, tid: 505, name: a3-event-reader >>> {EXPECTED_APPLICATION_ID}:node <<<', file=stream)\n"
+                "            print(stamp, '910 911 F DEBUG : signal 6 (SIGABRT), code -1', file=stream)\n"
+                "            print(stamp, '910 911 F DEBUG : backtrace:', file=stream)\n"
+                "            print(stamp, '910 911 F DEBUG : #00 pc 2abc /apex/private/libc.so', file=stream)\n"
                 "else: sys.exit(1)\n"
             )
             binary.chmod(0o700)
@@ -345,6 +415,7 @@ class DeviceCrashAuditTests(unittest.TestCase):
                 try:
                     errors = _finish_crash_audit(capture)
                     self.assertRegex(" ".join(errors), "isolated app crash.*SIGABRT")
+                    self.assertIn("thread=a3-event-reader #00 libc.so pc=2abc", " ".join(errors))
                     self.assertIsNotNone(capture.process.poll())
                 finally:
                     if capture.process.poll() is None:
