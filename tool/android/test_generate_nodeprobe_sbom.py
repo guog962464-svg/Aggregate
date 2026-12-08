@@ -290,7 +290,47 @@ class ResolvedGradleComponentTest(unittest.TestCase):
             GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
 
 
-class Node26ApkBindingTest(unittest.TestCase):
+class Node26ArchiveBindingTest(unittest.TestCase):
+    def test_bundle_requires_opt_in_and_one_exact_base_library(self):
+        library = b"candidate library bytes"
+        candidate = {
+            "apkSha256": "a" * 64,
+            "androidAbi": "arm64-v8a",
+            "packagedLibnodeSha256": hashlib.sha256(library).hexdigest(),
+        }
+        base = "base/lib/arm64-v8a/libnode.so"
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "fixture.aab"
+            for entries, error in (
+                ({base: library}, None),
+                ({base: b"wrong bytes"}, "SHA-256"),
+                ({base.removeprefix("base/"): library}, "exactly one"),
+                ({base: library, f"feature/{base.removeprefix('base/')}": library}, "exactly one"),
+            ):
+                with zipfile.ZipFile(bundle, "w") as archive:
+                    for path, data in entries.items():
+                        archive.writestr(path, data)
+                with zipfile.ZipFile(bundle) as archive:
+                    with self.assertRaisesRegex(ValueError, "explicit"):
+                        GENERATOR.validate_node26_archive_binding(
+                            archive, candidate, "a" * 64,
+                            allow_repackaged=False, artifact_kind="aab",
+                        )
+                    if error is None:
+                        self.assertEqual(
+                            GENERATOR.validate_node26_archive_binding(
+                                archive, candidate, "a" * 64,
+                                allow_repackaged=True, artifact_kind="aab",
+                            ),
+                            "exact-libnode-only",
+                        )
+                    else:
+                        with self.assertRaisesRegex(ValueError, error):
+                            GENERATOR.validate_node26_archive_binding(
+                                archive, candidate, "a" * 64,
+                                allow_repackaged=True, artifact_kind="aab",
+                            )
+
     def test_repacked_apk_requires_opt_in_and_exact_library(self):
         library = b"candidate library bytes"
         candidate = {
@@ -305,17 +345,17 @@ class Node26ApkBindingTest(unittest.TestCase):
                 archive.writestr(path, library)
             with zipfile.ZipFile(apk) as archive:
                 self.assertEqual(
-                    GENERATOR.validate_node26_apk_binding(
+                    GENERATOR.validate_node26_archive_binding(
                         archive, candidate, "a" * 64, allow_repackaged=False,
                     ),
                     "exact-apk",
                 )
                 with self.assertRaisesRegex(ValueError, "APK SHA-256"):
-                    GENERATOR.validate_node26_apk_binding(
+                    GENERATOR.validate_node26_archive_binding(
                         archive, candidate, "b" * 64, allow_repackaged=False,
                     )
                 self.assertEqual(
-                    GENERATOR.validate_node26_apk_binding(
+                    GENERATOR.validate_node26_archive_binding(
                         archive, candidate, "b" * 64, allow_repackaged=True,
                     ),
                     "exact-libnode-only",
@@ -323,13 +363,13 @@ class Node26ApkBindingTest(unittest.TestCase):
             with zipfile.ZipFile(apk, "w") as archive:
                 archive.writestr(path, b"other library bytes")
             with zipfile.ZipFile(apk) as archive, self.assertRaisesRegex(ValueError, "libnode.so SHA-256"):
-                GENERATOR.validate_node26_apk_binding(
+                GENERATOR.validate_node26_archive_binding(
                     archive, candidate, "b" * 64, allow_repackaged=True,
                 )
             with zipfile.ZipFile(apk, "w") as archive:
                 archive.writestr("assets/arm64-v8a/libnode.so", library)
             with zipfile.ZipFile(apk) as archive, self.assertRaisesRegex(ValueError, "exactly one"):
-                GENERATOR.validate_node26_apk_binding(
+                GENERATOR.validate_node26_archive_binding(
                     archive, candidate, "b" * 64, allow_repackaged=True,
                 )
 

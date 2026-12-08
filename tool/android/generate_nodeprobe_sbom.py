@@ -1557,21 +1557,27 @@ def archive_member_by_suffix(names: list[str], suffix: str) -> str:
     return matches[0]
 
 
-def validate_node26_apk_binding(
+def validate_node26_archive_binding(
     archive: zipfile.ZipFile,
     candidate: dict[str, object],
     archive_hash: str,
     *,
     allow_repackaged: bool,
+    artifact_kind: str = "apk",
 ) -> str:
     expected_apk_hash = validate_inventory_digest(candidate.get("apkSha256"), "Node 26 APK sha256")
-    same_apk = expected_apk_hash == archive_hash
+    if artifact_kind not in {"apk", "aab"}:
+        raise ValueError(f"unsupported Node 26 container kind: {artifact_kind}")
+    same_apk = artifact_kind == "apk" and expected_apk_hash == archive_hash
     if not same_apk and not allow_repackaged:
+        if artifact_kind == "aab":
+            raise ValueError("AAB requires explicit Node 26 library-hash reuse")
         raise ValueError("APK SHA-256 does not match the Node 26 static-link inventory")
     abi = candidate.get("androidAbi")
     if not isinstance(abi, str) or not abi:
         raise ValueError("Node 26 static-link inventory candidate ABI is missing")
-    expected_path = f"lib/{abi}/libnode.so"
+    prefix = "base/" if artifact_kind == "aab" else ""
+    expected_path = f"{prefix}lib/{abi}/libnode.so"
     paths = [name for name in archive.namelist() if PurePosixPath(name).name == "libnode.so"]
     if paths != [expected_path]:
         raise ValueError(f"expected exactly one Node 26 library at {expected_path}; found {paths}")
@@ -1611,7 +1617,7 @@ def main() -> int:
     parser.add_argument(
         "--reuse-node26-static-link-by-library-hash",
         action="store_true",
-        help="reuse Node 26 link evidence for an APK with the exact same libnode.so",
+        help="reuse Node 26 link evidence for an APK or AAB with the exact same libnode.so",
     )
     parser.add_argument(
         "--binary-license-inventory",
@@ -1656,8 +1662,8 @@ def main() -> int:
         assert isinstance(candidate, dict)
         static_inventory_hash = sha256_file(args.static_link_inventory)
         if is_node26_static_link_inventory(static_inventory):
-            if artifact_kind != "apk":
-                parser.error("Node 26 static-link evidence is bound to an APK, not an AAB")
+            if artifact_kind == "aab" and not args.reuse_node26_static_link_by_library_hash:
+                parser.error("AAB requires explicit Node 26 library-hash reuse")
             inventory_values = {
                 "node_version": candidate.get("nodeVersion"),
                 "ndk_version": candidate.get("ndkRevision"),
@@ -1932,9 +1938,10 @@ def main() -> int:
         ):
             candidate = static_inventory["candidate"]
             assert isinstance(candidate, dict)
-            node26_binding = validate_node26_apk_binding(
+            node26_binding = validate_node26_archive_binding(
                 archive, candidate, archive_hash,
                 allow_repackaged=args.reuse_node26_static_link_by_library_hash,
+                artifact_kind=artifact_kind,
             )
 
         if binary_license_inventory is not None:
@@ -2203,7 +2210,7 @@ def main() -> int:
     if node26_binding == "exact-libnode-only":
         scope_limit += (
             "; Node 26 static-link evidence is reused only for byte-identical libnode.so; "
-            "other libraries and APK contents do not inherit candidate license or provenance"
+            "other container contents do not inherit candidate license or provenance"
         )
     if binary_license_inventory is not None:
         if binary_license_inventory_stats["coverage"] == "all-packaged-native-libraries":

@@ -238,3 +238,9 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 对 `d0b67f1` 的留存未签名 AAB（SHA-256 `703cff9d8a589a5543109a6beecb80ddb4c3ae26302cc0e49da71472faa0b3c3`）运行 `generate_nodeprobe_sbom.py AAB OUTPUT --artifact-version a4-node26-product-android-bundle --node-version 26.14.0`。输出 `/private/tmp/aggregate-node-product-assets.TE0my5/product-bundle.cdx.json` 的 SHA-256 为 `995eba135afaa3971a6fcf57047450ff83f9b6b92b9144fc7fde411f638ad1c2`。CycloneDX 1.6 Draft 7 格式、组件引用唯一性和依赖引用检查通过，共 317 个组件和 158 条依赖记录，组成状态为 `incomplete`。
 
 按归一化容器路径逐项比对 SHA-256，AAB、同一候选 APK 及已完成 4 KiB 更新验收的四片分包共用同样的 10 个原生库。AAB 清单仅描述直接读取的容器内容。生成器拒绝将 APK 绑定的 Gradle 图与静态链接清单直接用于 AAB，10 个原生库的跨容器比对此处单独存证。正式签名、许可证和 NOTICE 审查、运行时系统依赖与 16 KiB 真机仍开放。本轮未重新构建或操作设备。
+
+### 2026-12-08 · AAB 绑定同一 libnode 的静态链接证据
+
+生成器现支持显式为 AAB 启用 `--reuse-node26-static-link-by-library-hash`。仅当所有模块中恰有一份 `libnode.so`、位于 `base/lib/<ABI>/libnode.so` 且 SHA-256 与固定清单匹配时，才给出 `exact-libnode-only`。缺少开关、哈希不同、路径错误、多个模块含同名库均拒绝。APK 绑定的 Gradle 图仍独立校验 APK 哈希。随包许可和 NOTICE 沿用既有内容验证。
+
+27 项定向 Python 测试通过。对上一节同一个普通候选 AAB 加入静态链接证据后，`/private/tmp/aggregate-node-product-assets.TE0my5/product-bundle-static.cdx.json` 的 SHA-256 为 `f0495b8b8f99f3a0a2dda6b3421b7d3db8069de31700d5d35897ecc61639c472`，含 385 个组件、198 条依赖记录及 39 条 libnode 直接静态归档边。CycloneDX 1.6 格式与引用检查通过，状态仍为 `incomplete`。本轮未构建或操作真机。
