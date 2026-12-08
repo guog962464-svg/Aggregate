@@ -973,3 +973,9 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 在 LGE-AN10 4 KiB 现场使用 98904b9 归档的同一普通候选四分包，签名、包名、回读哈希一致。通过产品 UI 从 registry 安装 json5@2.2.3 并保存连接。执行 --version 得到版本 2.2.3 和退出码 0；传入预先确认不存在的固定文件，显示运行失败、ENOENT 和退出码 1。标记窗口无目标包崩溃记录，卸载测试包并确认 Launcher 前台。
 
 从仓库根以 ALLOW_DEVICE_TEST=1、PYTHONDONTWRITEBYTECODE=1、PYTHONPATH=app/tool 运行 python3 -u /private/tmp/aggregate-a4-current-json5.QCWBf8/product-npm-cli.py，退出 0。日志 /private/tmp/aggregate-a4-current-json5.QCWBf8/check.log，SHA-256 1f6d0f99926f2c10c8fa022c1fbe41ca3ae2ef6057200061b30ab46e93a1e21a。同目录留存两次运行结果 XML 与截图。范围仅为该候选及固定 npm CLI，历史 SIGABRT、正式签名、16 KiB 和其他包兼容尚未关闭。
+
+### 2026-12-09 · 新版普通候选本机 npm MCP 冷启动复验
+
+用 98904b9 归档的普通候选测试签名四分包，在 LGE-AN10 4 KiB 实际安装并回读一致。产品界面从 registry 安装 Everything Server、完成本机 stdio MCP 握手并保存连接。强停应用再冷启动，未重装 npm 包已恢复工具；前后均观察到独立于应用 UID 的 Worker（PID 7884 与 8179）。Echo 返回固定文本，读取 architecture.md 得到目标 URI、text/markdown 及 Everything Server 标题。标记窗口崩溃审计通过，测试包卸载并恢复 Launcher。
+
+在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONDONTWRITEBYTECODE=1、PYTHONPATH=app/tool，运行 `python3 -u /private/tmp/aggregate-a4-current-npm-mcp.ns4UKy/product-npm-mcp.py`，退出 0。日志 `check.log` SHA-256 `0a52f9f6e6df6b479bc213a660d5a2720bf8b387425b836ee7b97096f4dc2712`，同目录留存 Echo 与资源截图。范围限指定包、文本资源、测试签名和 4 KiB。
