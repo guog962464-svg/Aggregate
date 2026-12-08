@@ -17,7 +17,8 @@ import sys
 import threading
 import time
 import uuid
-from typing import TextIO
+import zipfile
+from typing import BinaryIO, TextIO
 
 
 APP_DIR = Path(__file__).resolve().parents[1]
@@ -33,7 +34,11 @@ DART_DEFINES = (
     "--dart-define=A4_LOCAL_NODE_LAB=true",
     "--dart-define=A4_LIVE_NPM_TEST=true",
 )
-LIVE_TEST_MARKER = "A4_LIVE_NPM_TEST_STARTED"
+LIVE_TEST_MARKER = "A4_LIVE_NPM_TEST_COMPLETED"
+NODE26_LIBRARIES = {
+    "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
+    "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
+}
 CRASH_AUDIT_TAG = "A4UserPackageRunner"
 CRASH_INDICATOR = re.compile(
     r"(?:pthread_mutex_lock called on a destroyed mutex|fatal signal|SIGABRT|"
@@ -132,15 +137,11 @@ def gradle_environment() -> dict[str, str]:
             != "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
         ):
             raise PreflightError("Node 26 input manifest does not match the pinned candidate")
-        expected_libraries = {
-            "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
-            "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
-        }
-        for name, expected_hash in expected_libraries.items():
+        for name, expected_hash in NODE26_LIBRARIES.items():
             library = input_root / "jniLibs" / "arm64-v8a" / name
             if not library.is_file() or _sha256_file(library) != expected_hash:
                 raise PreflightError(f"Node 26 candidate input hash mismatch: {name}")
-        if manifest.get("libraries") != expected_libraries:
+        if manifest.get("libraries") != NODE26_LIBRARIES:
             raise PreflightError("Node 26 candidate library hashes differ from its manifest")
         archive_path = Path(str(manifest.get("sourceArchive", "")))
         if (
@@ -172,12 +173,16 @@ def gradle_environment() -> dict[str, str]:
     return env
 
 
-def _sha256_file(path: Path) -> str:
+def _sha256_stream(source: BinaryIO) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
+    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(chunk)
     return digest.hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    with path.open("rb") as source:
+        return _sha256_stream(source)
 
 
 def dart_defines() -> tuple[str, ...]:
@@ -250,6 +255,36 @@ def resolve_aapt() -> str:
     return str(max(available, key=version_key))
 
 
+def validate_node26_apk(apk: Path) -> None:
+    prefix = "lib/arm64-v8a/"
+    required = {
+        prefix + "libaggregate_node_probe.so",
+        "assets/a4-user-package-probe.js",
+        "assets/a4-npm-cli/bin/npm-cli.js",
+        "assets/a4-npm-generated/envelope.js",
+        "assets/a4-npm-manifest.json",
+        *(prefix + name for name in NODE26_LIBRARIES),
+    }
+    try:
+        with zipfile.ZipFile(apk) as archive:
+            names = archive.namelist()
+            for name in sorted(required):
+                if names.count(name) != 1:
+                    raise PreflightError(f"Node 26 APK must contain exactly one {name}")
+            for name in names:
+                if name.startswith("lib/") and name.endswith(".so") and (
+                    not name.startswith(prefix) or name.endswith("/libnode_cli.so")
+                ):
+                    raise PreflightError(f"Unexpected native library in Node 26 APK: {name}")
+            for name, expected in NODE26_LIBRARIES.items():
+                with archive.open(prefix + name) as entry:
+                    actual = _sha256_stream(entry)
+                if actual != expected:
+                    raise PreflightError(f"Node 26 APK library hash mismatch: {name}")
+    except zipfile.BadZipFile as error:
+        raise PreflightError(f"Node 26 APK ZIP could not be read: {error}") from error
+
+
 def build_and_validate_apk(flutter: str, aapt: str) -> dict[str, str]:
     env = gradle_environment()
     command = flutter_build_command(flutter)
@@ -272,7 +307,15 @@ def build_and_validate_apk(flutter: str, aapt: str) -> dict[str, str]:
     )
     validate_apk_identity(metadata, badging, manifest)
     package_id = parse_aapt_package(badging)
-    apk_hash = hashlib.sha256(APK_PATH.read_bytes()).hexdigest()
+    build_tools = Path(aapt).parent
+    _run([str(build_tools / "apksigner"), "verify", str(APK_PATH)],
+         cwd=APP_DIR, env=env, timeout=60)
+    _run([str(build_tools / "zipalign"), "-c", "-P", "16", "4", str(APK_PATH)],
+         cwd=APP_DIR, env=env, timeout=60)
+    if env.get("A4_NODE26_PROBE") == "1":
+        validate_node26_apk(APK_PATH)
+        print("Verified pinned Node 26 libraries and npm assets in APK.", flush=True)
+    apk_hash = _sha256_file(APK_PATH)
     print(f"Verified APK applicationId: {package_id}", flush=True)
     print(f"Verified APK SHA-256: {apk_hash}", flush=True)
     print("Verified Flutter integration_test uses the app APK, with no instrumentation target.", flush=True)
@@ -401,7 +444,7 @@ def _forward_flutter_output(stream: TextIO, marker_seen: threading.Event) -> Non
     for line in stream:
         sys.stdout.write(line)
         sys.stdout.flush()
-        if LIVE_TEST_MARKER in line:
+        if re.search(rf"(?:^|\s){LIVE_TEST_MARKER}$", line.rstrip()):
             marker_seen.set()
     stream.close()
 
@@ -594,8 +637,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
                 test_error = f"Flutter integration test exited {exit_code}"
             elif not marker_seen.is_set():
                 test_error = (
-                    "Flutter drive exited without the A4 live-test marker; "
-                    "the semver device test may have been skipped"
+                    "Flutter drive exited without the A4 live-test completion marker"
                 )
         except subprocess.TimeoutExpired:
             _terminate_process_group(process)
@@ -665,6 +707,8 @@ def main() -> int:
             flush=True,
         )
         print(f"Running the isolated live npm test for {artifact['applicationId']}.", flush=True)
+        if _sha256_file(APK_PATH) != artifact["sha256"]:
+            raise PreflightError("The verified APK changed during device preflight")
         return run_device_test(flutter, args.device, before)
     except (PreflightError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
         print(f"A4 runner failed closed or the device test failed: {error}", file=sys.stderr)

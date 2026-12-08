@@ -103,3 +103,9 @@
 - 从 Node 官方分发目录恢复源码包，SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622` 与固定输入一致。准备脚本重新校验原候选 APK 并提取两份 DSO 和 617 个源码或头文件。输入清单位于 `/private/tmp/aggregate-a4-node26-refresh.eeCjHa/inputs/input-manifest.json`，SHA-256 `c388bb5b9bc1527707d1242ff8938c330efc53fc9fb3823315b2e5880c2e409b`。包内 npm 为既有实验资产 12.2.2。
 - 受保护 runner 以离线 Gradle 构建 arm64 `.integration` Debug APK，SHA-256 `38f9297e9573a957bcfd149a15660d034e15e9c836fdb73cd1f098b21a0650ac`。v2 签名、`zipalign -c -P 16 4`、包内 Node/r30 libc++ 哈希和 10 个 DSO 的 29 个 `PT_LOAD` 静态检查均通过。APK 含内嵌 npm 资产，未带独立启动器。A4 Python runner 测试 28/28、集成 Dart 文件静态分析和 `git diff --check` 通过。单独验证 Release 和 Profile 均被 Debug 守卫拒绝。
 - 这次仅构建和静态验收。Node 26 下的 semver、引用保护、终态回读和退出恢复仍须执行 4 KB 真机用例。正式发布集成、签名和 16 KB 真机仍开放。
+
+### 2026-12-08 受保护 runner 的包校验与完成判据
+
+- 构建后使用同一套 Android Build Tools 检查签名与 ZIP 16 KB 对齐。对 Node 26 APK 再核对两份候选 DSO 的固定 SHA-256、arm64 ABI、JNI 桥与必需的 npm 资产，并在真机前置检查后核对 APK 哈希。
+- runner 以完整 semver 用例结束时的 `A4_LIVE_NPM_TEST_COMPLETED` 为成功条件之一，同时要求 Flutter 正常退出、同一时间窗无目标包崩溃且清理验证通过。只出现旧的开始标记时，即使 Flutter 退出 0 也会失败。
+- A4 Python 测试 31/31，集成 Dart 格式与静态分析通过。在 `60f3f14` 基线上重建的 Node 26 隔离 APK SHA-256 为 `04095779515fade5c8296b6c4a2be06787fe0d95dc3662c516b75284e575f860`，通过 runner 新增检查及 10 个 DSO 共 29 个加载段的静态对齐核对。本轮为构建验收，设备上的完成标记及运行仍需验证。

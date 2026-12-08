@@ -33,8 +33,6 @@ void main() {
         'A4_LIVE_NPM_TEST requires A3_PROBE_ENABLED and A4_LOCAL_NODE_LAB',
       );
     }
-    // ignore: avoid_print
-    print('A4_LIVE_NPM_TEST_STARTED');
   }
 
   testWidgets(
@@ -392,6 +390,8 @@ void main() {
         } finally {
           await finalRuntime.dispose();
         }
+        // ignore: avoid_print
+        print('A4_LIVE_NPM_TEST_COMPLETED');
       });
     },
     skip: !enabled || !localNodeLabEnabled || !liveNpmTestEnabled,

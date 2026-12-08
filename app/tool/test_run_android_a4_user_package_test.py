@@ -1,10 +1,14 @@
 from contextlib import redirect_stdout
+import hashlib
 from io import StringIO
 import os
+from pathlib import Path
+import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zipfile
 
 from run_android_a4_user_package_test import (
     APK_PATH,
@@ -21,6 +25,7 @@ from run_android_a4_user_package_test import (
     gradle_environment,
     run_device_test,
     validate_apk_identity,
+    validate_node26_apk,
 )
 
 
@@ -75,6 +80,48 @@ class ApkIdentityTests(unittest.TestCase):
         )
         with self.assertRaises(PreflightError):
             validate_apk_identity(self.metadata, self.badging, instrumented)
+
+
+class Node26ApkTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.apk = Path(directory.name) / "app-debug.apk"
+        self.entries = {
+            "lib/arm64-v8a/libnode.so": b"node",
+            "lib/arm64-v8a/libc++_shared.so": b"libc++",
+            "lib/arm64-v8a/libaggregate_node_probe.so": b"probe",
+            "assets/a4-user-package-probe.js": b"entry",
+            "assets/a4-npm-cli/bin/npm-cli.js": b"npm",
+            "assets/a4-npm-generated/envelope.js": b"envelope",
+            "assets/a4-npm-manifest.json": b"{}",
+        }
+        hashes = {
+            name: hashlib.sha256(self.entries[f"lib/arm64-v8a/{name}"]).hexdigest()
+            for name in ("libnode.so", "libc++_shared.so")
+        }
+        self.enterContext(patch("run_android_a4_user_package_test.NODE26_LIBRARIES", hashes))
+
+    def write_apk(self):
+        with zipfile.ZipFile(self.apk, "w") as archive:
+            for name, data in self.entries.items():
+                archive.writestr(name, data)
+
+    def test_accepts_pinned_embedded_runtime(self):
+        self.write_apk()
+        validate_node26_apk(self.apk)
+
+    def test_rejects_a_stale_packaged_node_library(self):
+        self.entries["lib/arm64-v8a/libnode.so"] = b"stale"
+        self.write_apk()
+        with self.assertRaisesRegex(PreflightError, "library hash mismatch"):
+            validate_node26_apk(self.apk)
+
+    def test_rejects_missing_npm_asset(self):
+        del self.entries["assets/a4-npm-generated/envelope.js"]
+        self.write_apk()
+        with self.assertRaisesRegex(PreflightError, "envelope.js"):
+            validate_node26_apk(self.apk)
 
 
 class FlutterCommandTests(unittest.TestCase):
@@ -133,21 +180,21 @@ class FlutterCommandTests(unittest.TestCase):
         self.assertIn("--dart-define=A4_LIVE_NPM_TEST=true", command)
         self.assertEqual(command[-1], "AEMN022427001360")
 
-    def test_flutter_output_confirms_live_semver_case_started(self):
+    def test_flutter_output_confirms_live_semver_case_completed(self):
         marker_seen = threading.Event()
         output = StringIO()
         with redirect_stdout(output):
             _forward_flutter_output(
-                StringIO("A4 live test\nA4_LIVE_NPM_TEST_STARTED\n"),
+                StringIO("A4 live test\nflutter: A4_LIVE_NPM_TEST_COMPLETED\n"),
                 marker_seen,
             )
         self.assertTrue(marker_seen.is_set())
-        self.assertIn("A4_LIVE_NPM_TEST_STARTED", output.getvalue())
+        self.assertIn("A4_LIVE_NPM_TEST_COMPLETED", output.getvalue())
 
-    def test_flutter_output_without_live_marker_does_not_claim_test_started(self):
+    def test_start_marker_alone_does_not_confirm_completion(self):
         marker_seen = threading.Event()
         with redirect_stdout(StringIO()):
-            _forward_flutter_output(StringIO("All tests passed\n"), marker_seen)
+            _forward_flutter_output(StringIO("A4_LIVE_NPM_TEST_STARTED\nAll tests passed\n"), marker_seen)
         self.assertFalse(marker_seen.is_set())
 
 
@@ -257,13 +304,19 @@ class DeviceTestExitTests(unittest.TestCase):
         self, popen, _finish, _audit, _start
     ):
         process = SimpleNamespace(
-            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            stdout=StringIO("A4_LIVE_NPM_TEST_COMPLETED\n"),
             wait=lambda timeout: 0,
         )
         popen.return_value = process
 
         with redirect_stdout(StringIO()):
             self.assertEqual(run_device_test("/flutter", "serial", {}), 0)
+            popen.return_value = SimpleNamespace(
+                stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\nAll tests passed\n"),
+                wait=lambda timeout: 0,
+            )
+            with self.assertRaisesRegex(PreflightError, "completion marker"):
+                run_device_test("/flutter", "serial", {})
 
     @patch.dict("os.environ", {"ALLOW_DEVICE_TEST": "1"})
     @patch(
@@ -280,7 +333,7 @@ class DeviceTestExitTests(unittest.TestCase):
         self, popen, _finish, _audit, _start
     ):
         process = SimpleNamespace(
-            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            stdout=StringIO("A4_LIVE_NPM_TEST_COMPLETED\n"),
             wait=lambda timeout: 0,
         )
         popen.return_value = process
@@ -304,7 +357,7 @@ class DeviceTestExitTests(unittest.TestCase):
         self, popen, _finish, _audit, _start
     ):
         process = SimpleNamespace(
-            stdout=StringIO("A4_LIVE_NPM_TEST_STARTED\n"),
+            stdout=StringIO("A4_LIVE_NPM_TEST_COMPLETED\n"),
             wait=lambda timeout: 0,
         )
         popen.return_value = process
