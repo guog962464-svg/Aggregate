@@ -447,6 +447,12 @@ class _FailureRecovery extends StatelessWidget {
       RuntimeErrorCode.cancelled => '本次操作已取消，可检查活动记录确认最终状态。',
       RuntimeErrorCode.outputLimitExceeded =>
         '输出超过安全上限；缩小查询范围，并先确认原操作是否完成，再决定是否执行新一轮。',
+      RuntimeErrorCode.outcomeUnknown
+          when failure.phase == RuntimeFailure.mcpHttpAuthenticationPhase =>
+        'MCP 认证失败。请到连接页检查 Bearer Token，确认原操作状态后再决定是否重跑。',
+      RuntimeErrorCode.outcomeUnknown
+          when failure.phase == RuntimeFailure.mcpHttpAuthorizationPhase =>
+        'MCP 服务拒绝访问。请检查账号权限，确认原操作状态后再决定是否重跑。',
       RuntimeErrorCode.outcomeUnknown => '操作可能已经执行。先检查活动记录和执行端状态，不要直接重跑。',
       RuntimeErrorCode.unsupported => '此执行端不支持该操作；检查连接类型或改用支持的功能。',
       RuntimeErrorCode.internal => '检查执行端状态与活动记录；确认没有重复副作用后再决定是否重试。',

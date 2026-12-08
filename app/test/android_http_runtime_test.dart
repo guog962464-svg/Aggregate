@@ -654,9 +654,16 @@ void main() {
 
         expect(deniedPosts, 1);
         expect(terminal.failure?.code, RuntimeErrorCode.outcomeUnknown);
+        expect(
+          terminal.failure?.phase,
+          status == 401
+              ? RuntimeFailure.mcpHttpAuthenticationPhase
+              : RuntimeFailure.mcpHttpAuthorizationPhase,
+        );
         expect(terminal.failure?.message, contains(diagnostic));
         final recent = (await runtime.listRecentRuns()).single.latest;
         expect(recent.failure?.message, terminal.failure?.message);
+        expect(recent.failure?.phase, terminal.failure?.phase);
         final exposed = [
           terminal.failure?.message,
           recent.failure?.message,

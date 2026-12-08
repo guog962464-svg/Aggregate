@@ -631,6 +631,8 @@ final class Capability {
 
 final class RuntimeFailure {
   static const hostAuthenticationPhase = 'hostAuthentication';
+  static const mcpHttpAuthenticationPhase = 'mcpHttpAuthentication';
+  static const mcpHttpAuthorizationPhase = 'mcpHttpAuthorization';
 
   const RuntimeFailure(this.code, this.message, {this.phase});
   final RuntimeErrorCode code;

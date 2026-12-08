@@ -344,3 +344,7 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 用 c35d75b 的严格隔离普通候选四分包在 LGE-AN10 4 KiB 验收。连接握手和发现正常，回环夹具验证工具 POST 只到达一次且携带合成 Bearer Token，然后返回带标准 Bearer 挑战的 HTTP 401。产品显示「结果待确认」，展开错误详情可见「MCP 认证失败，请检查 Bearer Token」，结果页未回显合成 Token 或响应正文。四片安装回读、目标包标记窗口崩溃审计和临时转发清理均通过，测试包已卸载，Launcher 前台。
 
 首轮未展开错误详情，脚本等待诊断超时并清理；通过轮调整为先展开该详情，退出 0。首轮日志 `/private/tmp/aggregate-a7-release-call-401.xFUDW4/check.log`；通过日志 `/private/tmp/aggregate-a7-release-call-401-expanded.k2bZQa/check.log` SHA-256 `d77a765c78c63e2ccde1dd2cb049f2e78a33b00d269d9bd24301d894a0919333`，同目录留存 `result.xml` 和 `http-call-401-result.png`。范围为回环 HTTP、合成凭据和结果页；生产 WSS 及所有日志面的脱敏不由本轮设备复验。
+
+### 2026-12-09 · HTTP 调用结果页直接显示认证与权限指引
+
+Android 本机 HTTP MCP 调用收到 401 或 403 后，保留 `outcomeUnknown` 和原有活动检查入口。运行时标记认证或访问拒绝，结果页据此直接显示检查 Bearer Token 或账号权限的操作指引，同时要求确认原操作状态再决定是否重跑。通用传输失败与生产 Host 恢复分支维持原有语义。26 项回环与 Widget 测试通过，覆盖运行状态、活动记录错误阶段、折叠详情时可见指引及单次派发。定向分析通过，日志 `/private/tmp/aggregate-a7-http-call-recovery.log`。本轮未重建或操作设备。

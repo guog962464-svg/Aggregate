@@ -1976,20 +1976,30 @@ final class AndroidRuntimePort
     if (cause is SocketException || cause is HttpException) {
       return '网络或服务连接中断，请检查地址与网络。';
     }
-    // Only the transport's status prefix is diagnostic evidence. The body
-    // may contain unrelated status numbers or sensitive server text.
-    if (cause is mcp.McpError && cause.code == 0) {
-      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 401):')) {
+    switch (_mcpHttpFailurePhase(cause)) {
+      case RuntimeFailure.mcpHttpAuthenticationPhase:
         return 'MCP 认证失败，请检查 Bearer Token。';
-      }
-      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 403):')) {
+      case RuntimeFailure.mcpHttpAuthorizationPhase:
         return 'MCP 服务拒绝访问，请检查账号权限。';
-      }
     }
     if (cause is StateError && cause.message == '连接凭证缺失') {
       return 'MCP 凭证已丢失，请删除连接后重新添加。';
     }
     return 'MCP 连接失败，请检查地址、协议与服务状态。';
+  }
+
+  String? _mcpHttpFailurePhase(Object cause) {
+    // Only the transport's status prefix is diagnostic evidence. The body
+    // may contain unrelated status numbers or sensitive server text.
+    if (cause is mcp.McpError && cause.code == 0) {
+      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 401):')) {
+        return RuntimeFailure.mcpHttpAuthenticationPhase;
+      }
+      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 403):')) {
+        return RuntimeFailure.mcpHttpAuthorizationPhase;
+      }
+    }
+    return null;
   }
 
   @override
@@ -2615,6 +2625,7 @@ final class AndroidRuntimePort
         );
       }
     } catch (cause) {
+      final entry = _entries[run.capability.connection.value];
       if (!run.terminal) {
         _emit(
           run,
@@ -2622,11 +2633,12 @@ final class AndroidRuntimePort
           failure: RuntimeFailure(
             RuntimeErrorCode.outcomeUnknown,
             'MCP 调用中断，结果待确认：${_safeFailure(cause)}',
-            phase: 'call',
+            phase: entry?.spec.kind == ConnectionKind.mcpHttp
+                ? _mcpHttpFailurePhase(cause) ?? 'call'
+                : 'call',
           ),
         );
       }
-      final entry = _entries[run.capability.connection.value];
       if (entry != null && identical(entry.session, session)) {
         entry.session = null;
         entry.capabilities = const [];

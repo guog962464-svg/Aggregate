@@ -765,6 +765,20 @@ void main() {
         local: true,
         phase: null,
       ),
+      (
+        code: RuntimeErrorCode.outcomeUnknown,
+        message: '测试 HTTP 401 详情',
+        recovery: '请到连接页检查 Bearer Token',
+        local: true,
+        phase: RuntimeFailure.mcpHttpAuthenticationPhase,
+      ),
+      (
+        code: RuntimeErrorCode.outcomeUnknown,
+        message: '测试 HTTP 403 详情',
+        recovery: '请检查账号权限，确认原操作状态',
+        local: true,
+        phase: RuntimeFailure.mcpHttpAuthorizationPhase,
+      ),
     ];
     for (final scenario in scenarios) {
       _usePhoneSize(tester);
@@ -790,7 +804,9 @@ void main() {
         RunEvent(
           runId: const RunId('run-1'),
           sequence: 1,
-          state: RunState.failed,
+          state: scenario.code == RuntimeErrorCode.outcomeUnknown
+              ? RunState.outcomeUnknown
+              : RunState.failed,
           occurredAt: DateTime.utc(2026, 11, 14),
           failure: RuntimeFailure(
             scenario.code,
@@ -801,6 +817,11 @@ void main() {
       );
       await tester.pump();
       expect(find.textContaining(scenario.recovery), findsOneWidget);
+      if (scenario.code == RuntimeErrorCode.outcomeUnknown) {
+        expect(find.text('结果待确认'), findsOneWidget);
+        expect(find.text(scenario.message), findsNothing);
+        expect(runtime.invocations, 1);
+      }
       if (scenario.local) {
         expect(find.textContaining('Mac Host 上的 CLI'), findsNothing);
         expect(find.textContaining('配对 Mac 的 Host 设置'), findsNothing);
