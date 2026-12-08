@@ -819,3 +819,13 @@ LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装
 - 仅停止并重启测试包。工作台恢复 36 项，应用 PID 18861，独立 Worker PID 18987／`u0_i9898`，确认重建了服务会话。重启后未另发工具调用。
 
 比较安装前至恢复检查后的 crash buffer，未见新增隔离包匹配行。隔离包和临时 UI dump 已移除，普通包未安装且 Launcher 前台。证据位于 `/private/tmp/aggregate-a4-native-strict.0clbSb`。本轮覆盖当前严格内部 Release AAB 选定分包的 4 KiB 产品流程。普通产品 Release、正式签名及商店交付、独立 UID PTY、历史 SIGABRT 根因和 16 KiB 物理执行仍待验收。
+
+### 2026-12-08 · 普通包名测试签名整包更新到 AAB 分包
+
+在 LGE-AN10（现场页大小 4096、HONOR Launcher 前台）确认普通及隔离包均未安装。以 `de1a7f8` 的普通包名候选整包生成本地测试签名副本 `upgrade-seed.apk`，SHA-256 `e2ba8222e11e799b4b98d00c8faf3ab80d8d5230cfd5b951dd380d1b2d50b07f`。安装后通过真实界面新装 `semver@7.8.6` 和 `@modelcontextprotocol/server-everything@2.4.1`，保存 CLI 与 MCP，握手发现后工作台有 36 项。
+
+以裁减后 `d0b67f1` 普通包名 AAB（SHA-256 `703cff9d8a589a5543109a6beecb80ddb4c3ae26302cc0e49da71472faa0b3c3`）生成相同本地测试证书签名的设备 APKS，SHA-256 `e59bf920bd3aa1691a0c785f96088beb2bd07e9c49af192fa04b269acfb94b48`。Bundletool 1.18.3 选择 base、arm64、xxxhdpi、zh 四片。普通包名、versionCode 8、同签名证书、静态 ELF/ZIP 及 APK/AAB/分包的 1,786 项载荷一致性均通过。载荷报告 SHA-256 `20c029fa7898e3052fcb0210093919a1cb30d5a89bcfedba0836b5c38363dab7`。
+
+更新前回读已安装整包哈希，确认是本轮测试副本。以 `adb install-multiple -r` 替换为四片，同 versionCode、不清除数据，设备回读四片哈希均匹配。冷启动后两个连接及全部 36 项恢复，无需重新安装 npm 包。经恢复连接发起 `semver ["2.3.4"]`，stdout `2.3.4`、退出 0；MCP 返回 `Echo: retained-after-split-update` 并可读取 `architecture.md`。应用 UID 保持 `u0_a1372`，PID 27546 变为 30492，MCP 独立 Worker PID 29926 变为 30743／UID 99905，后续 CLI 启动异 UID PID 31359／99906。
+
+崩溃缓冲区从种子包安装至分包实测结束未见新增普通包匹配行。清理前再核对四片哈希，仅卸载本轮测试包，Launcher 恢复。日志、UI XML、回读哈希和命令脚本位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。证据覆盖同测试证书、同版本号、不同候选源码的整包到分包数据保留。正式签名、正式装机升级、商店交付、发行许可、独立 PTY 和 16 KiB 物理设备仍开放。
