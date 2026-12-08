@@ -431,3 +431,18 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 其余 14 个 libunwind 和 compiler-rt 对象未读到 DWARF 编译单元，7 项保留匹配的 ELF FILE 符号，其余 7 项没有 FILE 符号，继续沿用上一节固定源码及生成规则映射。原始逐对象命令、完整编译输入和发行许可仍未验证，SBOM 保持 incomplete。
 
 逐对象字段和复跑脚本位于 `/private/tmp/aggregate-ndk-object-metadata.aEFGUI/`，证据 SHA-256 `7dfc8b6935b349593fc4b5a239b15d68dd60dad387e8b07a3985889dffb00739`。本轮未构建或操作设备。
+
+### 2026-12-09 · Flutter 与 NDK 上游公开构建记录
+
+对 24425ac 普通候选，重新从官方 Flutter Maven 端点获取固定版本 `1.0.0-cf636b1dfb818dd6a3ff16e390e93b1a036969c8` 的两个 JAR。SHA-256 均与候选 Gradle 图一致，arm64 JAR 的原始 `libflutter.so` 也与留存 strip 输入一致（`44f30b3530fe8f806fb71b1bd79124ae7537d10b66e13c3af2b6250223cf9931`）。
+
+| JAR | SHA-256 |
+| --- | --- |
+| [arm64_v8a_release](https://storage.googleapis.com/download.flutter.io/io/flutter/arm64_v8a_release/1.0.0-cf636b1dfb818dd6a3ff16e390e93b1a036969c8/arm64_v8a_release-1.0.0-cf636b1dfb818dd6a3ff16e390e93b1a036969c8.jar) | `73d657de7c0e10bc081824b574e70927c4e94108fc0d2a1736fbad0ddd1f64cc` |
+| [flutter_embedding_release](https://storage.googleapis.com/download.flutter.io/io/flutter/flutter_embedding_release/1.0.0-cf636b1dfb818dd6a3ff16e390e93b1a036969c8/flutter_embedding_release-1.0.0-cf636b1dfb818dd6a3ff16e390e93b1a036969c8.jar) | `c73a7da193d6e2090dba0f11c1d822b8d5655e7cc4f40b6135d93a047472dd8d` |
+
+固定 builder 定义给出 arm64 Release GN 参数、Ninja 目标和归档路径，其 JSON SHA-256 为 `8c873638e8238827fe4d158c4a1d4dd67cb9d427976f3ab82245969d25703055`。对 Buildbucket `buildbucket.v2.Builds/SearchBuilds` 查询 project `flutter`、bucket `prod`、builder `Linux linux_android_aot_engine` 的创建时间 `2026-10-22T00:00:00Z` 至 `2026-10-24T00:00:00Z`，返回 45 条 master 合并队列构建，未出现固定修订，结果无续页。按体积报告文档拼接的该修订 arm64 Release URL 返回 404。查询范围仅限该 builder 和时间窗，未取得与两份 JAR 摘要绑定的实际构建日志或签名证明。[固定 builder 定义](https://github.com/flutter/flutter/blob/cf636b1dfb818dd6a3ff16e390e93b1a036969c8/engine/src/flutter/ci/builders/linux_android_aot_engine.json) · [LUCI builder](https://ci.chromium.org/ui/p/flutter/builders/prod/Linux%20linux_android_aot_engine)
+
+NDK r30 的公开发布页提供 `30.0.16248370` 下载包及 SHA-1。本机 Darwin 工具链自带 `manifest_16134705.xml`（SHA-256 `b9311b6363728fefa936407d3d3070a9bb51a4a8b8535326ed326cd1cd42f092`）和 `aosp_manifest_16134705.xml`（`3101de9d6af821ad2fc47a811f272573fe829f939f8229179f1d96f3c9111b82`）。两份各固定 25 个项目，并一致指向 LLVM 修订 `9f872551d3c681d06fd303b36f16ed5c274735eb` 及构建脚本修订 `9e20ac0b949feedcfe3da791189310f6ebcbc7a8`。固定官方说明给出按构建号 manifest 重建的流程，完整同步说明仍指向内部初始化。Android CI 的通用 build ID 页面返回 404，带 `/linux/latest` 的请求仅取得公开页面外壳，未取到对应构建日志。未重下载 r30 安装包，未复放工具链，未取得候选归档逐对象原始命令或其摘要的签名证明。[r30 发布页](https://github.com/android/ndk/releases/tag/r30) · [固定工具链重建说明](https://android.googlesource.com/toolchain/llvm_android/+/9e20ac0b949feedcfe3da791189310f6ebcbc7a8/BUILD.md)
+
+留存查询与下载位于 `/private/tmp/aggregate-upstream-build-record.bAkYCp/`。时间范围查询原始回执 `flutter-october.response` SHA-256 为 `41ce9b0e64b6034aea7acd5094e85be84fbbc1730351fbc92488c103019c5503`，`r30.response` 为 `4c6002a8f7cf145c789929c06269d392406159ce71c673ea18e17cc1f00d8082`。完整上游构建证明、发行许可和 SBOM 仍未完成。
