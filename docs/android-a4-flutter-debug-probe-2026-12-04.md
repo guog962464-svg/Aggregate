@@ -109,3 +109,9 @@
 - 构建后使用同一套 Android Build Tools 检查签名与 ZIP 16 KB 对齐。对 Node 26 APK 再核对两份候选 DSO 的固定 SHA-256、arm64 ABI、JNI 桥与必需的 npm 资产，并在真机前置检查后核对 APK 哈希。
 - runner 以完整 semver 用例结束时的 `A4_LIVE_NPM_TEST_COMPLETED` 为成功条件之一，同时要求 Flutter 正常退出、同一时间窗无目标包崩溃且清理验证通过。只出现旧的开始标记时，即使 Flutter 退出 0 也会失败。
 - A4 Python 测试 31/31，集成 Dart 格式与静态分析通过。在 `60f3f14` 基线上重建的 Node 26 隔离 APK SHA-256 为 `04095779515fade5c8296b6c4a2be06787fe0d95dc3662c516b75284e575f860`，通过 runner 新增检查及 10 个 DSO 共 29 个加载段的静态对齐核对。本轮为构建验收，设备上的完成标记及运行仍需验证。
+
+### 2026-12-08 合入操作记录失败修复后的包复核
+
+- 在 Node 26 验收分支合入 `fdcb919`。开始记录写入失败时恢复此前的记录集合，已收到终态但无法持久化时说明重启后可能显示结果未知。Flutter RuntimePort 与连接设置回归 39/39，Python runner 测试 31/31，定向 Flutter 分析和 diff 检查通过。
+- 合并后的 Node 26 arm64 `.integration` Debug APK SHA-256 为 `9ad4930677048cc11653d7a388b64d50ac9219797e85826e38628f00173e691d`。通过 runner 的包名、签名、ZIP 对齐、候选库哈希及 npm 资源检查。10 个 arm64 库的 29 个加载段通过静态 16 KB 核对。设备只读前置检查发现 4 KB LGE-AN10 的新闻 App task 47635 仍在前台，未安装 APK。
+- 同一源码使用默认选项离线构建普通 arm64 Release APK，包名 `io.github.guog962464.aggregate`，SHA-256 `f82a9ac2211b5873bb11b4e7836db9e00aa679af0e4e54512fd79bcb9ee67b0a`。包内无 Node 探针原生库和 A3/A4 资产。ZIP 16 KB 对齐及 7 个库的 20 个加载段静态检查通过。该产物无正式签名，未安装。两种构建的真机运行和 16 KB 实体设备验收仍开放。

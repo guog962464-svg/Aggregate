@@ -456,6 +456,9 @@ final class AndroidRuntimePort
   Future<_AndroidNpmPackageOperation> _startNpmOperation(
     NpmPackageOperationKind kind,
   ) async {
+    final previousOperations = Map<String, _AndroidNpmPackageOperation>.of(
+      _npmOperations,
+    );
     final id = NpmPackageOperationId(_newId('npm-op'))..validate();
     final operation = _AndroidNpmPackageOperation(id, kind);
     _npmOperations[id.value] = operation;
@@ -474,7 +477,9 @@ final class AndroidRuntimePort
     try {
       await _persistNpmOperations();
     } on Object {
-      _npmOperations.remove(id.value);
+      _npmOperations
+        ..clear()
+        ..addAll(previousOperations);
       _releaseNpmOperation(operation);
       await operation.events.close();
       rethrow;
@@ -573,7 +578,7 @@ final class AndroidRuntimePort
     try {
       await _persistNpmOperations(terminal);
     } on Object {
-      _notices.add('无法保存 npm 操作结果。请检查已安装包清单。');
+      _notices.add('当前会话已收到 npm 操作终态，但无法保存到持久记录。重启后将按旧记录显示结果未知，请检查已安装包清单。');
     }
     _releaseNpmOperation(operation);
     operation.emit(terminal);

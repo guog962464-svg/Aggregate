@@ -186,6 +186,191 @@ void main() {
   );
 
   test(
+    'Android npm start journal write failure preserves terminal history',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-npm-journal-write-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+
+      final priorHistories = <List<Map<String, Object?>>>[];
+      for (var index = 0; index < 32; index++) {
+        final id = NpmPackageOperationId('previous-operation-$index');
+        priorHistories.add([
+          NpmPackageOperationEvent(
+            id: id,
+            kind: NpmPackageOperationKind.remove,
+            sequence: 0,
+            state: NpmPackageOperationState.running,
+            occurredAt: DateTime.utc(2026),
+          ).toJson(),
+          NpmPackageOperationEvent(
+            id: id,
+            kind: NpmPackageOperationKind.remove,
+            sequence: 1,
+            state: NpmPackageOperationState.succeeded,
+            occurredAt: DateTime.utc(2026),
+          ).toJson(),
+        ]);
+      }
+      await File('${directory.path}/npm-package-operations.json').writeAsString(
+        jsonEncode({'schemaVersion': 1, 'operations': priorHistories}),
+      );
+
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final probeCalls = <String>[];
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        probeCalls.add(call.method);
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': <Object?>[],
+          };
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      addTearDown(runtime.dispose);
+
+      await Directory('${directory.path}/npm-package-operations.json.tmp')
+          .create();
+      await expectLater(
+        runtime.installNpmPackage(
+          const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      final priorId = const NpmPackageOperationId('previous-operation-0');
+      final priorHistory = await runtime
+          .watchNpmPackageOperation(priorId)
+          .toList();
+      expect(priorHistory.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.succeeded,
+      ]);
+      expect(probeCalls, ['capabilities']);
+    },
+  );
+
+  test(
+    'Android npm terminal journal failure is visible and recovers as unknown',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-npm-terminal-write-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final probeCalls = <String>[];
+      final blockedJournal = Directory(
+        '${directory.path}/npm-package-operations.json.tmp',
+      );
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        probeCalls.add(call.method);
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': <Object?>[],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          await blockedJournal.create();
+          return {
+            'kind': 3,
+            'exitCode': 0,
+            'detail': jsonEncode({
+              'promoted': true,
+              'packageId': 'semver-package',
+              'packageSpec': 'semver@7.8.6',
+              'packageName': 'semver',
+              'packageVersion': '7.8.6',
+              'packageCliBins': ['semver'],
+            }),
+          };
+        }
+        throw MissingPluginException('Unexpected probe call: ${call.method}');
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          channel: _nodeProbeChannel,
+        ),
+      );
+      var runtimeDisposed = false;
+      addTearDown(() async {
+        if (!runtimeDisposed) await runtime.dispose();
+      });
+
+      final change = runtime.changes.first;
+      final operationId = await runtime.installNpmPackage(
+        const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+      );
+      final currentHistory = await runtime
+          .watchNpmPackageOperation(operationId)
+          .toList();
+      await change;
+      expect(currentHistory.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.succeeded,
+      ]);
+      expect(runtime.startupNotices, contains(contains('重启后')));
+      expect(probeCalls.where((method) => method == 'runAllowlistedAction'), [
+        'runAllowlistedAction',
+      ]);
+
+      await runtime.dispose();
+      runtimeDisposed = true;
+      if (await blockedJournal.exists()) {
+        await blockedJournal.delete(recursive: true);
+      }
+
+      final reopened = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(reopened.dispose);
+      final recoveredHistory = await reopened
+          .watchNpmPackageOperation(operationId)
+          .toList();
+      expect(recoveredHistory.map((event) => event.state), [
+        NpmPackageOperationState.running,
+        NpmPackageOperationState.outcomeUnknown,
+      ]);
+      expect(probeCalls.where((method) => method == 'runAllowlistedAction'), [
+        'runAllowlistedAction',
+      ]);
+    },
+  );
+
+  test(
     'Android npm restart reports interrupted operations without replay',
     () async {
       final directory = await Directory.systemTemp.createTemp(
