@@ -1567,3 +1567,9 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 ## 2026-12-08 A4 本机 npm 与双 stdio 真机结果
 
 LGE-AN10 的 Android 15 / 4 KB 环境已通过两项隔离 Debug 测试：安装和调用 semver@7.8.6（含退出码 1 与移除保护），以及两个独立进程中的本地 stdio MCP 同时调用、重开运行时后恢复和独立删除。两次测试的日志窗口内均未发现目标应用崩溃。历史 SIGABRT 根因、长期稳定性、正式分发及 16 KB 真机仍待验证。详见 [A4 真机结果与 APK 摘要](android-a4-progress.md#2026-12-08-两个本机-stdio-会话与-semver-真机复验)。
+
+## 2026-12-09 A5.4/A5.5 无窗口跨设备真机复验
+
+Mac 回环 Flutter tester 使用测试 TLS 证书和独立 CryptoKit 验签。LGE-AN10 的 4 KiB 隔离 Debug 包使用真实 Android Keystore，完成配对、授权与拒绝、WSS 业务调用、离线诊断和重连。命令、制品与运行日志见[定向验收记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-09--无窗口-mac-夹具与-android-真机-wss)。
+
+A5.4/A5.5 继续开放。仍需日常包与当前源码生产 Host 的配对和撤销、生产业务 RPC、真实音乐登录与播放。A7.6 的生产 WSS 错误矩阵及 A8 的正式签名和 16 KiB 实体设备验收继续独立记录。

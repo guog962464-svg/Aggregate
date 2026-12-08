@@ -393,6 +393,9 @@ def main() -> int:
             else "Mac loopback Host fixture: PASS"
         )
         print("Android physical Keystore + WSS setup flow: PASS")
+        print(f"Android verified APK SHA-256: {artifact['sha256']}")
+        print(f"Android physical device page size: {before['pageSize']} bytes")
+        print("Android marked-window crash audit and isolation cleanup: PASS")
         if options.headless:
             print("Mac host mode: headless loopback with standalone CryptoKit verifier")
         print(
