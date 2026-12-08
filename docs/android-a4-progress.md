@@ -466,3 +466,9 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 以 `f9c2ed2` 为基线扩展隔离 MCP 夹具：仅测试专用输入使一个进程在工具调用回执前主动 `exit(0)`，不模拟原生崩溃。在 LGE-AN10 / Android 15 / 4 KB、Node 26 Debug 隔离包中，通过 RuntimePort 验证该调用终态为 outcomeUnknown、连接变为 unavailable，另一条 MCP 会话仍由原实例响应；手动刷新后新进程可再次完成调用。原有双会话、容量限制、CLI 取消及清理断言也通过；标记窗口 crash audit 未发现隔离应用崩溃。测试 APK SHA-256 `bc884f36d288cad3bc805948c442922b577de09d2c95c8245b7c69a044b86e24`。目标测试后隔离包和普通包均未安装，Launcher 前台。
 
 宿主夹具 3/3 通过、相关 integration/fixture 文件定向 analyze 通过；首次在仓库根目录运行宿主测试时相对路径错误，随后从 `app/` 重跑通过。主动正常退出不能代表 SIGKILL、崩溃或系统强杀后的行为，也不能关闭历史 SIGABRT、正式 Release、其他第三方包及 16 KB 真机门槛。
+
+### 2026-12-08 官方 npm MCP 示例包真机闭环
+
+基于 `ae613b5`，在受保护的 Node 26 隔离 Debug 真机用例中，除已有 semver 检查外，通过 AndroidRuntimePort 从 npm registry 安装官方 [`@modelcontextprotocol/server-everything@2.4.1`](https://www.npmjs.com/package/%40modelcontextprotocol/server-everything)，选择其 `mcp-server-everything` bin 并传入 `stdio`，经产品 setup 接口测试并保存连接，发现 `echo` 后调用并收到 `Echo: Aggregate Android`；随后删除连接、移除包。LGE-AN10 / Android 15 / 4 KB 的目标用例通过，标记窗口 crash audit 未发现隔离应用崩溃；隔离 APK SHA-256 `be6b35fb3a0c0e513959488534d23b70ecae4474c228da5fbc78a46897461201`。测试结束后普通包和隔离包均未安装，Launcher 前台。integration 文件定向 analyze 无问题。
+
+仅顶层包版本固定，依赖按本次 registry 解析，未记录完整依赖锁或逐项来源哈希；本地另行下载的顶层 tarball SHA-512 与 registry SRI 对应，但未将该文件与设备安装内容逐字节比较。此项验证一个真实第三方 MCP 的 RuntimePort 安装、stdio 握手、发现和调用，不证明任意 npm 包、产品 UI 操作、正式 Release、历史 SIGABRT 根因或 16 KB 真机兼容。

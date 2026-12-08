@@ -449,6 +449,80 @@ void main() {
             remaining.map((item) => item.id.value),
             isNot(contains(installed.id.value)),
           );
+
+          final mcpInstall = await reopened.installNpmPackage(
+            const NpmPackageSpec(
+              name: '@modelcontextprotocol/server-everything',
+              version: '2.4.1',
+            ),
+          );
+          final mcpReceipt =
+              (await reopened.watchNpmPackageOperation(mcpInstall).toList())
+                  .last;
+          expect(
+            mcpReceipt.state,
+            NpmPackageOperationState.succeeded,
+            reason: mcpReceipt.failure?.message,
+          );
+          final mcpPackage = mcpReceipt.installedPackage!;
+          expect(mcpPackage.bins, contains('mcp-server-everything'));
+          final mcpSpec = ConnectionSpec(
+            kind: ConnectionKind.mcpStdio,
+            label: 'Official MCP Everything',
+            npmCli: NpmCliReference(
+              packageId: mcpPackage.id,
+              bin: 'mcp-server-everything',
+            ),
+            arguments: const ['stdio'],
+          );
+          final mcpSetup = await reopened.setupForTarget(
+            ExecutionTarget.device,
+          );
+          final mcpReport = await mcpSetup.testConnectionSetup(
+            ConnectionSetupDraft(adapterId: 'npm-stdio', spec: mcpSpec),
+          );
+          expect(
+            mcpReport.canSave,
+            isTrue,
+            reason: mcpReport.checks.last.detail,
+          );
+          final mcpConnection = await mcpSetup.saveConnectionSetup(
+            mcpReport.draftId,
+          );
+          final echo =
+              (await reopened.searchCapabilities(const SearchQuery('echo')))
+                  .singleWhere(
+                    (item) =>
+                        item.id.connection.value == mcpConnection.id.value &&
+                        item.id.name == 'echo',
+                  );
+          final mcpRun = await reopened.invoke(echo.id, const {
+            'message': 'Aggregate Android',
+          }, permissionGranted: true);
+          final mcpResult = await reopened
+              .watchRun(mcpRun.id)
+              .firstWhere(
+                (event) =>
+                    event.state == RunState.succeeded || event.failure != null,
+              )
+              .timeout(const Duration(seconds: 90));
+          expect(
+            mcpResult.state,
+            RunState.succeeded,
+            reason: mcpResult.failure?.message,
+          );
+          expect(
+            mcpResult.blocks.map((block) => block.value),
+            contains('Echo: Aggregate Android'),
+          );
+          await reopened.removeConnection(mcpConnection.id);
+          final mcpRemoval = await reopened.removeNpmPackage(mcpPackage.id);
+          expect(
+            (await reopened.watchNpmPackageOperation(mcpRemoval).toList())
+                .last
+                .state,
+            NpmPackageOperationState.succeeded,
+          );
         } finally {
           await reopened.dispose();
         }
