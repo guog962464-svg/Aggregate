@@ -393,3 +393,9 @@ flowchart LR
 
 - `android_runtime_port_test.dart` 新增两个 Android Runtime fixture case：Host RPC `-32013` 在 `run.invoke` 前到达时呈现认证失效并停止订阅；在 `run.invoke` 已返回运行编号、`run.subscribe` 阶段到达时呈现“结果未知”，避免把已派发操作提示为可安全重跑。整份定向测试 9/9 通过，`flutter analyze --no-pub test/android_runtime_port_test.dart` 无问题。
 - 这是 Host manager fake 驱动的 Runtime 状态机覆盖，不是生产 WSS Token/握手验证，也没有真实 Host 或截图。真实 production WSS 错误 Token、Host 离线、Node 不可用设备矩阵及 A7.6 总体验收仍开放。
+
+### 2026-12-08 · 普通 Release 候选的 HTTP 401 与系统输入法
+
+在 LGE-AN10（Android 15、4 KiB）安装普通包名的测试签名四个 Release 分包，设备回读 SHA-256 全部与留存分包匹配（分包对照 JSON SHA-256 `ed6e86f87bc20d22af5807198afd27da536bec06dd79e25c038b59b41b20d233`）。从产品界面进入本机 HTTP MCP 连接向导，聚焦名称时系统报告输入法已显示；截图确认测试、保存按钮完整位于键盘上方。关闭键盘后触发测试，通过临时 ADB reverse 访问宿主回环 HTTP 服务。服务实返 401，界面显示「MCP 认证失败，请检查 Bearer Token」，保存按钮 XML 属性为 `enabled=false`。未输入凭证或保存连接。测试包已卸载，临时转发与设备 XML 已清理，手机恢复桌面。
+
+日志、界面 XML 与截图位于 `/private/tmp/aggregate-a7-release-http.FmKEoV/`。`system-ime.png` SHA-256 `08fb34ed36083e4b67b7309dcaf59e6c87b10c445cd6e540834afbc275744349`，`http-401.png` SHA-256 `109d61b75eb674a4e2721746de3006e981f8d895581547c4f59497395a9c7fda`。本轮验收范围为全屏系统键盘与回环 HTTP 设置诊断；短窗键盘组合和生产 WSS 错误矩阵仍开放。
