@@ -267,6 +267,14 @@ void main() {
         // ignore: avoid_print
         print('A4_NODE_VERSION=${runtimeVersionDetail['node']}');
 
+        final support = await androidApplicationSupportDirectory();
+        final abandonedInstall = Directory(
+          '${support.path}/a4-user-packages/.staging/1000-abad1dea',
+        );
+        await abandonedInstall.create(recursive: true);
+        await File('${abandonedInstall.path}/partial-download')
+            .writeAsString('interrupted download fixture');
+
         final directory = await Directory.systemTemp.createTemp('a4-runtime-');
         addTearDown(() => directory.delete(recursive: true));
         Future<AndroidRuntimePort> openRuntime() => AndroidRuntimePort.open(
@@ -295,10 +303,8 @@ void main() {
           expect(installed.spec.version, '7.8.6');
           expect(installed.bins, contains('semver'));
 
-          await verifyA4SemverFixture(
-            await androidApplicationSupportDirectory(),
-            installed.id,
-          );
+          expect(await abandonedInstall.exists(), isFalse);
+          await verifyA4SemverFixture(support, installed.id);
           final inventory = await runtime.listInstalledNpmPackages();
           final registered = inventory.singleWhere(
             (item) => item.id.value == installed.id.value,

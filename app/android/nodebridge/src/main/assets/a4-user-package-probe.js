@@ -432,6 +432,26 @@ function configureNpmEnvironment(installRoot, stagePath) {
   process.env.npm_config_update_notifier = 'false';
 }
 
+function reclaimInstallStaging() {
+  fs.mkdirSync(stagingRoot, {recursive: true});
+  if (fs.realpathSync(stagingRoot) !== stagingRoot) {
+    throw new Error('package staging root is not canonical');
+  }
+  // The Android package service serializes these requests and starts a new
+  // Node worker only after its predecessor exits. Installed versions and
+  // registries live outside this scratch directory.
+  const entries = fs.opendirSync(stagingRoot);
+  try {
+    for (let entry = entries.readSync(); entry !== null; entry = entries.readSync()) {
+      if (entry.isDirectory() && isValidPackageId(entry.name)) {
+        fs.rmSync(path.join(stagingRoot, entry.name), {recursive: true, force: true});
+      }
+    }
+  } finally {
+    entries.closeSync();
+  }
+}
+
 function installRequestedPackage() {
   const {name, version} = parsePinnedSpec(request.packageSpec);
   const existingPackages = readInstalledPackages();
@@ -445,11 +465,13 @@ function installRequestedPackage() {
   if (existingPackages.length >= MAX_INSTALLED_PACKAGES) {
     throw new Error('installed npm package limit reached');
   }
-  fs.mkdirSync(stagingRoot, {recursive: true});
+  reclaimInstallStaging();
   const stageId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  stagePath = path.join(stagingRoot, stageId);
-  const installRoot = path.join(stagePath, 'install');
-  fs.mkdirSync(installRoot, {recursive: true});
+  const nextStage = path.join(stagingRoot, stageId);
+  fs.mkdirSync(nextStage);
+  stagePath = nextStage;
+  const installRoot = path.join(nextStage, 'install');
+  fs.mkdirSync(installRoot);
   fs.writeFileSync(path.join(installRoot, 'package.json'), JSON.stringify({
     name: 'aggregate-debug-local-cli',
     version: '1.0.0',

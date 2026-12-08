@@ -42,6 +42,12 @@ function createFixture() {
       throw new Error('fresh npm config was not isolated to the official registry');
     }
     const spec = args[args.length - 1];
+    const interruptedFixture = path.join(__dirname, 'interrupted-install');
+    if (spec === '@fixture/retry@1.0.0' && !fs.existsSync(interruptedFixture)) {
+      fs.writeFileSync(interruptedFixture, 'first attempt');
+      fs.writeFileSync(path.join(prefix, 'partial-download'), 'temporary bytes');
+      process.kill(process.pid, 'SIGKILL');
+    }
     if (spec === 'fixture-cli@9.9.9') {
       process.stderr.write('fixture registry failure');
       process.exit(7);
@@ -211,6 +217,7 @@ function runProbe(fixture, request) {
   assert.equal(child.error, undefined, String(child.error));
   return {
     status: child.status,
+    signal: child.signal,
     stdout: child.stdout,
     stderr: child.stderr,
     result: fs.existsSync(fixture.outputPath)
@@ -417,6 +424,49 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(invalidActivePackage.result.action, 'run-cli');
   assert.equal(invalidActivePackage.result.generation, fixture.generation);
   assert.equal(invalidActivePackage.result.bin, 'fixture-cli');
+});
+
+test('retry after a killed npm worker reclaims its staging without touching installed packages', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const installed = runProbe(fixture, {action: 'install', packageSpec: 'fixture-cli@1.0.0'});
+  assert.equal(installed.result.promoted, true);
+  const interrupted = runProbe(fixture, {action: 'install', packageSpec: '@fixture/retry@1.0.0'});
+  assert.equal(interrupted.signal, 'SIGKILL');
+  assert.equal(interrupted.result, null);
+  const staging = path.join(fixture.packageStore, '.staging');
+  const names = fs.readdirSync(staging);
+  assert.equal(names.length, 1);
+  const abandoned = path.join(staging, names[0]);
+  assert.equal(fs.readFileSync(path.join(abandoned, 'install', 'partial-download'), 'utf8'), 'temporary bytes');
+  const outside = path.join(fixture.root, 'outside-staging');
+  fs.mkdirSync(outside);
+  const sentinel = path.join(outside, 'keep');
+  fs.writeFileSync(sentinel, 'untouched');
+  fs.symlinkSync(outside, path.join(staging, '1000-abcd1234'), 'dir');
+  fs.mkdirSync(path.join(staging, 'unrecognized'));
+  const retry = runProbe(fixture, {action: 'install', packageSpec: '@fixture/retry@1.0.0'});
+  assert.equal(retry.result.promoted, true);
+  assert.equal(fs.existsSync(abandoned), false);
+  assert.deepEqual(fs.readdirSync(staging).sort(), ['1000-abcd1234', 'unrecognized']);
+  assert.equal(fs.readFileSync(sentinel, 'utf8'), 'untouched');
+  const original = runProbe(fixture, {
+    action: 'run-cli', packageId: installed.result.packageId, packageCliBin: 'fixture-cli', cliArgs: [],
+  });
+  assert.equal(original.result.exitCode, 4);
+});
+
+test('install rejects a redirected staging root without writing into it', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  fs.mkdirSync(fixture.packageStore);
+  const destination = path.join(fixture.root, 'redirected-staging');
+  fs.mkdirSync(destination);
+  fs.symlinkSync(destination, path.join(fixture.packageStore, '.staging'), 'dir');
+  const install = runProbe(fixture, {action: 'install', packageSpec: 'fixture-cli@1.0.0'});
+  assert.equal(install.result.promoted, false);
+  assert.match(install.result.error, /staging root is not canonical/);
+  assert.deepEqual(fs.readdirSync(destination), []);
 });
 
 test('explicit cleanup refuses registered and unsafe targets and removes only an unregistered version', (t) => {

@@ -612,3 +612,13 @@ Android 工具 70 项及独立准备器 2 项测试均通过。隔离 stdio APK 
 最终 APK 还在手机产品页面安装 `@modelcontextprotocol/server-everything@2.4.1`，使用 `["stdio"]` 进行本机握手、发现并保存连接。工作台列出 36 项能力（含先前的 CLI）；调用 Echo 返回 `Echo: aggregate_release_4k`。随后以四片 AAB 分包更新同一隔离包，逐片在设备端读回哈希，冷启动恢复连接，再调用得到 `Echo: split_release_4k`，对应本机 MCP worker 仍存活。最终 APK 和分包的核验时间窗内 crash buffer 无匹配；历史 SIGABRT 根因仍未确定。卸载本次隔离包后普通包仍未安装，Launcher 恢复前台。证据摘要 `/private/tmp/aggregate-a4-node-release.1QAF7Q/final-device-audit.txt` SHA-256 `19712e2caa26f09d96818f66b7026f4b30baee9e85a3789e4563e5d3881af163`。
 
 本轮适用范围是内部测试签名、固定 Node 候选、已验证的 npm 包及 4 KiB 实机。Release 的 MCP 资源和提示、长期压力、独立权限隔离、正式签名、分发许可、普通 Release 纳入 Node，以及 16 KiB 实体运行仍待验收。
+
+### 2026-12-08 回收 npm 安装中断留下的暂存
+
+npm 工作进程被强制终止时，进程内的清理回调不能执行。下一次通过安装前置检查后，串行 NodeProbe 工作进程会清理 `.staging` 中由安装生成的目录，再创建新的暂存。只匹配直接子目录的安装 ID 格式，保留链接及未知名称。若暂存根被重定向，安装失败并保留重定向目标。运行中的 stdio/PTY 从已登记的 `versions` 读取，注册表、已登记包和 npm 缓存都不参与回收。该步骤不推断上次操作的结果；已经移动到 `versions` 但尚未写入注册表的目录仍需单独恢复。
+
+以 `2e3ac33` 加本项改动为输入，两个宿主回归先失败再通过：实际 SIGKILL 后的下一次安装清除残留并保留原包的 CLI，链接目标和非安装目录保持原状。Node v24.14.1 脚本回归 11/11，Android runner 单测 52/52，集成测试文件的格式与定向分析通过。
+
+LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包内构造残留，再调用公开 RuntimePort 安装 `semver@7.8.6`，断言残留被清除。既有 CLI、npm stdio MCP 及运行时重开回读用例继续通过。Node v26.14.0，2 项通过、11 项按场景跳过，标记窗口内无隔离包崩溃。该轮模拟的是残留状态，未在手机上强杀正在安装的工作进程。隔离包已卸载、普通包仍未安装、Launcher 前台。Debug 测试 APK SHA-256 `30a2f9db23d665ecc93178b7dfdd7fe2cfbbf682add93aac5a1efb7e9c27fff0`，日志 `/private/tmp/aggregate-a4-staging-recovery.W98IOy`。
+
+非 debuggable 的 Node 26 隔离 Release 也重新构建并校验，APK SHA-256 `db9300c0040f8d81771340b455de976186576da2746414565b3ec4d535b1074d`。该包包含相同的脚本字节，包身份、测试签名及十个 arm64 库的 ELF 和 APK ZIP 对齐均通过。本轮新增 Release 未安装。历史 SIGABRT、正式签名、发行许可和实体 16 KiB 验收仍开放。
