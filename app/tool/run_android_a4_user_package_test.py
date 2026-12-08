@@ -850,7 +850,7 @@ def _finish_crash_audit(capture: _CrashLogCapture) -> list[str]:
         indicators = list(dict.fromkeys(
             match.group(0) for line in crashes for match in CRASH_INDICATOR.finditer(line)
         ))
-        shown = " | ".join(indicators + native)
+        shown = " | ".join(indicators + _libc_signal_summaries(crashes) + native)
         return [f"isolated app crash found in device log window: {shown}"]
 
     print(
@@ -858,6 +858,28 @@ def _finish_crash_audit(capture: _CrashLogCapture) -> list[str]:
         flush=True,
     )
     return []
+
+
+_LIBC_FATAL_SIGNAL = re.compile(
+    r"^\s*(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+)\s+F\s+libc\s*:\s*"
+    r"Fatal signal \d+ \((SIG(?:ABRT|SEGV|BUS|ILL|FPE|TRAP|SYS))\)"
+    r"[^\r\n]*?\bin tid (\d+) \(([^)]+)\), pid (\d+)\s*\("
+)
+
+
+def _libc_signal_summaries(attributed_crashes: list[str]) -> list[str]:
+    """Preserve structural signal evidence when a debuggerd dump is missing."""
+    summaries = []
+    for line in attributed_crashes:
+        match = _LIBC_FATAL_SIGNAL.match(line)
+        if match is None:
+            continue
+        epoch, emitter_pid, emitter_tid, signal_name, tid, thread, pid = match.groups()
+        if (pid, tid) != (emitter_pid, emitter_tid):
+            continue
+        thread = thread if thread in {"a3-event-reader", "mcp-node", "main"} else "<other>"
+        summaries.append(f"{signal_name} epoch={epoch} pid={pid} tid={tid} thread={thread}")
+    return list(dict.fromkeys(summaries))
 
 
 def _cleanup_package(serial: str, package: str) -> None:

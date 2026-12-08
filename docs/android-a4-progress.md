@@ -903,3 +903,9 @@ LGE-AN10 现场 4096 bytes/page，运行受保护的 Node 26 Debug `--run-device
 补齐进程级证据。在隔离 Debug 专用测试入口，按正运行的 RunId 绑定独立 CLI Worker 的 Binder 死亡通知，以有界超时等待回调。就绪之后、取消之前注册，取消后观察到准确 PID 25116 的死亡回调。宿主在测试包 PID 23733 仍运行时只读查看设备进程表，已无旧 PID 25116；同一连接再次运行仍成功。公开 RuntimePort 在没有有效退出回执时继续呈现 outcomeUnknown；测试专用观察入口不会用于普通发行包。
 
 LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口 crash audit 通过。最终 APK SHA-256 `851a2389f7cf0c25cf555bff79b94f3e142ac365320540ab31a33e7bf4729e02`，日志 `/private/tmp/aggregate-a4-worker-death.FhIQke/runner.log`，直接设备读数见同目录 `worker-pid-observation.log`。首轮遗漏测试日志函数导入，构建即失败，未安装；修正后定向分析及真机复验通过。包已卸载、HONOR Launcher 恢复。该证据限封存夹具及当前隔离 Debug APK，未复现历史 SIGABRT，正式 Release 与 16 KiB 真机仍待验收。
+
+### 2026-12-08 · 历史 SIGABRT 只读证据回收
+
+读取 LGE-AN10 留存 crash/all 缓冲区，两个已知时间窗口均保留同一 PID/TID 上的 FORTIFY 与后续 SIGABRT 配对：`1796348046.875 → 1796348046.883` 对应 `23787/23812`，`1796350589.180 → 1796350589.192` 对应 `4473/4501`，两条 SIGABRT 的线程名均为 `a3-event-reader`。窗口内另有其他 PID 的 destroyed-mutex 行，未归入这两次崩溃。没有匹配的 debuggerd 调用栈或 Build ID；可见的 12 月 4 日 tombstone 头部没有这两组 PID/时间。找到的旧普通隔离 APK 哈希是修正后的 `1932a08a…`，未找到首次崩溃的 `6dc6bd39…`。脱敏报告 `/private/tmp/aggregate-a4-historical-stack.vi89c0_f/filtered-native-stacks.json` SHA-256 `bdcbc06b0418283eae5c4444fe05a4a99f4aef6993ebe2886515ee3049cea605`。
+
+更新 crash audit。对于已经通过包归属过滤、但没有 debuggerd 栈的 libc fatal-signal 行，输出信号、时间、与日志发出者一致的 PID/TID、以及白名单线程名。不会凭进程短名将未知事件归于测试包，也不输出原始日志正文。61 项 Python runner 测试通过，覆盖真实格式的截断进程名、已归属 PID 和不一致的线程编号。历史 SIGABRT 的具体 mutex 所属及销毁调用仍未确认。本轮没有安装、启动应用或清除设备日志。

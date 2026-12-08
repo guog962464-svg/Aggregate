@@ -31,6 +31,7 @@ from run_android_a4_user_package_test import (
     _cleanup_package,
     _forward_flutter_output,
     _package_crash_lines,
+    _libc_signal_summaries,
     _package_path,
     _top_resumed_activity,
     dart_defines,
@@ -599,6 +600,23 @@ class DeviceCrashAuditTests(unittest.TestCase):
                 finally:
                     if capture.process.poll() is None:
                         capture.close()
+
+    def test_libc_signal_fallback_only_summarizes_attributed_matching_emitter(self):
+        logcat = "\n".join((
+            f"1.0 100 100 I {CRASH_TAG}: {self.START}",
+            f"1.1 91 91 I am_proc_start: [0,23787,99672,{EXPECTED_APPLICATION_ID}:node,service,{{}}]",
+            "1.2 23787 23812 F libc: Fatal signal 6 (SIGABRT), code -1 in "
+            "tid 23812 (a3-event-reader), pid 23787 (ntegration:node) fixture-secret",
+            "1.3 23787 23812 F libc: Fatal signal 6 (SIGABRT) in "
+            "tid 3 (sensitive-thread), pid 23787 (ntegration:node) fixture-secret",
+            "1.4 991 992 F libc: Fatal signal 6 (SIGABRT) in "
+            "tid 992 (a3-event-reader), pid 991 (unrelated)",
+            f"2.0 100 100 I {CRASH_TAG}: {self.END}",
+        ))
+        attributed = _package_crash_lines(logcat, self.START, self.END)
+        self.assertEqual(_libc_signal_summaries(attributed), [
+            "SIGABRT epoch=1.2 pid=23787 tid=23812 thread=a3-event-reader",
+        ])
 
     def test_reader_requires_end_marker_even_if_stream_closes_cleanly(self):
         capture = self.capture_lines([f"1.0 1 1 I {CRASH_TAG}: {self.START}"])
