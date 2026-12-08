@@ -336,3 +336,5 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 ### 2026-12-09 · HTTP 调用被拒后的凭据边界
 
 新增 Android RuntimePort 回环测试，正常握手并保存连接后才拒绝工具 POST。无 OAuth 元数据的服务夹具实际走 403，确认收到一次带合成 Bearer Token 的 POST。客户端保留「结果待确认」与权限诊断，活动记录及捕获的 MCP 日志不含该 Token 或合成工具输入。17 项 HTTP 定向回归及静态分析通过，日志 `/private/tmp/aggregate-a7-http-call-auth.log`。本轮只补测试，未验证生产 Host 或真机。
+
+随后增加带标准 Bearer 挑战的 401 夹具，并修正上一轮 403 用例遗漏的输入接线：服务端现在读取并断言两轮 POST 实际携带合成工具输入，再返回各自失败状态。Android 分别显示认证失败与访问被拒，局部运行记录和捕获的日志不回显合成 Token 或工具输入。18 项通过，定向 analyze 通过，日志 `/private/tmp/aggregate-a7-http-call-bearer.log`。本轮只更新回环测试。

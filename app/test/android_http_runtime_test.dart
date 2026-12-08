@@ -575,80 +575,98 @@ void main() {
     }
   });
 
-  test(
-    'HTTP call access denial omits the token from history and logs',
-    () async {
-      const token = 'synthetic-call-token';
-      const privateInput = 'synthetic-private-tool-input';
-      final logMessages = <String>[];
-      mcp.setMcpLogHandler((_, _, message) => logMessages.add(message));
-      addTearDown(mcp.resetMcpLogHandler);
-      final root = await Directory.systemTemp.createTemp(
-        'aggregate-http-call-auth-',
-      );
-      addTearDown(() => root.delete(recursive: true));
-      var deny = false;
-      var deniedPosts = 0;
-      final server = mcp.StreamableMcpServer(
-        serverFactory: (_) => _server(),
-        host: '127.0.0.1',
-        port: 0,
-        path: '/mcp',
-        allowedHosts: const {'127.0.0.1'},
-        authenticationHandler: (request) {
-          if (!deny || request.method != 'POST') {
-            return const mcp.StreamableMcpAuthenticationResult.allow();
-          }
-          expect(
-            request.headers.value(HttpHeaders.authorizationHeader),
-            'Bearer $token',
-          );
-          deniedPosts++;
-          return const mcp.StreamableMcpAuthenticationResult.unauthorized();
-        },
-      );
-      await server.start();
-      addTearDown(server.stop);
-      final runtime = await AndroidRuntimePort.open(
-        dataDirectory: root,
-        credentialStore: _MemoryCredentials(),
-      );
-      addTearDown(runtime.dispose);
-      await runtime.addConnection(
-        ConnectionSpec(
-          kind: ConnectionKind.mcpHttp,
-          label: 'HTTP client credential fixture',
-          url: 'http://127.0.0.1:${server.boundPort}/mcp',
-          authToken: token,
-        ),
-      );
-      final capability = (await runtime.searchCapabilities(
-        const SearchQuery('echo'),
-      )).single;
+  for (final (status, diagnostic) in [(401, 'MCP 认证失败'), (403, 'MCP 服务拒绝访问')]) {
+    test(
+      'HTTP $status during a tool call omits the token from history and logs',
+      () async {
+        const token = 'synthetic-call-token';
+        const privateInput = 'synthetic-private-tool-input';
+        final logMessages = <String>[];
+        mcp.setMcpLogHandler((_, _, message) => logMessages.add(message));
+        addTearDown(mcp.resetMcpLogHandler);
+        final root = await Directory.systemTemp.createTemp(
+          'aggregate-http-call-auth-',
+        );
+        addTearDown(() => root.delete(recursive: true));
+        var deny = false;
+        var deniedPosts = 0;
+        final server = mcp.StreamableMcpServer(
+          serverFactory: (_) => _server(),
+          host: '127.0.0.1',
+          port: 0,
+          path: '/mcp',
+          allowedHosts: const {'127.0.0.1'},
+          oauthProtectedResource: status == 401
+              ? mcp.OAuthProtectedResourceOptions(
+                  metadata: mcp.OAuthProtectedResourceMetadata(
+                    resource: Uri.parse('http://127.0.0.1/mcp'),
+                    authorizationServers: [Uri.parse('http://127.0.0.1')],
+                  ),
+                )
+              : null,
+          authenticationHandler: (request) async {
+            if (!deny || request.method != 'POST') {
+              return const mcp.StreamableMcpAuthenticationResult.allow();
+            }
+            expect(
+              request.headers.value(HttpHeaders.authorizationHeader),
+              'Bearer $token',
+            );
+            final payload =
+                jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+            expect(payload['method'], 'tools/call');
+            expect((payload['params'] as Map)['arguments'], {
+              'text': privateInput,
+            });
+            deniedPosts++;
+            return const mcp.StreamableMcpAuthenticationResult.unauthorized(
+              errorDescription: token,
+            );
+          },
+        );
+        await server.start();
+        addTearDown(server.stop);
+        final runtime = await AndroidRuntimePort.open(
+          dataDirectory: root,
+          credentialStore: _MemoryCredentials(),
+        );
+        addTearDown(runtime.dispose);
+        await runtime.addConnection(
+          ConnectionSpec(
+            kind: ConnectionKind.mcpHttp,
+            label: 'HTTP client credential fixture',
+            url: 'http://127.0.0.1:${server.boundPort}/mcp',
+            authToken: token,
+          ),
+        );
+        final capability = (await runtime.searchCapabilities(
+          const SearchQuery('echo'),
+        )).single;
 
-      deny = true;
-      final run = await runtime.invoke(capability.id, {
-        'text': 'test',
-      }, permissionGranted: true);
-      final terminal = await runtime
-          .watchRun(run.id)
-          .firstWhere((event) => event.state == RunState.outcomeUnknown)
-          .timeout(const Duration(seconds: 5));
+        deny = true;
+        final run = await runtime.invoke(capability.id, {
+          'text': privateInput,
+        }, permissionGranted: true);
+        final terminal = await runtime
+            .watchRun(run.id)
+            .firstWhere((event) => event.state == RunState.outcomeUnknown)
+            .timeout(const Duration(seconds: 5));
 
-      expect(deniedPosts, 1);
-      expect(terminal.failure?.code, RuntimeErrorCode.outcomeUnknown);
-      expect(terminal.failure?.message, contains('MCP 服务拒绝访问'));
-      final recent = (await runtime.listRecentRuns()).single.latest;
-      expect(recent.failure?.message, terminal.failure?.message);
-      final exposed = [
-        terminal.failure?.message,
-        recent.failure?.message,
-        ...logMessages,
-      ].join('\n');
-      expect(exposed, isNot(contains(token)));
-      expect(exposed, isNot(contains(privateInput)));
-    },
-  );
+        expect(deniedPosts, 1);
+        expect(terminal.failure?.code, RuntimeErrorCode.outcomeUnknown);
+        expect(terminal.failure?.message, contains(diagnostic));
+        final recent = (await runtime.listRecentRuns()).single.latest;
+        expect(recent.failure?.message, terminal.failure?.message);
+        final exposed = [
+          terminal.failure?.message,
+          recent.failure?.message,
+          ...logMessages,
+        ].join('\n');
+        expect(exposed, isNot(contains(token)));
+        expect(exposed, isNot(contains(privateInput)));
+      },
+    );
+  }
 
   test('backs up a saved non-loopback cleartext MCP endpoint', () async {
     final root = await Directory.systemTemp.createTemp(
