@@ -116,12 +116,22 @@ if (process.argv[2] === 'wait') {
 
 const _terminalSource = r'''
 'use strict';
+const cooked = process.argv.includes('--cooked');
 process.once('SIGINT', () => {
   console.log('RECEIVED:SIGINT');
-  process.exit(0);
+  if (!cooked) process.exit(0);
 });
 console.log(`TTY:${Boolean(process.stdin.isTTY)},${Boolean(process.stdout.isTTY)},${Boolean(process.stderr.isTTY)}`);
-if (process.argv.includes('--cooked')) {
+if (cooked) {
+  const child = require('node:child_process').spawn('/system/bin/sh', [
+    '-c',
+    "trap 'echo CHILD:SIGINT; exit 0' INT; echo CHILD:READY; /system/bin/sleep 12; exit 73",
+  ], {stdio: 'inherit'});
+  child.once('exit', (code, signal) => {
+    console.log(`CHILD:EXIT:${code ?? signal}`);
+    process.exit(code ?? 74);
+  });
+  child.once('error', () => process.exit(75));
   process.stdout.on('resize', () => {
     console.log(`WINDOW:${process.stdout.columns}x${process.stdout.rows}`);
   });

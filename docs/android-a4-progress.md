@@ -550,3 +550,9 @@ LGE-AN10 / Android 15 / 4 KB 的隔离集成测试通过运行页「终端」及
 专用 Node 工作进程建立自己的会话并取得 PTY 从端作为控制终端。「中断程序」由持有该会话的 Binder 调用定位终端前台进程组，再发送 SIGINT。PTY 的标准管道与现有 MCP 工作者分开。
 
 LGE-AN10 / Android 15 / 4 KB 隔离测试用默认终端模式启动 npm CLI，设置 91 列 × 23 行后观察到 Node 的 resize 事件，然后经 RuntimePort 写入 Ctrl+C 字节并观察到 SIGINT。原有终端页显式中断、退出和 MCP 流程一并通过。隔离集成 2/2、崩溃日志检查、两个 macOS POSIX C++ 回归及定向 Dart 分析均通过。APK SHA-256 `836964515ddbc23081bfd2db6c6b1947e8da29f6acf4464014c349d11a712165`，隔离包已清理。此轮验证前台 Node 本身，独立子进程作业控制、实体系统输入法键入、正式 Release 和 16 KB 真机仍待验收。
+
+### 2026-12-08 前台子进程信号与会话隔离
+
+LGE-AN10 / Android 15 / 4 KB 的隔离回归让本机 Node CLI 启动一个同前台组的 Android shell 子进程。分别从终端写入 Ctrl+C 字节和调用 RuntimePort 的中断接口。两次都观察到 Node 与子进程处理 SIGINT，子进程退出码为 0。并行 MCP 会话在每次中断后仍由原 PID 和同一实例响应，调用计数连续。窗口变化事件及既有终端页面流程也通过。
+
+隔离集成 2/2、定向分析和标记日志崩溃检查通过，隔离包已清理。APK SHA-256 `b26f1859dc5de4e8d4c2ff3d4f29b6ac4f82a5b62a159d604fba7dcaf4a64483`。独立后台进程组、shell 作业切换、实际系统输入法、正式 Release 及 16 KB 真机仍待验证。

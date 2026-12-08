@@ -228,7 +228,16 @@ void main() {
         await first.closeTerminal(session);
         await terminalOutput.cancel();
         await _verifyTerminalPage(tester, first, cliAction);
-        await _verifyForegroundSignals(first, cli.id);
+        final isolatedMcp = await first.addConnection(spec);
+        try {
+          final before = await verifyTool(first, isolatedMcp.id);
+          await _verifyForegroundSignals(first, cli.id, fromKeyboard: true);
+          expect(await verifyTool(first, isolatedMcp.id, calls: 2), before);
+          await _verifyForegroundSignals(first, cli.id, fromKeyboard: false);
+          expect(await verifyTool(first, isolatedMcp.id, calls: 3), before);
+        } finally {
+          await first.removeConnection(isolatedMcp.id);
+        }
         final removedSession = await first.openTerminal(
           CliCommand(cli.id, const []),
         );
@@ -381,26 +390,38 @@ void main() {
 
 Future<void> _verifyForegroundSignals(
   AndroidRuntimePort runtime,
-  ConnectionId connection,
-) async {
+  ConnectionId connection, {
+  required bool fromKeyboard,
+}) async {
   final session = await runtime.openTerminal(
     CliCommand(connection, const ['--cooked']),
   );
   final output = StreamIterator(runtime.watchTerminal(session));
-  Future<void> expectOutput(String marker) async {
-    final buffer = StringBuffer();
-    while (!buffer.toString().contains(marker)) {
-      if (!await output.moveNext()) fail('Terminal closed before $marker');
+  final buffer = StringBuffer();
+  Future<void> expectOutput(List<String> markers) async {
+    while (true) {
+      final text = buffer.toString();
+      final missing = markers
+          .where((marker) => !text.contains(marker))
+          .toList();
+      if (missing.isEmpty) return;
+      if (!await output.moveNext()) fail('Terminal closed before $missing');
       buffer.write(output.current);
     }
   }
 
   try {
-    await expectOutput('COOKED:READY').timeout(const Duration(seconds: 15));
+    await expectOutput(['COOKED:READY', 'CHILD:READY'])
+        .timeout(const Duration(seconds: 15));
     await runtime.resizeTerminal(session, 91, 23);
-    await expectOutput('WINDOW:91x23').timeout(const Duration(seconds: 5));
-    await runtime.writeTerminal(session, '\x03');
-    await expectOutput('RECEIVED:SIGINT').timeout(const Duration(seconds: 5));
+    await expectOutput(['WINDOW:91x23']).timeout(const Duration(seconds: 5));
+    if (fromKeyboard) {
+      await runtime.writeTerminal(session, '\x03');
+    } else {
+      await runtime.interruptTerminal(session);
+    }
+    await expectOutput(['RECEIVED:SIGINT', 'CHILD:SIGINT', 'CHILD:EXIT:0'])
+        .timeout(const Duration(seconds: 5));
   } finally {
     await runtime.closeTerminal(session);
     await output.cancel();
