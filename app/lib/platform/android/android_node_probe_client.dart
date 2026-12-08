@@ -142,7 +142,7 @@ final class AndroidNodeProbeResult {
   }
 }
 
-/// Debug-only bridge for the isolated Node runtime experiment.
+/// Bridge for the Android Node runtime candidate.
 ///
 /// AndroidRuntimePort uses operation IDs for package management and run IDs
 /// for CLI execution. The experiment panel can still use unowned requests.
@@ -152,18 +152,27 @@ final class AndroidNodeProbeClient {
   const AndroidNodeProbeClient({
     this.channel = const MethodChannel('aggregate/node_probe'),
     this.integrationIsolatedCliChannel,
+    this.requireIsolatedExecution = false,
   });
 
   const AndroidNodeProbeClient.forRuntime()
     : channel = const MethodChannel('aggregate/node_probe'),
+      requireIsolatedExecution = const bool.fromEnvironment(
+        'A4_REQUIRE_ISOLATED_NPM',
+      ),
       integrationIsolatedCliChannel =
-          const bool.fromEnvironment('A4_ISOLATED_NPM_CLI')
+          (const bool.fromEnvironment('A4_ISOLATED_NPM_CLI') ||
+              const bool.fromEnvironment('A4_REQUIRE_ISOLATED_NPM'))
           ? const MethodChannel('aggregate/node_stdio')
           : null;
 
   final MethodChannel channel;
 
-  /// Only the isolated Debug acceptance build implements this endpoint.
+  final bool requireIsolatedExecution;
+
+  static const isolationUnavailable = '当前包或设备无法使用独立 Android 运行进程。';
+
+  /// Implemented by the isolated Debug and opted-in internal Release builds.
   final MethodChannel? integrationIsolatedCliChannel;
 
   Future<AndroidNodeProbeCapabilities> capabilities() async {
@@ -249,6 +258,10 @@ final class AndroidNodeProbeClient {
       throw const FormatException('CLI 名称格式无效');
     }
     final argv = checkedCliArguments(arguments);
+    if (requireIsolatedExecution &&
+        (!isolate || integrationIsolatedCliChannel == null)) {
+      throw const FormatException(isolationUnavailable);
+    }
     if (isolate) {
       return _runIsolatedCli(
         integrationIsolatedCliChannel!,

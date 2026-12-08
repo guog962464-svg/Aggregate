@@ -104,6 +104,7 @@ void main() {
         );
 
         expect(const bool.fromEnvironment('A4_ISOLATED_NPM_CLI'), isTrue);
+        expect(const bool.fromEnvironment('A4_REQUIRE_ISOLATED_NPM'), isTrue);
         final directory = await Directory.systemTemp.createTemp(
           'a4-isolated-runtime-',
         );
@@ -151,6 +152,7 @@ void main() {
           final capability = (await runtime.searchCapabilities(
             const SearchQuery('semver'),
           )).single;
+          expect(runtime.canOpenTerminal(capability.id), isFalse);
 
           Future<RunEvent> invoke(
             String value, {

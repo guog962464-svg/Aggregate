@@ -89,7 +89,9 @@ final class AndroidRuntimePort
   final Duration _draftTtl;
   final AndroidHostManagerPort hostManager;
   final AndroidNodeProbeClient _nodeProbeClient;
-  final _stdio = const AndroidNodeStdioClient();
+  late final _stdio = AndroidNodeStdioClient(
+    requireIsolation: _nodeProbeClient.requireIsolatedExecution,
+  );
   final _entries = <String, _AndroidEntry>{};
   final _drafts = <String, _AndroidDraft>{};
   final _savingDrafts = <String>{};
@@ -1519,6 +1521,14 @@ final class AndroidRuntimePort
             arguments: spec.arguments,
           );
           await session.close();
+        } else if (_nodeProbeClient.requireIsolatedExecution &&
+            !await _nodeProbeClient.supportsIsolatedCli(
+              reference.packageId,
+              reference.bin,
+            )) {
+          throw const FormatException(
+            AndroidNodeProbeClient.isolationUnavailable,
+          );
         }
         _stageConnectionDraft(id, spec);
         return ConnectionSetupReport(
@@ -1745,12 +1755,20 @@ final class AndroidRuntimePort
           );
           return;
         }
-        entry.terminalAvailable = await _stdio.available();
+        entry.terminalAvailable =
+            !_nodeProbeClient.requireIsolatedExecution &&
+            await _stdio.available();
         entry.npmCliIsolated = await _nodeProbeClient.supportsIsolatedCli(
           installed.id,
           reference.bin,
         );
         if (_disposing || entry.retired) return;
+        if (_nodeProbeClient.requireIsolatedExecution &&
+            !entry.npmCliIsolated) {
+          throw const FormatException(
+            AndroidNodeProbeClient.isolationUnavailable,
+          );
+        }
         entry.capabilities = [_npmCliCapability(entry, installed)];
         entry.status = ConnectionStatus.ready;
         entry.diagnostic = null;
@@ -1759,6 +1777,9 @@ final class AndroidRuntimePort
         entry.diagnostic =
             cause is PlatformException && cause.code == 'stdioCapacity'
             ? _stdioCapacityMessage
+            : cause is FormatException &&
+                  cause.message == AndroidNodeProbeClient.isolationUnavailable
+            ? AndroidNodeProbeClient.isolationUnavailable
             : entry.spec.kind == ConnectionKind.mcpStdio
             ? '无法连接本机 MCP，请确认所选 bin 支持 stdio，并检查启动参数。'
             : '无法读取本机 npm 包列表，请稍后刷新。';
@@ -1849,6 +1870,7 @@ final class AndroidRuntimePort
           'Android npm CLI 连接字段无效',
           '请选择已安装的 npm CLI',
           '所选 npm CLI 已不存在，请重新选择',
+          AndroidNodeProbeClient.isolationUnavailable,
         }.contains(cause.message)) {
       return cause.message;
     }
@@ -2140,6 +2162,12 @@ final class AndroidRuntimePort
       // These native refusal codes are issued before starting the command.
       // A lost or malformed receipt cannot establish whether it ran.
       final failure = switch (error) {
+        FormatException(message: AndroidNodeProbeClient.isolationUnavailable) =>
+          const RuntimeFailure(
+            RuntimeErrorCode.connectionFailed,
+            AndroidNodeProbeClient.isolationUnavailable,
+            phase: 'cli',
+          ),
         PlatformException(code: 'busy') => const RuntimeFailure(
           RuntimeErrorCode.connectionFailed,
           '本机运行时正在处理其他请求，此命令未启动。请稍后重试。',

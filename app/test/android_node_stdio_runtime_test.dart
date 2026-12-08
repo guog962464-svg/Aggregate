@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_node_stdio_client.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
@@ -148,6 +149,66 @@ void main() {
     dir = await Directory.systemTemp.createTemp('aggregate-local-stdio-');
     addTearDown(() => dir.delete(recursive: true));
   });
+
+  test(
+    'required isolation refuses ineligible CLI and MCP before starting',
+    () async {
+      const client = AndroidNodeProbeClient(
+        integrationIsolatedCliChannel: MethodChannel('aggregate/node_stdio'),
+        requireIsolatedExecution: true,
+      );
+      // Write an older connection under the default policy, then reopen in strict mode.
+      final previous = await open();
+      final connection = await previous.addConnection(
+        const ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Previous CLI',
+          npmCli: reference,
+        ),
+      );
+      await previous.dispose();
+
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: dir,
+        credentialStore: _Credentials(),
+        nodeProbeClient: client,
+      );
+      addTearDown(runtime.dispose);
+      final restored = (await runtime.listConnections()).single;
+      expect(restored.id.value, connection.id.value);
+      expect(restored.status, ConnectionStatus.unavailable);
+      for (final (adapter, kind) in [
+        ('npm-cli', ConnectionKind.cli),
+        ('npm-stdio', ConnectionKind.mcpStdio),
+      ]) {
+        final report = await runtime.testConnectionSetup(
+          ConnectionSetupDraft(
+            adapterId: adapter,
+            spec: ConnectionSpec(
+              kind: kind,
+              label: 'Required isolation',
+              npmCli: reference,
+            ),
+          ),
+        );
+        expect(report.canSave, isFalse);
+      }
+      expect(opens, 0);
+      expect(
+        () => client.runInstalledCli(
+          packageId: reference.packageId,
+          bin: reference.bin,
+          arguments: [],
+        ),
+        throwsFormatException,
+      );
+      await expectLater(
+        const AndroidNodeStdioClient(requireIsolation: true)
+            .openTerminal(reference),
+        throwsUnsupportedError,
+      );
+    },
+  );
 
   test('terminal backpressure stops new reads until resume or close', () async {
     final messenger =

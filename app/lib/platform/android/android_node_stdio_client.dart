@@ -10,7 +10,9 @@ import 'android_node_probe_client.dart';
 
 /// Opens only a managed package/bin. The platform owns the process and pipes.
 final class AndroidNodeStdioClient {
-  const AndroidNodeStdioClient();
+  const AndroidNodeStdioClient({this.requireIsolation = false});
+
+  final bool requireIsolation;
 
   Future<bool> available() async {
     try {
@@ -27,6 +29,9 @@ final class AndroidNodeStdioClient {
     NpmCliReference reference, {
     List<String> arguments = const [],
   }) async {
+    if (requireIsolation) {
+      throw UnsupportedError('当前构建要求独立运行，不能打开本机交互终端。');
+    }
     reference.validate();
     final session = await _channel.invokeMethod<String>('open', {
       'packageId': reference.packageId.value,
@@ -45,8 +50,12 @@ final class AndroidNodeStdioClient {
   }) async {
     reference.validate();
     final isolated =
-        const bool.fromEnvironment('A4_ISOLATED_NPM_MCP') &&
+        (requireIsolation ||
+            const bool.fromEnvironment('A4_ISOLATED_NPM_MCP')) &&
         await _canIsolate(reference);
+    if (requireIsolation && !isolated) {
+      throw const FormatException(AndroidNodeProbeClient.isolationUnavailable);
+    }
     final session = await _channel.invokeMethod<String>('open', {
       'packageId': reference.packageId.value,
       'bin': reference.bin,

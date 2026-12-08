@@ -857,3 +857,9 @@ LGE-AN10（4 KiB）安装上述 Release APK 和同证书的临时仅测试 APK�
 - 从 registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，选原始 `mcp-server-everything`，以 `["stdio"]` 握手和发现成功并保存。工作台显示总计 36 项（含 semver）。Echo 返回 `Echo: isolated-release-e2e`，同一会话读取 `architecture.md` 返回对应 URI、`text/markdown` 和发布文档标题。保存后的服务进程 PID 31559 为 `u0_i9873`，应用 PID 27789 为 `u0_a1363`。
 
 日志窗口从 semver 安装前至资源读取后，crash buffer 未见新增隔离包匹配行。卸载本轮隔离包并移除临时 UI dump，普通包仍未安装，Launcher 恢复前台。证据目录 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`，包括 `ui-semver-output.xml`、`ui-mcp-handshake.xml`、`ui-mcp-echo.xml`、`ui-mcp-resource.xml`、进程差分与前后崩溃日志。依赖版本由两次实际 npm 安装解析；本轮只验证上述包与资源。带此变更的 AAB 分包、普通产品 Release、生产签名、独立 UID PTY、历史 SIGABRT 根因与 16 KiB 设备仍待验收。
+
+### 2026-12-08 · RuntimePort 强制使用独立 UID 的运行策略
+
+可选 `A4_REQUIRE_ISOLATED_NPM=true` 用于验证产品过渡策略。启用后，RuntimePort 的本机 npm CLI/MCP 在独立资格查询失败时拒绝启动，且不回落到应用 UID。CLI 设置测试与已保存连接刷新使用相同条件；旧连接保留并显示不可用。该模式不提供同 UID 的本机 PTY，Mac Host 终端路径不受影响。默认值仍为 false，保持现有兼容行为。该开关约束 Flutter RuntimePort 的路由，不更改进程或 Binder 权限规则，也不覆盖以应用 UID 执行的 npm 安装过程。
+
+Flutter 定向三文件 50/50，覆盖旧连接按新策略回读、无合格 Worker 时拒绝 CLI/MCP、拒绝本机终端及默认 stdio 回归。定向 Dart analyze 和 Python runner 52/52 通过。受保护 `--run-device --scenario isolated-cli` 现启用此开关；LGE-AN10／4 KiB 上 2/2 通过，覆盖合格的真机 CLI、registry MCP Echo/Markdown，以及隐藏本机终端。APK SHA-256 `605caf6149d50a69841159e85fa74b75a2a53dd18706000256a50498b9d28416`，日志 `/private/tmp/aggregate-required-isolation-device.log`，完成标记、crash audit 和隔离包清理通过。严格模式未用于普通 Release，独立 PTY、发布策略、正式签名与 16 KiB 真机仍开放。
