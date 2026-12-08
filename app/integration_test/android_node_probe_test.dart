@@ -275,6 +275,19 @@ void main() {
         await File('${abandonedInstall.path}/partial-download')
             .writeAsString('interrupted download fixture');
 
+        final versions = '${support.path}/a4-user-packages/versions';
+        const interruptedId = '1000-abad1deb';
+        final interruptedVersion = Directory('$versions/$interruptedId');
+        final unmarkedVersion = Directory('$versions/1000-abad1dec');
+        await interruptedVersion.create(recursive: true);
+        await unmarkedVersion.create();
+        final promotionMarker = File(
+          '${abandonedInstall.parent.path}/promotion-$interruptedId.json',
+        );
+        await promotionMarker.writeAsString(
+          jsonEncode({'schemaVersion': 1, 'packageId': interruptedId}),
+        );
+
         final directory = await Directory.systemTemp.createTemp('a4-runtime-');
         addTearDown(() => directory.delete(recursive: true));
         Future<AndroidRuntimePort> openRuntime() => AndroidRuntimePort.open(
@@ -304,6 +317,9 @@ void main() {
           expect(installed.bins, contains('semver'));
 
           expect(await abandonedInstall.exists(), isFalse);
+          expect(await interruptedVersion.exists(), isFalse);
+          expect(await promotionMarker.exists(), isFalse);
+          expect(await unmarkedVersion.exists(), isTrue);
           await verifyA4SemverFixture(support, installed.id);
           final inventory = await runtime.listInstalledNpmPackages();
           final registered = inventory.singleWhere(
