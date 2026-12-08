@@ -958,3 +958,9 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 复用 8e743cc 的同一普通包名测试签名候选。LGE-AN10 现场页大小 4096 字节，四片安装回读匹配。先配对测试 Mac Host 并执行远程 CLI；第一次冷启动（PID 18871 → 20523）恢复在线。从设置中的「Host 操作」选择「断开连接」，再次强停冷启动（PID 20523 → 21056），已保存 Host 连续 20 秒观察均显示离线，未见连接中或在线。随后通过原 Host 记录手动连接，无需新邀请，远程 CLI 再次成功。Mac 夹具核对两条命令各执行一次。标记窗口无目标包崩溃，测试包卸载，Launcher 恢复前台。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-explicit-disconnect.py，退出 0。日志 `product-explicit-disconnect.log` SHA-256 `cca710ebc44e0b2ce960425f0a117a815f380364df29bb55ee7a8509e5377f50`；同目录离线与手动恢复后运行截图 `product-disconnect-cold-offline.png`、`product-disconnect-cli-result.png` 分别为 `d12f52ef21543c1ad0e665b22ad8149ffe486cc6fd86dd160a7c8045d90ad2f2` 和 `2e87e5bb81614c271ad69a866176363a712171d955655e0d4f9d32c309f170d3`。此项补足主动断开后的 4 KiB UI 验收，生产 Host、正式签名及 16 KiB 实体仍待验收。
+
+### 2026-12-09 · 自动重连候选的本机 registry MCP 回归
+
+复用 8e743cc 普通包名候选四个测试签名分包（`split-parity.json` SHA-256 `9781ddb96429f88cd92b4abe63938eb8bdeae6ae51990ad452bd337462600ef4`）。LGE-AN10 现场 4096 字节页。四片安装后逐片回读哈希一致。在产品 UI 从 npm registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，以原始 bin 和 `["stdio"]` 完成发现和保存。冷启动后应用 PID 从 24429 变为 26168，应用 UID 保持 `u0_a1464`，独立 Worker 由 `u0_i9097 / 26045` 变为 `u0_i9098 / 26274`。无需重装包，Echo 返回 `Echo: host-autostart-candidate-4k`，读取 `architecture.md` 核对 URI、MIME `text/markdown` 与标题。标记窗口内无目标包崩溃，测试包清理并回到 Launcher。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-npm-mcp.py，退出 0。同目录日志 `product-npm-mcp.log` SHA-256 `82f49cb90c1de34e6861992d2773b2d4acedc831648f0876588bf761275782f9`，截图 `mcp-echo.png` 和 `mcp-resource.png` 分别为 `e97b0cccc919d8df7828b51d165291340ed6a08e40453182542b5c2d372e6637`、`458b42a4a9d5b053dac27cf3482b80da5b1b6b2d4b317840cdfa8e396d5cb016`。此次覆盖所测 JS 包及本机执行路径；生产 Host、正式签名和 16 KiB 实体仍开放。
