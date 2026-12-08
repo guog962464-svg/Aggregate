@@ -787,3 +787,13 @@ LGE-AN10 恢复并留在桌面后，从 adc39d5 重新构建隔离 Release：flu
 安装前实测 `PAGE_SIZE=4096`，确认桌面在前台、隔离包未安装。用 `adb install-multiple` 一次安装四片，设备上的 `pm path` 回读也恰好为这四片。用 `am start -W` 首次启动得到 `Status: ok`、`LaunchState: COLD`，`TotalTime=1246 ms`（单次观察）。三秒后 PID 仍存活，MainActivity 仍在前台，同一启动窗口的 crash buffer 未匹配到隔离应用崩溃。仅卸载本轮隔离包，普通包的安装路径前后一致，Launcher 恢复前台。现场核验日志保留于 `/private/tmp/aggregate-a8-isolated-splits.tIMWIn/device-run.txt`，SHA-256 `da6c99b80773329f2db75be34e0cfcefc9147361db4bf7b10a22f6a8f0b94e21`。
 
 此轮覆盖由本地 AAB 生成的设备专用分包在 4 KiB 实机上的安装与冷启动。正式签名、应用商店交付、生产 Host、带本机 Node 的 Release 及 16 KiB 实体运行仍待验收。
+
+### 2026-12-08 · b276563 普通 Release 与隔离冷启动复验
+
+以 `b2765636adbadd9b2e8089512e249f75b8d37f12` 为基线，从 `app/` 用 `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile` 恢复依赖。workspace 根锁 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` 未变。执行 `flutter build apk --release --no-pub --target-platform android-arm64` 和 `flutter build appbundle --release --no-pub --target-platform android-arm64`，均退出 0。
+
+- 普通 APK SHA-256 `90592188edd66f06c4138c2d1c11d46c7567a83c4ec611a7a104753a8f3729cb`，普通 AAB SHA-256 `4dd4fef50abf93d027feb3e465bf3fdff09dac5e9fb1a579757e80cf7ceb0aad`。两包 ZIP CRC 通过、七个 arm64 库逐字节一致并通过 ELF 16 KiB 检查。APK 包名为 `io.github.guog962464.aggregate` 0.3.7+8，Build Tools 36.0.0 的 `zipalign -c -P 16 4` 通过。固定 Bundletool 1.18.3 的 `validate` 通过，AAB 配置为 `PAGE_ALIGNMENT_16K`。未发现 Node 服务声明、Node 桥运行库或 npm 资产。
+- 普通 APK 的 `apksigner verify` 返回 `DOES NOT VERIFY / Missing META-INF/MANIFEST.MF`，AAB 的 `jarsigner` 报未签名。二者为未签名构建产物。另用同一 APK 命令加 `--android-project-arg=aggregateIsolatedIntegration=true` 生成测试签名隔离 APK，SHA-256 `1af5f2b76941a820d819260d15275f6d2d21c3bc1a20282dd23ebd3af0992273`，测试证书 SHA-256 `55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832`。
+- 隔离 APK 经 `python3 app/tool/run_android_release_cold_start.py --device AEMN022427001360 --page-size 4096 --apk "$out/integration.apk"` 退出 0。LGE-AN10 页大小现场为 4096，`LaunchState: COLD`，MainActivity 恢复且 PID 22909 存活，单次启动 TotalTime 2276 ms，runner 未见新匹配崩溃。确认测试包移除及 HONOR Launcher 前台。产物和日志在 `/private/tmp/aggregate-a8-b276563.wSXaay`。
+
+本轮未安装普通 APK 或 AAB，当前基线 AAB 分包未作设备复跑。正式签名、普通带 Node 产品 Release、生产 Host、历史 SIGABRT 根因及 16 KiB 物理设备运行仍待验收。
