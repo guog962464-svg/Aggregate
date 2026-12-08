@@ -863,3 +863,5 @@ LGE-AN10 现场 4096 bytes/page，确认普通与隔离包均不存在后以普�
 同一基线下，`flutter test --no-pub --reporter expanded` 为 499 通过、1 失败，退出 1。失败发生在 macOS 变体的 `glass button labels remain readable over the live scene`，普通按钮样本对比度约 4.00，低于 4.5；单独重跑同一用例仍失败。日志留在 `/private/tmp/aggregate-current-flutter.OUG2Xy/`。本轮仅执行宿主测试与分析，Android 定向组通过，全量 Flutter 回归门槛仍开放，同时未新增设备、生产 Host 或正式签名证据。
 
 补充对比度诊断：当前的 4.002652104649418 与 12 月 3 日 `2cd5a58` 的数值及采样条件一致；因此该失败早于当前 Android 候选的近期改动。以同一测试为对照，临时强制按钮走矢量绘制回退仍得到 4.002652104649418；在每个采样点额外推进一帧，失败提前至 daylight 0.551，约 3.99。像素探针还在标签水平范围内记录到与右侧间距接近的灰度。现有证据不足以确定合成层的根因，不能把问题单独归因于运行时 shader、单帧延迟或某一个边缘像素。诊断改动均已撤回，原断言和控件未改。日志位于 `/private/tmp/aggregate-contrast-diagnostic.IRVJvl/`。
+
+后续通过失败帧确认采样误差。800×600、DPR 1 的复现图中，普通按钮已在设置滚动视口上缘之外，旧用例把其布局矩形仍在窗口范围内当成可见，读取了页面背景。测试现将每个样本滚到视口中部，并在采样前断言按钮可命中。阈值仍为 4.5，保留原 6 种尺寸与像素比例组合、明暗起始主题及 20 个过渡采样点。本次仅修改测试，定向 Dart 分析与全量 Flutter 500 项均通过。`/private/tmp/aggregate-contrast-frame.7p9zaz/` 保存失败帧、诊断及全量测试日志。本次没有新增设备验收。

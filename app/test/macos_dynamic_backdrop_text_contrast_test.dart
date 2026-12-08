@@ -385,8 +385,13 @@ Future<void> _verifyGlassButtonContrast(
         matching: find.byType(GlassActionButton),
       );
       expect(buttonFinder, findsOneWidget);
-      await tester.ensureVisible(buttonFinder);
+      // Keep the sample row inside the scroll clip below the settings header.
+      await Scrollable.ensureVisible(
+        tester.element(buttonFinder),
+        alignment: .5,
+      );
       await tester.pumpAndSettle();
+      expect(buttonFinder.hitTestable(), findsOneWidget);
       final buttonRect = tester.getRect(buttonFinder);
       expect(buttonRect.top, greaterThanOrEqualTo(0));
       expect(buttonRect.bottom, lessThanOrEqualTo(size.height));
