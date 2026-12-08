@@ -352,3 +352,9 @@ Android 本机 HTTP MCP 调用收到 401 或 403 后，保留 `outcomeUnknown` �
 以 `24425ac` 构建普通包名 arm64 严格隔离候选，APK SHA-256 `600dc3ed9ca016a2a57ee9a66fc36423f46cbb2b89483b9a4ad14518e3c6d9f5`、AAB `cdd07152f8bef376ce8fec294619060f585592a47d2a5ff05ab81e8524f1565b`。1788 项载荷、四片测试签名、清单身份和静态 16 KiB 对齐通过，配套报告 SHA-256 `2a718847f2ed8ff2287d112ec4ca08d8725dbab09e0a30b125bfc7666944b940`。
 
 LGE-AN10 4 KiB 两轮分别实装四片并回读一致，经同一回环夹具验证各一次工具 POST。401 和 403 均保持「结果待确认」，在未展开详情时分别可见检查 Bearer Token 和账号权限的提示。结果页无合成凭据或响应正文，两轮均通过目标包标记窗口崩溃审计，结束清理测试包及临时转发并返回桌面。证据目录 `/private/tmp/aggregate-a7-inline-recovery-release.e0eTKE`，401 与 403 子目录的日志 SHA-256 分别是 `803c65ebab6bf0c49314ffcdda81ef8ab552396e18b0334cfa8ee367b62a7a3d` 和 `343315eeb0f8e06eb0535b6a351b09983a761801b22911038abd0f4435e7571e`，各有结果 XML 与截图。范围为回环 HTTP 和测试签名 4 KiB，生产 WSS 和实体 16 KiB 仍开放。
+
+### 2026-12-09 · 24425ac 本机 HTTP 工具失败后再次调用
+
+使用 A8 页首哈希绑定的 24425ac 普通 arm64 候选四片，实测 LGE-AN10 4 KiB。安装前桌面前台、用户 0 无同名包；无覆盖安装，固定测试证书与逐片设备回读哈希通过。临时回环 HTTP 夹具收到两次明确发起的 tools/call。第一次返回 HTTP 200 和 isError=true，界面显示运行失败、固定诊断和刷新提示。第二次从「最近使用」重新打开同一工具，未重建连接，返回固定文本并显示运行成功。两次结果均无「结果待确认」，夹具合计收到两次调用。Runner 退出 0，标记窗口目标包崩溃审计通过，测试包、临时转发和夹具均已清理。
+
+首轮只到第一次失败。返回工作台后两处同名项让测试定位中止，清理成功。复跑限定「最近使用」项。首轮日志 `/private/tmp/aggregate-24425ac-http-tool-recovery.TFC8iO/check.log` SHA-256 `f88b9f32a56793557e2faf5e2cbc32bf7b1f1a076b68b900ba12b16b0157c47c`。通过轮目录 `/private/tmp/aggregate-24425ac-http-recovery-retry.WmUKjB/` 保存日志、两次结果 XML、截图和脚本，其 `check.log` SHA-256 `4c29e0dd686fb88f5922d303f664d6352cabf533919cb9f58002e67da41eafa6`。从仓库根以 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-24425ac-http-recovery-retry.WmUKjB/check.py` 运行，ADB 在 PATH。范围限回环 HTTP 协议层工具失败与手动再次调用。
