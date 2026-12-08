@@ -478,3 +478,11 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 2026-12-08 在 `8a584ae` 基础上保留官方 `server-everything@2.4.1` 的真实 Android stdio 会话，用设备 integration test 装载产品 `CapabilityRunPage`：分别点击资源“读取”和提示“预览提示”，断言运行成功且显示 Summer Hat 与预期提示文本；随后移除连接和包。LGE-AN10 / Android 15 / 4 KB、Node 26 隔离 Debug 目标用例及标记窗口 crash audit 通过，APK SHA-256 `73973bfff1d5730bd9bc1b2f227ca03d22a367a67256bdffe3d08c502a097c71`；测试包清理，Launcher 前台。该项为测试驱动的真实页面与服务交互，非手动视觉验收；仅固定顶层版本，依赖按当次解析，正式 Release、历史 SIGABRT 和 16 KB 实机仍开放。
 
 同日按用户授权复核当前 `stdio_pipes_test.cpp`：已有同 fd 与 dup 别名、同 FIFO 两端、输出提前关闭后输入 EOF 的断言。macOS 宿主执行 `clang++ -std=c++17 -Wall -Wextra -Werror app/android/nodebridge/test/stdio_pipes_test.cpp -o /private/tmp/aggregate-stdio-pipes-1208` 后运行该二进制，退出码 0；Linux 专属匿名 pipe 同 inode 分支不在此次 macOS 宿主运行范围。
+
+### 2026-12-08 真实 MCP 恢复与 Android 匿名管道检查
+
+在 `527763d` 基线扩展固定 `server-everything@2.4.1` 真机用例：真实服务经 AndroidRuntimePort 保存连接并完成资源/提示页面操作后，关闭 RuntimePort，再用同一数据目录重新打开；已保存连接恢复 ready，重新发现 echo 并调用得到 `Echo: after runtime restart`，随后删除连接和包。LGE-AN10 / Android 15 / 4 KB、Node 26 隔离 Debug 目标用例及标记窗口 crash audit 通过；APK SHA-256 `a5a1f15fd020efee725e7577e882f687ce6f47341bdd7adcce2296f64de00c1b`。这是同一应用进程内重新打开 RuntimePort，不是应用被系统杀死或手机重启；依赖按当次解析。
+
+使用 NDK r30 的 `aarch64-linux-android29-clang++ -std=c++17 -Wall -Wextra -Werror -static-libstdc++` 编译现有 `stdio_pipes_test.cpp` 的临时副本，在同一真机 shell 执行。首次仅将命名 FIFO 临时目录改为 `/data/local/tmp`，该位置 `mkfifo` 失败导致断言退出 134；没有将其记为通过。随后临时副本仅移除该命名 FIFO 片段，保留原有其余断言，Android 进程退出 0：包括 `__linux__` 同匿名 pipe 两端拒绝、dup 别名拒绝、stdout/stderr 分离以及输出关闭后 stdin EOF。二进制 SHA-256 `37816d19825ce64ba8c173e612be97fd3ee305930ab911e1c5694b9b97b09a28`；设备临时二进制和首次尝试创建的空目录已删除。命名 FIFO 在 Android 上仍未验，macOS 对应断言此前通过；此 standalone shell 测试不是应用 Binder 集成或 16 KB 设备验收。
+
+两项测试结束后隔离包和普通包均未安装，Launcher 前台；正式 Release、历史 SIGABRT 根因及 16 KB 真机门槛仍开放。

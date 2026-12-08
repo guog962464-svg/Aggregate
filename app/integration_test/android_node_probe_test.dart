@@ -232,6 +232,7 @@ void main() {
     (tester) async {
       late RunEvent invalidResult;
       late AndroidRuntimePort uiRuntime;
+      late Future<AndroidRuntimePort> Function() reopenUiRuntime;
       var uiDisposed = false;
       late Capability uiResource;
       late Capability uiPrompt;
@@ -273,6 +274,7 @@ void main() {
           credentialStore: const _NoTestCredentials(),
         );
 
+        reopenUiRuntime = openRuntime;
         final runtime = await openRuntime();
         late final NpmPackageOperationId installId;
         late final InstalledNpmPackage installed;
@@ -637,16 +639,55 @@ void main() {
         'This is a simple prompt without arguments.',
       );
       await tester.runAsync(() async {
-        await uiRuntime.removeConnection(uiConnection);
-        final removal = await uiRuntime.removeNpmPackage(uiPackage);
-        expect(
-          (await uiRuntime.watchNpmPackageOperation(removal).toList())
-              .last
-              .state,
-          NpmPackageOperationState.succeeded,
-        );
         uiDisposed = true;
         await uiRuntime.dispose();
+        final restoredRuntime = await reopenUiRuntime();
+        try {
+          final connection = (await restoredRuntime.listConnections())
+              .singleWhere((item) => item.id.value == uiConnection.value);
+          expect(
+            connection.status,
+            ConnectionStatus.ready,
+            reason: connection.diagnostic,
+          );
+          final restoredEcho =
+              (await restoredRuntime.searchCapabilities(
+                const SearchQuery('echo'),
+              )).singleWhere(
+                (item) =>
+                    item.id.connection.value == uiConnection.value &&
+                    item.id.name == 'echo',
+              );
+          final run = await restoredRuntime.invoke(restoredEcho.id, const {
+            'message': 'after runtime restart',
+          }, permissionGranted: true);
+          final result = await restoredRuntime
+              .watchRun(run.id)
+              .firstWhere(
+                (event) =>
+                    event.state == RunState.succeeded || event.failure != null,
+              )
+              .timeout(const Duration(seconds: 90));
+          expect(
+            result.state,
+            RunState.succeeded,
+            reason: result.failure?.message,
+          );
+          expect(
+            result.blocks.map((item) => item.value),
+            contains('Echo: after runtime restart'),
+          );
+          await restoredRuntime.removeConnection(uiConnection);
+          final removal = await restoredRuntime.removeNpmPackage(uiPackage);
+          expect(
+            (await restoredRuntime.watchNpmPackageOperation(removal).toList())
+                .last
+                .state,
+            NpmPackageOperationState.succeeded,
+          );
+        } finally {
+          await restoredRuntime.dispose();
+        }
       });
       // ignore: avoid_print
       print('A4_LIVE_NPM_TEST_COMPLETED');
