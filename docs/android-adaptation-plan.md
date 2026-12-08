@@ -2,13 +2,13 @@
 
 ## 当前验收状态（2026-12-09）
 
-最新留存的普通包名 arm64 Release 候选基线为 `24425ac`，显式启用严格隔离 Node 构建选项。它在 4 KiB 真机复验了本机回环 HTTP MCP 的 401／403 调用结果指引，以及本机 npm stdio MCP 冷启动恢复、Echo 和文本资源读取。上一批 `ba6f047` 候选保有回环 HTTP 成功和工具失败、本机 npm CLI 和 stdio MCP 的独立真机证据。两批四分包均为测试签名，制品摘要和验收边界见 [A8 候选对照](android-a8-acceptance.md)。默认 Release 及发行范围以当前产品说明为准。
+最新留存的普通包名 arm64 Release 候选基线为 `24425ac`，显式启用严格隔离 Node 构建选项。它在 4 KiB 真机复验了本机回环 HTTP MCP 的 401／403 调用结果指引，以及本机 json5 正常和 ENOENT 退出、npm stdio MCP 冷启动恢复、Echo 和文本资源读取。上一批 `ba6f047` 候选保有回环 HTTP 成功和工具失败、本机 npm CLI 和 stdio MCP 的独立真机证据。两批四分包均为测试签名，制品摘要和验收边界见 [A8 候选对照](android-a8-acceptance.md)。默认 Release 及发行范围以当前产品说明为准。
 
 | 阶段 | 已核实 | 仍开放 |
 | --- | --- | --- |
 | A0–A2 | 范围、共享契约与 Android 宿主已建立；本机 HTTP MCP 在 `ba6f047` 4 KiB 候选跑通工具发现、Echo 和明确工具失败提示。 | 对应新版的 [真机证据](android-a5-a7-targeted-acceptance-2026-12-03.md) 限已测回环场景。 |
 | A3 | Node 26.14.0 候选可构建，APK/AAB 有各自绑定哈希的 SBOM；候选 ELF 与 ZIP 通过 16 KiB 静态对齐。 | 完整来源、NOTICE 与发行许可；两份 [SBOM](android-a3-bom-license-research.md) 均保持 incomplete。 |
-| A4 | `ba6f047` 4 KiB 候选通过 json5 成功／失败退出、npm 引用保护和移除、独立 UID MCP 冷启动恢复、Echo 及 Markdown 文本读取。`24425ac` 另完成指定 npm stdio MCP 的安装、冷启动恢复、Echo 和资源读取。 | 严格隔离本机 PTY、历史 SIGABRT 根因及更广泛的 npm 兼容性。细节见 [A4 验收记录](android-a4-progress.md)。 |
+| A4 | `ba6f047` 4 KiB 候选通过 json5 成功／失败退出、npm 引用保护和移除、独立 UID MCP 冷启动恢复、Echo 及 Markdown 文本读取。`24425ac` 另复验 json5 正常和 ENOENT 退出，以及指定 npm stdio MCP 的安装、冷启动恢复、Echo 和资源读取。 | 严格隔离本机 PTY、历史 SIGABRT 根因及更广泛的 npm 兼容性。细节见 [A4 验收记录](android-a4-progress.md)。 |
 | A5–A6 | 测试 Host 已有 4 KiB 配对、权限、业务调用、重连和远程终端证据。 | 当前生产 Host 的配对／撤销与业务、真实音乐账号与播放；生产凭据和操作需在可用窗口验证。 |
 | A7 | 短窗滚动与回顶已有实体证据；本机与配对 Mac 的恢复提示有 Widget 覆盖，`ba6f047` 已复验回环 HTTP 工具失败提示，`24425ac` 已复验 401／403 直接指引。 | 短窗真实系统 IME、生产 WSS 错误矩阵。首次派发回执丢失恢复未取得真机结果。 |
 | A8 | 506 项 Flutter 和 156 项工具离线回归通过；两批普通候选各自的 APK/AAB 与目标四分包均有 1788 项载荷一致记录。另有带 AAB 预检的隔离分包 4 KiB 冷启动证据。 | 正式签名、16 KiB 实体设备和最终分发验收。参见 [A8 检查记录](android-a8-acceptance.md)。 |

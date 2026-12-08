@@ -1035,3 +1035,11 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 重启后产品页面显示运行成功及 `Echo: 24425ac-npm-mcp-4k`。读取资源得到 `demo://resource/static/document/architecture.md`、`text/markdown` 和 Everything Server 标题。标记窗口目标包崩溃审计通过，runner 退出 0，卸载本轮安装的包并确认 Launcher 前台。首轮脚本将页大小字符串用整数比较，安装前退出，修正类型后复跑。
 
 命令在仓库根执行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-24425ac-npm-mcp.q4ivf4/product-npm-mcp.py`，ADB 在 PATH。日志 `check.log` SHA-256 `08a969bd4dbfe0dc1e9f42d623657a14323b7aa62674c863cafc29f1e1d45148`，runner SHA-256 `1aa95e2f25a12a4a6245c508706733f55fd11bdf0ba3304598cb4750b9d3824d`。同目录保留脚本、首轮日志、结果 XML 与截图。结论限该测试签名候选和指定包，通用 npm 兼容、普通 CLI 复验、生产 Host、信号诊断、正式签名和 16 KiB 实机均不由本轮覆盖。
+
+### 2026-12-09 · 24425ac 普通候选本机 npm CLI 退出复验
+
+使用 A8 页首哈希绑定的 `24425ac` 普通包名严格隔离候选四片。LGE-AN10 实测页大小 4096，用户 0，Launcher 前台，同名普通包不存在。无覆盖安装，测试证书和设备端逐片 SHA-256 回读匹配，MainActivity 冷启动 1859 ms。
+
+产品界面从 npm registry 安装 `json5@2.2.3` 并保存本机 CLI 连接。执行 `--version` 显示版本 2.2.3 和退出码 0。向同一连接传入预先确认不存在的 `/aggregate-a4-fixture-missing-42d1.json5`，界面显示运行失败、ENOENT 和退出码 1。标记窗口目标包崩溃审计通过，运行器退出 0。卸载本轮安装包后另行核对用户 0 下无 Aggregate 包，Launcher 前台。范围限该包、两个 CLI 调用及 4 KiB 测试签名候选。
+
+在仓库根以 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-24425ac-npm-cli.TMTsLL/product-npm-cli.py` 运行，ADB 在 PATH。日志 SHA-256 `cd7ec370ebaf00a9de1a67361110a87c7f8d371f25196d90e46baea95bee9b87`，runner SHA-256 `b8101937573f8b125684564f0b1d0c7c2f94e83586d699556b626759e207b303`。同目录留存两次结果 XML 和截图。历史 SIGABRT、独立 Worker 信号诊断、正式签名与 16 KiB 真机保持开放。
