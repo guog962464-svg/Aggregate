@@ -11,6 +11,10 @@ android {
         providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
     val isolatedNodeRelease =
         providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
+    val requireIsolatedNpm = providers.gradleProperty("a4RequireIsolatedNpm").orNull == "true"
+    require(!requireIsolatedNpm || isolatedNodeRelease) {
+        "a4RequireIsolatedNpm requires a4IsolatedNodeRelease"
+    }
     require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
         "The Node 26 candidate requires the isolated A4 integration build"
     }
@@ -79,6 +83,7 @@ android {
         minSdk = 24
         buildConfigField("boolean", "A4_NODE26_PROBE", a4Node26Probe.toString())
         buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
+        buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", "false")
         ndk {
             abiFilters += if (allProbeAbis) {
                 listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -101,6 +106,7 @@ android {
     buildTypes {
         release {
             buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
+            buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", requireIsolatedNpm.toString())
         }
     }
 

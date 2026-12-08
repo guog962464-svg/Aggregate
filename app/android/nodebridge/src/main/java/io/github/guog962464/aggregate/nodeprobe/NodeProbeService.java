@@ -193,6 +193,10 @@ public final class NodeProbeService extends Service {
             return true;
         }
         if ("a4-user-package".equals(entrypoint) && "run-cli".equals(npmAction)) {
+            if (BuildConfig.A4_REQUIRE_ISOLATED_NPM) {
+                reject(reply, requestId, autoClose, "invalidArgument", "This build requires an isolated Node process");
+                return true;
+            }
             try {
                 cliArgsJson = validatePackageCliArgs(cliArgsJson);
             } catch (JSONException failure) {

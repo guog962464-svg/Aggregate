@@ -133,6 +133,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             }
             val terminal = call.argument<Boolean>("terminal") ?: false
             val isolated = call.argument<Boolean>("isolated") ?: false
+            if (BuildConfig.A4_REQUIRE_ISOLATED_NPM && !isolated) {
+                return result.error("unavailable", "This build requires an isolated Node process", null)
+            }
             if (isolated && (terminal || !canRunIsolatedCli || Build.VERSION.SDK_INT < 29)) {
                 return result.error("unavailable", "Isolated MCP worker is unavailable", null)
             }

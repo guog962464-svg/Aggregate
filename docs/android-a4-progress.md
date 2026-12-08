@@ -863,3 +863,9 @@ LGE-AN10（4 KiB）安装上述 Release APK 和同证书的临时仅测试 APK�
 可选 `A4_REQUIRE_ISOLATED_NPM=true` 用于验证产品过渡策略。启用后，RuntimePort 的本机 npm CLI/MCP 在独立资格查询失败时拒绝启动，且不回落到应用 UID。CLI 设置测试与已保存连接刷新使用相同条件；旧连接保留并显示不可用。该模式不提供同 UID 的本机 PTY，Mac Host 终端路径不受影响。默认值仍为 false，保持现有兼容行为。该开关约束 Flutter RuntimePort 的路由，不更改进程或 Binder 权限规则，也不覆盖以应用 UID 执行的 npm 安装过程。
 
 Flutter 定向三文件 50/50，覆盖旧连接按新策略回读、无合格 Worker 时拒绝 CLI/MCP、拒绝本机终端及默认 stdio 回归。定向 Dart analyze 和 Python runner 52/52 通过。受保护 `--run-device --scenario isolated-cli` 现启用此开关；LGE-AN10／4 KiB 上 2/2 通过，覆盖合格的真机 CLI、registry MCP Echo/Markdown，以及隐藏本机终端。APK SHA-256 `605caf6149d50a69841159e85fa74b75a2a53dd18706000256a50498b9d28416`，日志 `/private/tmp/aggregate-required-isolation-device.log`，完成标记、crash audit 和隔离包清理通过。严格模式未用于普通 Release，独立 PTY、发布策略、正式签名与 16 KiB 真机仍开放。
+
+内部隔离 Release 可显式配对原生 `a4RequireIsolatedNpm=true` 与 `--dart-define=A4_REQUIRE_ISOLATED_NPM=true`。缺少既有隔离 Release 开关或缺少唯一正确的 Dart 值时 Gradle 拒绝构建。启用后 Flutter 通道与实际原生服务都拒绝同 UID 的 npm CLI、stdio 和 PTY 启动。独立 Worker 和既有 npm 安装/移除进程保留；该选项不赋予独立进程 PTY 权限，不能当作独立终端通过。
+
+以 `69309f0` 加此变更所建非 debuggable 内部 Release，使用固定 Node 26 输入、四项原有隔离构建条件与上述新开关。APK/AAB 均成功，SHA-256 分别为 `e6c358aab168162e6cd0ab2b1858f7893d3039840d6614d9139c4df88104fece` 与 `5b92458ea3eb602ee9c3c8888d12256ce4aba0181e73dc47d3e8e29ae726536e`。APK 测试签名、包名、ZIP 对齐、两包各 10 arm64 ELF 对齐及 Bundletool validate 均通过。两个 Gradle 拒绝路径经定向 dry-run 验证。
+
+LGE-AN10（4 KiB）用临时同签 instrumentation 直接对原生服务发请求。包 CLI 的 `run-cli` 明确被拒绝；stdio 和 PTY 启动事务在参数校验前返回权限拒绝。正向独立 Worker 仍以 UID 99894 区别于应用 UID 11368，固定脚本返回 Node v26.14.0 和退出码 23。instrumentation code -1，窗口内无新增匹配崩溃，隔离包及夹具卸载并恢复 Launcher。证据目录 `/private/tmp/aggregate-a4-native-strict.0clbSb`，日志 `device-strict-worker.log`，夹具源码位于 `test/`。本轮验证原生拒绝和同包正向 Binder，未复跑严格 Release 的 registry UI 与分包。普通产品、正式签名与 16 KiB 真机仍待验收。

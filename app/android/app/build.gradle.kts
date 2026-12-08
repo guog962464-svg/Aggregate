@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -13,6 +15,19 @@ android {
         providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
     val isolatedNodeRelease =
         providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
+    val requireIsolatedNpm = providers.gradleProperty("a4RequireIsolatedNpm").orNull == "true"
+    require(!requireIsolatedNpm || isolatedNodeRelease) {
+        "a4RequireIsolatedNpm requires a4IsolatedNodeRelease"
+    }
+    if (requireIsolatedNpm) {
+        val isolationDefines = providers.gradleProperty("dart-defines").orNull.orEmpty().split(',')
+            .filter { it.isNotEmpty() }
+            .map { Base64.getDecoder().decode(it).toString(Charsets.UTF_8) }
+            .filter { it.startsWith("A4_REQUIRE_ISOLATED_NPM=") }
+        require(isolationDefines == listOf("A4_REQUIRE_ISOLATED_NPM=true")) {
+            "a4RequireIsolatedNpm requires --dart-define=A4_REQUIRE_ISOLATED_NPM=true"
+        }
+    }
     require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
         "The Node 26 candidate requires the isolated A4 integration build"
     }
@@ -40,6 +55,7 @@ android {
 
     defaultConfig {
         buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
+        buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", "false")
         applicationId = "io.github.guog962464.aggregate"
         minSdk = 24
         targetSdk = 36
@@ -75,6 +91,7 @@ android {
         }
         release {
             buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
+            buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", requireIsolatedNpm.toString())
             if (providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true") {
                 // Sign only the isolated cold-start acceptance APK with the
                 // local debug key, and keep it separate from the installed app.

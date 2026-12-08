@@ -34,7 +34,8 @@ public class NodeStdioService extends Service {
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         boolean isolatedRelease = BuildConfig.A4_ISOLATED_NODE_RELEASE &&
                 "io.github.guog962464.aggregate.integration".equals(getPackageName());
-        if (Binder.getCallingUid() != Process.myUid() || !(debuggable || isolatedRelease)) {
+        if (BuildConfig.A4_REQUIRE_ISOLATED_NPM ||
+                Binder.getCallingUid() != Process.myUid() || !(debuggable || isolatedRelease)) {
             throw new SecurityException("Local Node worker unavailable");
         }
     }

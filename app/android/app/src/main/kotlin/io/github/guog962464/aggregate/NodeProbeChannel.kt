@@ -82,6 +82,12 @@ internal class NodeProbeChannel(
                 return
             }
         }
+        if (BuildConfig.A4_REQUIRE_ISOLATED_NPM && call.method == "runAllowlistedAction" &&
+            call.argument<String>("action") == "runInstalledCli"
+        ) {
+            result.error("invalidArgument", "This build requires an isolated Node process", null)
+            return
+        }
         if (call.method == "crash") {
             val service = remote
             if (pending == null || service == null) {
