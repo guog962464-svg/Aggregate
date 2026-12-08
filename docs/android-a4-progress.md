@@ -474,3 +474,7 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 仅顶层包版本固定，依赖按本次 registry 解析，未记录完整依赖锁或逐项来源哈希；本地另行下载的顶层 tarball SHA-512 与 registry SRI 对应，但未将该文件与设备安装内容逐字节比较。此项验证一个真实第三方 MCP 的 RuntimePort 安装、stdio 握手、发现和调用，不证明任意 npm 包、产品 UI 操作、正式 Release、历史 SIGABRT 根因或 16 KB 真机兼容。
 
 2026-12-08 以 `1fb7071` 为基线扩展同一官方 `server-everything@2.4.1` 隔离真机用例：经已保存的 Android 本机 stdio 连接发现并读取 `demo://resource/collection/summer-specials`，验证返回五项且包含 Summer Hat；发现并获取 `simple-prompt`，验证预期提示文本。原有 echo 工具调用、连接与包清理也通过。LGE-AN10 / Android 15 / 4 KB、Node 26 Debug 目标用例与标记窗口 crash audit 通过；APK SHA-256 `2c02d29a15894fa23d2a74a0985def3f941b756fd322174e5d2ead6d901fb64e`。结束后普通包及隔离包均未安装，Launcher 前台。该结果限固定顶层版本和当次依赖解析，未验证产品页面手动资源/提示交互、任意服务、正式 Release 或 16 KB 真机。
+
+2026-12-08 在 `8a584ae` 基础上保留官方 `server-everything@2.4.1` 的真实 Android stdio 会话，用设备 integration test 装载产品 `CapabilityRunPage`：分别点击资源“读取”和提示“预览提示”，断言运行成功且显示 Summer Hat 与预期提示文本；随后移除连接和包。LGE-AN10 / Android 15 / 4 KB、Node 26 隔离 Debug 目标用例及标记窗口 crash audit 通过，APK SHA-256 `73973bfff1d5730bd9bc1b2f227ca03d22a367a67256bdffe3d08c502a097c71`；测试包清理，Launcher 前台。该项为测试驱动的真实页面与服务交互，非手动视觉验收；仅固定顶层版本，依赖按当次解析，正式 Release、历史 SIGABRT 和 16 KB 实机仍开放。
+
+同日按用户授权复核当前 `stdio_pipes_test.cpp`：已有同 fd 与 dup 别名、同 FIFO 两端、输出提前关闭后输入 EOF 的断言。macOS 宿主执行 `clang++ -std=c++17 -Wall -Wextra -Werror app/android/nodebridge/test/stdio_pipes_test.cpp -o /private/tmp/aggregate-stdio-pipes-1208` 后运行该二进制，退出码 0；Linux 专属匿名 pipe 同 inode 分支不在此次 macOS 宿主运行范围。

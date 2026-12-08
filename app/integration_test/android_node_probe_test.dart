@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:aggregate/features/invocation/capability_run_page.dart';
 import 'package:aggregate/platform/android/android_application_directory.dart';
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
@@ -230,6 +231,12 @@ void main() {
     'Android can install and invoke one trusted exact-version npm package',
     (tester) async {
       late RunEvent invalidResult;
+      late AndroidRuntimePort uiRuntime;
+      var uiDisposed = false;
+      late Capability uiResource;
+      late Capability uiPrompt;
+      late ConnectionId uiConnection;
+      late NpmPackageId uiPackage;
       await tester.runAsync(() async {
         final capabilities = await channel.invokeMethod<Map<Object?, Object?>>(
           'capabilities',
@@ -357,6 +364,13 @@ void main() {
         expect(invalidCliDetail['exitCode'], 1);
 
         final reopened = await openRuntime();
+        uiRuntime = reopened;
+        addTearDown(() async {
+          if (!uiDisposed) {
+            uiDisposed = true;
+            await reopened.dispose();
+          }
+        });
         late final NpmPackageOperationId removeId;
         try {
           final installHistory = await reopened
@@ -546,16 +560,14 @@ void main() {
             jsonEncode(messages.map((item) => item.value).toList()),
             contains('This is a simple prompt without arguments.'),
           );
-          await reopened.removeConnection(mcpConnection.id);
-          final mcpRemoval = await reopened.removeNpmPackage(mcpPackage.id);
-          expect(
-            (await reopened.watchNpmPackageOperation(mcpRemoval).toList())
-                .last
-                .state,
-            NpmPackageOperationState.succeeded,
-          );
-        } finally {
+          uiResource = resource;
+          uiPrompt = prompt;
+          uiConnection = mcpConnection.id;
+          uiPackage = mcpPackage.id;
+        } catch (_) {
+          uiDisposed = true;
           await reopened.dispose();
+          rethrow;
         }
 
         final finalRuntime = await openRuntime();
@@ -591,6 +603,51 @@ void main() {
       await tester.tap(find.text('查看错误详情'));
       await tester.pumpAndSettle();
       expect(find.text('CLI 以退出码 1 结束。'), findsOneWidget);
+      Future<void> showAndRun(
+        Capability capability,
+        String action,
+        String expected,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CapabilityRunPage(runtime: uiRuntime, capability: capability),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(action).last);
+        await tester.pump();
+        for (
+          var i = 0;
+          i < 40 && find.textContaining(expected).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.text('运行成功'), findsOneWidget);
+        expect(find.textContaining(expected), findsWidgets);
+      }
+
+      await showAndRun(uiResource, '读取', 'Summer Hat');
+      await showAndRun(
+        uiPrompt,
+        '预览提示',
+        'This is a simple prompt without arguments.',
+      );
+      await tester.runAsync(() async {
+        await uiRuntime.removeConnection(uiConnection);
+        final removal = await uiRuntime.removeNpmPackage(uiPackage);
+        expect(
+          (await uiRuntime.watchNpmPackageOperation(removal).toList())
+              .last
+              .state,
+          NpmPackageOperationState.succeeded,
+        );
+        uiDisposed = true;
+        await uiRuntime.dispose();
+      });
       // ignore: avoid_print
       print('A4_LIVE_NPM_TEST_COMPLETED');
     },
