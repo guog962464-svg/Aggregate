@@ -184,7 +184,12 @@ final class _SetupFixture
 
 final class _NpmSetupFixture
     implements ConnectionSetupPort, LocalNpmPackagePort {
-  _NpmSetupFixture({this.waitForInstallCancellation = false});
+  _NpmSetupFixture({
+    this.waitForInstallCancellation = false,
+    this.stdio = false,
+  });
+
+  final bool stdio;
 
   final bool waitForInstallCancellation;
   ConnectionSetupDraft? latest;
@@ -200,11 +205,11 @@ final class _NpmSetupFixture
   final cancelledOperations = <NpmPackageOperationId>[];
 
   @override
-  List<ConnectionAdapter> get connectionAdapters => const [
+  List<ConnectionAdapter> get connectionAdapters => [
     ConnectionAdapter(
-      id: 'npm-cli',
+      id: stdio ? 'npm-stdio' : 'npm-cli',
       label: '已安装 npm CLI',
-      kind: ConnectionKind.cli,
+      kind: stdio ? ConnectionKind.mcpStdio : ConnectionKind.cli,
       defaultLabel: '本机 npm CLI',
       showGenericCliFields: false,
     ),
@@ -1090,84 +1095,90 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'Android npm CLI setup installs an exact package and saves its bin',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-        tester.view.resetViewInsets();
-      });
-      final setup = _NpmSetupFixture();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(platform: TargetPlatform.android),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showDialog<Connection>(
-                  context: context,
-                  builder: (_) => ConnectionSetupDialog(
-                    setup: setup,
-                    initialKind: ConnectionKind.cli,
-                    allowedKinds: const {ConnectionKind.cli},
-                    selectedTargetLabel: '此 Android 设备',
+  for (final kind in [ConnectionKind.cli, ConnectionKind.mcpStdio]) {
+    testWidgets(
+      'Android managed ${kind.name} setup installs an exact package and saves its bin',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.view.resetViewInsets();
+        });
+        final stdio = kind == ConnectionKind.mcpStdio;
+        final setup = _NpmSetupFixture(stdio: stdio);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: TargetPlatform.android),
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showDialog<Connection>(
+                    context: context,
+                    builder: (_) => ConnectionSetupDialog(
+                      setup: setup,
+                      initialKind: kind,
+                      allowedKinds: {kind},
+                      selectedTargetLabel: '此 Android 设备',
+                    ),
                   ),
+                  child: const Text('添加本机 npm CLI'),
                 ),
-                child: const Text('添加本机 npm CLI'),
               ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.text('添加本机 npm CLI'));
-      await tester.pumpAndSettle();
-      expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
-      expect(find.textContaining('安装时不会运行包脚本'), findsOneWidget);
+        );
+        await tester.tap(find.text('添加本机 npm CLI'));
+        await tester.pumpAndSettle();
+        expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
+        if (stdio) {
+          expect(find.textContaining('测试会在此设备启动所选 bin'), findsOneWidget);
+        }
+        expect(find.textContaining('安装时不会运行包脚本'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextFormField).at(1), 'typescript');
-      await tester.enterText(find.byType(TextFormField).at(2), '5.7.3');
-      await tester.tap(find.byKey(const Key('npm-cli-install')));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 1)),
-      );
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField).at(1), 'typescript');
+        await tester.enterText(find.byType(TextFormField).at(2), '5.7.3');
+        await tester.tap(find.byKey(const Key('npm-cli-install')));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 1)),
+        );
+        await tester.pumpAndSettle();
 
-      expect(setup.lastInstalled?.spec.name, 'typescript');
-      expect(setup.lastInstalled?.spec.version, '5.7.3');
-      expect(find.byKey(const Key('npm-cli-package')), findsOneWidget);
-      expect(find.byKey(const Key('npm-cli-bin')), findsOneWidget);
-      expect(find.text('typescript@5.7.3'), findsOneWidget);
+        expect(setup.lastInstalled?.spec.name, 'typescript');
+        expect(setup.lastInstalled?.spec.version, '5.7.3');
+        expect(find.byKey(const Key('npm-cli-package')), findsOneWidget);
+        expect(find.byKey(const Key('npm-cli-bin')), findsOneWidget);
+        expect(find.text('typescript@5.7.3'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('npm-cli-package')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('typescript@5.7.3').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('npm-cli-bin')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('tsserver').last);
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('npm-cli-package')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('typescript@5.7.3').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('npm-cli-bin')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('tsserver').last);
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('测试连接'));
-      await tester.pumpAndSettle();
-      expect(setup.latest?.adapterId, 'npm-cli');
-      final spec = setup.latest!.spec;
-      expect(spec.kind, ConnectionKind.cli);
-      expect(spec.npmCli?.packageId.value, 'typescript-package');
-      expect(spec.npmCli?.bin, 'tsserver');
-      expect(spec.executable, isNull);
-      expect(spec.workingDirectory, isNull);
-      expect(spec.url, isNull);
-      expect(spec.manifestPath, isNull);
+        await tester.tap(find.text('测试连接'));
+        await tester.pumpAndSettle();
+        expect(setup.latest?.adapterId, stdio ? 'npm-stdio' : 'npm-cli');
+        final spec = setup.latest!.spec;
+        expect(spec.kind, kind);
+        expect(spec.npmCli?.packageId.value, 'typescript-package');
+        expect(spec.npmCli?.bin, 'tsserver');
+        expect(spec.executable, isNull);
+        expect(spec.workingDirectory, isNull);
+        expect(spec.url, isNull);
+        expect(spec.manifestPath, isNull);
 
-      await tester.tap(find.text('保存连接'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ConnectionSetupDialog), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+        await tester.tap(find.text('保存连接'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ConnectionSetupDialog), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('Android npm package removal shows and protects references', (
     tester,

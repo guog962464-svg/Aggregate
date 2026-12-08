@@ -17,6 +17,7 @@ import 'android_host_pairing_client.dart';
 import 'android_mcp_http_client.dart';
 import 'android_mcp_session.dart';
 import 'android_node_probe_client.dart';
+import 'android_node_stdio_client.dart';
 import 'android_runtime_store.dart';
 
 /// Android runtime combining local HTTP MCP and paired Mac Host execution.
@@ -86,6 +87,7 @@ final class AndroidRuntimePort
   final Duration _draftTtl;
   final AndroidHostManagerPort hostManager;
   final AndroidNodeProbeClient _nodeProbeClient;
+  final _stdio = const AndroidNodeStdioClient();
   final _entries = <String, _AndroidEntry>{};
   final _drafts = <String, _AndroidDraft>{};
   final _savingDrafts = <String>{};
@@ -233,7 +235,11 @@ final class AndroidRuntimePort
     if (target.kind == ExecutionTargetKind.device) {
       try {
         final npmAvailable = await isLocalNpmPackageManagementAvailable();
-        return _AndroidDeviceConnectionSetupPort(this, npmAvailable);
+        return _AndroidDeviceConnectionSetupPort(
+          this,
+          npmAvailable,
+          npmAvailable && await _stdio.available(),
+        );
       } on PlatformException catch (cause) {
         throw StateError(_npmSetupFailure(cause));
       }
@@ -1103,7 +1109,11 @@ final class AndroidRuntimePort
   Future<Connection> addConnection(ConnectionSpec spec) async {
     final report = await testConnectionSetup(
       ConnectionSetupDraft(
-        adapterId: spec.npmCli == null ? 'mcp-http' : 'npm-cli',
+        adapterId: spec.npmCli == null
+            ? 'mcp-http'
+            : spec.kind == ConnectionKind.mcpStdio
+            ? 'npm-stdio'
+            : 'npm-cli',
         spec: spec,
       ),
     );
@@ -1205,7 +1215,7 @@ final class AndroidRuntimePort
       throw const FormatException('连接名称应为 1–100 个字符');
     }
     if (spec.npmCli != null) {
-      if (spec.kind != ConnectionKind.cli ||
+      if (!{ConnectionKind.cli, ConnectionKind.mcpStdio}.contains(spec.kind) ||
           spec.executionTarget.kind != ExecutionTargetKind.device ||
           spec.executable != null ||
           spec.arguments.isNotEmpty ||
@@ -1281,8 +1291,14 @@ final class AndroidRuntimePort
   ) async {
     _expireDrafts();
     final id = _newId('setup');
-    if (draft.adapterId == 'npm-cli') {
+    if (draft.adapterId == 'npm-cli' || draft.adapterId == 'npm-stdio') {
+      final stdio = draft.adapterId == 'npm-stdio';
       try {
+        if (draft.values.isNotEmpty ||
+            draft.spec.kind !=
+                (stdio ? ConnectionKind.mcpStdio : ConnectionKind.cli)) {
+          throw const FormatException('npm 连接类型不匹配');
+        }
         _validateSpec(draft.spec);
         if (!await isLocalNpmPackageManagementAvailable()) {
           throw const FormatException('当前 Android 构建未包含本地 npm 运行时');
@@ -1298,14 +1314,18 @@ final class AndroidRuntimePort
         if (installed == null || !installed.bins.contains(reference.bin)) {
           throw const FormatException('所选 npm CLI 已不存在，请重新选择');
         }
+        if (stdio) {
+          final session = await _stdio.connect(id, reference);
+          await session.close();
+        }
         _stageConnectionDraft(id, draft.spec);
         return ConnectionSetupReport(
           draftId: id,
-          checks: const [
+          checks: [
             SetupCheck(
-              '本机 CLI',
+              stdio ? '本机 stdio MCP' : '本机 CLI',
               SetupCheckStatus.passed,
-              '已安装的包与命令入口有效；测试阶段不会执行 CLI。',
+              stdio ? 'MCP 握手与功能发现成功。' : '已安装的包与命令入口有效；测试阶段不会执行 CLI。',
             ),
           ],
           canSave: true,
@@ -1329,6 +1349,9 @@ final class AndroidRuntimePort
     }
     try {
       _validateSpec(draft.spec);
+      if (draft.spec.kind != ConnectionKind.mcpHttp) {
+        throw const FormatException('HTTP MCP 连接类型不匹配');
+      }
       final session = await AndroidMcpSession.connect(
         id,
         Uri.parse(draft.spec.url!),
@@ -1398,7 +1421,11 @@ final class AndroidRuntimePort
           }
         }
         final id = _newId(
-          draft.spec.npmCli == null ? 'android-http' : 'android-npm-cli',
+          draft.spec.npmCli == null
+              ? 'android-http'
+              : draft.spec.kind == ConnectionKind.mcpStdio
+              ? 'android-npm-stdio'
+              : 'android-npm-cli',
         );
         final spec = _storedSpec(draft.spec);
         final token = draft.spec.authToken;
@@ -1484,12 +1511,18 @@ final class AndroidRuntimePort
           entry.diagnostic = '已安装的 npm CLI 不存在，请重新安装包或删除此连接。';
           return;
         }
+        if (entry.spec.kind == ConnectionKind.mcpStdio) {
+          _attachSession(entry, await _stdio.connect(entry.id, reference));
+          return;
+        }
         entry.capabilities = [_npmCliCapability(entry, installed)];
         entry.status = ConnectionStatus.ready;
         entry.diagnostic = null;
       } on Object {
         entry.status = ConnectionStatus.unavailable;
-        entry.diagnostic = '无法读取本机 npm 包列表，请稍后刷新。';
+        entry.diagnostic = entry.spec.kind == ConnectionKind.mcpStdio
+            ? '无法连接本机 MCP，请确认所选 bin 支持 stdio，且没有其他本机 MCP 会话占用进程。'
+            : '无法读取本机 npm 包列表，请稍后刷新。';
       }
       return;
     }
@@ -1505,22 +1538,29 @@ final class AndroidRuntimePort
         Uri.parse(entry.spec.url!),
         token,
       );
-      entry.session = session;
-      session.client.onclose = () {
-        if (!identical(entry.session, session)) return;
-        entry.session = null;
-        entry.capabilities = const [];
-        entry.status = ConnectionStatus.unavailable;
-        entry.diagnostic = 'MCP 连接已断开，请检查网络后刷新连接。';
-      };
-      entry.capabilities = session.capabilities;
-      entry.version = session.protocolVersion;
-      entry.status = ConnectionStatus.ready;
-      entry.diagnostic = null;
+      _attachSession(entry, session);
     } catch (cause) {
       entry.status = ConnectionStatus.unavailable;
       entry.diagnostic = _safeFailure(cause);
     }
+  }
+
+  void _attachSession(_AndroidEntry entry, AndroidMcpSession session) {
+    entry.session = session;
+    session.client.onclose = () {
+      if (!identical(entry.session, session)) return;
+      entry.session = null;
+      entry.capabilities = const [];
+      entry.status = ConnectionStatus.unavailable;
+      entry.diagnostic = entry.spec.kind == ConnectionKind.mcpStdio
+          ? '本机 MCP 进程已结束，请刷新连接。'
+          : 'MCP 连接已断开，请检查网络后刷新连接。';
+      if (!_changes.isClosed) _changes.add(null);
+    };
+    entry.capabilities = session.capabilities;
+    entry.version = session.protocolVersion;
+    entry.status = ConnectionStatus.ready;
+    entry.diagnostic = null;
   }
 
   void _pruneActivity() {
@@ -1613,7 +1653,7 @@ final class AndroidRuntimePort
       );
     }
     final entry = _entries[id.connection.value];
-    if (entry?.spec.npmCli != null) {
+    if (entry?.spec.npmCli != null && entry?.spec.kind == ConnectionKind.cli) {
       return _invokeNpmCli(
         entry!,
         id,
@@ -1890,7 +1930,11 @@ final class AndroidRuntimePort
 
   Future<void> _refreshNpmCliConnections() async {
     final entries = _entries.values
-        .where((entry) => entry.spec.npmCli != null)
+        .where(
+          (entry) =>
+              entry.spec.kind == ConnectionKind.cli &&
+              entry.spec.npmCli != null,
+        )
         .toList(growable: false);
     await Future.wait(entries.map(_refresh));
     if (entries.isNotEmpty && !_changes.isClosed) _changes.add(null);
@@ -2852,14 +2896,27 @@ final class _AndroidRun {
 
 final class _AndroidDeviceConnectionSetupPort
     implements ConnectionSetupPort, LocalNpmPackagePort {
-  const _AndroidDeviceConnectionSetupPort(this.runtime, this.npmAvailable);
+  const _AndroidDeviceConnectionSetupPort(
+    this.runtime,
+    this.npmAvailable,
+    this.stdioAvailable,
+  );
 
   final AndroidRuntimePort runtime;
   final bool npmAvailable;
+  final bool stdioAvailable;
 
   @override
   List<ConnectionAdapter> get connectionAdapters => [
     ...runtime.connectionAdapters,
+    if (stdioAvailable)
+      const ConnectionAdapter(
+        id: 'npm-stdio',
+        label: '已安装 npm MCP（stdio）',
+        kind: ConnectionKind.mcpStdio,
+        defaultLabel: '本机 stdio MCP',
+        showGenericCliFields: false,
+      ),
     if (npmAvailable)
       const ConnectionAdapter(
         id: 'npm-cli',

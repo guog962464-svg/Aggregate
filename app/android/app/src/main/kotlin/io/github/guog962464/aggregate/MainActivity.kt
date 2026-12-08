@@ -5,6 +5,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
+    private var nodeStdioChannel: NodeStdioChannel? = null
     private var nodeProbeChannel: NodeProbeChannel? = null
     private var hostDeviceKeyStoreChannel: HostDeviceKeyStoreChannel? = null
     private var hostDiscoveryChannel: HostDiscoveryChannel? = null
@@ -13,6 +14,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        nodeStdioChannel = NodeStdioChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nodeProbeChannel = NodeProbeChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         hostDeviceKeyStoreChannel = HostDeviceKeyStoreChannel(
             this,
@@ -38,6 +40,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        nodeStdioChannel?.close()
+        nodeStdioChannel = null
         nodeProbeChannel?.close()
         nodeProbeChannel = null
         hostDeviceKeyStoreChannel?.close()

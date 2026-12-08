@@ -103,7 +103,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     }
     executable.addListener(_executableChanged);
     _applyInitialValues(adapter);
-    if (adapter.id == 'npm-cli') unawaited(_loadNpmPackages());
+    if (_usesManagedBin(adapter)) unawaited(_loadNpmPackages());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_detectExecutable());
     });
@@ -464,7 +464,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       value?.trim().isNotEmpty == true ? null : '请输入连接名称';
 
   String? _validateExecutable(String? value) {
-    if (adapter.id == 'npm-cli') return null;
+    if (_usesManagedBin(adapter)) return null;
     if (adapter.kind == ConnectionKind.mcpHttp) return null;
     if (adapter.executionTarget.kind == ExecutionTargetKind.host) {
       return detectedExecutable?.reference?.isNotEmpty == true
@@ -673,7 +673,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       }
     }
     final kind = adapter.kind;
-    final isNpmCli = adapter.id == 'npm-cli';
+    final isNpmCli = _usesManagedBin(adapter);
     final npmPackage = _selectedNpmPackage;
     if (isNpmCli &&
         (npmPackage == null ||
@@ -987,6 +987,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       ),
     );
   }
+
+  bool _usesManagedBin(ConnectionAdapter adapter) =>
+      adapter.id == 'npm-cli' || adapter.id == 'npm-stdio';
 
   List<Widget> _npmCliFields(BuildContext context) {
     final selected = _selectedNpmPackage;
@@ -1369,7 +1372,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                           } else if (adapter.defaultLabel case final value?) {
                             if (label.text.isEmpty) label.text = value;
                           }
-                          if (adapter.id == 'npm-cli') {
+                          if (_usesManagedBin(adapter)) {
                             unawaited(_loadNpmPackages());
                           } else {
                             unawaited(_detectExecutable());
@@ -1397,7 +1400,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                       ? '安全预览令牌仅在当前进程内存中；关闭后丢弃。'
                       : '测试时使用，保存后写入当前设备的安全存储。',
                 ),
-              ] else if (adapter.id == 'npm-cli') ...[
+              ] else if (_usesManagedBin(adapter)) ...[
+                if (adapter.id == 'npm-stdio')
+                  const Text(
+                    '测试会在此设备启动所选 bin 并读取 MCP 工具目录。保存后会在重新打开连接时启动；同一时间支持一个本机会话。',
+                  ),
                 ..._npmCliFields(context),
               ] else ...[
                 if (musicSetup && canChooseRuntimePath) ...[

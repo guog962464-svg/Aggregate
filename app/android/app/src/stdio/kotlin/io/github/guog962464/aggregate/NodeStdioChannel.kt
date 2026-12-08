@@ -1,0 +1,212 @@
+package io.github.guog962464.aggregate
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Binder
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.ParcelFileDescriptor as Fd
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.github.guog962464.aggregate.nodeprobe.INodeStdioWorker
+import io.github.guog962464.aggregate.nodeprobe.NodeStdioService
+import java.io.Closeable
+import java.util.UUID
+import java.util.concurrent.Executors
+
+/** One bound worker. Pull stdout to preserve pipe backpressure, drain stderr separately. */
+internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
+    private val app = context.applicationContext
+    private val channel = MethodChannel(messenger, "aggregate/node_stdio")
+    private val main = Handler(Looper.getMainLooper())
+    private var current: Worker? = null
+
+    init { channel.setMethodCallHandler(::handle) }
+
+    private fun handle(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "available") return result.success(true)
+        val worker = current
+        if (call.method == "open") {
+            if (worker != null) return result.error("busy", "Worker in use", null)
+            val id = call.argument<String>("packageId")
+            val bin = call.argument<String>("bin")
+            if (id == null || bin == null) return result.error("invalidArgument", "Missing bin", null)
+            val next = Worker(id, bin, result)
+            current = next
+            next.bind()
+            return
+        }
+        if (worker == null || call.argument<String>("session") != worker.id) {
+            if (call.method == "close") return result.success(null)
+            return result.error("closed", "Worker closed", null)
+        }
+        when (call.method) {
+            "read" -> worker.read(result)
+            "write" -> worker.write(call.argument<ByteArray>("bytes"), result)
+            "close" -> worker.release(result)
+            else -> result.notImplemented()
+        }
+    }
+
+    fun close() {
+        channel.setMethodCallHandler(null)
+        current?.release(null)
+    }
+
+    private inner class Worker(val pkg: String, val bin: String, var opening: MethodChannel.Result?) : ServiceConnection {
+        val id = UUID.randomUUID().toString()
+        private val owner = Binder()
+        private val control = Executors.newSingleThreadExecutor()
+        private val reader = Executors.newSingleThreadExecutor()
+        private val writer = Executors.newSingleThreadExecutor()
+        private var bound = false
+        private var disposed = false
+        private var reading = false
+        private var writing = false
+        private var remote: INodeStdioWorker? = null
+        private var stdin: Fd.AutoCloseOutputStream? = null
+        private var stdout: Fd.AutoCloseInputStream? = null
+        private var stderr: Fd.AutoCloseInputStream? = null
+        private val deadline = Runnable { if (opening != null) release(null) }
+
+        fun bind() {
+            bound = try { app.bindService(Intent(app, NodeStdioService::class.java), this, Context.BIND_AUTO_CREATE) }
+                    catch (_: RuntimeException) { false }
+            if (!bound) release(null) else main.postDelayed(deadline, 5000)
+        }
+
+        override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+            if (disposed || remote != null) return
+            val api = INodeStdioWorker.Stub.asInterface(binder)
+            remote = api
+            val owned = mutableListOf<Fd>()
+            fun pipe() = Fd.createPipe().also { owned.addAll(it) }
+            try {
+                val input = pipe()
+                val output = pipe()
+                val diagnostic = pipe()
+                stdin = Fd.AutoCloseOutputStream(input[1])
+                stdout = Fd.AutoCloseInputStream(output[0])
+                val errors = Fd.AutoCloseInputStream(diagnostic[0])
+                stderr = errors
+                control.execute {
+                    try {
+                        api.start(owner, pkg, bin, input[0], output[1], diagnostic[1])
+                        main.post {
+                            if (!disposed) {
+                                Thread({
+                                    try {
+                                        val bytes = ByteArray(8192)
+                                        while (errors.read(bytes) >= 0) { /* Never send stderr into MCP. */ }
+                                    } catch (_: java.io.IOException) { }
+                                }, "mcp-stderr").start()
+                                main.removeCallbacks(deadline)
+                                opening?.success(id)
+                                opening = null
+                            }
+                        }
+                    } catch (_: Exception) {
+                        main.post { release(null) }
+                    } finally {
+                        listOf(input[0], output[1], diagnostic[1]).forEach { it.closeQuietly() }
+                    }
+                }
+            } catch (_: Exception) {
+                owned.forEach { it.closeQuietly() }
+                release(null)
+            }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName) {
+            // Preserve buffered stdout after peer exit. Do not auto-bind a new PID.
+            unbind()
+            if (opening != null) release(null)
+        }
+        override fun onNullBinding(name: ComponentName) = release(null)
+        override fun onBindingDied(name: ComponentName) = onServiceDisconnected(name)
+
+        fun read(result: MethodChannel.Result) {
+            val source = stdout
+            if (disposed || source == null || reading) return result.error("closed", "Cannot read", null)
+            reading = true
+            reader.execute {
+                try {
+                    val bytes = ByteArray(16384)
+                    val count = source.read(bytes)
+                    main.post { reading = false; result.success(if (count < 0) null else bytes.copyOf(count)) }
+                } catch (_: Exception) {
+                    main.post { reading = false; result.error("closed", "Read failed", null) }
+                }
+            }
+        }
+
+        fun write(bytes: ByteArray?, result: MethodChannel.Result) {
+            val dest = stdin
+            if (disposed || dest == null || writing || bytes == null || bytes.size > 16384) {
+                return result.error("invalidWrite", "Cannot write", null)
+            }
+            writing = true
+            writer.execute {
+                try {
+                    dest.write(bytes)
+                    main.post { writing = false; result.success(null) }
+                } catch (_: Exception) {
+                    main.post { writing = false; result.error("closed", "Write failed", null) }
+                }
+            }
+        }
+
+        private fun unbind() {
+            if (bound) {
+                bound = false
+                app.unbindService(this)
+            }
+        }
+
+        fun release(result: MethodChannel.Result?) {
+            if (disposed) { result?.success(null); return }
+            disposed = true
+            main.removeCallbacks(deadline)
+            opening?.error("unavailable", "Worker could not start", null)
+            opening = null
+            val api = remote
+            // Send EOF first. A peer that ignores EOF is terminated with its owner token.
+            stdin?.closeQuietly()
+            // Binder transactions have no application-level timeout. Reclaim the
+            // local endpoints even if the remote process stops answering.
+            var finished = false
+            fun finish(timedOut: Boolean) {
+                if (finished) return
+                finished = true
+                unbind()
+                stdout?.closeQuietly()
+                stderr?.closeQuietly()
+                reader.shutdown()
+                writer.shutdown()
+                control.shutdown()
+                if (current === this) current = null
+                if (timedOut) result?.error("timeout", "Worker exit unconfirmed", null)
+                else result?.success(null)
+            }
+            val watchdog = Runnable { finish(true) }
+            main.postDelayed(watchdog, 3000)
+            main.postDelayed({
+                control.execute {
+                    try { api?.terminate(owner) } catch (_: Exception) { }
+                    finally {
+                        main.post {
+                            main.removeCallbacks(watchdog)
+                            finish(false)
+                        }
+                    }
+                }
+            }, if (api == null) 0L else 200L)
+        }
+    }
+}
+
+private fun Closeable.closeQuietly() { try { close() } catch (_: java.io.IOException) { } }

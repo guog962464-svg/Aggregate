@@ -305,3 +305,11 @@ Android MCP 客户端现在可以接管已启动 worker 的标准输入和输出
 NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保存的包 ID、bin 名称、会话所有者和三条管道。每个专用 `:mcp_node` 进程只启动一次 Node；调用方可关闭输入请求正常结束，或持所有者令牌终止进程。它与应用使用相同 UID。JNI 在调用 node::Start 前检查管道类型和方向，并连接 stdin、stdout、stderr。JS 入口复用现有本机 CLI 的包注册表、路径和 bin 检查，保留 Node 的标准流和退出行为，不经 shell。
 
 宿主用受控安装器准备测试包，实际启动已登记的 JS bin，通过管道读取中文和换行参数的回包并单独读取 stderr。未知包 ID 和绝对路径均被拒绝；Node 文件共 7/7。POSIX C++ 子进程测试通过，覆盖管道方向、拒绝非管道、独立输出和输入 EOF。已有 MCP 会话及 HTTP 回归为 22/22。Node 26 隔离 Debug APK 构建通过，SHA-256 为 `9e2090bf0376476954a4cea4d67ed05ea22ad790b64d4b3311eed669624a664e`；已核对 APK 中的 Service 进程/导出属性、原生 JNI 符号和 JS 资源字节。未用 ADB 或启动应用。Flutter 端仍需绑定此服务、收发管道数据，并把连接的发现、调用和关闭接入 RuntimePort。Binder 断开/终止行为、Android 端实际通话、4 KB/16 KB 设备及 Release 分发尚未验收。
+
+#### 12 月 8 日从连接设置调用已安装的 stdio MCP
+
+含 NodeBridge 的内部 Debug 构建增加“已安装 npm MCP（stdio）”连接选项。测试连接会按包 ID 和 bin 启动 worker 并发现功能；保存、重新打开连接时重新握手。调用 MCP 工具沿用既有参数校验和权限确认。Flutter 经平台通道分块读写，每块最多 16 KiB，标准错误单独排空。单个进程同时服务一个会话。关闭先发送输入 EOF，再用所有者令牌结束未退出的进程。原生服务不再根据缺少所有者信息的 onUnbind 回调杀进程。JNI 重定向后 Java 立即关闭原始描述符，Node 自然返回时以其退出码结束专用进程。
+
+六个 Flutter 文件 61/61 通过，五个 Dart 文件分析通过。连接设置 Widget 用例覆盖安装/选 bin、启动提示和保存。RuntimePort 测试用宿主 Node 子进程替代 Android Binder，实际收发 MCP 消息，验证测试和保存、拒绝未经确认的调用、跨分块的中文回包、重新打开后发现同一工具以及删除释放。POSIX 子进程另验同一 FIFO 的别名、输入输出共用 FIFO 被拒，以及子进程仍运行时关闭 stdout 即可观察 EOF。Android Binder 的实际解绑竞态、退出码和真机交互仍待实测。
+
+从同一源码构建的隔离 Node 26 Debug APK SHA-256 为 `fd14baf249322d1a0d9d5562c797df4ee0e4858cbad152ae4ae6fafe5c7d2765`。普通 unsigned Release APK SHA-256 为 `d959ef250f4818a834052e8762597c76a9ae28da56cf8f29dfc14af71fbe504f`。从两个 APK 回读确认只有 Debug 含 Node 服务、JS 入口和 libnode，Debug 的 10 个及 Release 的 7 个 arm64 库通过 16 KiB ELF 和 APK ZIP 对齐检查。本轮未访问设备；4 KB 真机上的 stdio 会话、16 KB 实体设备、正式签名及发布许可仍未验收。

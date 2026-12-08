@@ -16,6 +16,13 @@ android {
     }
     ndkVersion = if (a4Node26Probe) "30.0.16248370" else "28.2.13676358"
 
+    sourceSets.configureEach {
+        if (name in setOf("debug", "profile", "release")) {
+            val impl = if (name == "debug" && a3Probe) "stdio" else "noStdio"
+            java.srcDir("src/$impl/kotlin")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

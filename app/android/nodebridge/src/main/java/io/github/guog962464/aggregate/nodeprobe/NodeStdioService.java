@@ -20,8 +20,8 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Embedded Node worker. Its descriptors and process lifetime belong to one MCP session. */
 public final class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
-    private static native int nativeRun(String entry, String id, String bin,
-            int input, int output, int diagnostic);
+    private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
+    private static native void nativeRun(String entry, String id, String bin);
 
     private void requireClient() {
         if (Binder.getCallingUid() != Process.myUid() ||
@@ -88,9 +88,13 @@ public final class NodeStdioService extends Service {
                 temporary.delete();
             }
             System.loadLibrary("aggregate_node_probe");
-            int status = nativeRun(entry.getPath(), id, bin, input.getFd(), output.getFd(),
-                    diagnostic.getFd());
-            if (status != 0) Log.w("NodeStdio", "Worker ended with status " + status);
+            if (!nativeConnectStdio(input.getFd(), output.getFd(), diagnostic.getFd())) {
+                throw new IOException("Invalid worker pipes");
+            }
+            close(input);
+            close(output);
+            close(diagnostic);
+            nativeRun(entry.getPath(), id, bin);
         } catch (Exception | LinkageError e) {
             Log.w("NodeStdio", "Worker startup failed: " + e.getClass().getSimpleName());
         } finally {
@@ -108,9 +112,5 @@ public final class NodeStdioService extends Service {
 
     @Override public IBinder onBind(Intent intent) { return worker; }
 
-    @Override public boolean onUnbind(Intent intent) {
-        // The bound client also goes away on app process death.
-        stopOwnedWorker(owner.get());
-        return false;
-    }
+    // Unbind has no owner token; only terminate(owner) and owner death may force-stop.
 }

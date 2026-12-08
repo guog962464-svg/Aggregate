@@ -52,11 +52,15 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeProbeService_nativeStart(
 }
 
 // Called only in the dedicated, one-shot :mcp_node service process.
-extern "C" JNIEXPORT jint JNICALL
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectStdio(
+    JNIEnv*, jclass, jint input, jint output, jint diagnostic) {
+  return aggregate_node::connect_stdio(input, output, diagnostic);
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
-    JNIEnv* env, jclass, jstring entry, jstring id, jstring bin,
-    jint input, jint output, jint diagnostic) {
-  if (!aggregate_node::connect_stdio(input, output, diagnostic)) return 1;
+    JNIEnv* env, jclass, jstring entry, jstring id, jstring bin) {
   auto append_string = [&](std::vector<std::string>& args, jstring value) {
     const char* text = env->GetStringUTFChars(value, nullptr);
     if (!text) return false;
@@ -65,8 +69,8 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
     return true;
   };
   std::vector<std::string> args{"node"};
-  if (!append_string(args, entry)) return 1;
+  if (!append_string(args, entry)) return;
   args.emplace_back("--aggregate-stdio");
-  if (!append_string(args, id) || !append_string(args, bin)) return 1;
-  return start_node(args);
+  if (!append_string(args, id) || !append_string(args, bin)) return;
+  _exit(start_node(args));
 }
