@@ -839,3 +839,9 @@ LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装
 用 `db47a86` runner 在 LGE-AN10 的 4 KiB 系统上复验既有测试签名隔离 Release 分包。同组 APK SHA-256 为 `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`，AAB 为 `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`。现场回读四片 SHA-256 一致。MainActivity 报告 `LaunchState: COLD`、1564 ms，启动观察时 PID 5160 存活。标记日志窗口未见目标隔离包崩溃，runner 退出 0。结束后 user 0 无 Aggregate 包，HONOR Launcher 回到前台。留存 `/private/tmp/aggregate-a8-marked-cold.R0KDcq/cold-start.log` SHA-256 `55e48aa674b5b5ecfefdae69985588e75b5b48da04098cfe75958da612a3fc3c`。本轮仅验冷启动，正式签名、16 KiB 真机及历史 NodeProbe SIGABRT 的根因仍开放。
 
 分包冷启动 runner 在连接设备之前验证整包及每片 APK 的签名，并比较当前签名者证书 SHA-256 集合。证书不同或验签工具未提供证书摘要时拒绝该组分包。56 项 runner 测试通过，覆盖同签、异签和摘要缺失。既有四片测试签名包与整包实际执行 `--validate-only` 通过，包含 payload parity 与 16 KiB 静态对齐。本轮验证同签一致性，正式签名和签名轮换仍需单独验收，未操作设备。
+
+### 2026-12-08 · 含扫码通知的普通候选分包复验
+
+以 `ea48766` 生成的普通包名 AAB 为输入，用 Bundletool 1.18.3、LGE-AN10 的既有设备规格及本机 Android Debug 测试证书生成四片。APK、AAB 与四片合计 1788 个 DEX、原生库、资产和 Java 资源条目匹配，包含两份原样交付的 ML Kit 通知。四片验签通过，APK ZIP 与 arm64 ELF 的 16 KiB 静态对齐通过。APKS SHA-256 `ae600b276779c351046022d95aea755cfb31a987dc8eda4f7cbbb8dc65711ade`，`split-parity.json` SHA-256 `df796ecc6decb6d353a9b7d406a9b3c282675ba10f53c919fa4f4a3323db39f0`。
+
+LGE-AN10 现场页大小 4096，user 0 预检无 Aggregate 包。两轮安装均回读到预期四片哈希。首轮 Activity 已报告冷启动，脚本因只识别完整 Activity 类名而未通过前台断言。修正短类名匹配后复验退出 0，MainActivity 冷启动 1295 ms，PID 10645 存活且页面 resumed。两轮均卸载本次测试包并验证桌面恢复。日志分别为 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23/device-cold-start.log` 和同目录的 `device-cold-start-retry.log`。本次仅覆盖同测试证书分包的全新安装及冷启动，未运行扫码业务或专门的标记窗口崩溃审计。正式签名与 16 KiB 真机仍开放。
