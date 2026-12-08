@@ -292,3 +292,5 @@ Release 变体直接从其解析到的 `com.google.mlkit:barcode-scanning` AAR �
 Release 候选三个 APK 库的直接 `DT_NEEDED` 共六个名称，全部出现在这次快照；桥接库自身也在快照中。与 Debug 相比，Release 桥接库字节不同。两次报告的三个 Bionic APEX 路径与一个 system liblog 路径一致，四个设备文件 SHA-256 再次回读一致。范围限这一台设备单个 Worker 启动后的七个关注对象；延迟加载、其他进程、完整系统依赖和许可证闭包、正式签名及 16 KiB 实机仍未验证。
 
 证据位于 `/private/tmp/aggregate-a3-product-loader.eyGN5g/`。候选 APK SHA-256 `f76b0173fd8409480443a2cca7b36f2190e83bf0188cf88dd4ff9759c3f05bd4`，instrumentation APK SHA-256 `76f89602bebfc0c9dc2d8147a81f86076033796e80922b2c583a1cc5fe294e58`。`product-native-loader-observation.json` SHA-256 `f2fed380784014b8dd11a950382dc807275e706f2c26d7698f1b92e15a9cdbea`，包含 AAB、分包对照、探针源码与日志摘要。
+
+同机只读取回以上四份观测路径对应的文件，校验 SHA-256 后用 NDK r30 `llvm-readelf -d` 枚举 8 条直接依赖。此前全设备目录遍历因 HWASan 同名文件将 `libc.so` 标为多路径并停止，现可针对已观测的 Bionic 文件记录其 `ld-android.so` 和 `libdl.so` 两条边。其余三份文件的摘要和依赖与旧遍历一致。四份文件声明但未纳入七库运行时观测的名称有两个：`ld-android.so` 和平台 `libc++.so`。这两项是静态声明，尚未确认在该 Worker 中的实际路径；平台 `libc++.so` 与包内 `libc++_shared.so` 是不同依赖。报告 `/private/tmp/aggregate-a3-product-loader.eyGN5g/product-selected-platform-needed.json`，SHA-256 `a387eb3a9cd5f01bbe1c136524368aa3cda9b10abe6c4157914bb0c4c35f3bb5`。此次仅设备文件读取和宿主解析，无应用安装或运行。
