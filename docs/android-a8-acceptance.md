@@ -885,3 +885,9 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 沿用上节 c5f4b71 普通包名的四个测试签名分包。LGE-AN10 现场 4096 bytes/page，安装前无普通包、桌面在前台，安装后逐片回读哈希匹配。通过产品连接设置从 npm registry 安装精确版本 json5@2.2.3，测试连接通过并保存命令。通过正常运行页输入参数并确认，执行位置显示“此设备”。--version 显示 2.2.3、退出码 0；把同一命令指向预先确认不存在的文件，结果显示 ENOENT stderr、退出码 1。两次均检查结果页 XML 与截图。标记窗口覆盖安装、运行与卸载，无目标包崩溃记录，普通测试包已移除并恢复桌面。
 
 命令从仓库根执行 ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-release-host-auth.BAIG9S/product-npm-cli.py，退出 0。证据同目录，product-npm-cli.log SHA-256 3e76e607e1ef483a4be8a320ce42a0550f1315fa693db64096c3c43bd196c66c，cli-version-result.png SHA-256 f82c0545269ac55d11f695ef24b90dccd97db57e3ca90ad18fb546c48414fce2，cli-missing-result.png SHA-256 005e986966e529c1d5778ffa9d7c9cd0ea3e2a9abc9c8515b4728a4e021bb536。这一轮覆盖该版本 CLI 的产品入口与正负结果；新候选的 MCP、生产 Host、正式签名和 16 KiB 真机仍待验收。
+
+### 2026-12-09 · 新候选的本机 stdio MCP 冷启恢复
+
+同一普通包名四片测试签名候选在 LGE-AN10 4 KiB 安装，逐片回读哈希一致。产品设置从 npm registry 实际安装 @modelcontextprotocol/server-everything@2.4.1，经原始 mcp-server-everything bin 和 ["stdio"] 完成握手、发现并保存。冷启动后无需重新安装即恢复功能目录。设备应用用户保持 u0_a1448，PID 19696 变为 21956；独立 Worker 从 PID 21844 / u0_i9092 变为 PID 22066 / u0_i9093。重启后通过产品页运行 Echo，返回 Echo: host-auth-candidate-4k；读取 architecture.md，验证 URI、text/markdown 和正文标题。实时审计无目标包崩溃，测试包卸载并恢复桌面。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-release-host-auth.BAIG9S/product-npm-mcp.py，退出 0。日志 product-npm-mcp.log SHA-256 fe7f8f6fa79cd66f67a6ffc2ac453933d29e9dac20f5cc97e8c1ef1e39d9106a；同目录 mcp-echo.png 与 mcp-resource.png SHA-256 分别为 e116b04f0987b3d7caf237f8246b67981a671daf910ad769a0d4e93936c2ca5c 和 191812804add577cfa28570d48259f963b83563967689b19ebb937316a977d16。首轮恢复功能和 Worker 成功，但 Echo 结果未进入视口，保留 product-npm-mcp-first-viewport.log；复验收起输入法并滚动后确认结果。范围限所测 registry 包、冷启与两项业务结果；生产 Host、正式签名和 16 KiB 真机仍待验收。
