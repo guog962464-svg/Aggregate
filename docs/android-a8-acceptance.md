@@ -964,3 +964,9 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 复用 8e743cc 普通包名候选四个测试签名分包（`split-parity.json` SHA-256 `9781ddb96429f88cd92b4abe63938eb8bdeae6ae51990ad452bd337462600ef4`）。LGE-AN10 现场 4096 字节页。四片安装后逐片回读哈希一致。在产品 UI 从 npm registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，以原始 bin 和 `["stdio"]` 完成发现和保存。冷启动后应用 PID 从 24429 变为 26168，应用 UID 保持 `u0_a1464`，独立 Worker 由 `u0_i9097 / 26045` 变为 `u0_i9098 / 26274`。无需重装包，Echo 返回 `Echo: host-autostart-candidate-4k`，读取 `architecture.md` 核对 URI、MIME `text/markdown` 与标题。标记窗口内无目标包崩溃，测试包清理并回到 Launcher。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-npm-mcp.py，退出 0。同目录日志 `product-npm-mcp.log` SHA-256 `82f49cb90c1de34e6861992d2773b2d4acedc831648f0876588bf761275782f9`，截图 `mcp-echo.png` 和 `mcp-resource.png` 分别为 `e97b0cccc919d8df7828b51d165291340ed6a08e40453182542b5c2d372e6637`、`458b42a4a9d5b053dac27cf3482b80da5b1b6b2d4b317840cdfa8e396d5cb016`。此次覆盖所测 JS 包及本机执行路径；生产 Host、正式签名和 16 KiB 实体仍开放。
+
+### 2026-12-09 · 普通候选经 Wi-Fi 操作 Mac 交互终端
+
+同批 8e743cc 普通包名测试签名四片在 LGE-AN10 4 KiB 真机安装且逐片哈希回读一致。产品 UI 经 Wi-Fi WSS 配对测试 Mac Host，先通过普通 CLI 调用，再从该连接的原始命令进入「终端」。页面显示「配对 Mac」和「交互会话」。Mac 夹具确认 stdin/stdout 均为 TTY，PID 37924 活着时从手机输入并提交 `product-pty-input`，Mac 读到完整一行。退出终端页后同 PID 不再存在，Host 夹具通过。标记窗口内无目标包崩溃，测试包卸载，Launcher 恢复。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-remote-pty.py，退出 0。日志 `product-remote-pty.log` SHA-256 `d49b1f3c550c5a228b56b45d81b7146ab30a667b09ceef55dd225887314b6ddb`，产品页面语义存于同目录 `product-pty-live.xml` 和 `product-pty-returned.xml`。定向 analyze 通过。设备截图命令返回捕获失败，本轮没有手机终端回显的视觉证据；记录限 UI 打开、Mac PTY 接收输入和离页回收。生产 Host、复杂 TUI、独立 UID 本机终端和 16 KiB 实体仍开放。

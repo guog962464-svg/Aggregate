@@ -41,6 +41,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     const verifyProductRestart = bool.fromEnvironment(
       'aggregateHostSetupFixtureVerifyProductRestart',
     );
+    const verifyProductTerminal = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductTerminal',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -114,6 +117,16 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     );
     final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
     await plainCliExecutable.writeAsString(r'''#!/bin/sh
+if [ "$1" = fixture-product-tui ]; then
+  [ -t 0 ] && [ -t 1 ] || exit 1
+  printf '%s\n' "$$" > "$0.product-terminal-pid" || exit 1
+  printf 'PRODUCT_REMOTE_PTY_READY\n'
+  IFS= read -r value || exit 1
+  printf '%s\n' "$value" > "$0.product-terminal-input" || exit 1
+  printf 'PRODUCT_REMOTE_PTY_ECHO:%s\n' "$value"
+  IFS= read -r unused
+  exit 0
+fi
 case "$2" in
   idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission|product-remote-cli|product-cli-after-restart)
     printf '%s\n' "$2" >> "$0.checked-cli-executions" || exit 1 ;;
@@ -427,6 +440,19 @@ exec /usr/bin/printf "$@"
           'product-remote-cli',
           if (verifyProductRestart) 'product-cli-after-restart',
         ]);
+        if (verifyProductTerminal) {
+          final terminalPidFile = File(
+            '${plainCliExecutable.path}.product-terminal-pid',
+          );
+          await _waitForFile(terminalPidFile);
+          final terminalPid = int.parse(await terminalPidFile.readAsString());
+          final inputFile = File(
+            '${plainCliExecutable.path}.product-terminal-input',
+          );
+          await _waitForFile(inputFile);
+          expect(await inputFile.readAsLines(), ['product-pty-input']);
+          await _waitForProcessExit(terminalPid);
+        }
         return;
       }
       expect(rejectedAuthenticatedPosts, greaterThan(0));
