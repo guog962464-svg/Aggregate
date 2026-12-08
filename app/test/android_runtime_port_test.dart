@@ -1417,6 +1417,9 @@ void main() {
           .watchRun(handle.id)
           .firstWhere((event) => event.state == RunState.succeeded);
       expect(completed.blocks.first.value, '7.8.6\n');
+      final metadata = completed.blocks.last.value as Map;
+      expect(metadata['durationMs'], isA<int>());
+      expect(metadata['durationMs'], greaterThanOrEqualTo(0));
       expect(calls.single['action'], 'runInstalledCli');
       expect(calls.single['packageId'], '1796356075794-c2c22843');
       expect(calls.single['bin'], 'semver');

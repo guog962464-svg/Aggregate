@@ -2070,6 +2070,7 @@ final class AndroidRuntimePort
     NpmCliReference reference,
     List<String> arguments,
   ) async {
+    final elapsed = Stopwatch()..start();
     try {
       final result = await _nodeProbeClient.runInstalledCli(
         runId: run.id,
@@ -2092,6 +2093,7 @@ final class AndroidRuntimePort
         if (stderr.isNotEmpty) ResultBlock(ResultKind.text, 'stderr:\n$stderr'),
         ResultBlock(ResultKind.json, {
           'exitCode': result.exitCode,
+          'durationMs': elapsed.elapsedMilliseconds,
           'outputTruncated': outputTruncated,
         }),
       ];

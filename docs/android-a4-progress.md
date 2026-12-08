@@ -450,3 +450,7 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 以 `a0f5365` 的源码及 Node 26 opt-in Debug 变体构建实际应用入口，使用隔离 `.integration` 包在 LGE-AN10（Android 15 / API 35 / 4 KB 页）通过界面安装 npm registry 的 `semver@7.8.6`，选择已安装包与命令入口，测试并保存连接；在功能页面输入 `["7.8.6"]` 并确认执行后，界面显示运行成功、输出 `7.8.6`、退出码 0。截图分别保存在 `/private/tmp/aggregate-a4-real-ui-installed.png` 和 `/private/tmp/aggregate-a4-real-ui-result2.png`。这是一次真实界面及固定 JS 包的验证，本次手动操作没有受保护 runner 的标记窗口 crash audit，不作为历史 SIGABRT 已解决或长期稳定的证据。
 
 实机发现安装 ID 与“命令入口”标签间距不足。为安装 ID 增加上下间距后，新增 Widget 断言先复现间距为 0，再验证间距不小于 12 逻辑像素；连接设置与 Android 短窗测试 30/30 通过，定向 Flutter analyze 无问题。修复后的隔离 Debug APK SHA-256 为 `ccaf70075e6530c48e7b703c0c1a1d52a18e2e9c56d376a1f85a992fe3a01e54`，签名和 16 KB ZIP 对齐静态检查通过；更新本次测试包后，实机截图 `/private/tmp/aggregate-a4-real-ui-fixed.png` 显示两项不再重叠，已保存连接仍可见。测试结束后卸载本次安装的隔离包，普通包及隔离包均未安装，手机回到 Launcher。该 Debug 验证不等于正式 Release、本机任意 npm 包或 16 KB 真机验收，真实文件清理失败和生产 Host 矩阵仍开放。
+
+### 2026-12-08 本机 CLI 运行耗时
+
+实机结果页曾显示“耗时 ? ms”：Android 本机 npm CLI 的结果块未提供 `durationMs`。现在从发起 NodeProbe 调用至收到回执使用单调计时器记录毫秒数，并在有效回执的结果块中提供该字段；它包含通道与服务开销，不是单独测量 JavaScript 执行时间。定向 RuntimePort 回归先确认字段缺失，再验证非负整数；RuntimePort 和操作记录恢复两个测试文件 41/41 通过，定向分析无问题。本轮未重建或实机复验耗时，历史 SIGABRT、正式 Release 和 16 KB 真机门槛仍开放。
