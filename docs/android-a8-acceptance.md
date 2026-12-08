@@ -776,3 +776,14 @@ Android 工具测试 66/66 通过。LGE-AN10 实时读回 4096 字节，16 KiB �
 LGE-AN10 恢复并留在桌面后，从 adc39d5 重新构建隔离 Release：flutter build apk --release --no-pub --target-platform android-arm64 --android-project-arg=aggregateIsolatedIntegration=true。APK SHA-256 ed2c1ae47277e3f29ca9ce18fb135e46c31d008afc3c51a396c9251cb1fa2f28。runner 确认隔离 applicationId、测试签名、非 debuggable、7 个 arm64 库的 ELF 及 APK ZIP 对齐。
 
 设备现场报 API 35、PAGE_SIZE=4096。运行结果为 Status: ok、LaunchState: COLD，TotalTime 1328 ms、WaitTime 1330 ms；3 秒后 PID 24572 仍活跃且 MainActivity resumed，启动检查窗口内未匹配到隔离包崩溃。隔离测试包已卸载，设备回到 HONOR Launcher。此结果关闭当前隔离测试签名包的 4 KiB 冷启动验证，正式签名、生产 Host 和实体 16 KiB 仍待验收。
+
+### 2026-12-08 隔离 Release AAB 分包的 4 KiB 真机冷启动
+
+以 `ea9f03f` 构建 `flutter build appbundle --release --no-pub --target-platform android-arm64 --android-project-arg=aggregateIsolatedIntegration=true`，退出 0。Bundletool 1.18.3 的 `validate` 通过，`dump config` 报告 `PAGE_ALIGNMENT_16K`。从 LGE-AN10 读取设备规格，按 API 35、560 dpi、zh-CN 和 arm64 优先生成测试签名 APKS，再用相同规格提取四个 APK：base、arm64-v8a、xxxhdpi 和中文资源。每个 APK 均是隔离 applicationId，通过 `apksigner verify` 和 `zipalign -c -P 16 4`。七个 arm64 原生库均通过 ELF 对齐检查，并与 AAB 对应文件逐字节相同。AAB 未包含 NodeBridge 的库或资源。
+
+- 隔离 AAB SHA-256 `7e5daaa367803f8652a6766e76f59b02b2ff106a9eba6b141e42f2534230b5ad`
+- 设备专用 APKS SHA-256 `4955a6bd02192c33123f4b0bed10d2fc220c59ba678334f5e0c45d70af41e2d1`
+
+安装前实测 `PAGE_SIZE=4096`，确认桌面在前台、隔离包未安装。用 `adb install-multiple` 一次安装四片，设备上的 `pm path` 回读也恰好为这四片。用 `am start -W` 首次启动得到 `Status: ok`、`LaunchState: COLD`，`TotalTime=1246 ms`（单次观察）。三秒后 PID 仍存活，MainActivity 仍在前台，同一启动窗口的 crash buffer 未匹配到隔离应用崩溃。仅卸载本轮隔离包，普通包的安装路径前后一致，Launcher 恢复前台。现场核验日志保留于 `/private/tmp/aggregate-a8-isolated-splits.tIMWIn/device-run.txt`，SHA-256 `da6c99b80773329f2db75be34e0cfcefc9147361db4bf7b10a22f6a8f0b94e21`。
+
+此轮覆盖由本地 AAB 生成的设备专用分包在 4 KiB 实机上的安装与冷启动。正式签名、应用商店交付、生产 Host、带本机 Node 的 Release 及 16 KiB 实体运行仍待验收。
