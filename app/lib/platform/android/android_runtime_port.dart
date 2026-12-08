@@ -1895,14 +1895,17 @@ final class AndroidRuntimePort
     if (cause is SocketException || cause is HttpException) {
       return '网络或服务连接中断，请检查地址与网络。';
     }
-    final text = '$cause'.toLowerCase();
-    if (text.contains('401') || text.contains('unauthorized')) {
-      return 'MCP 认证失败，请检查 Bearer Token。';
+    // Only the transport's status prefix is diagnostic evidence. The body
+    // may contain unrelated status numbers or sensitive server text.
+    if (cause is mcp.McpError && cause.code == 0) {
+      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 401):')) {
+        return 'MCP 认证失败，请检查 Bearer Token。';
+      }
+      if (cause.message.startsWith('Error POSTing to endpoint (HTTP 403):')) {
+        return 'MCP 服务拒绝访问，请检查账号权限。';
+      }
     }
-    if (text.contains('403') || text.contains('forbidden')) {
-      return 'MCP 服务拒绝访问，请检查账号权限。';
-    }
-    if (text.contains('连接凭证缺失')) {
+    if (cause is StateError && cause.message == '连接凭证缺失') {
       return 'MCP 凭证已丢失，请删除连接后重新添加。';
     }
     return 'MCP 连接失败，请检查地址、协议与服务状态。';

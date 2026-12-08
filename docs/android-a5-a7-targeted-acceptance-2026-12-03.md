@@ -154,3 +154,9 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 实现依据当前锁定 mcp_dart 2.4.3 的传输错误格式识别 HTTP 状态。该错误格式是依赖版本的实现细节，升级依赖时需重新验证。识别失败时保留通用的结果待确认提示。调用已经派发，不能根据认证提示判断是否产生副作用，也不能自动重跑。
 
 运行 android_host_setup_wss_e2e_test.dart、mac_runtime_test.dart、host_runtime_rpc_dispatcher_test.dart、capability_run_page_test.dart 共 57/57 通过，定向静态分析通过。证书、身份、HTTP 服务、授权和凭据均为本机临时测试数据；没有连接生产 Host 或操作手机。A5.5 与 A7.6 的生产 Host 错误矩阵和实机截图仍未完成。历史 NodeProbe SIGABRT 与真机取消进程验证仍待处理。
+
+## 2026-12-08 Android 本机 HTTP MCP 诊断按实际状态区分
+
+新增本机回环服务用例。HTTP 500 的响应正文同时含 401、403 和合成凭据，旧实现误报认证失败。修正后 Android 设置诊断仅按当前 MCP 传输错误的状态前缀区分真正的 401 与 403，500 保留通用连接错误。诊断不回显响应正文，缺失本地凭据仍按明确的本地错误处理。Android HTTP 与 Host WSS 两份定向 Flutter 测试共 23/23，相关 Dart 静态分析通过。
+
+这是 Android 本机 HTTP MCP 设置回归，未连接生产 Host 或操作设备。当前 MCP 依赖在测试控制台仍可能记录初始化异常正文，应用层诊断通过并不证明日志已脱敏。A7.6 生产错误矩阵保持开放。

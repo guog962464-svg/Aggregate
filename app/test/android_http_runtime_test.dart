@@ -514,6 +514,56 @@ void main() {
     },
   );
 
+  test('HTTP setup diagnostics use status, not response body text', () async {
+    final root = await Directory.systemTemp.createTemp(
+      'aggregate-http-status-',
+    );
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: root,
+      credentialStore: _MemoryCredentials(),
+    );
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    var status = 500;
+    server.listen((request) async {
+      await request.drain<void>();
+      request.response
+        ..statusCode = status
+        ..write('private-token: unrelated error mentions HTTP 401 and 403');
+      await request.response.close();
+    });
+    try {
+      for (final (code, message) in [
+        (500, 'MCP 连接失败'),
+        (401, 'MCP 认证失败'),
+        (403, 'MCP 服务拒绝访问'),
+      ]) {
+        status = code;
+        final result = await runtime.testConnectionSetup(
+          ConnectionSetupDraft(
+            adapterId: 'mcp-http',
+            spec: ConnectionSpec(
+              kind: ConnectionKind.mcpHttp,
+              label: 'Status fixture',
+              url: 'http://127.0.0.1:${server.port}/mcp',
+              authToken: 'private-token',
+            ),
+          ),
+        );
+        expect(result.canSave, isFalse);
+        expect(
+          result.checks.single.detail,
+          startsWith(message),
+          reason: '$code',
+        );
+        expect(result.checks.single.detail, isNot(contains('private-token')));
+      }
+    } finally {
+      await runtime.dispose();
+      await server.close(force: true);
+      await root.delete(recursive: true);
+    }
+  });
+
   test('backs up a saved non-loopback cleartext MCP endpoint', () async {
     final root = await Directory.systemTemp.createTemp(
       'aggregate-a2-insecure-saved-',
