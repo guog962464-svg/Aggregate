@@ -23,7 +23,8 @@ void main() {
           'capabilities',
         );
         expect(envelope?['kind'], 10);
-        final info = jsonDecode(envelope!['detail'] as String) as Map<String, dynamic>;
+        final info =
+            jsonDecode(envelope!['detail'] as String) as Map<String, dynamic>;
         expect(info['applicationId'], a4StdioAppId);
         expect(info['headerVersion'], 'v26.14.0');
         final files = await androidApplicationSupportDirectory();
@@ -172,6 +173,8 @@ void main() {
           );
           await restored.removeConnection(id);
           expect(await verifyTool(restored, otherId, calls: 2), other);
+          await _verifyCliCancellation(restored, files, other.pid);
+          expect(await verifyTool(restored, otherId, calls: 3), other);
           await restored.removeConnection(otherId);
           expect(await restored.listConnections(), isEmpty);
           expect(
@@ -187,6 +190,73 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_STDIO_BINDER_TEST'),
   );
+}
+
+Future<void> _verifyCliCancellation(
+  AndroidRuntimePort runtime,
+  Directory files,
+  int stdioPid,
+) async {
+  final cli = await runtime.addConnection(
+    const ConnectionSpec(
+      kind: ConnectionKind.cli,
+      label: 'cancellation fixture',
+      npmCli: NpmCliReference(
+        packageId: NpmPackageId(a4StdioPackageId),
+        bin: a4WaitBin,
+      ),
+    ),
+  );
+  final cap = (await runtime.searchCapabilities(const SearchQuery(a4WaitBin)))
+      .singleWhere((item) => item.id.connection.value == cli.id.value);
+  Future<RunHandle> invoke(String arg) => runtime.invoke(cap.id, {
+    'argv': [arg],
+  }, permissionGranted: true);
+  Future<RunEvent> terminal(RunId id) => runtime
+      .watchRun(id)
+      .firstWhere(
+        (event) => event.failure != null || event.state == RunState.succeeded,
+      )
+      .timeout(const Duration(seconds: 10));
+  final marker = File('${files.path}/$a4WorkerPidFile');
+  expect(await marker.exists(), isFalse);
+  final waiting = await invoke('wait');
+  await _waitFor(marker.exists, 'JS bin did not publish its PID');
+  final workerPid = int.parse(await marker.readAsString());
+  expect(workerPid, greaterThan(0));
+  expect({pid, stdioPid}, isNot(contains(workerPid)));
+  final process = Directory('/proc/$workerPid');
+  expect(await process.exists(), isTrue);
+  final active = (await runtime.listRecentRuns()).singleWhere(
+    (r) => r.id.value == waiting.id.value,
+  );
+  expect(active.latest.state, RunState.running);
+  await runtime.cancel(waiting.id);
+  final result = await terminal(waiting.id);
+  expect(result.state, RunState.outcomeUnknown);
+  expect(result.failure?.code, RuntimeErrorCode.outcomeUnknown);
+  await _waitFor(
+    () async => !await process.exists(),
+    'cancelled worker is still present',
+  );
+  final subsequent = await terminal((await invoke('pid')).id);
+  expect(
+    subsequent.state,
+    RunState.succeeded,
+    reason: subsequent.failure?.message,
+  );
+  final nextPid = int.parse((subsequent.blocks.first.value as String).trim());
+  expect(nextPid, greaterThan(0));
+  expect(nextPid, isNot(workerPid));
+  await runtime.removeConnection(cli.id);
+}
+
+Future<void> _waitFor(Future<bool> Function() ready, String message) async {
+  final elapsed = Stopwatch()..start();
+  while (!await ready()) {
+    if (elapsed.elapsed > const Duration(seconds: 10)) fail(message);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
 }
 
 final class _NoCredentials implements AndroidCredentialStore {

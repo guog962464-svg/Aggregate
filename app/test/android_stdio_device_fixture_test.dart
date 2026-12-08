@@ -30,6 +30,73 @@ void main() {
     expect(await store.list().length, 1);
   });
 
+  test(
+    'stopping the waiting CLI leaves no exit receipt and a new worker can run',
+    () async {
+      await stageA4StdioFixture(root, a4StdioAppId);
+      final launcher = await File(
+        'android/nodebridge/src/main/assets/a4-user-package-probe.js',
+      ).copy('${root.path}/worker.cjs');
+      final marker = File('${root.path}/$a4WorkerPidFile');
+      File receipt(int id) => File('${root.path}/receipt-$id.json');
+
+      Future<Process> start(int id, String arg) async {
+        final request = File('${root.path}/request-$id.json');
+        await request.writeAsString(
+          jsonEncode({
+            'action': 'run-cli',
+            'packageId': a4StdioPackageId,
+            'packageCliBin': a4WaitBin,
+            'cliArgs': [arg],
+            'requestId': id,
+            'generation': 'test-$id',
+          }),
+        );
+        return Process.start('node', [
+          launcher.path,
+          receipt(id).path,
+          '0',
+          '${root.path}/events.jsonl',
+          '0',
+          request.path,
+        ]);
+      }
+
+      final waiting = await start(1, 'wait');
+      try {
+        final elapsed = Stopwatch()..start();
+        while (!await marker.exists()) {
+          if (elapsed.elapsed > const Duration(seconds: 5)) {
+            fail('worker never started');
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        }
+        expect(await marker.readAsString(), waiting.pid.toString());
+        expect(waiting.kill(ProcessSignal.sigkill), isTrue);
+        expect(
+          await waiting.exitCode.timeout(const Duration(seconds: 5)),
+          -ProcessSignal.sigkill.signalNumber,
+        );
+        expect(await receipt(1).exists(), isFalse);
+      } finally {
+        waiting.kill();
+        await waiting.exitCode;
+      }
+      final next = await start(2, 'pid');
+      try {
+        expect(await next.exitCode.timeout(const Duration(seconds: 5)), 0);
+        final result = jsonDecode(await receipt(2).readAsString()) as Map;
+        expect(result['requestId'], 2);
+        expect(result['stdout'], '${next.pid}\n');
+        expect(next.pid, isNot(waiting.pid));
+        expect(await receipt(1).exists(), isFalse);
+      } finally {
+        next.kill();
+        await next.exitCode;
+      }
+    },
+  );
+
   test('device fixture resolves through the production JS launcher and answers over stdio', () async {
     await stageA4StdioFixture(root, a4StdioAppId);
     final entry = await File(

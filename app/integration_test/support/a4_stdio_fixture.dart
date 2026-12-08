@@ -4,6 +4,8 @@ import 'dart:io';
 const a4StdioPackageId = '1700000000000-ec401234';
 const a4StdioArguments = ['--mode', 'two words', '', '中文 🧪', r'$HOME'];
 const a4StdioBin = 'aggregate-echo';
+const a4WaitBin = 'aggregate-wait';
+const a4WorkerPidFile = 'a4-wait-worker.pid';
 const a4StdioAppId = 'io.github.guog962464.aggregate.integration';
 
 /// Test data in the same format as a promoted npm package. This does not test
@@ -26,9 +28,10 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
       jsonEncode({
         'name': 'aggregate-echo',
         'version': '1.0.0',
-        'bin': {a4StdioBin: 'echo.cjs'},
+        'bin': {a4StdioBin: 'echo.cjs', a4WaitBin: 'wait.cjs'},
       }),
     );
+    await File('${pkg.path}/wait.cjs').writeAsString(_waitSource);
     await File('${pkg.path}/echo.cjs').writeAsString(_echoSource);
     await File('${version.path}/aggregate-cli.json').writeAsString(
       jsonEncode({
@@ -36,8 +39,8 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
         'packageName': 'aggregate-echo',
         'packageVersion': '1.0.0',
         'packageSpec': 'aggregate-echo@1.0.0',
-        'packageCliBins': [a4StdioBin],
-        'binFiles': {a4StdioBin: 'echo.cjs'},
+        'packageCliBins': [a4StdioBin, a4WaitBin],
+        'binFiles': {a4StdioBin: 'echo.cjs', a4WaitBin: 'wait.cjs'},
       }),
     );
     await File('${stage.path}/packages.json').writeAsString(
@@ -81,4 +84,21 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
   send({result});
   function send(payload) { process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,...payload})+'\n'); }
 });
+''';
+
+// Both launchers run with the isolated files directory as their cwd.
+const _waitSource =
+    '''
+'use strict';
+const fs = require('node:fs');
+if (process.argv[2] === 'wait') {
+  fs.writeFileSync('$a4WorkerPidFile.tmp', String(process.pid), {flag:'wx'});
+  fs.renameSync('$a4WorkerPidFile.tmp', '$a4WorkerPidFile');
+  // A missed cancel must fail the test, even if this fallback eventually exits.
+  setTimeout(() => process.exit(73), 30000);
+} else if (process.argv[2] === 'pid') {
+  console.log(process.pid);
+} else {
+  process.exitCode = 64;
+}
 ''';
