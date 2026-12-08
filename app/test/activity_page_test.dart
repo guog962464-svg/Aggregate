@@ -114,7 +114,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Material(
-            child: ActivityPage(runtime: runtime, onOpen: (_) {}),
+            child: ActivityPage(runtime: runtime, onOpen: (_, {run}) {}),
           ),
         ),
       ),
@@ -153,7 +153,10 @@ void main() {
           body: Material(
             child: ActivityPage(
               runtime: runtime,
-              onOpen: (capability) => opened = capability,
+              onOpen: (capability, {run}) {
+                expect(run?.id.value, runtime.runs.first.id.value);
+                opened = capability;
+              },
             ),
           ),
         ),
@@ -211,7 +214,8 @@ void main() {
           child: Scaffold(
             body: ActivityPage(
               runtime: runtime,
-              onOpen: (capability) {
+              onOpen: (capability, {run}) {
+                expect(run, isNull);
                 opened = capability;
                 openCalls++;
               },
@@ -282,7 +286,7 @@ void main() {
         home: GlassMotionScope(
           clock: clock,
           child: Scaffold(
-            body: ActivityPage(runtime: runtime, onOpen: (_) {}),
+            body: ActivityPage(runtime: runtime, onOpen: (_, {run}) {}),
           ),
         ),
       ),

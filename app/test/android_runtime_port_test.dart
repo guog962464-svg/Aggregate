@@ -841,6 +841,141 @@ void main() {
     },
   );
 
+  test('local CLI activity survives navigation and restores unfinished metadata without replay', () async {
+    const pkg = InstalledNpmPackage(
+      id: NpmPackageId('1796356075794-c2c22843'),
+      spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+      bins: ['semver'],
+    );
+    final temp = await Directory.systemTemp.createTemp('cli-activity-');
+    addTearDown(() => temp.delete(recursive: true));
+    final liveDir = Directory('${temp.path}/live');
+    final recoveredDir = await Directory('${temp.path}/restart').create();
+    await AndroidRuntimeStore(liveDir).saveConnections([
+      (
+        id: 'cli',
+        spec: const ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'semver',
+          npmCli: NpmCliReference(
+            packageId: NpmPackageId('1796356075794-c2c22843'),
+            bin: 'semver',
+          ),
+        ),
+      ),
+    ]);
+    var finish = Completer<void>();
+    var dispatched = Completer<void>();
+    var dispatches = 0;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': [pkg.toJson()],
+        };
+      }
+      expect(call.method, 'runAllowlistedAction');
+      dispatches++;
+      dispatched.complete();
+      await finish.future;
+      return {
+        'kind': 3,
+        'exitCode': 0,
+        'detail': jsonEncode({
+          'action': 'run-cli',
+          'packageId': pkg.id.value,
+          'bin': 'semver',
+          'stdout': 'private command result',
+          'stderr': '',
+          'outputTruncated': false,
+          'exitCode': 0,
+        }),
+      };
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+    Future<AndroidRuntimePort> open(Directory dir) => AndroidRuntimePort.open(
+      dataDirectory: dir,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    final runtime = await open(liveDir);
+    var disposed = false;
+    addTearDown(() async {
+      if (!disposed) await runtime.dispose();
+    });
+    final cap = (await runtime.searchCapabilities(const SearchQuery('')))
+        .single;
+    final handle = await runtime.invoke(cap.id, {
+      'argv': ['private command argument'],
+    }, permissionGranted: true);
+    await dispatched.future;
+    final active = (await runtime.listRecentRuns()).single;
+    expect(active.id.value, handle.id.value);
+    expect(active.latest.state, RunState.running);
+    expect(active.latest.blocks, isEmpty);
+    // Open a copy of the dispatched command checkpoint without a native receipt.
+    final journal = File('${liveDir.path}/activity.json');
+    final saved = await journal.readAsString();
+    expect(
+      RunSummary.fromJson((jsonDecode(saved) as List).single).latest.state,
+      RunState.running,
+    );
+    expect(saved, isNot(contains('private command argument')));
+    await journal.copy('${recoveredDir.path}/activity.json');
+    final restarted = await open(recoveredDir);
+    addTearDown(restarted.dispose);
+    final unresolved = (await restarted.listRecentRuns()).single;
+    expect(unresolved.id.value, handle.id.value);
+    expect(unresolved.latest.failure?.code, RuntimeErrorCode.outcomeUnknown);
+    expect(unresolved.latest.state, RunState.outcomeUnknown);
+    expect(dispatches, 1);
+    await runtime.clearActivity();
+    expect(jsonDecode(await journal.readAsString()), isEmpty);
+    expect((await runtime.listRecentRuns()).single.id.value, handle.id.value);
+    finish.complete();
+    final done = await runtime
+        .watchRun(active.id)
+        .firstWhere((e) => e.state == RunState.succeeded);
+    expect(done.blocks.first.value, 'private command result');
+    final completed = (await runtime.listRecentRuns()).single;
+    expect(completed.id.value, handle.id.value);
+    expect(completed.latest.state, RunState.succeeded);
+    expect(completed.latest.blocks, isEmpty);
+    await runtime.savePreferences(await runtime.loadPreferences());
+    expect(await journal.readAsString(), isNot(contains('private command')));
+    expect(dispatches, 1);
+
+    // Model Flutter engine teardown. A late response from its old channel
+    // must not publish to a closed stream or overwrite the recovered journal.
+    finish = Completer<void>();
+    dispatched = Completer<void>();
+    final abandoned = await runtime.invoke(
+      cap.id,
+      const {},
+      permissionGranted: true,
+    );
+    await dispatched.future;
+    await runtime.dispose();
+    disposed = true;
+    final reopened = await open(liveDir);
+    addTearDown(reopened.dispose);
+    finish.complete();
+    await Future<void>.delayed(Duration.zero);
+    final previous = (await reopened.listRecentRuns()).firstWhere(
+      (r) => r.id.value == abandoned.id.value,
+    );
+    expect(previous.latest.state, RunState.outcomeUnknown);
+    expect(dispatches, 2);
+  });
+
   for (final (exitCode, rejectCancel) in [
     (0, false),
     (7, false),

@@ -250,8 +250,11 @@ class AppShellState extends State<AppShell> {
     });
   }
 
-  Future<void> openCapability(Capability capability) async {
-    await Navigator.of(context).pushNamed('/run', arguments: capability);
+  Future<void> openCapability(Capability capability, {RunSummary? run}) async {
+    await Navigator.of(context).pushNamed(
+      '/run',
+      arguments: run == null ? capability : (capability, run),
+    );
     if (!mounted) return;
     activityKey.currentState?.reload();
     workspaceKey.currentState?.reloadCatalog();

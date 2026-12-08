@@ -382,6 +382,64 @@ void main() {
     expect(find.text('执行端未知'), findsNothing);
   });
 
+  testWidgets(
+    'viewing a selected activity follows its run when another run has the same capability',
+    (tester) async {
+      _usePhoneSize(tester);
+      final runtime = _RunRuntime();
+      addTearDown(runtime.dispose);
+      RunSummary summary(String value) {
+        final id = RunId(value);
+        return RunSummary(
+          id,
+          _capability.id,
+          RunEvent(
+            runId: id,
+            sequence: 1,
+            state: RunState.running,
+            occurredAt: DateTime.utc(2026, 12, 8),
+          ),
+        );
+      }
+
+      final selected = summary('selected');
+      runtime.recentRuns = [summary('newer'), selected];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CapabilityRunPage(
+            runtime: runtime,
+            capability: _capability,
+            selectedRun: selected,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(runtime.watchedRuns, ['selected']);
+      runtime.events.add(
+        RunEvent(
+          runId: const RunId('newer'),
+          sequence: 2,
+          state: RunState.succeeded,
+          occurredAt: DateTime.utc(2026, 12, 8),
+          blocks: const [ResultBlock(ResultKind.text, 'other result')],
+        ),
+      );
+      runtime.events.add(
+        RunEvent(
+          runId: selected.id,
+          sequence: 2,
+          state: RunState.succeeded,
+          occurredAt: DateTime.utc(2026, 12, 8),
+          blocks: const [ResultBlock(ResultKind.text, 'selected result')],
+        ),
+      );
+      await tester.pump();
+      expect(find.text('selected result'), findsWidgets);
+      expect(find.text('other result'), findsNothing);
+      expect(runtime.invocations, 0);
+    },
+  );
+
   testWidgets('an ongoing run resumes from activity and remains cancellable', (
     tester,
   ) async {
@@ -682,6 +740,7 @@ final class _RunRuntime implements RuntimePort {
   List<RunSummary> recentRuns = [];
   int invocations = 0;
   int activityChecks = 0;
+  final watchedRuns = <String>[];
   int cancelCalls = 0;
   Future<void> Function()? onCancel;
 
@@ -707,7 +766,10 @@ final class _RunRuntime implements RuntimePort {
   }
 
   @override
-  Stream<RunEvent> watchRun(RunId id) => events.stream;
+  Stream<RunEvent> watchRun(RunId id) {
+    watchedRuns.add(id.value);
+    return events.stream;
+  }
 
   @override
   Future<void> cancel(RunId id) async {

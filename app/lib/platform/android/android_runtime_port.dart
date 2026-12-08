@@ -313,9 +313,37 @@ final class AndroidRuntimePort
         _notices.add('连接凭证清理失败，请检查设备安全存储。');
       }
     }
+    var recoveredActivity = false;
     try {
       final raw = await _store.read('activity');
-      if (raw is List) _activity.addAll(raw.map(RunSummary.fromJson));
+      if (raw is List) {
+        for (final stored in raw.map(RunSummary.fromJson)) {
+          if (stored.latest.state == RunState.running &&
+              stored.capability.kind == CapabilityKind.cliAction &&
+              stored.id.value.startsWith('run-')) {
+            recoveredActivity = true;
+            _activity.add(
+              RunSummary(
+                stored.id,
+                stored.capability,
+                RunEvent(
+                  runId: stored.id,
+                  sequence: stored.latest.sequence + 1,
+                  occurredAt: stored.latest.occurredAt,
+                  state: RunState.outcomeUnknown,
+                  failure: const RuntimeFailure(
+                    RuntimeErrorCode.outcomeUnknown,
+                    '应用重新打开时没有此命令的退出回执。请检查命令的实际影响，避免重复执行。',
+                    phase: 'cli',
+                  ),
+                ),
+              ),
+            );
+          } else {
+            _activity.add(stored);
+          }
+        }
+      }
     } on FormatException {
       await _store.backupDamaged('activity');
       _notices.add('活动记录无法读取，已备份原文件。');
@@ -324,6 +352,13 @@ final class AndroidRuntimePort
       _notices.add('活动记录无法读取。');
     }
     _pruneActivity();
+    if (recoveredActivity) {
+      try {
+        await _persistActivity();
+      } on Object {
+        _notices.add('已恢复本机 CLI 活动状态，但未能保存恢复记录。');
+      }
+    }
     await _loadNpmOperations();
     await Future.wait(_entries.values.map(_refresh));
   }
@@ -341,8 +376,15 @@ final class AndroidRuntimePort
 
   @override
   Future<void> clearActivity() async {
-    await _store.write('activity', const []);
+    final previous = [..._activity];
     _activity.clear();
+    try {
+      await _store.write('activity', const []);
+    } on Object {
+      _activity.addAll(previous);
+      _pruneActivity();
+      rethrow;
+    }
   }
 
   @override
@@ -1026,7 +1068,7 @@ final class AndroidRuntimePort
 
   @override
   Future<List<RunSummary>> listRecentRuns() async {
-    final summaries = [..._activity];
+    final summaries = _localActivitySnapshot();
     final hosts = hostManager.hosts
         .where((host) => hostManager.isConnected(host.hostId))
         .toList(growable: false);
@@ -1609,8 +1651,26 @@ final class AndroidRuntimePort
     if (_activity.length > 100) _activity.removeRange(100, _activity.length);
   }
 
+  List<RunSummary> _localActivitySnapshot() {
+    final active = _runs[_activeNpmCliRunId];
+    return [
+      if (active != null && active.state == RunState.running)
+        RunSummary(
+          active.id,
+          active.capability,
+          RunEvent(
+            runId: active.id,
+            state: active.state,
+            sequence: active.history.last.sequence,
+            occurredAt: active.history.last.occurredAt,
+          ),
+        ),
+      ..._activity,
+    ];
+  }
+
   Future<void> _persistActivity() => _store.write('activity', [
-    for (final summary in _activity) summary.toJson(),
+    for (final summary in _localActivitySnapshot().take(100)) summary.toJson(),
   ]);
 
   String _npmSetupFailure(Object cause) {
@@ -1810,7 +1870,14 @@ final class AndroidRuntimePort
     }
     _activeNpmCliRunId = run.id.value;
     _emit(run, RunState.running);
+    final checkpoint = _persistActivity();
     unawaited(_runNpmCli(run, reference, argv));
+    _changes.add(null);
+    try {
+      await checkpoint;
+    } on Object {
+      _notices.add('本次命令已派发，但未能保存运行中的活动记录。');
+    }
     return RunHandle(run.id);
   }
 
@@ -1856,7 +1923,7 @@ final class AndroidRuntimePort
         bin: reference.bin,
         arguments: arguments,
       );
-      if (run.terminal) return;
+      if (_disposing || run.terminal) return;
       final payload = _decodeNpmCliResult(result, reference);
       final rawStdout = payload['stdout']! as String;
       final rawStderr = payload['stderr']! as String;
@@ -1896,7 +1963,7 @@ final class AndroidRuntimePort
       }
       _emit(run, state, blocks: blocks, failure: failure);
     } on Object catch (error) {
-      if (run.terminal) return;
+      if (_disposing || run.terminal) return;
       // These native refusal codes are issued before starting the command.
       // A lost or malformed receipt cannot establish whether it ran.
       final failure = switch (error) {

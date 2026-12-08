@@ -24,6 +24,7 @@ class CapabilityRunPage extends StatefulWidget {
     super.key,
     required this.runtime,
     required this.capability,
+    this.selectedRun,
     this.musicSession,
     this.onSearchAll,
     this.onOpenMusic,
@@ -35,6 +36,7 @@ class CapabilityRunPage extends StatefulWidget {
   });
   final RuntimePort runtime;
   final Capability capability;
+  final RunSummary? selectedRun;
   final MusicSession? musicSession;
   final VoidCallback? onSearchAll;
   final VoidCallback? onOpenMusic;
@@ -271,7 +273,10 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
 
   Future<void> _restoreRecentRun() async {
     try {
-      final summaries = await widget.runtime.listRecentRuns();
+      final selected = widget.selectedRun;
+      final summaries = selected == null
+          ? await widget.runtime.listRecentRuns()
+          : [selected];
       if (!mounted || state != null || handle != null) return;
       for (final summary in summaries) {
         if (summary.capability.key != widget.capability.id.key ||
@@ -284,7 +289,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
           blocks = summary.latest.blocks;
           failure = summary.latest.failure;
         });
-        _watchRun(summary.id);
+        if (_isActiveRunState(summary.latest.state)) _watchRun(summary.id);
         return;
       }
     } catch (_) {

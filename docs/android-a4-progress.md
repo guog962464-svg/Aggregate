@@ -349,3 +349,11 @@ NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保�
 以 `a9ac9f3` 为基线，四个新增的 RuntimePort 用例先失败，再验证了取消后返回退出码 0、非零、无回执，以及取消请求被拒后收到成功回执。运行页另有两个 Widget 用例验证等待提示和迟到的输出。三个文件 `android_runtime_port_test.dart`、`android_node_probe_client_test.dart`、`capability_run_page_test.dart` 合计 47/47 通过，`flutter analyze --no-pub` 通过。通过 `:app:testDebugUnitTest --tests '*PendingNodeProbeCancellationTest'` 运行的 4 个 JVM 用例均通过，覆盖不同运行编号、延迟绑定和重复取消。
 
 受保护的 npm 场景仅构建 Node 26 隔离 Debug APK，SHA-256 为 `f053edc2e9f5b59fc29942530a7b955bd5b00e81aa9ead7b8553fbea99c11b22`。本轮未执行 ADB 或真机测试。取消请求与记录终态的时序已有宿主验证，Android 实际进程停止、历史 SIGABRT 和正式发布条件仍待验收。
+
+### 2026-12-08 从活动页找回本机 CLI
+
+修复前，已派发的本机命令在结束前不会出现在活动列表。从活动页查看一次运行时，导航也没有携带所选编号，遇到同一功能的多条记录可能订阅另一条。现在运行页按所选 RunId 订阅，用户可以继续等待或请求取消。命令正文和参数不写入活动文件。手动清空活动会清除已保存的历史，本次仍在运行的命令在内存中可见。
+
+如果磁盘上保留了运行中摘要，重新打开运行时会将该记录转为“结果未知”，不会再次执行命令。写入活动摘要失败时会保留提示，无法据此保证重启后能找回该条记录。测试覆盖旧 Flutter 运行时销毁后的迟到回执，以及新运行时读取同一目录的行为。这里验证的是宿主文件读写与 Flutter 会话逻辑，未实测 Android 系统终止进程。
+
+基线 `c31f163` 上回归用例先复现了活动列表中找不到运行。修复后，使用 Git 导出的源码和本次差异，以 `flutter pub get --offline --enforce-lockfile` 恢复提交锁。A8 既定范围内 75 个文件、462 个 Flutter 用例全部通过，`flutter analyze --no-pub` 通过。普通适配回归仍沿用 A8 记录中的三项排除。本机 Node 26 隔离 Debug APK 构建并核验通过，SHA-256 为 `071f2ab1c7ee7dbe62f26abfbb9388b02acc40cc1562e47c270338b8ab399f63`。本轮未执行 ADB，没有新增真机或正式 Release 验收结果。

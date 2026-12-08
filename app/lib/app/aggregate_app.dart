@@ -193,13 +193,22 @@ class _AggregateAppState extends State<AggregateApp> {
           ),
         );
       }
-      if (settings.name == '/run' && settings.arguments is Capability) {
+      if (settings.name == '/run') {
+        final (capability, selectedRun) = switch (settings.arguments) {
+          final Capability capability => (capability, null),
+          (final Capability capability, final RunSummary run)
+              when capability.id.key == run.capability.key =>
+            (capability, run),
+          _ => (null, null),
+        };
+        if (capability == null) return null;
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) {
             final page = CapabilityRunPage(
               runtime: widget.runtime,
-              capability: settings.arguments! as Capability,
+              capability: capability,
+              selectedRun: selectedRun,
               musicSession: musicSession,
               onSearchAll: searchAll,
               onOpenMusic: shellKey.currentState?.openMusicPlayer,

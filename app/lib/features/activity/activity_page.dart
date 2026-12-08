@@ -13,7 +13,7 @@ import '../../widgets/page_state.dart';
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key, required this.runtime, required this.onOpen});
   final RuntimePort runtime;
-  final ValueChanged<Capability> onOpen;
+  final void Function(Capability, {RunSummary? run}) onOpen;
 
   @override
   State<ActivityPage> createState() => ActivityPageState();
@@ -46,7 +46,10 @@ class ActivityPageState extends State<ActivityPage> {
     if (!mounted) return;
     for (final capability in matches) {
       if (capability.id.key == run.capability.key) {
-        widget.onOpen(capability);
+        final resume =
+            _canCancel(run.latest.state) ||
+            run.latest.state == RunState.outcomeUnknown;
+        widget.onOpen(capability, run: resume ? run : null);
         return;
       }
     }
