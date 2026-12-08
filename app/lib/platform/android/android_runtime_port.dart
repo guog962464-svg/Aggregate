@@ -143,10 +143,7 @@ final class AndroidRuntimePort
     for (final run in _runs.values) {
       await run.remoteNotifications?.cancel();
     }
-    for (final terminal in _localTerminals.values.toList()) {
-      await terminal.worker.close();
-    }
-    _localTerminals.clear();
+    await _closeLocalTerminals();
     for (final terminal in _remoteTerminals.values.toList()) {
       await _closeRemoteTerminal(terminal);
     }
@@ -1343,14 +1340,12 @@ final class AndroidRuntimePort
         rethrow;
       }
       _entries.remove(id.value);
-      final terminals = _localTerminals.entries
-          .where((item) => item.value.connectionId == id.value)
-          .toList();
-      for (final terminal in terminals) {
-        _localTerminals.remove(terminal.key);
-        await terminal.value.worker.close();
-      }
+      final allTerminalsClosed = await _closeLocalTerminals(connectionId: id);
       await _retireEntry(entry);
+      if (!allTerminalsClosed) {
+        _notices.add('连接已删除，但有本机终端未确认关闭。');
+        if (!_changes.isClosed) _changes.add(null);
+      }
     });
   }
 
@@ -2954,6 +2949,32 @@ final class AndroidRuntimePort
       _remoteTerminals.remove(session.id);
       await _closeRemoteTerminal(remote);
     }
+  }
+
+  Future<bool> _closeLocalTerminals({ConnectionId? connectionId}) async {
+    final terminals = _localTerminals.entries
+        .where(
+          (item) =>
+              connectionId == null ||
+              item.value.connectionId == connectionId.value,
+        )
+        .toList();
+    for (final entry in terminals) {
+      _localTerminals.remove(entry.key);
+    }
+    final closed = await Future.wait(
+      terminals.map((entry) async {
+        try {
+          await entry.value.worker.close();
+          return true;
+        } on Object {
+          // The platform reclaims the local endpoints even when worker exit
+          // cannot be confirmed. Give every sibling a chance to close.
+          return false;
+        }
+      }),
+    );
+    return closed.every((confirmed) => confirmed);
   }
 
   _AndroidRemoteTerminal _remoteTerminal(TerminalSession session) =>

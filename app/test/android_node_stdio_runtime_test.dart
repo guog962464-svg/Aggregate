@@ -16,6 +16,8 @@ void main() {
   late int opens, closes, largestWrite;
   late Completer<void> openStarted, resumeOpen;
   late bool pauseOpen;
+  late bool failFirstTerminalClose;
+  late List<String> closedTerminals;
   Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
     dataDirectory: dir,
     credentialStore: _Credentials(),
@@ -53,14 +55,22 @@ void main() {
     openStarted = Completer<void>();
     resumeOpen = Completer<void>();
     pauseOpen = false;
+    failFirstTerminalClose = false;
+    closedTerminals = [];
     var starting = 0;
     final workers = <String, Process>{};
+    final terminals = <String>{};
     final outputs = <String, StreamIterator<List<int>>>{};
     messenger.setMockMethodCallHandler(stdio, (call) async {
       switch (call.method) {
         case 'available':
           return true;
         case 'open':
+          if ((call.arguments as Map)['terminal'] == true) {
+            final session = 'terminal-${terminals.length + 1}';
+            terminals.add(session);
+            return session;
+          }
           if (starting + workers.length >= 2) {
             throw PlatformException(code: 'stdioCapacity');
           }
@@ -105,6 +115,16 @@ void main() {
           return null;
         case 'close':
           final session = (call.arguments as Map)['session'];
+          if (terminals.remove(session)) {
+            closedTerminals.add(session as String);
+            if (failFirstTerminalClose && closedTerminals.length == 1) {
+              throw PlatformException(
+                code: 'timeout',
+                message: 'Worker exit unconfirmed',
+              );
+            }
+            return null;
+          }
           final process = workers[session]!;
           await process.stdin.close();
           expect(await process.exitCode.timeout(const Duration(seconds: 3)), 0);
@@ -126,6 +146,39 @@ void main() {
     dir = await Directory.systemTemp.createTemp('aggregate-local-stdio-');
     addTearDown(() => dir.delete(recursive: true));
   });
+
+  for (final removing in [true, false]) {
+    test(
+      '${removing ? 'removing a connection' : 'disposing the runtime'} '
+      'releases both terminals even when the first close is unconfirmed',
+      () async {
+        final runtime = await open();
+        final connection = await runtime.addConnection(
+          const ConnectionSpec(
+            kind: ConnectionKind.cli,
+            label: 'Terminal CLI',
+            npmCli: reference,
+          ),
+        );
+        final command = CliCommand(connection.id, const []);
+        await runtime.openTerminal(command);
+        await runtime.openTerminal(command);
+        failFirstTerminalClose = true;
+
+        if (removing) {
+          addTearDown(runtime.dispose);
+          await runtime.removeConnection(connection.id);
+          expect(await runtime.listConnections(), isEmpty);
+          expect(runtime.startupNotices, contains('连接已删除，但有本机终端未确认关闭。'));
+        } else {
+          final changesClosed = runtime.changes.drain<void>();
+          await runtime.dispose();
+          await changesClosed.timeout(const Duration(seconds: 1));
+        }
+        expect(closedTerminals, unorderedEquals(['terminal-1', 'terminal-2']));
+      },
+    );
+  }
 
   test('managed stdio setup, save, call, restore and remove use the registered bin', () async {
     var runtime = await open();
@@ -317,6 +370,8 @@ void main() {
             isEmpty,
           );
           pauseOpen = false;
+          failFirstTerminalClose = false;
+          closedTerminals = [];
           expect(
             (await runtime.addConnection(spec)).status,
             ConnectionStatus.ready,
