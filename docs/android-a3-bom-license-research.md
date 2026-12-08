@@ -423,3 +423,11 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 59 个成员对应源码的文件头均声明 `Apache-2.0 WITH LLVM-exception`。已记录四个固定项目 LICENSE 文本的摘要，其中 libc++、libc++abi 和 libunwind 文本也保留 legacy 条款。逐成员完整贡献历史、间接头文件归属、实际发行许可选择及通知范围仍待核定，SBOM 保持 incomplete。
 
 复跑脚本和 59 项记录见 `/private/tmp/aggregate-bridge-ndk-members.NNMMuc/`。证据 JSON SHA-256 为 `9348b85d86ec403f8927e5df9e0cb891403181c5443a6b22dd27dc80b7dce183`。本轮仅读取固定来源、留存归档与链接映射。
+
+### 2026-12-09 · NDK 静态成员的对象级源码路径
+
+从上一节四个 NDK 归档重新提取 59 个已链接成员，归档及对象摘要均与逐成员记录相同。使用同版 NDK 的 `llvm-dwarfdump` 读取编译单元。28 个 libc++ 和 17 个 libc++abi 成员的 DWARF 均记录与固定源码路径一致的后缀，producer 字段均含 Android LLVM 修订 `9f872551d3c681d06fd303b36f16ed5c274735eb`。这 45 项源码路径得到对象内元数据支持。
+
+其余 14 个 libunwind 和 compiler-rt 对象未读到 DWARF 编译单元，7 项保留匹配的 ELF FILE 符号，其余 7 项没有 FILE 符号，继续沿用上一节固定源码及生成规则映射。原始逐对象命令、完整编译输入和发行许可仍未验证，SBOM 保持 incomplete。
+
+逐对象字段和复跑脚本位于 `/private/tmp/aggregate-ndk-object-metadata.aEFGUI/`，证据 SHA-256 `7dfc8b6935b349593fc4b5a239b15d68dd60dad387e8b07a3985889dffb00739`。本轮未构建或操作设备。
