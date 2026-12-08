@@ -604,9 +604,15 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       if (manifest.name !== packageName || manifest.version !== locked.version ||
           (manifest.type !== undefined && !['commonjs', 'module'].includes(manifest.type)) ||
           manifest.imports !== undefined ||
-          Object.keys(manifest.optionalDependencies ?? {}).length !== 0 ||
-          Object.keys(manifest.peerDependencies ?? {}).length !== 0) return null;
-      candidates.set(key, {root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {})});
+          Object.keys(manifest.optionalDependencies ?? {}).length !== 0) return null;
+      const peers = Object.entries(manifest.peerDependencies ?? {});
+      const lockedPeers = locked.peerDependencies ?? {};
+      if (peers.length !== Object.keys(lockedPeers).length ||
+          peers.some(([peer, range]) => typeof range !== 'string' || lockedPeers[peer] !== range)) return null;
+      candidates.set(key, {
+        root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {}),
+        peers: peers.map(([peer]) => peer),
+      });
     }
     function resolveDependency(key, dependency) {
       if (!isPackageName(dependency)) return null;
@@ -629,6 +635,13 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       if (!item) return null;
       reachable.add(current);
       pending.push(...item.dependencies.map(dependency => resolveDependency(current, dependency)));
+      for (const peer of item.peers) {
+        // npm places required peers alongside the dependent or above it.
+        // Use the same search as the runtime and reject a nested shadow.
+        const target = resolveDependency(current, peer);
+        if (!target || target.startsWith(current + '/node_modules/')) return null;
+        pending.push(target);
+      }
     }
     if (reachable.size !== candidates.size || candidates.get(rootKey)?.root !== packageRoot) return null;
     const bins = Object.entries(binFiles).filter(([, entry]) =>

@@ -67,6 +67,33 @@ function createFixture() {
       };
     }
     const packageRoot = path.join(prefix, 'node_modules', name);
+    if (name.startsWith('locked-peer-')) {
+      const peers = {leaf: '^1.0.0'};
+      const rootKey = 'node_modules/' + name;
+      const leafKey = (name === 'locked-peer-child' ? rootKey + '/' : '') + 'node_modules/leaf';
+      const packages = {
+        [rootKey]: {name, version, bin: {[name]: 'index.js'}, peerDependencies: peers},
+      };
+      if (name !== 'locked-peer-missing') {
+        packages[leafKey] = {name: 'leaf', version: '1.0.0'};
+      }
+      const lock = {'': {dependencies: {[name]: version}}};
+      for (const [key, metadata] of Object.entries(packages)) {
+        const directory = path.join(prefix, key);
+        fs.mkdirSync(directory, {recursive: true});
+        fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(metadata));
+        fs.writeFileSync(path.join(directory, 'index.js'),
+          key === rootKey ? "console.log(require('leaf'));" : "module.exports = 'peer';");
+        lock[key] = {
+          version: metadata.version,
+          resolved: 'https://registry.npmjs.org/fixture.tgz',
+          integrity: 'sha512-YQ==',
+        };
+      }
+      lock[rootKey].peerDependencies = name === 'locked-peer-mismatch' ? {leaf: '^2.0.0'} : peers;
+      fs.writeFileSync(path.join(prefix, 'package-lock.json'), JSON.stringify({lockfileVersion: 3, packages: lock}));
+      process.exit(0);
+    }
     if (name === 'nested-cli') {
       const packages = {
         'node_modules/nested-cli': {
@@ -275,6 +302,43 @@ function runProbe(fixture, request) {
       : null,
   };
 }
+
+test('seals only peers declared in the lock and resolved alongside the package', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  for (const variant of ['valid', 'missing', 'mismatch', 'child']) {
+    const name = 'locked-peer-' + variant;
+    const installed = runProbe(fixture, {action: 'install', packageSpec: name + '@1.0.0'});
+    assert.equal(installed.result.promoted, true, JSON.stringify(installed.result));
+    const directory = path.join(fixture.packageStore, 'versions', installed.result.packageId);
+    const seal = JSON.parse(fs.readFileSync(path.join(directory, 'aggregate-cli.json'), 'utf8')).isolatedCliSeal;
+    if (variant === 'valid') {
+      assert.deepEqual(seal?.packages, {
+        ['node_modules/' + name]: '1.0.0',
+        'node_modules/leaf': '1.0.0',
+      });
+      const graphPackages = Object.keys(seal.packages);
+      const fixtureFiles = {};
+      for (const key of graphPackages) {
+        for (const file of ['package.json', 'index.js']) {
+          const relative = key + '/' + file;
+          fixtureFiles[relative] = fs.readFileSync(path.join(directory, 'install', relative), 'utf8');
+        }
+      }
+      const loader = fs.readFileSync(path.join(__dirname, '../src/main/assets/a4-isolated-cli-loader.js'), 'utf8');
+      const execution = spawnSync(process.execPath, ['-e',
+        `const fixtureFiles = ${JSON.stringify(fixtureFiles)};
+         const graphPackages = ${JSON.stringify(graphPackages)};
+         const entryPath = ${JSON.stringify('node_modules/' + name + '/index.js')};
+         ${loader}`,
+      ], {encoding: 'utf8', timeout: 10000});
+      assert.equal(execution.status, 0, execution.stderr);
+      assert.equal(execution.stdout, 'peer\n');
+    } else {
+      assert.equal(seal ?? null, null, variant);
+    }
+  }
+});
 
 test('seals and resolves two locked copies of the same CommonJS package', (t) => {
   const fixture = createFixture();
