@@ -312,6 +312,45 @@ test('seals and resolves two locked copies of the same CommonJS package', (t) =>
   assert.equal(output.stdout, 'outer:inner:outer\nblocked\n');
 });
 
+test('awaits an ES module entry and selects the import condition', () => {
+  const entryPath = 'node_modules/cli/main.mjs';
+  const graphPackages = ['node_modules/cli', 'node_modules/branch'];
+  const loader = fs.readFileSync(path.join(__dirname, '../src/main/assets/a4-isolated-cli-loader.js'), 'utf8');
+  const fixtureFiles = {
+    [entryPath]: [
+      "import {setImmediate} from 'node:timers/promises';",
+      "import branch from 'branch';",
+      "await setImmediate();",
+      "console.log(branch + ':' + process.argv[2]);",
+    ].join('\n'),
+    'node_modules/branch/package.json': JSON.stringify({
+      name: 'branch',
+      exports: {node: {require: './legacy.cjs', import: './current.mjs'}},
+    }),
+    'node_modules/branch/legacy.cjs': "module.exports = 'legacy';",
+    'node_modules/branch/current.mjs': "export default 'module';",
+  };
+  function run() {
+    return spawnSync(process.execPath, ['-e',
+      `const fixtureFiles = ${JSON.stringify(fixtureFiles)};
+       const graphPackages = ${JSON.stringify(graphPackages)};
+       const entryPath = ${JSON.stringify(entryPath)};
+       ${loader}`, '--', 'aggregate-isolated-cli', '✓',
+    ], {encoding: 'utf8', timeout: 10000});
+  }
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'module:✓\n');
+
+  fixtureFiles[entryPath] = "await Promise.reject(new Error('async CLI failure'));";
+  const failed = run();
+  assert.equal(failed.status, 1, failed.stderr);
+  assert.match(failed.stderr, /async CLI failure/);
+
+  fixtureFiles[entryPath] = 'await new Promise(() => {});';
+  assert.equal(run().status, 13);
+});
+
 test('installs a pinned package without scripts, promotes atomically, and runs its JS bin', (t) => {
   const fixture = createFixture();
   t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));

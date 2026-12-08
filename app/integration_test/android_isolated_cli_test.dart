@@ -370,6 +370,60 @@ void main() {
             ),
           );
           expect((uuidResult.blocks.last.value as Map)['exitCode'], 0);
+          final nanoOperation = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'nanoid', version: '5.1.6'),
+          );
+          final nanoInstalled =
+              (await runtime
+                      .watchNpmPackageOperation(nanoOperation)
+                      .toList()
+                      .timeout(const Duration(minutes: 3)))
+                  .last;
+          expect(
+            nanoInstalled.state,
+            NpmPackageOperationState.succeeded,
+            reason: nanoInstalled.failure?.message,
+          );
+          final nanoId = nanoInstalled.installedPackage!.id;
+          expect(
+            await isolatedClient.supportsIsolatedCli(nanoId, 'nanoid'),
+            isTrue,
+          );
+          final nanoConnection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated ESM Nano ID',
+              npmCli: NpmCliReference(packageId: nanoId, bin: 'nanoid'),
+            ),
+          );
+          final nano =
+              (await runtime.searchCapabilities(const SearchQuery('nanoid')))
+                  .singleWhere(
+                    (item) =>
+                        item.id.connection.value == nanoConnection.id.value,
+                  );
+          final generated = await invoke(
+            '',
+            id: nano.id,
+            arguments: ['--size', '12'],
+          );
+          expect(
+            generated.state,
+            RunState.succeeded,
+            reason: generated.failure?.message,
+          );
+          expect(
+            generated.blocks.first.value,
+            matches(RegExp(r'^[a-zA-Z0-9_-]{12}\n$')),
+          );
+          expect((generated.blocks.last.value as Map)['exitCode'], 0);
+          final rejectedSize = await invoke(
+            '',
+            id: nano.id,
+            arguments: ['--size', '0'],
+          );
+          expect(rejectedSize.state, RunState.failed);
+          expect((rejectedSize.blocks.last.value as Map)['exitCode'], 1);
         } finally {
           await runtime.dispose();
         }

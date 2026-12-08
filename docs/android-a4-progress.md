@@ -782,3 +782,9 @@ LGE-AN10 4 KiB 通过实际 npm 安装的 `semver@7.5.4`、`lru-cache` 和 `yall
 封存快照支持根导出、精确子路径和按声明顺序匹配的嵌套 `node`、`require`、`default` 条件。导出目标必须是当前包内实际存在的快照文件。显式封闭或未声明的子路径拒绝访问，不会通过 `main` 改走其他入口。支持带精确 Node shebang 的无扩展名 CLI，且在快照读取时再次检查头部。当前仍不支持导出通配/数组、imports、ESM、`module-sync` 和原生附件。[Node 包与条件导出](https://nodejs.org/api/packages.html#conditional-exports)
 
 LGE-AN10 4 KiB 上，RuntimePort 从 registry 安装 `uuid@8.3.2` 并经独立 UID Worker 运行其无扩展名入口，得到符合 v4 的 UUID 和退出码 0。预置的嵌套依赖夹具另验证了 `require` 条件、精确公开子路径、显式封闭路径和同名多版本；UUID 的版本命令本身不验证其所有 exports。测试标记、runner 退出 0、标记窗口崩溃审计通过，隔离包已卸载、Launcher 前台。APK SHA-256 `46b6ad89b407f9b86c17ec39342159e3927afb83982bec916ddc6141a86a9a65`，日志 `/private/tmp/aggregate-isolated-exports.naSGgt`。宿主模拟安装夹具曾因生成脚本的换行转义失败，修正后 JS 14/14；Python runner 52/52、Dart 定向分析通过。独立 UID MCP/PTY、正式 Release 与 16 KiB 实机仍开放。
+
+### 2026-12-08：独立 CLI 的 ESM 入口
+
+隔离快照现在保存 `.mjs`，并按最近包声明为 `.js` 选择格式。ESM 入口通过 Node 主加载器异步导入；相对导入要求目标文件精确存在，裸包导入沿封存的依赖图查找并匹配精确的 `import` 条件。入口 Promise 拒绝返回 1，入口未完成且事件循环已空时返回 13。现有 CommonJS 调用仍使用原加载方式，CommonJS 的 `require(ESM)`、导出通配/数组、包 imports 与原生附件仍未接入。[Node 同步加载钩子](https://nodejs.org/api/module.html#synchronous-customization-hooks)
+
+4 KiB LGE-AN10 上，RuntimePort 从官方 registry 安装 `nanoid@5.1.6` 并经独立 UID Worker 生成 12 字符 ID，退出 0；非法长度返回 1。宿主测试覆盖顶层 await、导出 import 条件、入口 Promise 拒绝和未完成等待；首轮宿主夹具省略了模拟入口参数，修正后 15/15 通过。既有 CommonJS、嵌套图、篡改拒绝和取消回归在同一真机场景通过。APK SHA-256 `8b7bef4e69fdbbad2eaa965f21f363c0aaaf32b760d8621b813f5b6f40e2bf06`，日志 `/private/tmp/aggregate-isolated-esm.Te4DfT`，runner 退出 0，标记窗口无崩溃，隔离包已卸载并回到 Launcher。Python 52/52、Dart 定向分析通过。独立 UID 的 MCP/PTY、正式 Release 与 16 KiB 实机仍待验收。

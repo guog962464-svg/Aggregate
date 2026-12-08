@@ -569,7 +569,7 @@ function installRequestedPackage() {
   return {name, version};
 }
 
-// Seal a CommonJS lockfile closure into one bounded snapshot.
+// Seal a JavaScript lockfile closure into one bounded snapshot.
 function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
   const maxFiles = 128;
   const maxBytes = 256 * 1024;
@@ -602,7 +602,7 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       if (!packageStat.isFile() || packageStat.size > MAX_PACKAGE_METADATA_BYTES) return null;
       const manifest = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
       if (manifest.name !== packageName || manifest.version !== locked.version ||
-          (manifest.type !== undefined && manifest.type !== 'commonjs') ||
+          (manifest.type !== undefined && !['commonjs', 'module'].includes(manifest.type)) ||
           manifest.imports !== undefined ||
           Object.keys(manifest.optionalDependencies ?? {}).length !== 0 ||
           Object.keys(manifest.peerDependencies ?? {}).length !== 0) return null;
@@ -632,7 +632,7 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
     }
     if (reachable.size !== candidates.size || candidates.get(rootKey)?.root !== packageRoot) return null;
     const bins = Object.entries(binFiles).filter(([, entry]) =>
-      /\.(?:cjs|js)$/.test(entry) ||
+      /\.(?:cjs|mjs|js)$/.test(entry) ||
       (path.extname(entry) === '' && hasNodeShebang(path.join(packageRoot, entry))));
     if (bins.length === 0) return null;
 

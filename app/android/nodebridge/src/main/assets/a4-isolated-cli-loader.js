@@ -41,7 +41,25 @@ function moduleCandidate(name, floor) {
   return fileCandidate(directory + 'index');
 }
 
-// Support exact CommonJS exports. Unsupported forms never fall through
+function moduleFormat(name) {
+  if (name.endsWith('.json')) return 'json';
+  if (name.endsWith('.mjs')) return 'module';
+  if (name.endsWith('.cjs')) return 'commonjs';
+
+  const root = packageRootOf(name);
+  let parent = name.slice(0, name.lastIndexOf('/') + 1);
+  while (parent.length >= root.length) {
+    const manifest = parent + 'package.json';
+    if (hasModule(manifest)) {
+      return JSON.parse(fixtureFiles[manifest]).type === 'module' ? 'module' : 'commonjs';
+    }
+    if (parent === root) break;
+    parent = parent.slice(0, parent.slice(0, -1).lastIndexOf('/') + 1);
+  }
+  return 'commonjs';
+}
+
+// Support exact exports. Unsupported forms never fall through
 // to package main or expose an undeclared subpath.
 function conditionalTarget(target, conditions) {
   if (target === null || typeof target === 'string') return target;
@@ -72,7 +90,7 @@ function exportedModule(exports, subpath, floor, context) {
     target = undefined;
   }
   const conditions = new Set(['default']);
-  for (const name of ['node', 'require']) {
+  for (const name of ['node', 'require', 'import']) {
     if (context.conditions.includes(name)) conditions.add(name);
   }
   const selected = target === undefined ? undefined : conditionalTarget(target, conditions);
@@ -90,6 +108,9 @@ function exportedModule(exports, subpath, floor, context) {
 
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === entry.href && context.conditions.includes('import')) {
+      return {url: entry.href, shortCircuit: true};
+    }
     if (isBuiltin(specifier) || !context.parentURL?.startsWith(fixtureRoot)) {
       return next(specifier, context);
     }
@@ -97,6 +118,7 @@ registerHooks({
     let name;
     let floor;
     let exported;
+    let exact = context.conditions.includes('import');
     if (specifier.startsWith('./') || specifier.startsWith('../')) {
       floor = packageRootOf(parent);
       const target = new URL(specifier, context.parentURL).href;
@@ -108,6 +130,7 @@ registerHooks({
       floor = dependencyRoot(parent, owner);
       if (!packageRoots.includes(floor)) throw new Error('Module absent from lock snapshot');
       const subpath = parts.slice(owner.split('/').length).join('/');
+      exact = exact && subpath.length > 0;
       const manifest = JSON.parse(fixtureFiles[floor + 'package.json']);
       if (manifest.exports != null) {
         exported = exportedModule(manifest.exports, subpath, floor, context);
@@ -119,9 +142,12 @@ registerHooks({
       name = target.slice(fixtureRoot.length);
       if (name === floor.slice(0, -1)) name = floor;
     }
-    const candidate = exported ?? moduleCandidate(name, floor);
+    const candidate = exported ?? (exact ? (hasModule(name) ? name : undefined) : moduleCandidate(name, floor));
     if (!candidate || (floor && packageRootOf(candidate) !== floor)) {
       throw new Error('Module absent from snapshot package');
+    }
+    if (context.conditions.includes('require') && moduleFormat(candidate) === 'module') {
+      throw new Error('Snapshot ES modules must be imported');
     }
     return {url: fixtureRoot + candidate, shortCircuit: true};
   },
@@ -130,11 +156,28 @@ registerHooks({
     const name = url.slice(fixtureRoot.length);
     if (!hasModule(name)) throw new Error('Module absent from snapshot');
     return {
-      format: name.endsWith('.json') ? 'json' : 'commonjs',
+      format: moduleFormat(name),
       source: fixtureFiles[name],
       shortCircuit: true,
     };
   },
 });
 process.argv = [process.execPath, entry.pathname, ...process.argv.slice(2)];
-createRequire(fixtureRoot + 'loader.cjs')('./' + entryPath);
+if (moduleFormat(entryPath) === 'module') {
+  const vm = require('node:vm');
+  let settled = false;
+  process.once('beforeExit', () => {
+    if (!settled && !process.exitCode) process.exitCode = 13;
+  });
+  vm.runInThisContext('import(' + JSON.stringify(entry.href) + ')', {
+    importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+  }).then(() => {
+    settled = true;
+  }, error => {
+    settled = true;
+    process.stderr.write(String(error).slice(0, 2048) + '\n');
+    process.exitCode = 1;
+  });
+} else {
+  createRequire(fixtureRoot + 'loader.cjs')('./' + entryPath);
+}

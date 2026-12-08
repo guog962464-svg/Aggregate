@@ -9,7 +9,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
-/** Builds a bounded script from a flat CommonJS lockfile closure sealed at install. */
+/** Builds a bounded script from a JavaScript lockfile closure sealed at install. */
 internal object InstalledCliSnapshot {
     private const val maxFiles = 128
     private const val maxBytes = 256 * 1024
@@ -66,7 +66,7 @@ internal object InstalledCliSnapshot {
                 })
         }
         require(name.matches(packageName) &&
-            (entry.endsWith(".js") || entry.endsWith(".cjs") || File(entry).extension.isEmpty()) &&
+            (entry.endsWith(".js") || entry.endsWith(".cjs") || entry.endsWith(".mjs") || File(entry).extension.isEmpty()) &&
             metadata.getJSONObject("binFiles").optString(bin) == entry &&
             files in 1..maxFiles && bytes in 1..maxBytes)
         val root = File(version, "install/node_modules/$name")
@@ -90,7 +90,7 @@ internal object InstalledCliSnapshot {
                 val content = readBounded(file, remaining)
                 remaining -= content.size
                 rows[path] = sha256(content)
-                if (path.endsWith(".js") || path.endsWith(".cjs") || path.endsWith(".json") || path == prefix + entry) {
+                if (path.endsWith(".js") || path.endsWith(".cjs") || path.endsWith(".mjs") || path.endsWith(".json") || path == prefix + entry) {
                     val source = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString()
                     if (path == prefix + entry && File(entry).extension.isEmpty()) {
                         require(source.lineSequence().first() in setOf("#!/usr/bin/env node", "#!/usr/bin/node"))
