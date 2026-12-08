@@ -515,6 +515,37 @@ void main() {
             mcpResult.blocks.map((block) => block.value),
             contains('Echo: Aggregate Android'),
           );
+          final capabilities = await reopened.searchCapabilities(
+            const SearchQuery(''),
+          );
+          final resource = capabilities.singleWhere(
+            (item) =>
+                item.id.connection.value == mcpConnection.id.value &&
+                item.id.kind == CapabilityKind.mcpResource &&
+                item.id.name == 'demo://resource/collection/summer-specials',
+          );
+          final contents = await reopened.readResource(
+            ResourceRef(resource.id, Uri.parse(resource.id.name)),
+          );
+          expect(contents, hasLength(5));
+          expect(
+            jsonEncode(contents.map((item) => item.value).toList()),
+            contains('Summer Hat'),
+          );
+          final prompt = capabilities.singleWhere(
+            (item) =>
+                item.id.connection.value == mcpConnection.id.value &&
+                item.id.kind == CapabilityKind.mcpPrompt &&
+                item.id.name == 'simple-prompt',
+          );
+          final messages = await reopened.getPrompt(
+            PromptRef(prompt.id),
+            const {},
+          );
+          expect(
+            jsonEncode(messages.map((item) => item.value).toList()),
+            contains('This is a simple prompt without arguments.'),
+          );
           await reopened.removeConnection(mcpConnection.id);
           final mcpRemoval = await reopened.removeNpmPackage(mcpPackage.id);
           expect(
