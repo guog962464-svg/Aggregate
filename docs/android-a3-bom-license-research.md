@@ -364,3 +364,13 @@ d65f00c 归档的 24425ac 产物，与 98904b9 的 ba6f047 产物逐项比较 17
 归档根 `LICENSE` 为 MIT，SHA-256 `6d21e3f32d71cd7e4a7bd126fb293ab1eeae94b0021830abb55f8daa73525951`。7 个 vendored Dart FFI 文件带 BSD 风格文件头，6 个与 Dart SDK 2.17.0 对应路径逐字节一致，其余 `dart_api.h` 只存在一处参数注释差异。多个公开 SDK 标签共享部分文件字节，因此不据此断言唯一导入提交。候选 APK/AAB 的 `NOTICES.Z` 均含插件 MIT 文本，Dart SDK 三条款 BSD 文本也存在，列在 `dart` 和 `frontend_server_client` 分组，未标成插件内 vendored FFI 的专属条目。此证据支持记录两组来源及许可文本，发行归属与完整通知复核仍待完成。[Dart SDK 2.17.0 FFI 源目录](https://github.com/dart-lang/sdk/tree/2.17.0/runtime/include) · [Dart SDK 2.16.0 LICENSE](https://github.com/dart-lang/sdk/blob/2.16.0/LICENSE)。
 
 逐文件及容器证据 `/private/tmp/aggregate-flutter-pty-license.mgp6OZ/evidence.json` SHA-256 `29abfa4f34656d513a579ffd4c4cc3c0136243f0a8f92c05109158bb6731cf4c`。本轮验证留存构建日志及产物并对照发布源，未重建、未操作设备、未更改 SBOM 的 `incomplete` 状态。
+
+### 2026-12-09 · libdartjni Android 编译输入与通知
+
+发布方为 Dart。锁定 `jni 1.2.1` 的 pub.dev 归档 SHA-256 `19764f78f6b9e0d40f6395b04649d1046eb57f5ccf05afce50cc63e5a82777b0` 与根锁文件一致，181 个归档常规文件与现有缓存相同。与输出对应的 CMake 和 Ninja 记录使用 NDK r28.2.13676358、arm64，实际编入 `dartjni.c`、`third_party/global_jni_env.c`、`include/dart_api_dl.c`。Ninja 保存的依赖记录标记有效，列出 11 个包内输入及实际 NDK 的 `jni.h`。该头文件与 AOSP Android 12 和 13 的所测标签逐字节一致；Android 14 和 15 所测标签有一处属性差异。不能据此推定 NDK 采用了某个唯一提交。[Dart jni 1.2.1 发布页](https://pub.dev/packages/jni/versions/1.2.1) · [AOSP JNI 头文件](https://android.googlesource.com/platform/libnativehelper/+/android-13.0.0_r1/include_jni/jni.h)。
+
+CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8fd1601521d7555bfcc061e0431308e7cfe3`；用对应 NDK 的 `llvm-strip --strip-unneeded` 复放后，与当前 24425ac 候选 APK/AAB 内库同为 `e2239544df1147f0b8ec4a3a78eb69b88888b28bb4e6117e8fdcebb46a4e7334`。
+
+`jni` 根 LICENSE 是 BSD-3-Clause，解压后的 APK/AAB `NOTICES.Z` 均在 `jni` 分组保留该文本。实际编译的 `global_jni_env.c`、其包含的同名头文件及 NDK `jni.h` 都带 Android Open Source Project 的 Apache-2.0 文件头，生成件也声明来源是 Android NDK JNI 头。两份制品均含通用 Apache-2.0 条款文本，但本轮未在 `jni` 分组识别出对应条款。平台相关生成件的专属归属和完整发行通知仍需复核。[Apache 2.0 原文](https://www.apache.org/licenses/LICENSE-2.0)。
+
+逐输入与通知证据 `/private/tmp/aggregate-dartjni-license.ZzKVXp/evidence.json` SHA-256 `673166250e7b547ee22d9145159535e6ad7013e657a5d92ea91ff7c66ea9b9cc`。只读取现有编译记录及制品，并在临时目录复放 strip；未重建应用、未操作设备或改变 SBOM 状态。
