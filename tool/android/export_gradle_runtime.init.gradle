@@ -7,6 +7,7 @@ import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.artifacts.result.UnresolvedArtifactResult
 import org.gradle.api.artifacts.result.UnresolvedComponentResult
+import org.gradle.internal.exceptions.MultiCauseException
 import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
 
@@ -50,10 +51,17 @@ gradle.projectsEvaluated {
             def moduleIds = resolution.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
             // Gradle 9.3 wraps verification exceptions in unresolved query results.
             def verificationFailed = { Throwable failure ->
-                for (def cause = failure; cause != null; cause = cause.cause) {
+                def pending = [failure]
+                def visited = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>())
+                while (!pending.isEmpty()) {
+                    Throwable cause = pending.remove(pending.size() - 1)
+                    if (cause == null || !visited.add(cause)) continue
                     if (cause.class.name == 'org.gradle.api.internal.artifacts.verification.exceptions.DependencyVerificationException') {
                         return true
                     }
+                    pending.add(cause.cause)
+                    pending.addAll(cause.suppressed as List)
+                    if (cause instanceof MultiCauseException) pending.addAll(cause.causes)
                 }
                 false
             }

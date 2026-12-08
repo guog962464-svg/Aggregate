@@ -190,3 +190,5 @@ POM 读取只接受 Maven `project` 根及标准或空命名空间，忽略其�
 生成器通过 `--reuse-node26-static-link-by-library-hash` 复用同哈希 libnode 的链接证据，输出 483 个组件和 294 条依赖记录，引用全部可解析，composition 仍为 incomplete。AAB 与分包的载荷证据见 A4 `67eec35` 与 `8555962`。此处 SBOM 绑定独立 APK，法律、平台依赖闭包和正式构建来源仍待核。
 
 产物位于 `/private/tmp/aggregate-current-aab.iQETpy/`。Gradle 图 `gradle-online.json` SHA-256 `9c5353688153a445b000230fd333208abfe8376fd906afa8e3c9a264dd03da7e`。CycloneDX `current-release.cdx.json` SHA-256 `cf773711dbd0804abaa4828f96aeb6214738afb846eb344b5c863753a973e793`。
+
+Gradle POM 查询的校验失败分类现遍历普通 cause、Gradle 多 cause 和 suppressed 异常，并用对象身份阻止循环。只要查询结果包含依赖校验失败，就保留 verification-failed 状态，不使用缓存 POM。一次性 Groovy 检查使用 Gradle 9.3.1 实际异常类和导出器中的同一分类闭包，覆盖第二个 cause、suppressed、普通失败及循环。重新在线导出当前隔离 Release，图、POM 证据和 APK 哈希与上一份逐字节一致。
