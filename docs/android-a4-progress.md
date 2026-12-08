@@ -668,3 +668,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 独立测试 APK 的最小源码保留在 `tool/android/fixtures/isolated-node-fd/`。用固定 Node v26.14.0 输入的库及头文件、NDK r30 arm64/API 29、SDK 36 编译 JNI 和 Java，经 d8/aapt 打包，16 KiB ZIP 对齐，使用本机测试签名。APK SHA-256 `513781d406ec53c4efeb438dd844a4176efa7a3e21d999b5f36f72dc8f7a3883`。
 
 LGE-AN10 4 KiB 真机上，isolatedProcess 服务加载 JNI，Node 通过 Binder 传来的只读描述符读取脚本，`vm.Script` 执行固定 fixture。脚本只有在 Node 版本为 v26.14.0 时才设置退出码 23，宿主日志实测 `distinct=true direct=-1 nodeExit=23`。这里的 direct=-1 表示按路径读取失败。测试包已卸载。日志 `/private/tmp/aggregate-uid-node.Y6hrlZ/result.log`。下一层仍需验证该独立 UID 下的标准流、带包根的模块加载及产品安装和执行服务接线。
+
+同一独立 UID 探针经 Binder 传三条独立管道，JNI 复用产品 `connect_stdio`。LGE-AN10 4 KiB 上，宿主向 stdin 写入 `I`，Node 从标准流读取后向 stdout 写入 `J`、向 stderr 写入 `E`，宿主分别读回 74 与 69，Node 仍返回预期退出码 23。探针 APK SHA-256 `2e8e5b2aa95252c7046427fb63073add4f52fc44eccae54e5f142b4953b02404`，日志 `/private/tmp/aggregate-uid-stdio.n8LOzd/result.log`，测试包已卸载。这是固定脚本单次标准流验证；长会话、PTY、包模块解析与生产接线仍待验。
