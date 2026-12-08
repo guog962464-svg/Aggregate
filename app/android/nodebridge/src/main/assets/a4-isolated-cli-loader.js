@@ -21,28 +21,97 @@ const hasModule = name => Object.hasOwn(fixtureFiles, name);
 const snapshotFs = require('node:fs');
 const {fileURLToPath, pathToFileURL} = require('node:url');
 const snapshotPath = fileURLToPath(fixtureRoot);
+const resourceFiles = typeof snapshotResources === 'undefined' ? {} : snapshotResources;
+const snapshotDirectories = new Map();
+for (const file of [...Object.keys(fixtureFiles), ...Object.keys(resourceFiles)]) {
+  let path = file;
+  while (path) {
+    const separator = path.lastIndexOf('/');
+    const parent = path.slice(0, Math.max(0, separator));
+    let children = snapshotDirectories.get(parent);
+    if (!children) snapshotDirectories.set(parent, children = new Set());
+    const basename = path.slice(separator + 1);
+    if (children.has(basename)) break;
+    children.add(basename);
+    path = parent;
+  }
+}
+function snapshotKey(input) {
+  const pathname = input instanceof URL ? fileURLToPath(input) :
+    Buffer.isBuffer(input) ? input.toString() : input;
+  if (typeof pathname !== 'string') return undefined;
+  if (pathname === snapshotPath.slice(0, -1)) return '';
+  if (pathname.startsWith(snapshotPath)) return pathname.slice(snapshotPath.length);
+}
+function snapshotError(code, syscall, path) {
+  return Object.assign(new Error(code + ': ' + syscall + ' ' + path), {code, syscall, path});
+}
+function snapshotEncoding(options) {
+  return typeof options === 'string' ? options : options?.encoding;
+}
+function snapshotText(name) {
+  if (hasModule(name)) return fixtureFiles[name];
+  if (Object.hasOwn(resourceFiles, name)) return resourceFiles[name];
+}
 function snapshotRealpath(original) {
   return function (input, options) {
-    const pathname = input instanceof URL ? fileURLToPath(input) :
-      Buffer.isBuffer(input) ? input.toString() : input;
-    if (typeof pathname !== 'string' || !pathname.startsWith(snapshotPath)) {
-      return original(input, options);
+    const key = snapshotKey(input);
+    if (key === undefined) return original(input, options);
+    if (snapshotText(key) === undefined && !snapshotDirectories.has(key)) {
+      throw snapshotError('ENOENT', 'realpath', input);
     }
-    if (!hasModule(pathname.slice(snapshotPath.length))) {
-      const error = new Error('File absent from snapshot');
-      error.code = 'ENOENT';
-      throw error;
-    }
-    const encoding = typeof options === 'string' ? options : options?.encoding;
-    const canonical = Buffer.from(pathname);
+    const encoding = snapshotEncoding(options);
+    const canonical = Buffer.from(snapshotPath + key);
     return encoding === 'buffer' ? canonical : canonical.toString(encoding || 'utf8');
   };
 }
 const systemRealpathSync = snapshotFs.realpathSync;
 snapshotFs.realpathSync = snapshotRealpath(systemRealpathSync);
 snapshotFs.realpathSync.native = snapshotRealpath(systemRealpathSync.native);
+const systemReadFileSync = snapshotFs.readFileSync;
+snapshotFs.readFileSync = function (input, options) {
+  const key = snapshotKey(input);
+  if (key === undefined) return systemReadFileSync(input, options);
+  if (options?.flag !== undefined && options.flag !== 'r') throw snapshotError('EROFS', 'open', input);
+  const text = snapshotText(key);
+  if (text === undefined) {
+    throw snapshotError(snapshotDirectories.has(key) ? 'EISDIR' : 'ENOENT', 'read', input);
+  }
+  const bytes = Buffer.from(text);
+  const encoding = snapshotEncoding(options);
+  return encoding && encoding !== 'buffer' ? bytes.toString(encoding) : bytes;
+};
+const systemReaddirSync = snapshotFs.readdirSync;
+snapshotFs.readdirSync = function (input, options) {
+  const key = snapshotKey(input);
+  if (key === undefined) return systemReaddirSync(input, options);
+  if (options?.withFileTypes || options?.recursive) throw snapshotError('ENOTSUP', 'scandir', input);
+  const children = snapshotDirectories.get(key.replace(/\/$/, ''));
+  if (!children) throw snapshotError(snapshotText(key) === undefined ? 'ENOENT' : 'ENOTDIR', 'scandir', input);
+  const encoding = snapshotEncoding(options);
+  return [...children].sort().map(name => {
+    const bytes = Buffer.from(name);
+    return encoding === 'buffer' ? bytes : bytes.toString(encoding || 'utf8');
+  });
+};
+const systemStatSync = snapshotFs.statSync;
+snapshotFs.statSync = function (input, options) {
+  const key = snapshotKey(input);
+  if (key === undefined) return systemStatSync(input, options);
+  if (options?.bigint) throw snapshotError('ENOTSUP', 'stat', input);
+  const directory = snapshotDirectories.has(key.replace(/\/$/, ''));
+  const text = snapshotText(key);
+  if (text === undefined && !directory) {
+    if (options?.throwIfNoEntry === false) return undefined;
+    throw snapshotError('ENOENT', 'stat', input);
+  }
+  const {S_IFDIR, S_IFREG} = snapshotFs.constants;
+  return Object.assign(Object.create(snapshotFs.Stats.prototype), {
+    mode: directory ? S_IFDIR | 0o555 : S_IFREG | 0o444,
+    size: directory ? 0 : Buffer.byteLength(text),
+  });
+};
 syncBuiltinESMExports();
-
 
 function fileCandidate(name) {
   return [name, name + '.js', name + '.json'].find(hasModule);

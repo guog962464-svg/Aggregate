@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
 import java.security.MessageDigest
 
 /** Builds a bounded script from a JavaScript lockfile closure sealed at install. */
@@ -92,6 +93,7 @@ internal object InstalledCliSnapshot {
             files in 1..maxFiles && bytes in 1..maxBytes)
         val root = File(version, "install/node_modules/$name")
         val modules = JSONObject()
+        val resources = JSONObject()
         val rows = sortedMapOf<String, String>()
         val prefix = if (packages == null) "" else "node_modules/$name/"
         var remaining = bytes
@@ -117,6 +119,12 @@ internal object InstalledCliSnapshot {
                         require(source.lineSequence().first() in setOf("#!/usr/bin/env node", "#!/usr/bin/node"))
                     }
                     modules.put(path, source)
+                } else if (file.extension in setOf("md", "markdown", "txt")) {
+                    try {
+                        resources.put(path, Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString())
+                    } catch (_: CharacterCodingException) {
+                        // Non-UTF-8 resources remain in the seal but are not exposed as text.
+                    }
                 }
             }
         }
@@ -148,11 +156,11 @@ internal object InstalledCliSnapshot {
         require(declared != null && !File(declared).isAbsolute &&
             File(root, declared).canonicalFile == File(root, entry))
         val loader = app.assets.open("a4-isolated-cli-loader.js").bufferedReader().use { it.readText() }
-        val program = "const fixtureFiles = readSnapshotModules();\n" +
+        val program = "const {modules: fixtureFiles, resources: snapshotResources} = readSnapshotModules();\n" +
             "const graphPackages = ${JSONArray(packageRoots.values.toList())};\n" +
             "const entryPath = ${JSONObject.quote(prefix + entry)};\n$loader"
         require(program.toByteArray().size <= 512 * 1024)
-        val moduleData = modules.toString()
+        val moduleData = JSONObject().put("modules", modules).put("resources", resources).toString()
         require(moduleData.toByteArray().size <= 16 * 1024 * 1024)
         return Program(program, moduleData)
     }

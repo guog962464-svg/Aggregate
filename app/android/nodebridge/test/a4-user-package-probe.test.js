@@ -385,13 +385,19 @@ test('awaits an ES module entry and selects the import condition', () => {
     [entryPath]: [
       "import {setImmediate} from 'node:timers/promises';",
       "import branch from 'branch';",
-      "import {realpathSync} from 'node:fs';",
+      "import {readFileSync, readdirSync, realpathSync, statSync} from 'node:fs';",
       "import {createRequire} from 'node:module';",
       "import {fileURLToPath} from 'node:url';",
       "if (realpathSync(process.argv[1]) !== realpathSync(fileURLToPath(import.meta.url))) throw new Error('not the entry');",
       "if (realpathSync(new URL(import.meta.url), 'buffer').toString() !== process.argv[1]) throw new Error('wrong buffer path');",
       "try { realpathSync('/aggregate-cli-snapshot/missing'); throw new Error('unexpected path'); } catch (error) { if (error.code !== 'ENOENT') throw error; }",
       "realpathSync(process.execPath);",
+      "const docs = new URL('./docs/', import.meta.url);",
+      "const note = new URL('note.md', docs);",
+      "if (readdirSync(docs).join() !== 'note.md' || !statSync(docs).isDirectory() || !statSync(note).isFile()) throw new Error('wrong resource metadata');",
+      "if (readFileSync(note, 'utf8') !== 'café' || readFileSync(note).length !== 5) throw new Error('wrong resource bytes');",
+      "try { readFileSync(note, {flag: 'w'}); throw new Error('unexpected write open'); } catch (error) { if (error.code !== 'EROFS') throw error; }",
+      "try { readFileSync(new URL('missing.md', docs)); throw new Error('unexpected resource'); } catch (error) { if (error.code !== 'ENOENT') throw error; }",
       "const fromEntry = createRequire(import.meta.url);",
       "if (fromEntry(fileURLToPath(new URL('./package.json', import.meta.url))).name !== 'cli') throw new Error('wrong package');",
       "try { fromEntry('/aggregate-cli-snapshot/node_modules/branch/package.json'); throw new Error('unexpected escape'); } catch (error) { if (!error.message.includes('escapes snapshot package')) throw error; }",
@@ -408,6 +414,7 @@ test('awaits an ES module entry and selects the import condition', () => {
   function run() {
     return spawnSync(process.execPath, ['-e',
       `const fixtureFiles = ${JSON.stringify(fixtureFiles)};
+       const snapshotResources = {"node_modules/cli/docs/note.md":"café"};
        const graphPackages = ${JSON.stringify(graphPackages)};
        const entryPath = ${JSON.stringify(entryPath)};
        ${loader}`, '--', 'aggregate-isolated-cli', '✓',

@@ -516,6 +516,21 @@ Future<void> verifyRegistryMcp(AndroidRuntimePort runtime) async {
       terminal.blocks.map((block) => block.value).join(' '),
       contains('Echo: aggregate-large-registry'),
     );
+    const uri = 'demo://resource/static/document/architecture.md';
+    final document = (await runtime.searchCapabilities(const SearchQuery('')))
+        .singleWhere(
+          (capability) =>
+              capability.id.connection.value == connection.id.value &&
+              capability.id.kind == CapabilityKind.mcpResource &&
+              capability.id.name == uri,
+        );
+    final contents = await runtime
+        .readResource(ResourceRef(document.id, Uri.parse(uri)))
+        .timeout(const Duration(seconds: 20));
+    final content = contents.single.value as Map;
+    expect(content['uri'], uri);
+    expect(content['mimeType'], 'text/markdown');
+    expect(content['text'], startsWith('# Everything Server'));
   } finally {
     await runtime.removeConnection(connection.id);
   }
