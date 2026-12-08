@@ -8,6 +8,7 @@ import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:crypto/crypto.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -162,7 +163,18 @@ void main() {
             }
           }
           expect(ready, isTrue, reason: 'Installed CLI never produced output');
+          final terminatedWorker = isolatedChannel.invokeMethod<int>(
+            'testAwaitIsolatedCliDeath',
+            {'runId': activeRun.id.value},
+          );
           await runtime.cancel(activeRun.id);
+          final terminatedPid = await terminatedWorker.timeout(
+            const Duration(seconds: 8),
+          );
+          expect(terminatedPid, greaterThan(0));
+          debugPrint(
+            'A4 cancelled installed CLI worker Binder died: pid=$terminatedPid',
+          );
           final cancelled = await runtime
               .watchRun(activeRun.id)
               .firstWhere(

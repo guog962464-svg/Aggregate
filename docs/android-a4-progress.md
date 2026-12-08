@@ -899,3 +899,7 @@ LGE-AN10 / 4 KiB 预检 Launcher 前台且普通及隔离包均未安装。安�
 将已有封存包夹具作为 Android 本机 CLI 保存连接，从 RuntimePort 启动等待命令。独立 Worker 写出就绪标记后，通过同一个公开运行编号发出取消。原调用在 8 秒内收到 `RunState.outcomeUnknown` 和对应错误码，保留缺失有效退出回执时的产品语义。随后同一已保存连接成功运行第二条命令并得到固定输出，测试移除临时连接。这个子项使用预置封存脚本，不将另有真实 registry 安装覆盖的包计作取消目标，也未单独读取被取消 Worker 的 PID。
 
 LGE-AN10 现场 4096 bytes/page，运行受保护的 Node 26 Debug `--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口崩溃审计通过。APK SHA-256 `631a6c1fe60aba33ff9942ed1cabef604494899776a4d6e53a2355a10a47def1`，日志 `/private/tmp/aggregate-a4-installed-cli-cancel.MZ6078/runner.log`。定向 Dart 分析通过，临时包清理后 user 0 无 Aggregate 包，HONOR Launcher 在前台。普通正式签名包、16 KiB 设备及历史 SIGABRT 根因仍开放。
+
+补齐进程级证据。在隔离 Debug 专用测试入口，按正运行的 RunId 绑定独立 CLI Worker 的 Binder 死亡通知，以有界超时等待回调。就绪之后、取消之前注册，取消后观察到准确 PID 25116 的死亡回调。宿主在测试包 PID 23733 仍运行时只读查看设备进程表，已无旧 PID 25116；同一连接再次运行仍成功。公开 RuntimePort 在没有有效退出回执时继续呈现 outcomeUnknown；测试专用观察入口不会用于普通发行包。
+
+LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口 crash audit 通过。最终 APK SHA-256 `851a2389f7cf0c25cf555bff79b94f3e142ac365320540ab31a33e7bf4729e02`，日志 `/private/tmp/aggregate-a4-worker-death.FhIQke/runner.log`，直接设备读数见同目录 `worker-pid-observation.log`。首轮遗漏测试日志函数导入，构建即失败，未安装；修正后定向分析及真机复验通过。包已卸载、HONOR Launcher 恢复。该证据限封存夹具及当前隔离 Debug APK，未复现历史 SIGABRT，正式 Release 与 16 KiB 真机仍待验收。

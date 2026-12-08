@@ -23,6 +23,7 @@ internal object IsolatedCliDeviceProbe {
         private var unbind: (() -> Unit)? = null
 
         @Volatile var sawOutput = false
+        @Volatile var workerForTest: Pair<IBinder, Int>? = null
 
         @Synchronized fun requireActive() {
             check(!stopped) { "Isolated CLI binding was released" }
@@ -162,6 +163,7 @@ internal object IsolatedCliDeviceProbe {
             check(identity.size == 2 && identity[1] > 0) { "Invalid CLI worker identity" }
             val (workerUid, workerPid) = identity
             check(workerUid != app.applicationInfo.uid) { "CLI worker shares the application UID" }
+            execution.workerForTest = worker.asBinder() to workerPid
             val startedAt = System.currentTimeMillis()
             val transaction = executor.submit<Int> {
                 try {

@@ -72,6 +72,38 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             }, "isolated-cli-capability").start()
             return
         }
+        if (call.method == "testAwaitIsolatedCliDeath") {
+            if (!canTestIsolatedCli) return result.notImplemented()
+            val runId = call.argument<String>("runId")
+            val active = isolatedCli?.takeIf { runId != null && it.runId == runId }
+            val (binder, pid) = active?.workerForTest
+                ?: return result.error("unavailable", "No matching isolated CLI worker", null)
+            var completed = false
+            lateinit var timeout: Runnable
+            val recipient = IBinder.DeathRecipient {
+                main.post {
+                    if (!completed) {
+                        completed = true
+                        main.removeCallbacks(timeout)
+                        result.success(pid)
+                    }
+                }
+            }
+            timeout = Runnable {
+                if (!completed) {
+                    completed = true
+                    runCatching { binder.unlinkToDeath(recipient, 0) }
+                    result.error("timeout", "Isolated CLI Binder death was not observed", null)
+                }
+            }
+            try {
+                binder.linkToDeath(recipient, 0)
+            } catch (_: DeadObjectException) {
+                return result.error("unavailable", "Isolated CLI worker already exited", null)
+            }
+            main.postDelayed(timeout, 7000)
+            return
+        }
         if (call.method == "cancelInstalledIsolatedCli" || call.method == "testIsolatedCliReady") {
             if (!canRunIsolatedCli || (call.method == "testIsolatedCliReady" && !canTestIsolatedCli)) {
                 return result.notImplemented()
