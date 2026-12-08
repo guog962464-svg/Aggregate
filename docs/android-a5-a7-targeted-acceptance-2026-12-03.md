@@ -176,3 +176,9 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。命令需显式设置 `ALLOW_DEVICE_TEST=1`，在启动夹具前检查设备和普通包状态，在安装前重新检查设备与实际 APK SHA-256。通过预检的 `.integration` APK 由 Flutter 使用预构建二进制运行，沿用标记窗口崩溃审计和清理检查。ADB reverse 使用 `--no-rebind`，只清理由本轮成功绑定的端口。失败诊断遮蔽临时夹具密钥原文及 Base64 形式。Android 夹具新增主机显式断开后调用获 `connectionFailed` 和离线提示的断言。
 
 60 项 Python runner 测试和 Android 集成测试的 Dart 分析通过。使用同一 Android 测试入口生成 build-only APK，未注入会话参数；隔离包名、Debug、无 instrumentation、签名和 7 个 arm64 ELF 静态对齐预检通过，SHA-256 `3ba4290658fa26f97ca9a2b97199741f60eefff8939df4fa270692a2d0bdcd52`。本轮未启动 Mac fixture 或操作手机；新增跨机诊断断言须用配对夹具实测，生产 Host 矩阵仍开放。
+
+### 2026-12-09 · Android Host 身份轮换的独立真机入口
+
+新增受保护的 `host-identity` 场景，固定构建无 NodeBridge 的 `.integration` 包，运行前检查设备、APK 身份与哈希。用例只有显式 Dart 开关才执行轮换；通过公共 AndroidHostDeviceIdentity 接口检查同一安装重复读到同一 ID/公钥，轮换更换两者、重新读取仍为新身份，轮换前后返回的签名字节长度都符合通道约定。
+
+在 LGE-AN10 4 KiB 执行 `ALLOW_DEVICE_TEST=1 python3 -u app/tool/run_android_a4_user_package_test.py --run-device --scenario host-identity`，APK SHA-256 `919a5fb12e066e6747d9a5d00529b5b7d7504c2b922aa06310208b0791ab151d`，业务用例及 tearDown 通过，退出 0，完成标记和标记窗口崩溃审计均通过。隔离包已移除、桌面恢复。55 项 Python runner 测试与定向 Dart 分析通过。日志 `/private/tmp/aggregate-a5-host-identity.w2xy8J/final-runner.log`。本次没有访问 Mac Keychain 或启动 Host；签名由 Android 返回，未由生产 Mac 验签、未轮换日常包的设备身份。

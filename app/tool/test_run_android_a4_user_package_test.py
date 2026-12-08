@@ -19,6 +19,7 @@ from run_android_a4_user_package_test import (
     EXPECTED_APPLICATION_ID,
     EXPECTED_SERIAL,
     NPM,
+    HOST_IDENTITY,
     HTTP_STATUS,
     STDIO,
     ISOLATED_CLI,
@@ -150,16 +151,22 @@ class HostFixtureKeyRedactionTests(unittest.TestCase):
         )
 
 
-class HttpStatusCaseTests(unittest.TestCase):
-    def test_http_scenario_uses_isolated_package_without_node(self):
-        with patch.dict(os.environ, {"A4_NODE26_PROBE": "1"}):
-            env = gradle_environment(HTTP_STATUS)
-        self.assertEqual(env["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"], "true")
-        self.assertEqual(env["ORG_GRADLE_PROJECT_a3Probe"], "false")
-        self.assertEqual(env["ORG_GRADLE_PROJECT_a4Node26Probe"], "false")
-        self.assertIn(HTTP_STATUS.target, flutter_build_command("/flutter", HTTP_STATUS))
-        self.assertIn("--target=" + HTTP_STATUS.target,
-                      build_flutter_drive_command("/flutter", "serial", HTTP_STATUS))
+class AndroidWithoutNodeCaseTests(unittest.TestCase):
+    def test_scenarios_use_isolated_package_without_node(self):
+        for scenario in (HTTP_STATUS, HOST_IDENTITY):
+            with self.subTest(target=scenario.target):
+                with patch.dict(os.environ, {"A4_NODE26_PROBE": "1"}):
+                    env = gradle_environment(scenario)
+                self.assertEqual(env["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"], "true")
+                self.assertEqual(env["ORG_GRADLE_PROJECT_a3Probe"], "false")
+                self.assertEqual(env["ORG_GRADLE_PROJECT_a4Node26Probe"], "false")
+                build = flutter_build_command("/flutter", scenario)
+                drive = build_flutter_drive_command("/flutter", "serial", scenario)
+                self.assertIn(scenario.target, build)
+                self.assertIn("--target=" + scenario.target, drive)
+                for define in scenario.defines:
+                    self.assertIn(define, build)
+                    self.assertIn(define, drive)
 
 
 class StdioCaseTests(unittest.TestCase):

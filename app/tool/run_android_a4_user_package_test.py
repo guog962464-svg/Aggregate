@@ -62,7 +62,19 @@ HTTP_STATUS = Scenario(
     ("--dart-define=A7_HTTP_STATUS_TEST=true",),
     with_node=False,
 )
-SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI, "http-status": HTTP_STATUS}
+HOST_IDENTITY = Scenario(
+    "integration_test/android_host_identity_test.dart",
+    "A5_HOST_IDENTITY_TEST_COMPLETED",
+    ("--dart-define=A5_HOST_IDENTITY_TEST=true",),
+    with_node=False,
+)
+SCENARIOS = {
+    "npm": NPM,
+    "stdio": STDIO,
+    "isolated-cli": ISOLATED_CLI,
+    "http-status": HTTP_STATUS,
+    "host-identity": HOST_IDENTITY,
+}
 
 NODE26_LIBRARIES = {
     "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
