@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate/platform/android/android_runtime_store.dart';
 import 'package:aggregate/platform/android/android_host_manager.dart';
 import 'package:aggregate/platform/android/android_host_pairing_client.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
@@ -390,6 +391,84 @@ void main() {
     },
   );
 
+  test('remove journal errors do not silently replay a deletion', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'aggregate-remove-journal-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    const packageId = NpmPackageId('installed-package');
+    final blocked = Directory(
+      '${directory.path}/npm-package-operations.json.tmp',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var removals = 0;
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': [],
+        };
+      }
+      final args = call.arguments as Map;
+      expect(call.method, 'runAllowlistedAction');
+      expect(args['action'], 'npmRemovePackage');
+      expect(args['packageId'], packageId.value);
+      removals++;
+      // The native side has acknowledged deletion, but terminal persistence fails.
+      await blocked.create();
+      return {
+        'kind': 3,
+        'exitCode': 0,
+        'detail': jsonEncode({'removed': true, 'packageId': packageId.value}),
+      };
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+    Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    final first = await open();
+    late final NpmPackageOperationId op;
+    try {
+      await blocked.create();
+      await expectLater(
+        first.removeNpmPackage(packageId),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(removals, 0);
+      await blocked.delete();
+      op = await first.removeNpmPackage(packageId);
+      final events = await first.watchNpmPackageOperation(op).toList();
+      expect(events.last.state, NpmPackageOperationState.succeeded);
+      expect(first.startupNotices, contains(contains('重启后')));
+      expect(removals, 1);
+    } finally {
+      await first.dispose();
+    }
+    await blocked.delete();
+    final reopened = await open();
+    addTearDown(reopened.dispose);
+    final events = await reopened.watchNpmPackageOperation(op).toList();
+    expect(
+      events.map((e) => e.kind),
+      everyElement(NpmPackageOperationKind.remove),
+    );
+    expect(events.map((e) => e.state), [
+      NpmPackageOperationState.running,
+      NpmPackageOperationState.outcomeUnknown,
+    ]);
+    expect(events.last.failure?.code, RuntimeErrorCode.outcomeUnknown);
+    expect(removals, 1);
+  });
+
   test(
     'Android npm restart reports interrupted operations without replay',
     () async {
@@ -598,6 +677,94 @@ void main() {
         expect(report.canSave, isFalse);
         expect(report.checks.single.detail, item.value);
       }
+    },
+  );
+
+  test(
+    'restoring saved npm connections shares one in-flight inventory',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-multiple-cli-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      const id = NpmPackageId('installed-package');
+      final store = AndroidRuntimeStore(directory);
+      await store.saveConnections([
+        for (final bin in ['first', 'second', 'missing'])
+          (
+            id: bin,
+            spec: ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: bin,
+              npmCli: NpmCliReference(packageId: id, bin: bin),
+            ),
+          ),
+      ]);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var reading = false;
+      var reads = 0;
+      var rejected = 0;
+      var bins = ['first', 'second'];
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        expect(call.method, 'capabilities');
+        if (reading) {
+          rejected++;
+          throw PlatformException(code: 'busy');
+        }
+        reading = true;
+        reads++;
+        try {
+          await Future<void>.delayed(Duration.zero);
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': [
+              InstalledNpmPackage(
+                id: id,
+                spec: const NpmPackageSpec(name: 'example', version: '1.0.0'),
+                bins: bins,
+              ).toJson(),
+            ],
+          };
+        } finally {
+          reading = false;
+        }
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(runtime.dispose);
+      final connections = await runtime.listConnections();
+      expect(
+        {for (final c in connections) c.id.value: c.status},
+        {
+          'first': ConnectionStatus.ready,
+          'second': ConnectionStatus.ready,
+          'missing': ConnectionStatus.unavailable,
+        },
+      );
+      expect(rejected, 0);
+      final before = reads;
+      bins = ['second', 'missing'];
+      final refreshed = await Future.wait([
+        runtime.refreshConnection(const ConnectionId('first')),
+        runtime.refreshConnection(const ConnectionId('missing')),
+      ]);
+      expect(refreshed.map((c) => c.status), [
+        ConnectionStatus.unavailable,
+        ConnectionStatus.ready,
+      ]);
+      expect(reads - before, 1);
+      expect(rejected, 0);
     },
   );
 

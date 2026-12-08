@@ -110,6 +110,7 @@ final class AndroidRuntimePort
   String? _activeNpmOperationId;
   String? _activeNpmCliRunId;
   Future<bool>? _npmPackageAvailability;
+  Future<AndroidNodeProbeCapabilities>? _pendingNpmInventory;
   Future<void> _mutationTail = Future<void>.value();
 
   Future<T> _mutate<T>(Future<T> Function() action) async {
@@ -351,11 +352,18 @@ final class AndroidRuntimePort
     }
   }
 
+  // The Android channel accepts one request at a time. Concurrent readers may
+  // share a snapshot, but later reads must see installs and removals.
+  Future<AndroidNodeProbeCapabilities> _readNpmInventory() =>
+      _pendingNpmInventory ??= _nodeProbeClient.capabilities().whenComplete(() {
+        _pendingNpmInventory = null;
+      });
+
   @override
   Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async {
     _ensureNpmOperationIdle();
     if (!await isLocalNpmPackageManagementAvailable()) return const [];
-    final capabilities = await _nodeProbeClient.capabilities();
+    final capabilities = await _readNpmInventory();
     return capabilities.installedPackages;
   }
 
@@ -1283,7 +1291,7 @@ final class AndroidRuntimePort
         if (reference == null) {
           throw const FormatException('请选择已安装的 npm CLI');
         }
-        final capabilities = await _nodeProbeClient.capabilities();
+        final capabilities = await _readNpmInventory();
         final installed = capabilities.installedPackages
             .where((item) => item.id.value == reference.packageId.value)
             .firstOrNull;
@@ -1378,7 +1386,7 @@ final class AndroidRuntimePort
           }
           final AndroidNodeProbeCapabilities capabilities;
           try {
-            capabilities = await _nodeProbeClient.capabilities();
+            capabilities = await _readNpmInventory();
           } on PlatformException catch (cause) {
             throw StateError(_npmSetupFailure(cause));
           }
@@ -1467,7 +1475,7 @@ final class AndroidRuntimePort
           entry.diagnostic = '当前 Android 构建未包含本地 npm 运行时。';
           return;
         }
-        final capabilities = await _nodeProbeClient.capabilities();
+        final capabilities = await _readNpmInventory();
         final installed = capabilities.installedPackages
             .where((item) => item.id.value == reference.packageId.value)
             .firstOrNull;
