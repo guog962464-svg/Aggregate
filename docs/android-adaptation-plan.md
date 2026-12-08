@@ -268,6 +268,9 @@ A3/A4 是手机本地 Node 路线，A5/A6 是通用 CLI 的 Host 路线；A5 可
 
 - **2026-12-08 隔离 Release：**显式启用的非 debuggable `.integration` APK/AAB 已接入 Node v26.14.0。在 4 KiB LGE-AN10 验证本机 npm 安装与保存、CLI 退出码 0/1、PTY 输出、本机 stdio MCP 发现和调用，以及 AAB 分包更新后冷启动恢复及再次调用。普通 Release 仍不打包 NodeBridge；分发许可、正式签名、独立权限边界和 16 KiB 实机运行仍开放。证据见 [A4 隔离 Release 验证](android-a4-progress.md#2026-12-08-隔离-release-验证本机-nodenpm-和-cli)。
 
+- **当前隔离 Release 交付证据（2026-12-08）：** `67eec35` 校验 AAB、独立 APK 和设备分包的 1793 项载荷一致，16 KiB 静态对齐通过。`8555962` 在 LGE-AN10 的 4 KiB 系统安装四个分包，逐片核对哈希并完成冷启动。`f795da2` 在同组分包从真实界面安装并保存 npm stdio MCP，读取 Markdown 资源并预览提示词。`f7b70e1` 使用同组分包在运行页验证 semver 的标准输出及退出码 0/1。上述证据均对应测试签名的隔离包。最新记录见 [A4 进度](android-a4-progress.md#2026-12-08-npm-晋升中断恢复)。
+- **普通 Release 验收仍开放：**当前 Gradle 仅在 `a4IsolatedNodeRelease=true` 时将 NodeBridge 接入 Release。普通产品交付需完成 A3.6 来源与许可审查、包和脚本信任边界及分发策略，再对正式签名的产品产物验证本机 npm、CLI、stdio MCP、PTY、升级与清理。16 KiB 实体设备运行单独验收。生产 Host 的 A5.4/A5.5 和 A7.6 错误矩阵仍按各节要求验收。
+
 - **A4 独立 Node 26 候选复核（2026-11-24）：**Towartz/nodejs-arm 的 v26.13.1 arm64 预发布 ZIP 与发布 SHA-256 一致，ZIP 完整；Node 与 libc++ ELF 的 PT_LOAD 静态 16 KB 对齐通过。在 LGE AN10 4 KB 设备上，ADB shell 下 node --version 和进程架构/平台短表达式通过，临时文件已删除。资产不含 npm，测试不在 Aggregate 应用进程或私有目录中；未验证 app-private 执行、后台服务、npm、CLI/TUI、JNI/FFI 或正式分发。此候选不是 A3 libnode SDK，GPLv3 附加条件和 provenance/法律审查待完成，不改变 A4.7 的现行产品边界。详细记录见 [A4 独立运行时复核](android-a4-progress.md#2026-11-24-towartz-node-26-standalone-candidate-archive-elf-and-4-kb-shell-smoke)。
 
 **交付物：**包兼容矩阵和明确的“本地 / Host / 不支持”决策。**通过门槛：**至少一个真实纯 JS 包完成调用、取消和重启；每个向用户开放的 npm/CLI 行为都有真机结果。**停止条件：**不能安全、可维护地支持设备端安装时，首版仅提供构建时打包的受控包；任意 CLI 走 Host。
