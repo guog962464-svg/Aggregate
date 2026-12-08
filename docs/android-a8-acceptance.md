@@ -988,3 +988,7 @@ Android 将 terminal.open 的 Host 拒绝码 -32002 映射为检查设备及连�
 LGE-AN10 现场 4 KiB，四片回读一致。普通 UI 经 Wi-Fi 配对测试 Mac Host；设备具有 CLI 运行权限，远程 CLI 运行成功，但未授予终端范围。点击确认打开终端后，页面显示「配对 Mac」「启动失败」及检查终端授权的提示；没有「正在启动」「交互会话」或原始 RPC 异常。Mac 夹具核对获准 CLI 仅执行一次，未产生终端进程标记；目标包实时审计通过，测试包卸载并返回桌面。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-terminal-denied.AdQykr/product-denied.py，退出 0。同目录日志 `product-denied.log` SHA-256 `a3548a95ec9ff8a7d797faf32f7ccff52ebe73dde386ab2971a93e4328d7fcb8`，界面 `product-pty-denied.xml` SHA-256 `1efd41f0bbea11711dc0a231942b7241f9bb7d958c536675f817b0c58e36d7b4`。这是测试 Host 的终端范围拒绝；生产 Host、正式签名及 16 KiB 实体仍待验收。
+
+### 2026-12-09 · 4423f35 全量 Flutter 与 Android 工具回归
+
+当前工作树在 `app/` 执行 `nice -n 19 flutter test --no-pub --reporter expanded`，退出 0，503/503 通过，含最后一组 macOS 玻璃对比度回归。日志 `/private/tmp/aggregate-terminal-denied.AdQykr/flutter-full.log` SHA-256 `459bdd764ea74069e18a8a3c97af9e8166a94c877be23f739c69d7f3e8614e9e`。另外，62 项 Android runner、15 项制品校验工具及 30 项 SBOM 生成器测试通过。[新 APK/AAB 清单与制品绑定](android-a3-bom-license-research.md#2026-12-09--终端授权诊断候选-sbom)另行归档。此次为全量自动化和静态制品证据，未重新运行设备。

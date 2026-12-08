@@ -338,3 +338,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 导出器在写报告前对照两组 ABI：解析到的 Flutter 引擎制品，以及留存 APK 中实际含有 `lib/<ABI>/libflutter.so` 的目录。同一份 8e743cc arm64 APK 上，沿用上一节 Gradle 命令，仅移除 `-Ptarget-platform=android-arm64`，解析得到 arm64-v8a、armeabi-v7a、x86_64，APK 仅有 arm64-v8a，任务退出 1 且未生成报告。恢复目标参数后退出 0，报告与上节 `gradle-runtime-arm64.json` 逐字节一致。两次运行日志见同目录 `abi-guard-missing-target.log` 和 `abi-guard-arm64.log`。
 
 此检查确认当前解析参数与 APK 中的 Flutter 引擎 ABI 一致；Gradle 图仍表示解析输入，不能证明各 AAR/JAR 的代码保留情况。未重建或安装制品。
+
+### 2026-12-09 · 终端授权诊断候选 SBOM
+
+为 4423f35 新候选在原构建目录用相同 Node 和 arm64 参数重新导出 `releaseRuntimeClasspath`。通过 Flutter ABI 门禁，图仍为 95 个组件、347 条运行依赖和 96 条约束，只有绑定的 APK 摘要改变。与 8e743cc 的 1788 项 base-module 载荷比较中，唯一改变的条目是 `lib/arm64-v8a/libapp.so`。重新读取两份新制品的包内证据；39 条静态链接边继续限定在同哈希的 libnode.so，旧加载观测未移绑。
+
+证据目录 `/private/tmp/aggregate-terminal-denied.AdQykr/`。Gradle 图 `gradle-runtime-arm64.json` SHA-256 `e0945430943c7095401060b845c86b1b299715aa18a285da5ea6ae1c5e776eec`。APK SBOM `product-apk.cdx.json`（483 组件、294 条依赖记录）SHA-256 `604709ee538236ea951dfb137bda3216adcdb998434c95d7b2a0517cdddc2d67`；AAB SBOM `product-aab.cdx.json`（385 组件、198 条依赖记录）SHA-256 `26658633349658a1b079ebc06b23f8554e530c0df35471de0d3435129881af62`。Gradle 图只用于 APK。CycloneDX 1.6 schema、引用、容器和通知摘要验证通过，30 项生成器测试通过，组成仍为 `incomplete`。
