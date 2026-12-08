@@ -712,3 +712,27 @@ APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `
 | AAB | 25,688,426 | `413f91dd4e9a0ff6ad5da2978bc098dc93c955a219709dad447ad7e17bf0add3` |
 
 两包 ZIP CRC 正常，七个 arm64 原生库逐库相同，各自 20 个 ELF 加载段满足 16 KB 对齐与文件偏移同余。APK 通过 `zipalign -c -P 16 4`。Bundletool 1.18.3 的 `validate` 通过，BundleConfig 为 `PAGE_ALIGNMENT_16K`。两包均无本次 semver 源归档、实验用 Node 库、npm 资产或 Node 服务声明。apksigner 和 jarsigner 确认普通产物仍未签名。本次没有安装或启动这些包，生产 Host、正式签名、历史原生崩溃及 16 KB 实体设备验证仍开放。
+
+### 2026-12-08 普通 Release 在最低、目标及现有手机配置上的分包选择
+
+在 `4b59e01` 工作树从 `app/android` 运行 `./gradlew --offline :app:assembleRelease :app:bundleRelease -Ptarget-platform=android-arm64`。根锁文件 SHA-256 为 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。普通 APK 和 AAB 均未签名。固定 Bundletool 1.18.3 校验 AAB 后用仅限本次的临时证书生成完整 APKS，再用三个本地 JSON 设备配置分别执行 `extract-apks`。未连接设备。产物均为 `io.github.guog962464.aggregate` 0.3.7+8 所用的普通 arm64 Release。
+
+| 输入配置 | 选出的 APK | base 声明的最低 API |
+| --- | --- | --- |
+| API 24，160 dpi，中文 | base、arm64、mdpi、zh | 24 |
+| API 35，476 dpi，中英文 | base、arm64、xxhdpi、zh、en | 32 |
+| API 36，640 dpi，英文 | base、arm64、xxxhdpi、en | 32 |
+
+三组 base 的 targetSdk 都是 36。API 35、36 选到了同一个较高 SDK 变体，不能要求其清单与最低版本分包逐字节相同。反向检查中，arm64/API 23 与仅支持 x86_64 的 API 35 配置分别因 SDK 和 ABI 不兼容被拒绝，两者都没有提取出 APK。
+
+[离线比对工具](../app/tool/verify_android_release_payload.py)逐文件校验普通 APK、AAB 基础模块及每一组已选分包。23 个文件的完整集合与 SHA-256 全部一致，包括 1 个 DEX、7 个原生库、10 个 Flutter 资源、3 个扫码模型和 2 个基线配置文件。用法为 `python3 app/tool/verify_android_release_payload.py PRODUCT.apk PRODUCT.aab MIN24_DIR API35_DIR API36_DIR`。工具不比较分包时会重写的清单与资源表，也不检查签名。四个单元测试覆盖正常映射及缺失、多出、内容改变、重复和 DEX 放错目录。
+
+另用 Build Tools 36.0.0 校验各选中 APK 的包名、版本号、签名与 ZIP 对齐。13 个选择结果（含跨配置复用的 APK）均通过 CRC、同一临时证书签名及 `zipalign -c -P 16 4`。未发现 NodeProbe 或本机 stdio Service 的清单声明。包内 7 个原生库的 20 个 PT_LOAD 均满足 16 KB 对齐和文件偏移与虚拟地址同余；AAB 为 `PAGE_ALIGNMENT_16K`。
+
+| 产物 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| 普通 APK | 28,527,156 | `35db6ec21d54d34ef124c0f8d9aa1fca162f7420c400274885577fc581531df8` |
+| 普通 AAB | 26,247,575 | `5aa10457bcf4fc697cdbe4c1d96ae71b6447b46a40210616b4fa25355f8766f7` |
+| 临时签名的完整 APKS | 91,036,917 | `7661885d6c79754f8f3b9167395ab6469cbd5a94927b170a6861c5f73bb635ba` |
+
+临时私钥已清理。这里验证的是离线分包选择及交付内容；没有执行安装、系统启动或线上分发。正式签名和 16 KB 实体设备运行仍待验收。

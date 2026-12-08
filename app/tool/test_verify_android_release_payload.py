@@ -1,0 +1,56 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from verify_android_release_payload import inventory, verify
+
+
+class ReleasePayloadTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.apk = self.root / "product.apk"
+        self.aab = self.root / "product.aab"
+        self.parts = self.root / "parts"
+        self.parts.mkdir()
+        self.base = {"classes.dex": b"dex", "assets/flutter_assets/AssetManifest.bin": b"assets",
+                     "assets/dexopt/baseline.prof": b"profile"}
+        self.libs = {"lib/arm64-v8a/libapp.so": b"app", "lib/arm64-v8a/libflutter.so": b"engine"}
+        self.write(self.apk, {**self.base, **self.libs})
+        self.write(self.aab, {"base/dex/classes.dex": b"dex",
+                              "BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof": b"profile",
+                              "base/assets/flutter_assets/AssetManifest.bin": b"assets",
+                              **{"base/" + k: v for k, v in self.libs.items()}})
+        self.write(self.parts / "base.apk", self.base)
+        self.write(self.parts / "arm64.apk", self.libs)
+
+    @staticmethod
+    def write(path, contents):
+        with ZipFile(path, "w") as archive:
+            for name, value in contents.items():
+                archive.writestr(name, value)
+
+    def test_bundle_paths_and_split_union(self):
+        self.assertEqual(verify(self.apk, self.aab, [self.parts]), 5)
+
+    def test_rejects_missing_extra_or_modified_payload(self):
+        for label, items in [("missing", {}), ("extra", {**self.libs, "assets/probe.js": b"bad"}),
+                             ("changed", {**self.libs, "lib/arm64-v8a/libapp.so": b"wrong"})]:
+            with self.subTest(label=label):
+                self.write(self.parts / "arm64.apk", items)
+                with self.assertRaisesRegex(ValueError, label + r"=\['"):
+                    verify(self.apk, self.aab, [self.parts])
+
+    def test_aab_dex_must_be_in_the_base_dex_directory(self):
+        with ZipFile(self.aab) as archive:
+            contents = {n: archive.read(n) for n in archive.namelist()}
+        contents["base/classes.dex"] = contents.pop("base/dex/classes.dex")
+        self.write(self.aab, contents)
+        with self.assertRaisesRegex(ValueError, r"missing=\['classes.dex'"):
+            verify(self.apk, self.aab, [self.parts])
+
+    def test_rejects_overlapping_payload_even_if_identical(self):
+        with self.assertRaisesRegex(ValueError, "duplicate payload"):
+            inventory([self.apk, self.apk])
