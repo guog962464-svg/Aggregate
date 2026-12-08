@@ -320,3 +320,9 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 ### 2026-12-09 · 运行失败提示按执行位置显示
 
 运行页使用连接声明的实际执行目标选择 CLI 缺失和权限拒绝提示。已知执行目标为配对 Mac 时保留 Host 指引，本机或目标尚未确认时显示通用执行端和连接授权指引。14 项运行页 Widget 测试及三个文件的定向 analyze 通过，覆盖本机和配对 Mac 两类提示。此轮未构建或安装，生产 WSS 错误矩阵仍开放。
+
+### 2026-12-09 · 新版普通候选本机 HTTP MCP
+
+在 4 KiB LGE-AN10 上使用 98904b9 归档的 `ba6f047` 普通包名候选，安装前确认桌面前台及主用户无普通包，安装后四片回读哈希与报告 `7d45910f914be27d786d8c4b862472040add0e0a760882e3ab55a4c9d83c4f72` 一致。使用 ADB reverse 的临时回环 HTTP 夹具。产品 UI 完成测试、保存、工具发现和调用，夹具收到 initialize、initialized、tools/list 与 tools/call，结果显示 `A7-RELEASE-HTTP-ECHO-OK`。目标包标记窗口崩溃审计通过，仅卸载本轮普通包并移除临时转发，复查桌面前台。
+
+运行命令为仓库根目录 `PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-a7-current-http.iPfw3h/check.py`，退出 0。日志 `check.log` SHA-256 `1479cca856e1670f237e90602d5fc7f986c31d3d8dd6fb51a70f4b70e155698a`，同目录 `http-echo-result.png` SHA-256 `e8ca00fe7123ec4467d07c9f249b5213cfa8379cfd27b8dd4747183531b710ef`。范围限回环 HTTP 成功路径，不覆盖 A7 的失败恢复文案、生产 WSS 或 16 KiB。
