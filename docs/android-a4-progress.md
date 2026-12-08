@@ -698,3 +698,11 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 在 `ba4abe8` 基线上，经 `run_android_a4_user_package_test.py --run-device --scenario stdio` 运行隔离 Debug 包。LGE-AN10 使用 4096 字节页，Node 版本为 v26.14.0，APK SHA-256 为 `c979abcd715d36226ef2f128bf0b3259dbf1facfb075dd29129c3e6622a2d0b5`。两项集成测试通过。经公开 RuntimePort 派发的中文、emoji 和音乐符号由 Node 原样回显。单独的代理码元在 RuntimePort 返回 `invalidArguments`，运行记录没有进入 running，未在原生层直接注入非法字符串。
 
 首次运行因测试等待长期开放的事件流结束而中止，runner 因缺少完成标记拒绝通过。改为在失败事件处停止读取后复跑退出 0。复跑的标记日志窗口未见隔离包崩溃，结束后确认隔离包已卸载且桌面在前台。12 月 4 日历史 SIGABRT 根因、独立 UID 产品执行链和 16 KiB 真机验证仍开放。
+
+### 2026-12-08：Worker 终止请求失败的回执边界
+
+现有 stdio/PTY 通道关闭时先关闭输入，再以会话 owner token 请求终止。Binder 请求失败且无法确认连接已经断开时，关闭仍会回收本地描述符、绑定和会话槽，向 Dart 报告退出未确认。确认 Binder 已断开时可完成清理。此处不改变 CLI 副作用的回执与 outcomeUnknown 规则，也不证明远端退出码。
+
+`flutter test --no-pub test/android_node_stdio_runtime_test.dart` 8/8 通过，其中终端关闭未确认由模拟 MethodChannel 覆盖。隔离 Debug stdio runner 构建模式退出 0，APK SHA-256 `792672263c62b2e88f2257aa06a327766fd2ab8d796e2689011728bf3a17bf10`，未运行 ADB。实际 Binder 异常与独立 UID 执行需另做真机验收。
+
+独立 UID 产品接线的下一步是让应用侧按已选 package ID/bin 验证并准备只读执行输入，通过内部 Binder 交给非导出的独立 Worker；首个用例限定为已验证的 semver 7.8.6 样本，验收从 RuntimePort 调用读取 stdout 和退出回执。现有应用 UID 路径继续覆盖其他包和 PTY，不能把该样本扩展成任意包兼容保证。

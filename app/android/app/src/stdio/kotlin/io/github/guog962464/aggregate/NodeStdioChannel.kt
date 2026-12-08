@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Binder
+import android.os.DeadObjectException
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -309,7 +310,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             // Binder transactions have no application-level timeout. Reclaim the
             // local endpoints even if the remote process stops answering.
             var finished = false
-            fun finish(timedOut: Boolean) {
+            fun finish(exitUnconfirmed: Boolean) {
                 if (finished) return
                 finished = true
                 unbind()
@@ -320,19 +321,25 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 control.shutdown()
                 workers.remove(id)
                 slots.release(id)
-                if (timedOut) result?.error("timeout", "Worker exit unconfirmed", null)
+                if (exitUnconfirmed) result?.error("timeout", "Worker exit unconfirmed", null)
                 else result?.success(null)
             }
             val watchdog = Runnable { finish(true) }
             main.postDelayed(watchdog, 3000)
             main.postDelayed({
                 control.execute {
-                    try { api?.terminate(owner) } catch (_: Exception) { }
-                    finally {
-                        main.post {
-                            main.removeCallbacks(watchdog)
-                            finish(false)
-                        }
+                    val exitUnconfirmed = try {
+                        api?.terminate(owner)
+                        false
+                    } catch (_: DeadObjectException) {
+                        // A worker can die before its terminate reply reaches us.
+                        api?.asBinder()?.isBinderAlive == true
+                    } catch (_: Exception) {
+                        true
+                    }
+                    main.post {
+                        main.removeCallbacks(watchdog)
+                        finish(exitUnconfirmed)
                     }
                 }
             }, if (api == null) 0L else 200L)
