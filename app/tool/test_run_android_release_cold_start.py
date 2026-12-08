@@ -60,10 +60,12 @@ class ReleaseArtifactTests(unittest.TestCase):
 
                 run.side_effect = output
                 if split_certificate == "a" * 64:
-                    self.assertEqual(len(validate_split_selection(Path("whole.apk"), Path("app.aab"), directory)), 2)
+                    self.assertEqual(len(validate_split_selection(
+                        Path("whole.apk"), Path("app.aab"), directory, bundletool=Path("bundletool.jar"),
+                    )), 2)
                     verify.assert_called_once_with(
                         Path("whole.apk"), Path("app.aab"), [directory],
-                        zipalign=Path("/sdk/zipalign"), aapt=Path("/sdk/aapt"),
+                        zipalign=Path("/sdk/zipalign"), aapt=Path("/sdk/aapt"), bundletool=Path("bundletool.jar"),
                     )
                 else:
                     with self.assertRaises(PreflightError):

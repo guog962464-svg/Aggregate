@@ -1019,3 +1019,7 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 基线 `ba6f047`，包含 `b752a44` 的运行恢复提示。固定 Node 26.14.0 归档输入，普通包名候选开启 `a4NodeProductCandidate` 与严格 npm 隔离。分别执行 `flutter build apk` 与 `flutter build appbundle`，均使用 `--release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`，退出 0。
 
 使用 Bundletool 1.18.3 和留存 LGE-AN10 规格离线提取四个测试签名分包。应用 ID、版本号、分包名称、签名证书核验通过，1788 项载荷一致，AAB 配置、16 KiB ELF 与 APK ZIP 对齐通过。制品与报告位于 `/private/tmp/aggregate-a7-recovery-release.mNtQey`。APK SHA-256 `292e19da264cdfe4b1e4d8e9f23817d20e47682862c8b41abb6981444e726a24`，AAB `bc926aa0bd41d64339c0b74322b515d08a4fd57a7c5dfefca4cbcf415a1a1e12`，对照报告 `7d45910f914be27d786d8c4b862472040add0e0a760882e3ab55a4c9d83c4f72`。本轮未连接设备，四片采用测试签名；新版 4 KiB 业务、正式签名及 16 KiB 实体仍待验证。
+
+### 2026-12-09 · 隔离分包冷启动安装前核验
+
+`run_android_release_cold_start.py` 接受 `--bundletool` 与既有 `--aab`、`--split-dir` 合用。在任何 ADB 操作前校验 AAB 基础清单身份及 `PAGE_ALIGNMENT_16K`。运行器仍只接受测试用 `.integration` 包，普通候选不适用。21 项定向工具测试通过；对 5742c19 记录的留存同组隔离制品用 Bundletool 1.18.3 和 `--validate-only` 运行，退出 0，10 个 arm64 库静态对齐与 AAB 配置通过。日志 `/private/tmp/aggregate-cold-aab-preflight.2GGzN5` SHA-256 `a39ae7c068d5d4bac28d0154e01f38f9d0184fa3616bbb4922d50ad6bc0974ed`，本轮无设备操作。

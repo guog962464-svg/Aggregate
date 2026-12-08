@@ -76,7 +76,9 @@ def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
         raise PreflightError(str(error)) from error
 
 
-def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path, str]:
+def validate_split_selection(
+    apk: Path, aab: Path, directory: Path, *, bundletool: Path | None = None,
+) -> dict[Path, str]:
     splits = sorted(directory.glob("*.apk"))
     if len(splits) < 2:
         raise PreflightError("a split selection must contain multiple APKs")
@@ -95,7 +97,10 @@ def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path
             raise PreflightError(f"invalid isolated Release split: {split.name}")
         if apk_signers(apksigner, split) != expected_signers:
             raise PreflightError(f"split signing certificates differ from the standalone APK: {split.name}")
-    verify_release_payload(apk, aab, [directory], zipalign=build_tools / "zipalign", aapt=Path(aapt))
+    verify_release_payload(
+        apk, aab, [directory], zipalign=build_tools / "zipalign",
+        aapt=Path(aapt), bundletool=bundletool,
+    )
     return {split: hashlib.sha256(split.read_bytes()).hexdigest() for split in splits}
 
 
@@ -121,18 +126,26 @@ def main() -> int:
     parser.add_argument("--validate-only", action="store_true", help="verify the APK without using ADB")
     parser.add_argument("--aab", type=Path, help="bundle paired with --split-dir")
     parser.add_argument("--split-dir", type=Path, help="one complete extracted device split selection")
+    parser.add_argument("--bundletool", type=Path, help="validate the AAB configuration and manifest before installation")
     args = parser.parse_args()
     if (args.aab is None) != (args.split_dir is None):
         parser.error("--aab and --split-dir must be supplied together")
+    if args.bundletool is not None and args.aab is None:
+        parser.error("--bundletool requires --aab and --split-dir")
     apk = args.apk.expanduser().resolve()
     if not apk.is_file():
         parser.error(f"APK does not exist: {apk}")
     count = validate_release_apk(apk)
     print(f"Verified signed isolated Release APK and 16 KiB alignment of {count} arm64 libraries.", flush=True)
     splits = (
-        validate_split_selection(apk, args.aab.resolve(), args.split_dir.resolve())
+        validate_split_selection(
+            apk, args.aab.resolve(), args.split_dir.resolve(),
+            bundletool=args.bundletool.resolve() if args.bundletool is not None else None,
+        )
         if args.split_dir is not None else {}
     )
+    if args.bundletool is not None:
+        print("Verified AAB base manifest identity and PAGE_ALIGNMENT_16K.", flush=True)
     if args.validate_only:
         return 0
     if not args.device:
