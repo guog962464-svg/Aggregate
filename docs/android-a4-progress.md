@@ -967,3 +967,9 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 在 LGE-AN10 4 KiB 设备上安装 98904b9 归档的 `ba6f047` 普通候选测试签名四分包，安装回读与已归档报告一致。产品页面实际安装 `sleep-ms@2.0.1` 并保存本机 CLI 连接；已安装包设置显示引用信息且移除按钮禁用。删除测试连接后，包显示无引用、移除按钮可用。二次确认后移除，主动刷新仍为空，测试连接按钮禁用。测试包已卸载，Launcher 前台，目标包标记窗口崩溃审计通过。
 
 首轮在“连接”页遇到两个同名“添加连接”，脚本停止并清理，未完成移除步骤。复验选择顶部入口，退出 0。首轮日志 `/private/tmp/aggregate-a7-current-npm-remove.Zk5Mfg/check.log`，通过日志 `/private/tmp/aggregate-a7-current-npm-remove-recheck.5WMBIh/check.log` SHA-256 `c88fc06ab53e31d3e4e9723225553419e42be475c2b07506d13069fdaa3c8f37`；同目录保存了引用、确认及刷新后的 XML。未执行 CLI 或测量实际释放空间。
+
+### 2026-12-09 · 新版普通候选 json5 CLI 真机复验
+
+在 LGE-AN10 4 KiB 现场使用 98904b9 归档的同一普通候选四分包，签名、包名、回读哈希一致。通过产品 UI 从 registry 安装 json5@2.2.3 并保存连接。执行 --version 得到版本 2.2.3 和退出码 0；传入预先确认不存在的固定文件，显示运行失败、ENOENT 和退出码 1。标记窗口无目标包崩溃记录，卸载测试包并确认 Launcher 前台。
+
+从仓库根以 ALLOW_DEVICE_TEST=1、PYTHONDONTWRITEBYTECODE=1、PYTHONPATH=app/tool 运行 python3 -u /private/tmp/aggregate-a4-current-json5.QCWBf8/product-npm-cli.py，退出 0。日志 /private/tmp/aggregate-a4-current-json5.QCWBf8/check.log，SHA-256 1f6d0f99926f2c10c8fa022c1fbe41ca3ae2ef6057200061b30ab46e93a1e21a。同目录留存两次运行结果 XML 与截图。范围仅为该候选及固定 npm CLI，历史 SIGABRT、正式签名、16 KiB 和其他包兼容尚未关闭。
