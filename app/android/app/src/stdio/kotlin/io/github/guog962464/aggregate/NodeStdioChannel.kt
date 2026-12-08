@@ -52,6 +52,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
+        if (call.method == "isolatedCliAvailable") return result.success(canTestIsolatedCli)
         if (call.method == "cancelInstalledIsolatedCli" || call.method == "testIsolatedCliReady") {
             if (!canTestIsolatedCli) return result.notImplemented()
             val active = isolatedCli

@@ -146,12 +146,20 @@ final class AndroidNodeProbeResult {
 ///
 /// AndroidRuntimePort uses operation IDs for package management and run IDs
 /// for CLI execution. The experiment panel can still use unowned requests.
-/// Package installation skips npm lifecycle scripts. The worker shares the app UID.
+/// Package installation skips npm lifecycle scripts and uses the app UID.
+/// The opt-in integration build can run the verified CLI in a separate UID.
 final class AndroidNodeProbeClient {
   const AndroidNodeProbeClient({
     this.channel = const MethodChannel('aggregate/node_probe'),
     this.integrationIsolatedCliChannel,
   });
+
+  const AndroidNodeProbeClient.forRuntime()
+    : channel = const MethodChannel('aggregate/node_probe'),
+      integrationIsolatedCliChannel =
+          const bool.fromEnvironment('A4_ISOLATED_NPM_CLI')
+          ? const MethodChannel('aggregate/node_stdio')
+          : null;
 
   final MethodChannel channel;
 
@@ -215,20 +223,41 @@ final class AndroidNodeProbeClient {
     });
   }
 
+  Future<bool> supportsIsolatedCli(NpmPackageSpec spec, String bin) async {
+    final isolated = integrationIsolatedCliChannel;
+    if (isolated == null ||
+        spec.name != 'semver' ||
+        spec.version != '7.8.6' ||
+        bin != 'semver') {
+      return false;
+    }
+    try {
+      return await isolated.invokeMethod<bool>('isolatedCliAvailable') == true;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   Future<AndroidNodeProbeResult> runInstalledCli({
     required NpmPackageId packageId,
     required String bin,
     required List<String> arguments,
     RunId? runId,
+    bool isolate = false,
   }) {
     packageId.validate();
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(bin)) {
       throw const FormatException('CLI 名称格式无效');
     }
     final argv = checkedCliArguments(arguments);
-    final isolated = integrationIsolatedCliChannel;
-    if (isolated != null) {
-      return _runIsolatedCli(isolated, packageId, bin, argv, runId);
+    if (isolate) {
+      return _runIsolatedCli(
+        integrationIsolatedCliChannel!,
+        packageId,
+        bin,
+        argv,
+        runId,
+      );
     }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
@@ -304,12 +333,12 @@ final class AndroidNodeProbeClient {
     await channel.invokeMethod<void>('cancel', {'operationId': id.value});
   }
 
-  Future<void> cancel({RunId? runId}) async {
-    final isolated = integrationIsolatedCliChannel;
-    if (runId != null && isolated != null) {
-      await isolated.invokeMethod<void>('cancelInstalledIsolatedCli', {
-        'runId': runId.value,
-      });
+  Future<void> cancel({RunId? runId, bool isolate = false}) async {
+    if (isolate && runId != null) {
+      await integrationIsolatedCliChannel!.invokeMethod<void>(
+        'cancelInstalledIsolatedCli',
+        {'runId': runId.value},
+      );
       return;
     }
     await channel.invokeMethod<void>(

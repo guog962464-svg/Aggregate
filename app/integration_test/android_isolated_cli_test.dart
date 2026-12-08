@@ -72,7 +72,10 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 30));
         }
         await expectLater(
-          isolatedClient.cancel(runId: const RunId('a4-isolated-other')),
+          isolatedClient.cancel(
+            runId: const RunId('a4-isolated-other'),
+            isolate: true,
+          ),
           throwsA(
             isA<PlatformException>().having(
               (error) => error.code,
@@ -82,7 +85,7 @@ void main() {
           ),
         );
         expect(await waitingHasOutput(), isTrue);
-        await isolatedClient.cancel(runId: waitingId);
+        await isolatedClient.cancel(runId: waitingId, isolate: true);
         final stopped = await waiting.timeout(const Duration(seconds: 8));
         expect(stopped?['stdout'], 'ready\n');
         expect(stopped?['exitCode'], isNull);
@@ -92,6 +95,7 @@ void main() {
           reason: stopped.toString(),
         );
 
+        expect(const bool.fromEnvironment('A4_ISOLATED_NPM_CLI'), isTrue);
         final directory = await Directory.systemTemp.createTemp(
           'a4-isolated-runtime-',
         );
@@ -99,11 +103,6 @@ void main() {
         final runtime = await AndroidRuntimePort.open(
           dataDirectory: directory,
           credentialStore: const _NoCredentials(),
-          nodeProbeClient: const AndroidNodeProbeClient(
-            integrationIsolatedCliChannel: MethodChannel(
-              'aggregate/node_stdio',
-            ),
-          ),
         );
         try {
           final installation = await runtime.installNpmPackage(

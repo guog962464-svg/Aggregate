@@ -76,7 +76,7 @@ final class AndroidRuntimePort
       credentialStore ?? const SecureAndroidCredentialStore(),
       draftTtl,
       manager,
-      nodeProbeClient ?? const AndroidNodeProbeClient(),
+      nodeProbeClient ?? const AndroidNodeProbeClient.forRuntime(),
     );
     if (manager case final AndroidHostManager concrete) await concrete.load();
     await runtime._load();
@@ -1746,6 +1746,10 @@ final class AndroidRuntimePort
           return;
         }
         entry.terminalAvailable = await _stdio.available();
+        entry.npmCliIsolated = await _nodeProbeClient.supportsIsolatedCli(
+          installed.spec,
+          reference.bin,
+        );
         if (_disposing || entry.retired) return;
         entry.capabilities = [_npmCliCapability(entry, installed)];
         entry.status = ConnectionStatus.ready;
@@ -1982,7 +1986,9 @@ final class AndroidRuntimePort
       throw StateError('本机 npm CLI 不可用，请刷新连接');
     }
     final reference = entry.spec.npmCli!;
-    final run = _AndroidRun(RunId(_newId('run')), id)..localNpmCli = true;
+    final run = _AndroidRun(RunId(_newId('run')), id)
+      ..localNpmCli = true
+      ..npmCliIsolated = entry.npmCliIsolated;
     _runs[run.id.value] = run;
     _emit(run, RunState.created);
     _emit(run, RunState.validating);
@@ -2084,6 +2090,7 @@ final class AndroidRuntimePort
     try {
       final result = await _nodeProbeClient.runInstalledCli(
         runId: run.id,
+        isolate: run.npmCliIsolated,
         packageId: reference.packageId,
         bin: reference.bin,
         arguments: arguments,
@@ -2609,7 +2616,7 @@ final class AndroidRuntimePort
     if (run.localNpmCli) {
       // Sending CANCEL does not establish how the command ended. Its original
       // request can still deliver an exit receipt, including after Binder death.
-      await _nodeProbeClient.cancel(runId: id);
+      await _nodeProbeClient.cancel(runId: id, isolate: run.npmCliIsolated);
       return;
     }
     _emit(
@@ -3230,6 +3237,7 @@ final class _AndroidEntry {
   Future<void>? refreshing;
   bool retired = false;
   bool terminalAvailable = false;
+  bool npmCliIsolated = false;
   List<Capability> capabilities = const [];
   ConnectionStatus status = ConnectionStatus.unavailable;
   String? version;
@@ -3272,6 +3280,7 @@ final class _AndroidRun {
   int? remoteSequence;
   StreamSubscription<Map<String, Object?>>? remoteNotifications;
   bool localNpmCli = false;
+  bool npmCliIsolated = false;
   bool get terminal => {
     RunState.succeeded,
     RunState.failed,

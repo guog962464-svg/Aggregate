@@ -51,7 +51,7 @@ NPM = Scenario(INTEGRATION_TEST, LIVE_TEST_MARKER, DART_DEFINES)
 STDIO = Scenario("integration_test/android_node_stdio_test.dart", "A4_STDIO_BINDER_TEST_COMPLETED",
                  ("--dart-define=A4_STDIO_BINDER_TEST=true",))
 ISOLATED_CLI = Scenario("integration_test/android_isolated_cli_test.dart", "A4_ISOLATED_CLI_TEST_COMPLETED",
-                        ("--dart-define=A4_ISOLATED_CLI_TEST=true",))
+                        ("--dart-define=A4_ISOLATED_CLI_TEST=true", "--dart-define=A4_ISOLATED_NPM_CLI=true"))
 SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI}
 
 NODE26_LIBRARIES = {

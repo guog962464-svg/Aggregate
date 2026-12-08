@@ -55,8 +55,9 @@ void main() {
         bin: 'semver',
         arguments: ['1.2.3'],
         runId: runId,
+        isolate: true,
       );
-      await client.cancel(runId: runId);
+      await client.cancel(runId: runId, isolate: true);
       expect(result.exitCode, 0);
       expect(calls.map((call) => call.method), [
         'runInstalledIsolatedCli',
@@ -66,6 +67,43 @@ void main() {
         runId.value,
         runId.value,
       ]);
+    },
+  );
+
+  test(
+    'isolated CLI is advertised only for the verified version and bin',
+    () async {
+      const isolated = MethodChannel('aggregate/node_stdio');
+      var available = true;
+      messenger.setMockMethodCallHandler(isolated, (call) async {
+        calls.add(call);
+        return available;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(isolated, null));
+      const client = AndroidNodeProbeClient(
+        integrationIsolatedCliChannel: isolated,
+      );
+      const sample = NpmPackageSpec(name: 'semver', version: '7.8.6');
+      expect(
+        await const AndroidNodeProbeClient.forRuntime().supportsIsolatedCli(
+          sample,
+          'semver',
+        ),
+        isFalse,
+      );
+      expect(await client.supportsIsolatedCli(sample, 'other-bin'), isFalse);
+      expect(
+        await client.supportsIsolatedCli(
+          const NpmPackageSpec(name: 'semver', version: '7.8.5'),
+          'semver',
+        ),
+        isFalse,
+      );
+      expect(calls, isEmpty);
+      expect(await client.supportsIsolatedCli(sample, 'semver'), isTrue);
+      expect(calls.single.method, 'isolatedCliAvailable');
+      available = false;
+      expect(await client.supportsIsolatedCli(sample, 'semver'), isFalse);
     },
   );
 

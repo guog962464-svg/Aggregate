@@ -750,3 +750,9 @@ LGE-AN10 4 KiB 上 `--run-device --scenario isolated-cli` 退出 0。通过 Runt
 隔离 Debug 的 CLI 执行和取消使用相同 RunId。仅匹配当前执行的取消能释放其独立 Worker 绑定；若取消先于连接完成，稍后建立的绑定也会直接释放。原调用仍独立等待 Binder 终态，收到的有效退出码仍有效，未收到退出码按结果未知处理。取消请求的成功回复仅表示已接受该控制请求。
 
 LGE-AN10 4 KiB 真机 `--run-device --scenario isolated-cli` 退出 0。固定等待脚本先写入 ready，错误 RunId 被拒绝；正确 RunId 释放绑定，原 Binder 调用返回 `DeadObjectException`，保留 ready 输出且没有退出码。随后 RuntimePort 安装并经新 Worker 执行 semver 的用例通过。标记窗口无隔离包崩溃，隔离包已卸载，桌面在前台。APK SHA-256 `2eb53c096c909e2a747255c146926fb74a63da7a06d447e29733398be96a7452`，日志 `/private/tmp/aggregate-isolated-cancel.rm1BRW`。Dart 定向 40/40 和静态分析通过。真机取消覆盖固定等待脚本的独立 Binder 路径，已安装样本的 run/cancel 参数一致性由 Dart 用例验证；此轮未在真机取消一个正在执行的 npm 包，未验证任意包或正式 Release。
+
+### 2026-12-08：通过正常 RuntimePort 入口选择独立 CLI
+
+`AndroidRuntimePort.open()` 现在在使用 `A4_ISOLATED_NPM_CLI=true` 构建、隔离 Debug Android 通道确认可用、且已登记的包版本和入口为 `semver@7.8.6 / semver` 时选择独立 UID Worker。运行记录记住选中的执行路径，取消沿同一路径和 RunId 发送。包内容核验失败或派发后丢失回执时不会重新交给应用 UID Worker。构建开关默认关闭，其他版本与入口继续沿用既有执行路径；本次只改变一次性 CLI，交互终端和 MCP 保持现有接线。
+
+4 KiB LGE-AN10 上的 `--run-device --scenario isolated-cli` 使用正常 RuntimePort 构造，不再注入测试客户端。真机通过实际 npm 安装、保存连接、有效/无效 argv 及篡改后拒绝，以及固定脚本的 RunId 取消回归。runner 退出 0，标记窗口未检出崩溃。APK SHA-256 `ee9e524868e33e2d57dc4e7f78a3e6e48c7f2b2a6e574c96dfae9fbf29914306`，日志 `/private/tmp/aggregate-default-runtime-isolated.08MQRt`。隔离包已卸载、桌面在前台。Dart 定向 41/41 覆盖默认关闭、包版本/入口不匹配及没有原生能力时的选择，静态分析通过，Python runner 52/52。正式签名 Release、通用 npm 模块、正在执行的 npm CLI 取消和 16 KiB 实体设备仍需验收。
