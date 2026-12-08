@@ -251,3 +251,13 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 用户包安装显式设置 npm 的 `--allow-directory=none`、`--allow-file=none`、`--allow-git=none`、`--allow-remote=none`。npm 解析出的 registry tarball 仍可正常下载与校验，安装继续禁用包脚本。此处约束 npm 安装来源，不能据此判定安装后的 JS 安全。
 - Node fixture 6/6 通过，核对实际派发的四个选项。另用宿主 Node v24.14.1 和 APK 使用的 npm 12.2.2 运行探针脚本，真实 registry 安装 `semver@7.8.6` 并晋升成功，lock 的 registry URL 和 SHA-512 SRI 与固定样本一致。用同一 npm 验证四类直接输入均未安装：目录、tarball、Git 和测试用 tarball URL 均退出 1，后两项分别报 `EALLOWGIT` 与 `EALLOWREMOTE`。
 - Node 26 Debug 隔离 APK 重建并通过 runner 的包名、签名、ZIP 对齐、候选库哈希与 npm 资产检查，SHA-256 `53037042850ce3650a3e0d37ec473305b3846819d02cfcd3c753f54800fc56bb`。设备只读前置检查发现新闻 App 仍在前台，本轮未安装或运行。普通 Release、包信任策略、正式签名和 16 KB 真机门槛保持开放。
+
+### 2026-12-08 · Node 26 安装后建连与崩溃日志
+
+LGE-AN10（Android 15，4 KB 页）运行基线 `c40ffd3` 的隔离 Debug APK 时报告 Node v26.14.0，通过 `semver@7.8.6` 安装回执和 bin 断言，随后在 `AndroidRuntimePort.addConnection` 失败。产物 SHA-256 为 `53037042850ce3650a3e0d37ec473305b3846819d02cfcd3c753f54800fc56bb`。该 API 已按 npm 引用选择本机 CLI 配置。错误处理复用了 MCP 提示，无法据此确定原生清单、CLI 引用或服务的具体失败原因。旧脚本未能从设备日志还原完整时间窗口，本次崩溃状态未知。
+
+- 本机 CLI 配置现在单独报告入口缺失、运行时忙碌及其他清单验证错误。界面不会直接显示原生异常或应用私有路径。
+- 受保护的实机用例增加安装回执与已安装清单的逐项核对，并要求重新打开 RuntimePort 后从保存的连接发现并调用 semver，检查标准输出。保留原生 bin 成功与失败退出码、删除保护和操作记录检查。
+- 测试脚本在 Flutter 启动前等待日志流就绪并读回起始标记，运行中保留崩溃及关联进程记录，读回结束标记后判定结果。日志流中断或记录超限时拒绝判定通过。宿主机用独立脚本模拟 ADB 子进程，验证有目标进程崩溃时测试失败。
+- 三个 Flutter 测试文件合计 46/46，Python 测试 32/32，三个 Dart 文件定向分析通过。新 Node 26 隔离 Debug APK 的 SHA-256 为 `3365051f41301a169f09377ce705eff0957763634f6ff6359a7386a9c522877a`，包名、Debug 签名、ZIP 对齐、固定运行库与 npm 资产检查通过。
+- 手机使用期间只完成离线验证。新包尚未上机，安装后的连接恢复、产品调用、清理和新日志窗口都需在下一次真机运行中验收。普通 Release 本地 npm、正式签名及 16 KB 真机仍开放。

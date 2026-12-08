@@ -101,6 +101,26 @@ void main() {
       expect(await runtime.isLocalNpmPackageManagementAvailable(), isTrue);
       expect(await runtime.listInstalledNpmPackages(), isEmpty);
 
+      await expectLater(
+        runtime.addConnection(
+          const ConnectionSpec(
+            kind: ConnectionKind.cli,
+            label: 'Missing bin',
+            npmCli: NpmCliReference(
+              packageId: NpmPackageId('absent'),
+              bin: 'semver',
+            ),
+          ),
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'npm setup guidance',
+            '所选 npm CLI 已不存在，请重新选择',
+          ),
+        ),
+      );
+
       final blockedJournal = Directory(
         '${directory.path}/npm-package-operations.json.tmp',
       );
@@ -522,6 +542,62 @@ void main() {
         setup.saveConnectionSetup(report.draftId),
         throwsA(isA<StateError>()),
       );
+    },
+  );
+
+  test(
+    'npm CLI setup reports local inventory failures without exposing details',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      String? code;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (code != null) {
+          throw PlatformException(code: code, message: '/private/app/example');
+        }
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+        };
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-npm-setup-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(runtime.dispose);
+      expect(await runtime.isLocalNpmPackageManagementAvailable(), isTrue);
+      for (final item in {
+        'busy': '本机 npm 运行时正在处理其他请求，请稍后重试。',
+        'unavailable': '未能验证本机 npm CLI，请刷新已安装包列表后重试。',
+      }.entries) {
+        code = item.key;
+        final report = await runtime.testConnectionSetup(
+          const ConnectionSetupDraft(
+            adapterId: 'npm-cli',
+            spec: ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Semver',
+              npmCli: NpmCliReference(
+                packageId: NpmPackageId('example'),
+                bin: 'semver',
+              ),
+            ),
+          ),
+        );
+        expect(report.canSave, isFalse);
+        expect(report.checks.single.detail, item.value);
+      }
     },
   );
 

@@ -1265,7 +1265,7 @@ final class AndroidRuntimePort
       try {
         _validateSpec(draft.spec);
         if (!await isLocalNpmPackageManagementAvailable()) {
-          throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
+          throw const FormatException('当前 Android 构建未包含本地 npm 运行时');
         }
         final reference = draft.spec.npmCli;
         if (reference == null) {
@@ -1294,7 +1294,11 @@ final class AndroidRuntimePort
         return ConnectionSetupReport(
           draftId: id,
           checks: [
-            SetupCheck('本机 CLI', SetupCheckStatus.failed, _safeFailure(cause)),
+            SetupCheck(
+              '本机 CLI',
+              SetupCheckStatus.failed,
+              _npmSetupFailure(cause),
+            ),
           ],
           canSave: false,
         );
@@ -1505,6 +1509,23 @@ final class AndroidRuntimePort
   Future<void> _persistActivity() => _store.write('activity', [
     for (final summary in _activity) summary.toJson(),
   ]);
+
+  String _npmSetupFailure(Object cause) {
+    if (cause is FormatException &&
+        const {
+          '当前 Android 构建未包含本地 npm 运行时',
+          '连接名称应为 1–100 个字符',
+          'Android npm CLI 连接字段无效',
+          '请选择已安装的 npm CLI',
+          '所选 npm CLI 已不存在，请重新选择',
+        }.contains(cause.message)) {
+      return cause.message;
+    }
+    if (cause is PlatformException && cause.code == 'busy') {
+      return '本机 npm 运行时正在处理其他请求，请稍后重试。';
+    }
+    return '未能验证本机 npm CLI，请刷新已安装包列表后重试。';
+  }
 
   String _safeFailure(Object cause) {
     if (cause is FormatException) {

@@ -279,6 +279,14 @@ void main() {
           expect(installed.spec.version, '7.8.6');
           expect(installed.bins, contains('semver'));
 
+          final inventory = await runtime.listInstalledNpmPackages();
+          final registered = inventory.singleWhere(
+            (item) => item.id.value == installed.id.value,
+          );
+          expect(registered.spec.name, installed.spec.name);
+          expect(registered.spec.version, installed.spec.version);
+          expect(registered.bins, contains('semver'));
+
           final connection = await runtime.addConnection(
             ConnectionSpec(
               kind: ConnectionKind.cli,
@@ -349,6 +357,38 @@ void main() {
             installHistory.last.installedPackage?.id.value,
             installed.id.value,
           );
+          final restored = (await reopened.listConnections()).single;
+          expect(restored.id.value, connectionId.value);
+          expect(
+            restored.status,
+            ConnectionStatus.ready,
+            reason: restored.diagnostic,
+          );
+          final capability = (await reopened.searchCapabilities(
+            const SearchQuery('semver'),
+          )).single;
+          final run = await reopened.invoke(capability.id, const {
+            'argv': ['7.8.6'],
+          }, permissionGranted: true);
+          final terminal = await reopened
+              .watchRun(run.id)
+              .firstWhere(
+                (event) => {
+                  RunState.succeeded,
+                  RunState.failed,
+                  RunState.cancelled,
+                  RunState.timedOut,
+                  RunState.outcomeUnknown,
+                }.contains(event.state),
+              )
+              .timeout(const Duration(seconds: 90));
+          expect(
+            terminal.state,
+            RunState.succeeded,
+            reason: terminal.failure?.message,
+          );
+          expect(terminal.blocks.first.value, '7.8.6\n');
+
           final references = await reopened.listNpmPackageConnections(
             installed.id,
           );

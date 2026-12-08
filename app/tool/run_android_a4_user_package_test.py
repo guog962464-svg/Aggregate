@@ -462,10 +462,18 @@ def _logcat_pids(line: str) -> set[int]:
 
 
 def _explicit_logcat_pids(line: str) -> set[int]:
-    return {
+    # am_proc_start records carry [user, pid, uid, process, ...].
+    match = re.search(
+        r"\bam_proc_start\s*:\s*\[\d+,\s*(\d+),\s*\d+,\s*"
+        + re.escape(EXPECTED_APPLICATION_ID) + r"(?::[\w.-]+)?\s*,",
+        line,
+    )
+    pids = {int(match.group(1))} if match else set()
+    pids.update(
         int(match.group(1))
         for match in re.finditer(r"\bpid[:=\s]+(\d+)\b", line, re.IGNORECASE)
-    }
+    )
+    return pids
 
 
 def _logcat_epoch(line: str) -> float | None:
@@ -475,8 +483,8 @@ def _logcat_epoch(line: str) -> float | None:
 
 def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> list[str]:
     lines = logcat.splitlines()
-    starts = [i for i, line in enumerate(lines) if start_marker in line]
-    ends = [i for i, line in enumerate(lines) if end_marker in line]
+    starts = [i for i, line in enumerate(lines) if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {start_marker}")]
+    ends = [i for i, line in enumerate(lines) if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {end_marker}")]
     if len(starts) != 1 or len(ends) != 1:
         raise PreflightError(
             "could not bound the device crash-log window; crash status is unknown"
@@ -511,34 +519,97 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
     return crashes
 
 
-def _start_crash_audit(serial: str) -> tuple[str, str]:
-    run_id = uuid.uuid4().hex
-    start_marker = f"A4_DEVICE_TEST_START_{run_id}"
-    end_marker = f"A4_DEVICE_TEST_END_{run_id}"
-    _adb(serial, "shell", "log", "-t", CRASH_AUDIT_TAG, start_marker, timeout=20)
-    return start_marker, end_marker
+class _CrashLogCapture:
+    """Keep relevant evidence while the test runs, before the device ring rotates."""
 
-
-def _finish_crash_audit(
-    serial: str, start_marker: str, end_marker: str
-) -> list[str]:
-    try:
-        # Allow Android's crash reporter to finish writing its records before the end marker.
-        time.sleep(1)
-        _adb(serial, "shell", "log", "-t", CRASH_AUDIT_TAG, end_marker, timeout=20)
-        logcat = _adb(
-            serial,
-            "logcat",
-            "-b",
-            "all",
-            "-d",
-            "-v",
-            "epoch",
-            timeout=60,
+    def __init__(self, serial: str):
+        self.serial = serial
+        token = uuid.uuid4().hex
+        self.ready_marker = f"A4_DEVICE_TEST_READY_{token}"
+        self.ready = threading.Event()
+        self.start = f"A4_DEVICE_TEST_START_{token}"
+        self.end = f"A4_DEVICE_TEST_END_{token}"
+        self.started = threading.Event()
+        self.ended = threading.Event()
+        self.lines: list[str] = []
+        self.error = None
+        self.process = subprocess.Popen(
+            ["adb", "-s", serial, "logcat", "-b", "all", "-T", "1", "-v", "epoch", "*:V"],
+            stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
         )
-        crashes = _package_crash_lines(logcat, start_marker, end_marker)
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self):
+        try:
+            total_bytes = 0
+            with self.process.stdout as stream:
+                for line in stream:
+                    if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.ready_marker}"):
+                        self.ready.set()
+                        continue
+                    start = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.start}")
+                    end = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.end}")
+                    if not (start or end or EXPECTED_APPLICATION_ID in line
+                            or CRASH_INDICATOR.search(line)):
+                        continue
+                    if not start and not self.started.is_set():
+                        continue
+                    total_bytes += len(line.encode("utf-8"))
+                    if total_bytes > 8 * 1024 * 1024:
+                        raise PreflightError("device crash evidence exceeded the capture limit")
+                    self.lines.append(line.rstrip())
+                    if start:
+                        self.started.set()
+                    if end:
+                        self.ended.set()
+                        return
+                self.error = "device log stream ended before the end marker"
+        except Exception as error:
+            self.error = str(error)
+
+    def marker(self, value: str, observed: threading.Event):
+        _adb(self.serial, "shell", "log", "-t", CRASH_AUDIT_TAG, value, timeout=20)
+        if not observed.wait(10) or self.error:
+            raise PreflightError(self.error or "device log marker was not observed")
+
+    def close(self):
+        self.process.terminate()
+        try:
+            self.process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait(timeout=5)
+        self.reader.join(timeout=5)
+
+
+def _start_crash_audit(serial: str) -> _CrashLogCapture:
+    capture = _CrashLogCapture(serial)
+    try:
+        for _ in range(5):
+            _adb(serial, "shell", "log", "-t", CRASH_AUDIT_TAG, capture.ready_marker)
+            if capture.ready.wait(1):
+                break
+            if capture.error:
+                break
+        if not capture.ready.is_set():
+            raise PreflightError(capture.error or "device log stream was not ready")
+        capture.marker(capture.start, capture.started)
+    except BaseException:
+        capture.close()
+        raise
+    return capture
+
+
+def _finish_crash_audit(capture: _CrashLogCapture) -> list[str]:
+    try:
+        time.sleep(1)
+        capture.marker(capture.end, capture.ended)
+        crashes = _package_crash_lines("\n".join(capture.lines), capture.start, capture.end)
     except Exception as error:
         return [f"device crash status is unknown: {error}"]
+    finally:
+        capture.close()
 
     if crashes:
         shown = " | ".join(line[-400:] for line in crashes[:5])
@@ -602,7 +673,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
 
     command = build_flutter_drive_command(flutter, serial)
     env = gradle_environment()
-    start_marker, end_marker = _start_crash_audit(serial)
+    capture = _start_crash_audit(serial)
     process: subprocess.Popen[str] | None = None
     output_thread: threading.Thread | None = None
     marker_seen = threading.Event()
@@ -653,7 +724,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
         if output_thread is not None:
             output_thread.join(timeout=10)
         try:
-            cleanup_errors.extend(_finish_crash_audit(serial, start_marker, end_marker))
+            cleanup_errors.extend(_finish_crash_audit(capture))
         except Exception as error:
             cleanup_errors.append(f"could not audit device crash logs: {error}")
         try:
@@ -669,7 +740,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
             )
         raise
 
-    crash_errors = _finish_crash_audit(serial, start_marker, end_marker)
+    crash_errors = _finish_crash_audit(capture)
     cleanup_errors = _finish_device_test(serial, before)
 
     failures = ([test_error] if test_error else []) + crash_errors

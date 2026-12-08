@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,9 @@ from run_android_a4_user_package_test import (
     APK_PATH,
     EXPECTED_APPLICATION_ID,
     PreflightError,
+    _CrashLogCapture,
+    _start_crash_audit,
+    _finish_crash_audit,
     _cleanup_package,
     _forward_flutter_output,
     _package_crash_lines,
@@ -220,6 +224,74 @@ class DeviceCrashAuditTests(unittest.TestCase):
         self.assertEqual(len(crashes), 2)
         self.assertIn("destroyed mutex", crashes[0])
         self.assertIn("SIGABRT", crashes[1])
+
+    def capture_lines(self, lines):
+        capture = _CrashLogCapture.__new__(_CrashLogCapture)
+        capture.start, capture.end, capture.ready_marker = self.START, self.END, "READY"
+        capture.started, capture.ended, capture.ready = (threading.Event() for _ in range(3))
+        capture.error, capture.lines = None, []
+        capture.process = SimpleNamespace(stdout=StringIO("\n".join(lines)))
+        capture._read()
+        return capture
+
+    def test_live_reader_keeps_target_crash_and_bounds_without_a_final_buffer_dump(self):
+        lines = [
+            f"1.0 1 1 I {CRASH_TAG}: READY",
+            f"2.0 1 1 I {CRASH_TAG}: {self.START}",
+            f"2.1 9 9 I Other: shell command mentions {self.START}",
+            f"3.0 2 2 I am_proc_start: [0,501,11231,{EXPECTED_APPLICATION_ID}:node,service,x]",
+            "3.1 501 505 F libc: Fatal signal 6 (SIGABRT)",
+            f"4.0 1 1 I {CRASH_TAG}: {self.END}",
+        ]
+        capture = self.capture_lines(lines)
+        self.assertTrue(capture.ready.is_set() and capture.ended.is_set())
+        self.assertIsNone(capture.error)
+        self.assertNotIn(lines[2], capture.lines)
+        self.assertEqual(_package_crash_lines("\n".join(capture.lines), self.START, self.END), [lines[4]])
+
+    def test_live_audit_with_offline_adb_fixture(self):
+        # The child emits only newly written records. There is no final ring buffer.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            binary = root / "adb"
+            binary.write_text(
+                "#!/usr/bin/env python3\n"
+                "import sys, time, os\n"
+                "path = os.environ['A4_FIXTURE_LOG']\n"
+                "if sys.argv[3] == 'logcat':\n"
+                "    with open(path) as stream:\n"
+                "        while True:\n"
+                "            line = stream.readline()\n"
+                "            if line: print(line, end='', flush=True)\n"
+                "            else: time.sleep(.01)\n"
+                "elif sys.argv[3:5] == ['shell', 'log']:\n"
+                "    with open(path, 'a') as stream:\n"
+                "        print(time.time(), '1 1 I A4UserPackageRunner:', sys.argv[-1], file=stream)\n"
+                "else: sys.exit(1)\n"
+            )
+            binary.chmod(0o700)
+            log = root / "records"
+            log.touch()
+            with patch.dict(os.environ, {
+                "PATH": tmp + os.pathsep + os.environ["PATH"],
+                "A4_FIXTURE_LOG": str(log),
+            }):
+                capture = _start_crash_audit("fixture")
+                try:
+                    with log.open("a") as out:
+                        print(time.time(), "501 501 F libc: Fatal signal 6 (SIGABRT)",
+                              EXPECTED_APPLICATION_ID + ":node", file=out)
+                    errors = _finish_crash_audit(capture)
+                    self.assertRegex(" ".join(errors), "isolated app crash.*SIGABRT")
+                    self.assertIsNotNone(capture.process.poll())
+                finally:
+                    if capture.process.poll() is None:
+                        capture.close()
+
+    def test_reader_requires_end_marker_even_if_stream_closes_cleanly(self):
+        capture = self.capture_lines([f"1.0 1 1 I {CRASH_TAG}: {self.START}"])
+        self.assertFalse(capture.ended.is_set())
+        self.assertIn("ended before", capture.error)
 
     def test_ignores_unrelated_process_crash_in_same_log_window(self):
         logcat = "\n".join(
