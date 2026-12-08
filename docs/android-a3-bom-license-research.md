@@ -404,3 +404,11 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 上一节的 203 个独立 DEX 类定义对应 97 个不同 Java 源文件。逐一从固定引擎 Git blob 读取文件头，97 个均声明 Flutter Authors 版权并引用 BSD-style LICENSE。固定引擎根 LICENSE 的 SHA-256 为 `89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9`。两份候选制品的 Flutter `NOTICES.Z` 解压后摘要相同，包含该 LICENSE 全文。全文匹配块的实际分组标签不含 `flutter_embedding_release` 或对应 Maven 坐标。
 
 这补足了所核对 Java 源文件的一手许可头和正文随包证据。上游实际编译输入、方法级归属、专属发行通知归属与完整 SBOM 仍待复核。复跑脚本与逐文件证据位于 `/private/tmp/aggregate-embedding-notice.B60U2B/`，其中 `evidence.json` SHA-256 为 `22188fb13c2653d08d1f110b2405a0c416c2179e9e5a4bcfdc6e635f3c89984e`。本轮仅核对固定源码与留存制品。
+
+### 2026-12-09 · 普通候选 Node JNI 桥接库编译与链接复放
+
+以 24425ac 候选留存的 Release Ninja 命令与有效依赖记录为依据，在临时目录使用原 NDK r30 编译、链接并 strip `libaggregate_node_probe.so`。单个翻译单元的 1002 项记录输入包括 2 个仓库文件（与基线 Git blob 一致）、65 个 Node 源码树文件和 935 个 NDK 文件。链接的共享 `libnode.so` 与候选 APK 成员同字节。实验仅改写输出位置，并增加链接映射输出。
+
+未 strip 的复放产物与留存中间产物逐字节一致（SHA-256 `7f9cb09e2eb2f6d25109f8f255035b30a00e0d7a85cbb28a6fa302250a9ed519`）。strip 后与 APK 和 AAB 内成员逐字节一致（SHA-256 `0f331e2d8f12342dfb704bccc5b6bb0309833375be2af3640e0d54fbf079a1b8`）。复放 link map 中的不同静态归档成员数为 libc++ 28、libc++abi 17、libunwind 4、compiler-rt builtins 10。这些库的成员证据属于桥接库本身。逐成员源码及许可归属、桥接源码发行授权及整体 SBOM 仍待复核。
+
+复跑脚本、实际输入摘要、命令与 map 位于 `/private/tmp/aggregate-node-bridge-source.53PIsm/`。证据 JSON SHA-256 为 `8166afef190a1ea8c2181c1fffbff835db1420eda50d16be4c1c914deb9ec84c`。未重新打包或使用设备。
