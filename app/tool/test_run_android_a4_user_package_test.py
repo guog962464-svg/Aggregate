@@ -454,8 +454,9 @@ class DeviceCrashAuditTests(unittest.TestCase):
         ])
         self.assertEqual(_package_crash_lines(window, self.START, self.END), [death, native_event])
 
-    def capture_lines(self, lines):
+    def capture_lines(self, lines, package=EXPECTED_APPLICATION_ID):
         capture = _CrashLogCapture.__new__(_CrashLogCapture)
+        capture.package = package
         capture.start, capture.end, capture.ready_marker = self.START, self.END, "READY"
         capture.drain_marker, capture.drained = "DRAIN", threading.Event()
         capture.started, capture.ended, capture.ready = (threading.Event() for _ in range(3))
@@ -544,6 +545,27 @@ class DeviceCrashAuditTests(unittest.TestCase):
         self.assertIsNone(capture.error)
         self.assertNotIn(lines[2], capture.lines)
         self.assertEqual(_package_crash_lines("\n".join(capture.lines), self.START, self.END), [lines[4]])
+
+    def test_ordinary_audit_matches_only_ordinary_process(self):
+        package = "io.github.guog962464.aggregate"
+        fatal = "2.2 123 456 F libc: Fatal signal 6 (SIGABRT)"
+        capture = self.capture_lines([
+            f"1.0 1 1 I {CRASH_TAG}: {self.START}",
+            f"2.0 8 8 I am_proc_start: [0,123,11231,{package}:node,service,x]",
+            f"2.1 9 9 F DEBUG: pid: 123, tid: 456, name: main >>> {package}:node <<<",
+            fatal,
+            "2.3 9 9 F DEBUG: signal 6 (SIGABRT)",
+            f"2.4 777 777 F libc: Fatal signal 6 (SIGABRT) {EXPECTED_APPLICATION_ID}:node",
+            f"3.0 1 1 I {CRASH_TAG}: {self.END}",
+        ], package=package)
+        self.assertIsNone(capture.error)
+        self.assertEqual(
+            _package_crash_lines("\n".join(capture.lines), self.START, self.END, package),
+            [fatal],
+        )
+        reports = capture.native.summaries(1.0, 3.0)
+        self.assertEqual(len(reports), 1)
+        self.assertIn(f"SIGABRT {package}:node pid=123", reports[0])
 
     def test_reader_drains_a_late_in_window_crash_after_end_marker(self):
         crash = f"2.000 44 44 F libc: Fatal signal 6 {EXPECTED_APPLICATION_ID}:node"

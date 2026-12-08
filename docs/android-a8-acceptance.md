@@ -873,3 +873,9 @@ LGE-AN10 现场 4096 bytes/page，确认普通与隔离包均不存在后以普�
 Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备规格生成四个本地测试签名分包，逐片验签通过。APK、AAB 和分包集的 1788 项载荷匹配，各 10 个 arm64 库通过 ELF 静态检查，APK ZIP 16 KiB 检查通过。相对 fc29fa2 制品，APK 只改变 libapp.so，AAB 另改变其调试符号。证据目录 /private/tmp/aggregate-release-host-auth.BAIG9S/，内容对照报告 SHA-256 ce173bf05ce5afe57d1aabda589b886f07f9ac16a298794d894fe4c2f087d9bf。本轮分包以留存设备规格生成，未安装新制品；正式签名、4 KiB 新制品运行及 16 KiB 真机仍待验证。
 
 同一源码工作树的全量 Flutter 自动回归 501/501（flutter-full.log），10 项打包与对齐检查器测试、30 项 SBOM 生成器测试通过。全量 Flutter 结果包含 macOS Widget 回归，不能扩大为新 Release 真机结论。
+
+### 2026-12-09 · 新候选四分包普通包名冷启动
+
+使用上节 c5f4b71 制品生成的四个分包，测试证书摘要 55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832。LGE-AN10 现场 4096 bytes/page，主用户桌面前台、普通与隔离包均不存在。安装不带替换标志，逐片从真机回读 SHA-256 并与对照报告匹配。普通包名 MainActivity 返回 COLD、2201 ms，PID 10742 在观察窗口内存活。只卸载本轮安装的候选，回读确认已卸载、桌面恢复。
+
+实时标记窗口按普通包名及其进程归属，无目标崩溃记录。新增宿主回归验证普通包审计能归属该包的原生进程，并排除 .integration 包；62 项 runner 测试通过，默认隔离审计保持原目标。首轮虽冷启动成功，但事后日志缺起点标记，崩溃状态未知，单独保留。复验入口 /private/tmp/aggregate-release-host-auth.BAIG9S/product-cold-start.py，SHA-256 2fff93c25354b6da5ed80f7dbf17e8102d3f05ed848a2cb80783740db5ef736b，命令设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool。成功日志 product-cold-start.log SHA-256 179902f2fd78f285b4f4a55f6900a1864a59d973f69ecce8871289480545fe03。范围为这批测试签名分包的 4 KiB 冷启动，生产签名、16 KiB 实机、新候选业务流程及历史崩溃根因仍开放。
