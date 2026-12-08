@@ -308,3 +308,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 生成器新增 `--runtime-loader-evidence`。校验报告指向当前 APK 的完整 SHA-256，并逐项验证三个唯一 arm64 Worker 库的内容摘要后，在 CycloneDX 容器元数据记录报告 SHA-256 和单次启动观测范围。此选项拒绝 AAB、不同 APK 或库摘要不一致的输入。平台文件仍作为外部观测证据；没有将它们加入 APK 组件、推导许可证或改变 `incomplete` 状态。
 
 对当前普通 Release APK 同时传入 Node 26.14.0 静态链接清单、APK 对应 Gradle 运行时清单及 `product-native-loader-observation.json`，生成 483 个组件和 294 条依赖记录。30 项生成器单测通过。输出 `/private/tmp/aggregate-loader-maps.IQhIQP/product-apk-loader.cdx.json`，SHA-256 `900ce950c8949f7e11beecab51418ac98aa3f8a91ef22335fa9256eab8d8fb6f`。生成过程没有重新运行设备。
+
+### 2026-12-09 · 新普通 Release 候选的 APK/AAB SBOM
+
+对 `e4aadbc` 构建的普通候选重新导出 `releaseRuntimeClasspath`。旧导出器只找 `app-release.apk`，但 AGP 为未签名候选实际生成 `app-release-unsigned.apk`。修正后读取 AGP 的 `output-metadata.json`，仅接受所选变体唯一的无过滤 APK，并校验同目录的文件名。使用相同 Node 输入、Release 参数及 Dart 隔离定义离线重跑成功，APK 绑定哈希与 `bc7376f` 验收件一致。图含 95 个组件、347 条运行依赖和 96 条约束，清单 SHA-256 `62a5472b2ccdb750ad23316d4d5354e8ef8fa9354c74f65f9369e5b565d30807`。
+
+`/private/tmp/aggregate-release-label-refresh.fSdhDu/` 内的 `product-apk.cdx.json` 为 483 个组件、294 条依赖记录，SHA-256 `cdd3182b218fbc04162d1fdb9e1faafa7332e3883d59f5652df596de6614c92f`；`product-aab.cdx.json` 为 385 个组件、198 条依赖记录，SHA-256 `02fff88a414e5a38b03d0f339d7368107d82dac79ebd11fb0a197128ab3b0ae5`。两份清单均按 libnode 内容哈希复用静态链接证据，只有 APK 带本轮 Gradle 图。30 项生成器单测、容器哈希及依赖引用核对通过，组成仍为 `incomplete`。旧 APK 专属 Worker 加载报告未绑到新容器；本轮没有运行设备。

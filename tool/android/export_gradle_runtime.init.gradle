@@ -1,4 +1,5 @@
 import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import groovy.xml.XmlSlurper
 import java.security.MessageDigest
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -22,7 +23,23 @@ gradle.projectsEvaluated {
             def apkVariant = [debugRuntimeClasspath: 'debug', releaseRuntimeClasspath: 'release'][configurationName]
             if (!apkVariant) throw new GradleException('Use debugRuntimeClasspath or releaseRuntimeClasspath')
             def configuration = app.configurations.getByName(configurationName.toString())
-            def apk = app.layout.buildDirectory.file("outputs/apk/${apkVariant}/app-${apkVariant}.apk").get().asFile
+            def apkDirectory = app.layout.buildDirectory.dir("outputs/apk/${apkVariant}").get().asFile
+            def apkMetadata = new File(apkDirectory, 'output-metadata.json')
+            if (!apkMetadata.isFile()) {
+                throw new GradleException("Build the matching APK before exporting: ${apkMetadata}")
+            }
+            def builtArtifacts = new JsonSlurper().parse(apkMetadata)
+            def elements = builtArtifacts.elements
+            if (builtArtifacts.variantName != apkVariant || builtArtifacts.artifactType?.type != 'APK' ||
+                    !(elements instanceof List) || elements.size() != 1 ||
+                    elements[0].type != 'SINGLE' || elements[0].filters != []) {
+                throw new GradleException("Expected one unfiltered ${apkVariant} APK in ${apkMetadata}")
+            }
+            def apkName = elements[0].outputFile
+            if (!(apkName instanceof String) || !(apkName ==~ /[a-zA-Z0-9._-]+[.]apk/)) {
+                throw new GradleException("Invalid APK file name in ${apkMetadata}")
+            }
+            def apk = new File(apkDirectory, apkName)
             if (!apk.isFile()) throw new GradleException("Build the matching APK before exporting: ${apk}")
             def outputPath = app.findProperty('aggregateGraphOutput')
             if (!outputPath) throw new GradleException('Set -PaggregateGraphOutput to an output file')
