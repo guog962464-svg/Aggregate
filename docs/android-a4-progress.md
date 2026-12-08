@@ -961,3 +961,9 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 同一 `fc29fa2` 普通 Release 测试签名四片，通过产品设置从 npm registry 实际安装 `json5@2.2.3` 并保存 `json5` 命令。宿主单独核对 registry 归档 50,318 字节、SHA-512 SRI `sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==`。未修改已装包或注入脚本。向命令传入预先确认不存在的固定文件，实际运行失败，结果区向下滚动后显示退出码 1 和该文件的 `Uncaught CLI exception: ENOENT` stderr。首次只查首屏读到「运行失败」，复跑滚动后补齐文本断言。确认运行后的 crash buffer 窗口内无新增精确包名匹配记录，脚本退出 0，卸载测试包并恢复桌面。
 
 `/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/` 保留 `json5-diagnostic.log`、`diagnostic-result.xml` 与 screenshot `diagnostic-result.png`。该轮补足当前 4 KiB 普通候选的产品 UI 证据，未覆盖正式签名或历史 12 月 4 日崩溃根因。
+
+### 2026-12-09 · 新版普通候选 npm 移除保护复验
+
+在 LGE-AN10 4 KiB 设备上安装 98904b9 归档的 `ba6f047` 普通候选测试签名四分包，安装回读与已归档报告一致。产品页面实际安装 `sleep-ms@2.0.1` 并保存本机 CLI 连接；已安装包设置显示引用信息且移除按钮禁用。删除测试连接后，包显示无引用、移除按钮可用。二次确认后移除，主动刷新仍为空，测试连接按钮禁用。测试包已卸载，Launcher 前台，目标包标记窗口崩溃审计通过。
+
+首轮在“连接”页遇到两个同名“添加连接”，脚本停止并清理，未完成移除步骤。复验选择顶部入口，退出 0。首轮日志 `/private/tmp/aggregate-a7-current-npm-remove.Zk5Mfg/check.log`，通过日志 `/private/tmp/aggregate-a7-current-npm-remove-recheck.5WMBIh/check.log` SHA-256 `c88fc06ab53e31d3e4e9723225553419e42be475c2b07506d13069fdaa3c8f37`；同目录保存了引用、确认及刷新后的 XML。未执行 CLI 或测量实际释放空间。
