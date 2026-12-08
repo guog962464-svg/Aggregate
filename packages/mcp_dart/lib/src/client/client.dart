@@ -676,7 +676,8 @@ class McpClient extends Protocol {
 
       await _initializeSession(transport);
     } catch (error) {
-      _logger.error("MCP Client Initialization Failed: $error");
+      // Transport errors may contain HTTP response bodies or credentials.
+      _logger.error("MCP Client Initialization Failed (${error.runtimeType})");
       await close();
       rethrow;
     }

@@ -523,6 +523,9 @@ void main() {
       credentialStore: _MemoryCredentials(),
     );
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final logMessages = <String>[];
+    mcp.setMcpLogHandler((_, _, message) => logMessages.add(message));
+    addTearDown(mcp.resetMcpLogHandler);
     var status = 500;
     server.listen((request) async {
       await request.drain<void>();
@@ -557,6 +560,14 @@ void main() {
         );
         expect(result.checks.single.detail, isNot(contains('private-token')));
       }
+      expect(
+        logMessages.where(
+          (line) => line.contains('MCP Client Initialization Failed'),
+        ),
+        hasLength(3),
+      );
+      expect(logMessages, isNot(anyElement(contains('private-token'))));
+      expect(logMessages, isNot(anyElement(contains('unrelated error'))));
     } finally {
       await runtime.dispose();
       await server.close(force: true);

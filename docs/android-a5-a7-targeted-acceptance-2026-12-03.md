@@ -160,3 +160,5 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 新增本机回环服务用例。HTTP 500 的响应正文同时含 401、403 和合成凭据，旧实现误报认证失败。修正后 Android 设置诊断仅按当前 MCP 传输错误的状态前缀区分真正的 401 与 403，500 保留通用连接错误。诊断不回显响应正文，缺失本地凭据仍按明确的本地错误处理。Android HTTP 与 Host WSS 两份定向 Flutter 测试共 23/23，相关 Dart 静态分析通过。
 
 这是 Android 本机 HTTP MCP 设置回归，未连接生产 Host 或操作设备。当前 MCP 依赖在测试控制台仍可能记录初始化异常正文，应用层诊断通过并不证明日志已脱敏。A7.6 生产错误矩阵保持开放。
+
+在同一真实 HTTP 回环夹具捕获 MCP SDK 日志，确认旧初始化日志会回显三个状态的响应正文和合成 Token。修正 workspace 使用的 `mcp_dart` 初始化日志，只保留失败事件和异常类型，原异常仍交给现有诊断逻辑。复验确认 500、401、403 的 Android 提示依旧区分，三次初始化失败日志均未包含合成 Token 或正文片段。Android HTTP、Host WSS 和 MacRuntime 三份定向测试 41/41，静态分析通过。本轮覆盖初始化日志，未跑生产 Host、设备或其他协议日志路径。
