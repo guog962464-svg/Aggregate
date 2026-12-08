@@ -399,6 +399,27 @@ void main() {
           expect(metadata['durationMs'], isA<int>());
           expect(metadata['durationMs'], greaterThanOrEqualTo(0));
 
+          final invalidRun = await reopened.invoke(capability.id, const {
+            'argv': ['not-a-semver'],
+          }, permissionGranted: true);
+          final invalidTerminal = await reopened
+              .watchRun(invalidRun.id)
+              .firstWhere(
+                (event) => {
+                  RunState.succeeded,
+                  RunState.failed,
+                  RunState.cancelled,
+                  RunState.timedOut,
+                  RunState.outcomeUnknown,
+                }.contains(event.state),
+              )
+              .timeout(const Duration(seconds: 90));
+          expect(invalidTerminal.state, RunState.failed);
+          final invalidMetadata = invalidTerminal.blocks.last.value as Map;
+          expect(invalidMetadata['exitCode'], 1);
+          expect(invalidMetadata['durationMs'], isA<int>());
+          expect(invalidMetadata['durationMs'], greaterThanOrEqualTo(0));
+
           final references = await reopened.listNpmPackageConnections(
             installed.id,
           );
