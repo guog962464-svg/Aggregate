@@ -2913,12 +2913,19 @@ final class AndroidRuntimePort
         )) {
       throw const FormatException('终端参数无效');
     }
-    final response = await hostManager.call(remote.hostId, 'terminal.open', {
-      'operationId': _newHostOperationId(),
-      'connectionId': remote.remoteId,
-      'arguments': command.arguments,
-    }, sideEffect: true);
-    return _registerRemoteTerminal(remote, response, accountLogin: false);
+    try {
+      final response = await hostManager.call(remote.hostId, 'terminal.open', {
+        'operationId': _newHostOperationId(),
+        'connectionId': remote.remoteId,
+        'arguments': command.arguments,
+      }, sideEffect: true);
+      return _registerRemoteTerminal(remote, response, accountLogin: false);
+    } on AndroidHostRpcException catch (error) {
+      if (error.code == -32002) {
+        throw StateError('Mac Host 拒绝打开终端，请在 Mac 上检查此设备和此连接的终端授权。');
+      }
+      rethrow;
+    }
   }
 
   @override

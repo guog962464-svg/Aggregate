@@ -978,3 +978,13 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 以 c4d56fd 加本次 Flutter 修改重建普通包名 arm64 APK/AAB，沿用固定 Node 26 输入和既有严格候选开关。APK SHA-256 `d7b732c35b5f0dac2bb6e8dafe00dec9f5884d0709d4f2c66aba08108ef507bf`、AAB `219199b5f81e96a740dcea5bbb66ff40e20db28a84b6e4d8244fe41b3de670a7`。Bundletool 校验与 16 KiB 配置通过，四个测试签名分包、清单身份、1788 项载荷和静态 ELF/ZIP 通过，`split-parity.json` SHA-256 `35f7fe282731f388362398eec3c8835f96fde6e51609483af22f43ee3a787af1`。
 
 在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-terminal-confirmation.nnie4w/product-remote-pty.py，退出 0。LGE-AN10 现场 4 KiB，四片安装后回读一致；实际确认对话框显示「配对 Mac」、初始命令权限、参数和会话输入提示。确认后远程 PTY PID 40425 接收完整测试输入，离页后进程结束，Mac 夹具、标记窗口审计及清理通过。日志 `product-remote-pty.log` SHA-256 `01c427af5ba9c93a98917033b27e4dd15e302054263f514a623b8ff850373125`，确认页 XML `product-pty-confirmation.xml` SHA-256 `3bb358da6427f4915a200b7566453eaa7888170d12d66026287a4054325ba369`。范围为测试 Host 上的确认、终端输入和回收，未验生产 Host、正式签名或 16 KiB 实机。
+
+### 2026-12-09 · 缺少 Mac 终端授权的普通候选失败路径
+
+Android 将 terminal.open 的 Host 拒绝码 -32002 映射为检查设备及连接终端授权的提示。终端页启动失败后显示「启动失败」，不会一直显示「正在启动」或直接展示这一 RPC 异常。Android RuntimePort、运行页和终端页共 53 项定向测试及 5 文件静态分析通过。
+
+以 0690f60 加本次产品源码修改构建普通候选 APK/AAB，沿用固定 Node 26 输入、arm64 与严格隔离开关。APK SHA-256 `6b3dd72685cfea45d55343ed326f2f89441b5c080a48a2922b57e3127a8acf6a`，AAB `03684238f4abd60214d2397faf0aee2706335c3325c37fe4889a18aed4a990cb`。Bundletool 校验及 16 KiB 配置、1788 项载荷、四片清单身份和测试签名及静态 ELF/ZIP 对齐均通过，`split-parity.json` SHA-256 `c488260988bce18c1f8205e1bd8645d65eb73b6bafeca061bec85ee8d48f2ff8`。
+
+LGE-AN10 现场 4 KiB，四片回读一致。普通 UI 经 Wi-Fi 配对测试 Mac Host；设备具有 CLI 运行权限，远程 CLI 运行成功，但未授予终端范围。点击确认打开终端后，页面显示「配对 Mac」「启动失败」及检查终端授权的提示；没有「正在启动」「交互会话」或原始 RPC 异常。Mac 夹具核对获准 CLI 仅执行一次，未产生终端进程标记；目标包实时审计通过，测试包卸载并返回桌面。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-terminal-denied.AdQykr/product-denied.py，退出 0。同目录日志 `product-denied.log` SHA-256 `a3548a95ec9ff8a7d797faf32f7ccff52ebe73dde386ab2971a93e4328d7fcb8`，界面 `product-pty-denied.xml` SHA-256 `1efd41f0bbea11711dc0a231942b7241f9bb7d958c536675f817b0c58e36d7b4`。这是测试 Host 的终端范围拒绝；生产 Host、正式签名及 16 KiB 实体仍待验收。

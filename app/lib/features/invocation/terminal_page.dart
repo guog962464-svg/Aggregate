@@ -97,7 +97,9 @@ class _TerminalPageState extends State<TerminalPage> {
     } catch (cause) {
       if (!mounted) return;
       if (_session == null) {
-        setState(() => _startupError = '$cause');
+        setState(
+          () => _startupError = cause is StateError ? cause.message : '$cause',
+        );
       } else {
         _markDisconnected('终端连接中断：$cause');
       }
@@ -327,13 +329,7 @@ class _TerminalPageState extends State<TerminalPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    _connected
-                        ? '交互会话'
-                        : _session == null
-                        ? '正在启动'
-                        : '已断开',
-                  ),
+                  Text(_terminalSessionLabel),
                 ],
               ),
               if (_ctrlPending) ...[
@@ -514,6 +510,8 @@ class _TerminalPageState extends State<TerminalPage> {
 
   String get _terminalSessionLabel => _connected
       ? '交互会话'
+      : _startupError != null
+      ? '启动失败'
       : _session == null
       ? '正在启动'
       : '已断开';

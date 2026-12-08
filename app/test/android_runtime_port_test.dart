@@ -2030,6 +2030,19 @@ void main() {
       expect(loginOutput, 'ready:terminal-account-1');
       await runtime.closeTerminal(login);
 
+      manager.rpcFailureMethod = 'terminal.open';
+      manager.rpcFailureCode = -32002;
+      await expectLater(
+        runtime.openTerminal(CliCommand(connection.id, const [])),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('终端授权'),
+          ),
+        ),
+      );
+      manager.rpcFailureMethod = null;
       final terminal = await runtime.openTerminal(
         CliCommand(connection.id, const ['search', '--format', 'json']),
       );

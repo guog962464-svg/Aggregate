@@ -44,6 +44,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     const verifyProductTerminal = bool.fromEnvironment(
       'aggregateHostSetupFixtureVerifyProductTerminal',
     );
+    const verifyProductTerminalDenied = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductTerminalDenied',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -298,7 +301,7 @@ exec /usr/bin/printf "$@"
               scopes: mcpToolsPairing
                   ? const {
                       HostGrantScope.readConnections,
-                      HostGrantScope.terminal,
+                      if (!verifyProductTerminalDenied) HostGrantScope.terminal,
                     }
                   : const {
                       HostGrantScope.connectionSetup,
@@ -440,6 +443,12 @@ exec /usr/bin/printf "$@"
           'product-remote-cli',
           if (verifyProductRestart) 'product-cli-after-restart',
         ]);
+        if (verifyProductTerminalDenied) {
+          final terminalPidFile = File(
+            '${plainCliExecutable.path}.product-terminal-pid',
+          );
+          expect(await terminalPidFile.exists(), isFalse);
+        }
         if (verifyProductTerminal) {
           final terminalPidFile = File(
             '${plainCliExecutable.path}.product-terminal-pid',

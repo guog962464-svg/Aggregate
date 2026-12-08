@@ -12,6 +12,30 @@ import 'package:aggregate/widgets/glass/glass_action_button.dart';
 import 'package:aggregate/widgets/glass/glass_motion.dart';
 
 void main() {
+  testWidgets('terminal startup rejection shows a terminal failure state', (
+    tester,
+  ) async {
+    final runtime = _TerminalRuntime()..openFailure = StateError('终端未授权');
+    addTearDown(() {
+      unawaited(runtime.output.close());
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TerminalPage(
+          runtime: runtime,
+          command: const CliCommand(ConnectionId('test'), []),
+          source: '远程 CLI',
+          executionTarget: '配对 Mac',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('启动失败'), findsOneWidget);
+    expect(find.text('终端未授权'), findsOneWidget);
+    expect(find.text('正在启动'), findsNothing);
+    expect(find.byType(TerminalView), findsNothing);
+  }, variant: TargetPlatformVariant({TargetPlatform.android}));
+
   testWidgets('macOS terminal frame follows the v8 board dimensions', (
     tester,
   ) async {
@@ -382,6 +406,7 @@ final class _TerminalRuntime implements RuntimePort {
   int interruptCalls = 0;
   int closeCalls = 0;
   bool failWrites = false;
+  StateError? openFailure;
   bool subscriptionCancelled = false;
 
   _TerminalRuntime() {
@@ -390,6 +415,7 @@ final class _TerminalRuntime implements RuntimePort {
 
   @override
   Future<TerminalSession> openTerminal(CliCommand command) async {
+    if (openFailure case final failure?) throw failure;
     openedCommand = command;
     return const TerminalSession('test-session');
   }
