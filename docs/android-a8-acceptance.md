@@ -879,3 +879,9 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 使用上节 c5f4b71 制品生成的四个分包，测试证书摘要 55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832。LGE-AN10 现场 4096 bytes/page，主用户桌面前台、普通与隔离包均不存在。安装不带替换标志，逐片从真机回读 SHA-256 并与对照报告匹配。普通包名 MainActivity 返回 COLD、2201 ms，PID 10742 在观察窗口内存活。只卸载本轮安装的候选，回读确认已卸载、桌面恢复。
 
 实时标记窗口按普通包名及其进程归属，无目标崩溃记录。新增宿主回归验证普通包审计能归属该包的原生进程，并排除 .integration 包；62 项 runner 测试通过，默认隔离审计保持原目标。首轮虽冷启动成功，但事后日志缺起点标记，崩溃状态未知，单独保留。复验入口 /private/tmp/aggregate-release-host-auth.BAIG9S/product-cold-start.py，SHA-256 2fff93c25354b6da5ed80f7dbf17e8102d3f05ed848a2cb80783740db5ef736b，命令设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool。成功日志 product-cold-start.log SHA-256 179902f2fd78f285b4f4a55f6900a1864a59d973f69ecce8871289480545fe03。范围为这批测试签名分包的 4 KiB 冷启动，生产签名、16 KiB 实机、新候选业务流程及历史崩溃根因仍开放。
+
+### 2026-12-09 · 新候选的 npm 安装和本机 CLI
+
+沿用上节 c5f4b71 普通包名的四个测试签名分包。LGE-AN10 现场 4096 bytes/page，安装前无普通包、桌面在前台，安装后逐片回读哈希匹配。通过产品连接设置从 npm registry 安装精确版本 json5@2.2.3，测试连接通过并保存命令。通过正常运行页输入参数并确认，执行位置显示“此设备”。--version 显示 2.2.3、退出码 0；把同一命令指向预先确认不存在的文件，结果显示 ENOENT stderr、退出码 1。两次均检查结果页 XML 与截图。标记窗口覆盖安装、运行与卸载，无目标包崩溃记录，普通测试包已移除并恢复桌面。
+
+命令从仓库根执行 ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-release-host-auth.BAIG9S/product-npm-cli.py，退出 0。证据同目录，product-npm-cli.log SHA-256 3e76e607e1ef483a4be8a320ce42a0550f1315fa693db64096c3c43bd196c66c，cli-version-result.png SHA-256 f82c0545269ac55d11f695ef24b90dccd97db57e3ca90ad18fb546c48414fce2，cli-missing-result.png SHA-256 005e986966e529c1d5778ffa9d7c9cd0ea3e2a9abc9c8515b4728a4e021bb536。这一轮覆盖该版本 CLI 的产品入口与正负结果；新候选的 MCP、生产 Host、正式签名和 16 KiB 真机仍待验收。
