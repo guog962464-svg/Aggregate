@@ -571,8 +571,9 @@ function installRequestedPackage() {
 
 // Seal a JavaScript lockfile closure into one bounded snapshot.
 function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
-  const maxFiles = 128;
-  const maxBytes = 256 * 1024;
+  const maxPackages = 96;
+  const maxFiles = 3072;
+  const maxBytes = 24 * 1024 * 1024;
   const segments = /^[a-zA-Z0-9._~-]+$/;
   try {
     const lockFile = path.join(installRoot, 'package-lock.json');
@@ -592,7 +593,7 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       const relative = key.slice('node_modules/'.length);
       const chain = relative.split('/node_modules/');
       const packageName = chain.at(-1);
-      if (chain.length > 8 || !chain.every(isPackageName) || candidates.size >= 16 ||
+      if (chain.length > 8 || !chain.every(isPackageName) || candidates.size >= maxPackages ||
           !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity ?? '') ||
           new URL(locked.resolved).origin !== 'https://registry.npmjs.org') return null;
       const root = resolvePackageRoot(installRoot, relative);

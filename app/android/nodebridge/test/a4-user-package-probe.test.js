@@ -381,9 +381,20 @@ test('awaits an ES module entry and selects the import condition', () => {
   const graphPackages = ['node_modules/cli', 'node_modules/branch'];
   const loader = fs.readFileSync(path.join(__dirname, '../src/main/assets/a4-isolated-cli-loader.js'), 'utf8');
   const fixtureFiles = {
+    'node_modules/cli/package.json': '{"name":"cli"}',
     [entryPath]: [
       "import {setImmediate} from 'node:timers/promises';",
       "import branch from 'branch';",
+      "import {realpathSync} from 'node:fs';",
+      "import {createRequire} from 'node:module';",
+      "import {fileURLToPath} from 'node:url';",
+      "if (realpathSync(process.argv[1]) !== realpathSync(fileURLToPath(import.meta.url))) throw new Error('not the entry');",
+      "if (realpathSync(new URL(import.meta.url), 'buffer').toString() !== process.argv[1]) throw new Error('wrong buffer path');",
+      "try { realpathSync('/aggregate-cli-snapshot/missing'); throw new Error('unexpected path'); } catch (error) { if (error.code !== 'ENOENT') throw error; }",
+      "realpathSync(process.execPath);",
+      "const fromEntry = createRequire(import.meta.url);",
+      "if (fromEntry(fileURLToPath(new URL('./package.json', import.meta.url))).name !== 'cli') throw new Error('wrong package');",
+      "try { fromEntry('/aggregate-cli-snapshot/node_modules/branch/package.json'); throw new Error('unexpected escape'); } catch (error) { if (!error.message.includes('escapes snapshot package')) throw error; }",
       "await setImmediate();",
       "console.log(branch + ':' + process.argv[2]);",
     ].join('\n'),

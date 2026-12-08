@@ -123,6 +123,7 @@ void main() {
             sealEcho: true,
           );
           await verifyIsolatedMcp(runtime, files);
+          await verifyRegistryMcp(runtime);
           final installation = await runtime.installNpmPackage(
             const NpmPackageSpec(name: 'semver', version: '7.8.6'),
           );
@@ -451,6 +452,84 @@ void main() {
       });
     },
     skip: !const bool.fromEnvironment('A4_ISOLATED_CLI_TEST'),
+  );
+}
+
+Future<void> verifyRegistryMcp(AndroidRuntimePort runtime) async {
+  const bin = 'mcp-server-everything';
+  final installation = await runtime.installNpmPackage(
+    const NpmPackageSpec(
+      name: '@modelcontextprotocol/server-everything',
+      version: '2.4.1',
+    ),
+  );
+  final installed =
+      (await runtime
+              .watchNpmPackageOperation(installation)
+              .toList()
+              .timeout(const Duration(minutes: 3)))
+          .last;
+  expect(
+    installed.state,
+    NpmPackageOperationState.succeeded,
+    reason: installed.failure?.message,
+  );
+  final packageId = installed.installedPackage!.id;
+  const channel = MethodChannel('aggregate/node_stdio');
+  expect(
+    await channel.invokeMethod<bool>('isolatedMcpAvailable', {
+      'packageId': packageId.value,
+      'bin': bin,
+    }),
+    isTrue,
+  );
+  final connection = await runtime
+      .addConnection(
+        ConnectionSpec(
+          kind: ConnectionKind.mcpStdio,
+          label: 'Registry Everything',
+          npmCli: NpmCliReference(packageId: packageId, bin: bin),
+          arguments: ['stdio'],
+        ),
+      )
+      .timeout(const Duration(seconds: 30));
+  try {
+    final echo = (await runtime.searchCapabilities(const SearchQuery('echo')))
+        .singleWhere(
+          (candidate) => candidate.id.connection.value == connection.id.value,
+        );
+    final run = await runtime.invoke(echo.id, {
+      'message': 'aggregate-large-registry',
+    }, permissionGranted: true);
+    final terminal = await runtime
+        .watchRun(run.id)
+        .firstWhere(
+          (event) => event.state == RunState.succeeded || event.failure != null,
+        )
+        .timeout(const Duration(seconds: 20));
+    expect(
+      terminal.state,
+      RunState.succeeded,
+      reason: terminal.failure?.message,
+    );
+    expect(
+      terminal.blocks.map((block) => block.value).join(' '),
+      contains('Echo: aggregate-large-registry'),
+    );
+  } finally {
+    await runtime.removeConnection(connection.id);
+  }
+  final removal = await runtime.removeNpmPackage(packageId);
+  final removed =
+      (await runtime
+              .watchNpmPackageOperation(removal)
+              .toList()
+              .timeout(const Duration(seconds: 30)))
+          .last;
+  expect(
+    removed.state,
+    NpmPackageOperationState.succeeded,
+    reason: removed.failure?.message,
   );
 }
 

@@ -820,3 +820,9 @@ LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated
 在同一宿主 Node v24.14.1 上，直接运行原始 `dist/index.js stdio`，逐次发送 initialize、initialized、tools/list、tools/call；收到 Everything Reference Server 2.4.1、16 个工具和 `Echo: aggregate-large-registry`，关闭 stdin 后退出 0。用原样生产 loader 和同一封存的原始入口运行 `launch.cjs stdio`，initialize 收到 EOF 且进程退出 0。发布入口通过 `realpathSync(argv1)` 和 `realpathSync(fileURLToPath(import.meta.url))` 判断是否启动服务，并吞掉路径解析异常。loader 提供的是虚拟快照 URL，模块加载钩子不为该 URL 提供真实文件系统路径。这个判断与观察到的静默退出一致。证据目录 `/private/tmp/aggregate-mcp-large-probe.YD7zwJ`，未操作设备。
 
 临时配额调整未进入提交。提高上限可以封存这个样本，但原始入口仍需能执行文件系统语义。后续应以已验证、只授权包文件的执行环境覆盖原始入口与资源读取，避免把定制 Echo 入口或静默退出当作产品通过。
+
+### 2026-12-08 · registry 原始 MCP 服务经独立 Worker
+
+快照为已封存模块提供同步 canonical path，包含 ESM 的 Node fs 命名导出；其他路径仍由系统处理。模块解析接受本包内的快照绝对路径，拒绝跨包绝对路径。真实服务由此能进行原始入口的 realpath 判断，以及经 createRequire 按绝对路径读取同包 package.json。宿主使用上一节封存和未改动发布入口完成 initialize、发现 16 个工具并收到 `Echo: aggregate-large-registry`。现有快照仍未提供通用的虚拟资源文件 API。
+
+安装封存和 Android 校验统一限制为 96 包、3,072 文件、24 MiB 原始树；序列化模块 JSON 由 Kotlin 与 JNI 分别限制为 16 MiB。Node 26 隔离 Debug 受保护 runner `--run-device --scenario isolated-cli` 在 LGE-AN10（4 KiB）通过 2/2。新增验收经 RuntimePort 从 registry 安装 `server-everything@2.4.1`，断言独立路由资格，使用原始 `mcp-server-everything stdio` 建连、发现并运行 Echo，随后移除连接与包。此路由启动前检查 Worker UID 不同，进入独立路径后不会自动回退。APK SHA-256 `96ae3d42178d5051c037b6d7d86089912ae31cb532cde2760835e7ef48d8dcc0`，日志 `/private/tmp/aggregate-registry-mcp-device.log`，完成标记和标记窗口崩溃审计通过。隔离包已卸载且 Launcher 前台。宿主 Node 16/16，集成测试 Dart analyze 无问题。固定顶层包版本，依赖按当次解析；Android 序列化字节数未单独采录。独立 UID 资源文件访问、PTY、普通 Release、历史 SIGABRT 根因和 16 KiB 真机仍开放。

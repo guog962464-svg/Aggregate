@@ -1,6 +1,6 @@
 // Built-ins are resolved by Node. Local modules come only from the snapshot.
 const fixtureRoot = 'file:///aggregate-cli-snapshot/';
-const {createRequire, isBuiltin, registerHooks} = require('node:module');
+const {createRequire, isBuiltin, registerHooks, syncBuiltinESMExports} = require('node:module');
 const entry = new URL(entryPath, fixtureRoot);
 const packageRoots = graphPackages.map(name => name + '/').sort((a, b) => b.length - a.length);
 const packageRootOf = name => packageRoots.find(root => name.startsWith(root)) || '';
@@ -16,6 +16,33 @@ function dependencyRoot(parent, name) {
   return 'node_modules/' + name + '/';
 }
 const hasModule = name => Object.hasOwn(fixtureFiles, name);
+
+// The snapshot has canonical file names and contains no filesystem symlinks.
+const snapshotFs = require('node:fs');
+const {fileURLToPath, pathToFileURL} = require('node:url');
+const snapshotPath = fileURLToPath(fixtureRoot);
+function snapshotRealpath(original) {
+  return function (input, options) {
+    const pathname = input instanceof URL ? fileURLToPath(input) :
+      Buffer.isBuffer(input) ? input.toString() : input;
+    if (typeof pathname !== 'string' || !pathname.startsWith(snapshotPath)) {
+      return original(input, options);
+    }
+    if (!hasModule(pathname.slice(snapshotPath.length))) {
+      const error = new Error('File absent from snapshot');
+      error.code = 'ENOENT';
+      throw error;
+    }
+    const encoding = typeof options === 'string' ? options : options?.encoding;
+    const canonical = Buffer.from(pathname);
+    return encoding === 'buffer' ? canonical : canonical.toString(encoding || 'utf8');
+  };
+}
+const systemRealpathSync = snapshotFs.realpathSync;
+snapshotFs.realpathSync = snapshotRealpath(systemRealpathSync);
+snapshotFs.realpathSync.native = snapshotRealpath(systemRealpathSync.native);
+syncBuiltinESMExports();
+
 
 function fileCandidate(name) {
   return [name, name + '.js', name + '.json'].find(hasModule);
@@ -119,9 +146,11 @@ registerHooks({
     let floor;
     let exported;
     let exact = context.conditions.includes('import');
-    if (specifier.startsWith('./') || specifier.startsWith('../')) {
+    if (specifier.startsWith(snapshotPath) || specifier.startsWith(fixtureRoot) ||
+        specifier.startsWith('./') || specifier.startsWith('../')) {
       floor = packageRootOf(parent);
-      const target = new URL(specifier, context.parentURL).href;
+      const target = specifier.startsWith(snapshotPath) ? pathToFileURL(specifier).href :
+        new URL(specifier, context.parentURL).href;
       if (!target.startsWith(fixtureRoot + floor)) throw new Error('Import escapes snapshot package');
       name = target.slice(fixtureRoot.length);
     } else {

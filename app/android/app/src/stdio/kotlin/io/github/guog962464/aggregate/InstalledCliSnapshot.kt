@@ -12,8 +12,9 @@ import java.security.MessageDigest
 
 /** Builds a bounded script from a JavaScript lockfile closure sealed at install. */
 internal object InstalledCliSnapshot {
-    private const val maxFiles = 128
-    private const val maxBytes = 256 * 1024
+    private const val maxPackages = 96
+    private const val maxFiles = 3072
+    private const val maxBytes = 24 * 1024 * 1024
     private val packageName = Regex("(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*")
     private val segment = Regex("[a-zA-Z0-9._~-]+")
 
@@ -78,7 +79,7 @@ internal object InstalledCliSnapshot {
         val packageRoots = graph.associateWith { if (schema == 2) "node_modules/$it" else it }
         if (packages != null) {
             val rootVersion = packages.getString(if (schema == 2) name else rootKey)
-            require(graph.size in 1..16 && rootVersion == metadata.getString("packageVersion") &&
+            require(graph.size in 1..maxPackages && rootVersion == metadata.getString("packageVersion") &&
                 packageRoots.values.all { packagePath ->
                     val chain = packagePath.removePrefix("node_modules/").split("/node_modules/")
                     packagePath.startsWith("node_modules/") && chain.size <= 8 &&
@@ -151,7 +152,9 @@ internal object InstalledCliSnapshot {
             "const graphPackages = ${JSONArray(packageRoots.values.toList())};\n" +
             "const entryPath = ${JSONObject.quote(prefix + entry)};\n$loader"
         require(program.toByteArray().size <= 512 * 1024)
-        return Program(program, modules.toString())
+        val moduleData = modules.toString()
+        require(moduleData.toByteArray().size <= 16 * 1024 * 1024)
+        return Program(program, moduleData)
     }
 
     private fun readObject(file: File): JSONObject =
