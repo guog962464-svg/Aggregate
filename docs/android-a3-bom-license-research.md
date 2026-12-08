@@ -356,3 +356,11 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 d65f00c 归档的 24425ac 产物，与 98904b9 的 ba6f047 产物逐项比较 1788 个载荷路径，只变更 `lib/arm64-v8a/libapp.so`。在与实际构建一致的 arm64、固定 Node 26、严格隔离配置下重新导出绑定新 APK 的 Gradle 图，95 个组件、347 条运行时边、96 条约束，图 SHA-256 `df7c92d464c48b637772dd20f6c3526182f086e61ca0c7c22a7de266b533cad9`。
 
 证据目录 `/private/tmp/aggregate-a7-inline-recovery-release.e0eTKE`。APK 清单 483 组件／294 条依赖记录，SHA-256 `61d83604fdd9f15f30e4387e4dc695fe77bd61751b4b460d7f542235526396f5`；AAB 清单 385 组件／198 条依赖记录，SHA-256 `933c6dabd6527d1905f292544f60c375f26841a4e3fd53a554dabcd2538f9381`。两份均通过 CycloneDX 1.6 schema、依赖引用、制品哈希及包内 9 种通知摘要核对。39 条 Node 静态链接边按完全相同的库字节复用，Gradle 图只绑定 APK，旧 Loader 观察不移绑。状态保持 `incomplete`，完整平台来源及发行许可仍待闭合。本轮未重建或操作设备。
+
+### 2026-12-09 · flutter_pty2 Android 原生库来源与通知
+
+此前 strip replay 已证明留存 APK 的 `libflutter_pty2.so` 与 Flutter Native Assets 中间产物之间的字节关系。本轮补齐中间产物之前的源码与许可证据。pub.dev 发布的 `flutter_pty2 3.0.0` 归档 SHA-256 `9802f793109fe7241cc172780571d501e50db6b247624a6b7c4df889bb9cbfe6`，与根锁文件一致；缓存中的 171 个归档文件全部逐字节匹配。现有 Flutter hook 的 Clang 日志为 NDK r30、arm64、API 24、Android 16 KiB 对齐，实际命令有 8 个 C 编译输入，其中包括 vendored `dart_api_dl.c`。Hook 输出和 Flutter/Gradle 原生输入的摘要同为 `b4970be0fb8a1a010d544309d63594291ddf0415df4d5d2098710a85ba1fe87e`；当前 24425ac 候选 APK/AAB 内库与 Gradle strip 输出同为 `12d8190b660a1d974a29597d62cdaaf1e2585a4701a6aaa5f903cd766ae0d076`。动态符号表含 `Dart_InitializeApiDL`。Hook 输出依赖还枚举了 Windows 文件，未将它们当作 Android 编译输入。[官方包归档](https://pub.dev/api/archives/flutter_pty2-3.0.0.tar.gz) · [插件上游](https://github.com/SoFluffyOS/flutter_pty2)。
+
+归档根 `LICENSE` 为 MIT，SHA-256 `6d21e3f32d71cd7e4a7bd126fb293ab1eeae94b0021830abb55f8daa73525951`。7 个 vendored Dart FFI 文件带 BSD 风格文件头，6 个与 Dart SDK 2.17.0 对应路径逐字节一致，其余 `dart_api.h` 只存在一处参数注释差异。多个公开 SDK 标签共享部分文件字节，因此不据此断言唯一导入提交。候选 APK/AAB 的 `NOTICES.Z` 均含插件 MIT 文本，Dart SDK 三条款 BSD 文本也存在，列在 `dart` 和 `frontend_server_client` 分组，未标成插件内 vendored FFI 的专属条目。此证据支持记录两组来源及许可文本，发行归属与完整通知复核仍待完成。[Dart SDK 2.17.0 FFI 源目录](https://github.com/dart-lang/sdk/tree/2.17.0/runtime/include) · [Dart SDK 2.16.0 LICENSE](https://github.com/dart-lang/sdk/blob/2.16.0/LICENSE)。
+
+逐文件及容器证据 `/private/tmp/aggregate-flutter-pty-license.mgp6OZ/evidence.json` SHA-256 `29abfa4f34656d513a579ffd4c4cc3c0136243f0a8f92c05109158bb6731cf4c`。本轮验证留存构建日志及产物并对照发布源，未重建、未操作设备、未更改 SBOM 的 `incomplete` 状态。
