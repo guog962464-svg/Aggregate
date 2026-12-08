@@ -5,6 +5,7 @@ import android.os.ParcelFileDescriptor;
 // One call per process. A returned value is a Node exit code. A lost Binder
 // reply leaves the caller without an exit code.
 interface INodeIsolatedCliWorker {
+    int workerUid();
     int run(in ParcelFileDescriptor script, in String[] arguments,
             in ParcelFileDescriptor input, in ParcelFileDescriptor output,
             in ParcelFileDescriptor diagnostic);

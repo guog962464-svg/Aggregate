@@ -17,6 +17,8 @@ from run_android_a4_user_package_test import (
     EXPECTED_SERIAL,
     NPM,
     STDIO,
+    ISOLATED_CLI,
+    validate_isolated_cli_artifact,
     validate_stdio_artifact,
     PreflightError,
     _CrashLogCapture,
@@ -174,6 +176,28 @@ class StdioCaseTests(unittest.TestCase):
             write_kernel(NPM.marker)
             with self.assertRaises(PreflightError):
                 validate_stdio_artifact(good, apk)
+
+
+class IsolatedCliCaseTests(unittest.TestCase):
+    def test_cli_preflight_requires_isolated_worker_and_matching_entrypoint(self):
+        good = ('E: service (line=93)\n'
+                '  A: android:name(0x01010003)="io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService"\n'
+                '  A: android:exported(0x01010010)=(type 0x12)0x0\n'
+                '  A: android:process(0x01010011)=":isolated_cli"\n'
+                '  A: android:isolatedProcess(0x010103a9)=(type 0x12)0xffffffff\n')
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "test.apk"
+            with zipfile.ZipFile(apk, "w") as out:
+                out.writestr("assets/flutter_assets/kernel_blob.bin", ISOLATED_CLI.marker)
+            validate_isolated_cli_artifact(good, apk)
+            for bad in (good.replace("0xffffffff", "0x0"), good.replace(":isolated_cli", ":node"),
+                        good.replace("0x0\n", "0xffffffff\n"), good + good):
+                with self.assertRaises(PreflightError):
+                    validate_isolated_cli_artifact(bad, apk)
+            with zipfile.ZipFile(apk, "w") as out:
+                out.writestr("assets/flutter_assets/kernel_blob.bin", STDIO.marker)
+            with self.assertRaises(PreflightError):
+                validate_isolated_cli_artifact(good, apk)
 
 
 class ApkIdentityTests(unittest.TestCase):

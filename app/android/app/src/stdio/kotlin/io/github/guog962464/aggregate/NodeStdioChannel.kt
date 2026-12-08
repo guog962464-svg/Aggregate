@@ -43,11 +43,31 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     }
 
     private val workers = mutableMapOf<String, Worker>()
+    private var testingIsolatedCli = false
 
     init { channel.setMethodCallHandler(::handle) }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
+        if (call.method == "testIsolatedCli") {
+            if (app.packageName != "io.github.guog962464.aggregate.integration" ||
+                app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
+            ) return result.notImplemented()
+            if (testingIsolatedCli) return result.error("busy", "Isolated CLI probe is active", null)
+            testingIsolatedCli = true
+            Thread({
+                val outcome = runCatching { IsolatedCliDeviceProbe.run(app) }
+                main.post {
+                    testingIsolatedCli = false
+                    outcome.fold(
+                        onSuccess = { result.success(it) },
+                        onFailure = { result.error("outcomeUnknown",
+                            "Isolated CLI did not return a result: ${it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName}", null) },
+                    )
+                }
+            }, "isolated-cli-device-probe").start()
+            return
+        }
         if (call.method == "testImeComposition") {
             return commitTestComposition(result)
         }

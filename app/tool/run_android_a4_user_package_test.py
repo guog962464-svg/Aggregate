@@ -50,7 +50,9 @@ class Scenario:
 NPM = Scenario(INTEGRATION_TEST, LIVE_TEST_MARKER, DART_DEFINES)
 STDIO = Scenario("integration_test/android_node_stdio_test.dart", "A4_STDIO_BINDER_TEST_COMPLETED",
                  ("--dart-define=A4_STDIO_BINDER_TEST=true",))
-SCENARIOS = {"npm": NPM, "stdio": STDIO}
+ISOLATED_CLI = Scenario("integration_test/android_isolated_cli_test.dart", "A4_ISOLATED_CLI_TEST_COMPLETED",
+                        ("--dart-define=A4_ISOLATED_CLI_TEST=true",))
+SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI}
 
 NODE26_LIBRARIES = {
     "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
@@ -425,10 +427,27 @@ def validate_stdio_artifact(manifest_dump: str, apk: Path) -> None:
             raise PreflightError("isolated APK lacks the stdio integration test entrypoint")
 
 
+def validate_isolated_cli_artifact(manifest_dump: str, apk: Path) -> None:
+    blocks = [block for block in re.split(r"(?m)^\s*E: ", manifest_dump) if block.startswith("service ")]
+    service = re.escape("io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService")
+    matches = [block for block in blocks if re.search(r'android:name\([^)]*\)="' + service + '"', block)]
+    attributes = (
+        r'android:process\([^)]*\)=":isolated_cli"',
+        r'android:exported\([^)]*\)=\(type 0x12\)0x0(?:\s|$)',
+        r'android:isolatedProcess\([^)]*\)=\(type 0x12\)0xffffffff(?:\s|$)',
+    )
+    if len(matches) != 1 or not all(re.search(attribute, matches[0]) for attribute in attributes):
+        raise PreflightError("missing private isolated UID CLI worker in isolated APK")
+    with zipfile.ZipFile(apk) as package:
+        kernel = "assets/flutter_assets/kernel_blob.bin"
+        if kernel not in package.namelist() or ISOLATED_CLI.marker.encode() not in package.read(kernel):
+            raise PreflightError("isolated APK lacks the isolated CLI integration test entrypoint")
+
+
 def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) -> dict[str, str]:
     env = gradle_environment()
-    if scenario == STDIO and env.get("A4_NODE26_PROBE") != "1":
-        raise PreflightError("the stdio Binder case requires verified Node 26 inputs")
+    if scenario in (STDIO, ISOLATED_CLI) and env.get("A4_NODE26_PROBE") != "1":
+        raise PreflightError("the Binder case requires verified Node 26 inputs")
     command = flutter_build_command(flutter, scenario)
     print("Building the exact Flutter integration-test APK without installing it.", flush=True)
     subprocess.run(command, cwd=APP_DIR, env=env, check=True, timeout=900)
@@ -450,6 +469,8 @@ def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) ->
     validate_apk_identity(metadata, badging, manifest)
     if scenario == STDIO:
         validate_stdio_artifact(manifest, APK_PATH)
+    elif scenario == ISOLATED_CLI:
+        validate_isolated_cli_artifact(manifest, APK_PATH)
     package_id = parse_aapt_package(badging)
     build_tools = Path(aapt).parent
     _run([str(build_tools / "apksigner"), "verify", str(APK_PATH)],
@@ -963,7 +984,7 @@ def main() -> int:
     parser.add_argument("--page-size", type=int, choices=(4096, 16384), default=4096,
                         help="required PAGE_SIZE; 16384 also requires an explicit --device")
     parser.add_argument("--scenario", choices=SCENARIOS, default="npm",
-                        help="npm uses the pinned registry package; stdio uses an offline saved-bin fixture")
+                        help="select the pinned npm, saved-bin stdio, or isolated UID CLI test")
     args = parser.parse_args()
     scenario = SCENARIOS[args.scenario]
     if args.page_size == 16384 and (not args.run_device or not args.device):

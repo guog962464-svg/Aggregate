@@ -19,6 +19,10 @@ public final class NodeIsolatedCliService extends Service {
     private static native int nativeRun(int script, byte[][] arguments);
 
     private final INodeIsolatedCliWorker.Stub worker = new INodeIsolatedCliWorker.Stub() {
+        @Override public int workerUid() {
+            return Process.myUid();
+        }
+
         @Override public int run(ParcelFileDescriptor script, String[] arguments,
                 ParcelFileDescriptor input, ParcelFileDescriptor output,
                 ParcelFileDescriptor diagnostic) {

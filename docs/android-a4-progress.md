@@ -720,3 +720,9 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 隔离 Debug APK 现在声明非导出、独立 UID 的 `:isolated_cli` 服务。内部 AIDL 接受只读脚本描述符、argv 和三个独立标准流管道。Worker 不接收应用目录路径，并复用现有 UTF-8 参数校验。JNI 对脚本设 512 KiB 上限，拒绝可写描述符及非普通文件；每个进程只启动一次 Node。Node 自然返回时通过 Binder 传递退出码，描述符校验失败使用负值。若 Worker 在回复前退出或 Binder 断开，调用方没有退出回执，仍需按结果未知处理。
 
 隔离 Debug stdio runner build-only 退出 0，APK SHA-256 `327d1605c19504b4cf02c88275baedb54673589fb2900951c36f23945a3d2e9e`。合并后 manifest 实测 `exported=false`、`isolatedProcess=true`，APK ZIP 和 10 份 arm64 ELF 静态对齐检查通过。本轮未操作设备。此提交完成服务入口，应用端仍需选择并校验已安装包、绑定服务、并行收集管道输出、区分 Binder 退出回执与丢失，再从 RuntimePort 驱动真机用例。
+
+### 2026-12-08：Flutter 调用独立 CLI Worker 的真机诊断
+
+新增受保护 runner 的 `--scenario isolated-cli`，通过 Flutter MethodChannel 绑定集成包内的真实独立服务，先核对 Binder 对端 UID，再传入固定只读脚本、argv 和三个标准流。测试要求 stdout 保留中文、非 BMP 字符及以连字符开头的参数，stderr 独立，并收到退出码 23。构建前置保证集成包身份、私有且启用独立进程的服务声明、目标 kernel marker 和 Node 26 输入。既有 npm 与 stdio 场景保持独立。
+
+LGE-AN10（4 KiB）最终诊断 APK SHA-256 `b59773caa6c550e0386083c3f086741d18e8776c8bcebb1c0159b5d921af6a4a`。独立 UID 查询通过，但真实执行在回执前出现 `DeadObjectException`，stdout/stderr 为空，runner 退出 2。先前加临时阶段标记的构建确认 Binder 执行入口、标准流接入、JNI 脚本读取及进入 `node::Start`，进程随后消失，未观察到 Node 返回。标记日志窗口未检出应用崩溃记录，仍不能把该运行记为通过或确定进程终止原因。独立场景日志 `/private/tmp/aggregate-actual-isolated-cli.WQhsPQ`，阶段诊断日志 `/private/tmp/aggregate-actual-isolated-cli.sglvSU`。隔离包已卸载，设备回到 Launcher。Python runner 测试 51/51，Dart 定向分析通过。RuntimePort 与已安装包仍未连接该服务。
