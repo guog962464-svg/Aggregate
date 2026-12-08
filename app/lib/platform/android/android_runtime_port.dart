@@ -518,7 +518,7 @@ final class AndroidRuntimePort
     }
     // NodeProbe reports an unknown outcome if cancellation races with promotion.
     // The terminal event is derived from the operation result, never guessed here.
-    await _nodeProbeClient.cancel();
+    await _nodeProbeClient.cancelPackageOperation(id);
   }
 
   Future<_AndroidNpmPackageOperation> _startNpmOperation(
@@ -665,6 +665,7 @@ final class AndroidRuntimePort
     try {
       final result = await _nodeProbeClient.installPackage(
         '${spec.name}@${spec.version}',
+        operationId: operation.id,
       );
       final payload = _packageActionPayload(result);
       if (payload['promoted'] is! bool) {
@@ -718,7 +719,10 @@ final class AndroidRuntimePort
     NpmPackageId packageId,
   ) async {
     try {
-      final result = await _nodeProbeClient.removePackage(packageId);
+      final result = await _nodeProbeClient.removePackage(
+        packageId,
+        operationId: operation.id,
+      );
       final payload = _packageActionPayload(result);
       if (payload['removed'] is! bool) {
         throw const _AndroidNpmOutcomeUnknownFailure();

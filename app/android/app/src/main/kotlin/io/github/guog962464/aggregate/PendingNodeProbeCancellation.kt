@@ -1,18 +1,23 @@
 package io.github.guog962464.aggregate
 
+internal sealed interface NodeProbeCancellationOwner {
+    data class CliRun(val id: String) : NodeProbeCancellationOwner
+    data class PackageOperation(val id: String) : NodeProbeCancellationOwner
+}
+
 /** Keeps a cancellation requested during asynchronous Service binding. */
 internal class PendingNodeProbeCancellation {
-    private var owner: String? = null
+    private var owner: NodeProbeCancellationOwner? = null
     private var queued = false
     private var sent = false
 
-    fun begin(owner: String?) {
+    fun begin(owner: NodeProbeCancellationOwner?) {
         clear()
         this.owner = owner
     }
 
     fun requestCancel(
-        owner: String? = null,
+        owner: NodeProbeCancellationOwner? = null,
         connected: Boolean,
         bindingPending: Boolean,
         recovering: Boolean,

@@ -142,10 +142,9 @@ final class AndroidNodeProbeResult {
 
 /// Debug-only bridge for the isolated Node runtime experiment.
 ///
-/// Exact-version package installation and installed JavaScript CLI execution
-/// are separate from the application's Android runtime and remain opt-in Debug
-/// actions. Install ignores npm lifecycle scripts; a selected CLI runs in the
-/// isolated NodeProbe service process under the app UID.
+/// AndroidRuntimePort uses operation IDs for package management and run IDs
+/// for CLI execution. The experiment panel can still use unowned requests.
+/// Package installation skips npm lifecycle scripts. The worker shares the app UID.
 final class AndroidNodeProbeClient {
   const AndroidNodeProbeClient({
     this.channel = const MethodChannel('aggregate/node_probe'),
@@ -167,7 +166,11 @@ final class AndroidNodeProbeClient {
     return _run(action, {'action': action.identifier});
   }
 
-  Future<AndroidNodeProbeResult> installPackage(String packageSpec) {
+  Future<AndroidNodeProbeResult> installPackage(
+    String packageSpec, {
+    NpmPackageOperationId? operationId,
+  }) {
+    operationId?.validate();
     if (!isPinnedPackageSpec(packageSpec)) {
       throw const FormatException(
         '请输入精确版本，例如 cowsay@1.6.0 或 @scope/tool@2.3.4',
@@ -176,13 +179,19 @@ final class AndroidNodeProbeClient {
     return _run(AndroidNodeProbeAction.npmInstallPackage, {
       'action': AndroidNodeProbeAction.npmInstallPackage.identifier,
       'packageSpec': packageSpec,
+      if (operationId != null) 'operationId': operationId.value,
     });
   }
 
-  Future<AndroidNodeProbeResult> removePackage(NpmPackageId packageId) {
+  Future<AndroidNodeProbeResult> removePackage(
+    NpmPackageId packageId, {
+    NpmPackageOperationId? operationId,
+  }) {
+    operationId?.validate();
     packageId.validate();
     return _run(AndroidNodeProbeAction.npmRemovePackage, {
       'action': AndroidNodeProbeAction.npmRemovePackage.identifier,
+      if (operationId != null) 'operationId': operationId.value,
       'packageId': packageId.value,
     });
   }
@@ -239,6 +248,11 @@ final class AndroidNodeProbeClient {
     } on MissingPluginException {
       return false;
     }
+  }
+
+  Future<void> cancelPackageOperation(NpmPackageOperationId id) async {
+    id.validate();
+    await channel.invokeMethod<void>('cancel', {'operationId': id.value});
   }
 
   Future<void> cancel({RunId? runId}) async {

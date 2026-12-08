@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aggregate/platform/android/android_application_directory.dart';
 import 'package:aggregate/platform/android/android_credential_store.dart';
+import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_node_stdio_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
@@ -231,6 +232,16 @@ Future<void> _verifyCliCancellation(
     (r) => r.id.value == waiting.id.value,
   );
   expect(active.latest.state, RunState.running);
+  // Even an identical ID string from the package-operation API must not
+  // cancel a live CLI run. Only the CLI owner can terminate this worker.
+  await expectLater(
+    const AndroidNodeProbeClient().cancelPackageOperation(
+      NpmPackageOperationId(waiting.id.value),
+    ),
+    throwsA(
+      isA<PlatformException>().having((e) => e.code, 'code', 'unavailable'),
+    ),
+  );
   await runtime.cancel(waiting.id);
   final result = await terminal(waiting.id);
   expect(result.state, RunState.outcomeUnknown);

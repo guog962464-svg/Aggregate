@@ -90,8 +90,15 @@ internal class NodeProbeChannel(
             }
             val service = remote
             try {
+                val runId = call.argument<String>("runId")
+                val operationId = call.argument<String>("operationId")
+                if (runId != null && operationId != null) {
+                    result.error("invalidArgument", "Expected one cancellation owner", null)
+                    return
+                }
                 val accepted = cancellation.requestCancel(
-                    owner = call.argument<String>("runId"),
+                    owner = operationId?.let { NodeProbeCancellationOwner.PackageOperation(it) }
+                        ?: runId?.let { NodeProbeCancellationOwner.CliRun(it) },
                     connected = service != null,
                     bindingPending = bound,
                     recovering = recovering,
@@ -210,7 +217,15 @@ internal class NodeProbeChannel(
                 expectedGeneration = call.argument<String>("expectedGeneration")
             }
         }
-        cancellation.begin(if (npmAction == "run-cli") call.argument<String>("runId") else null)
+        cancellation.begin(
+            when (if (command == 1) npmAction else null) {
+                "run-cli" -> call.argument<String>("runId")?.let { NodeProbeCancellationOwner.CliRun(it) }
+                "install", "remove" -> call.argument<String>("operationId")?.let {
+                    NodeProbeCancellationOwner.PackageOperation(it)
+                }
+                else -> null
+            },
+        )
         pending = result
         terminal = null
         recovering = false
