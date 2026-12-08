@@ -348,3 +348,7 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 ### 2026-12-09 · HTTP 调用结果页直接显示认证与权限指引
 
 Android 本机 HTTP MCP 调用收到 401 或 403 后，保留 `outcomeUnknown` 和原有活动检查入口。运行时标记认证或访问拒绝，结果页据此直接显示检查 Bearer Token 或账号权限的操作指引，同时要求确认原操作状态再决定是否重跑。通用传输失败与生产 Host 恢复分支维持原有语义。26 项回环与 Widget 测试通过，覆盖运行状态、活动记录错误阶段、折叠详情时可见指引及单次派发。定向分析通过，日志 `/private/tmp/aggregate-a7-http-call-recovery.log`。本轮未重建或操作设备。
+
+以 `24425ac` 构建普通包名 arm64 严格隔离候选，APK SHA-256 `600dc3ed9ca016a2a57ee9a66fc36423f46cbb2b89483b9a4ad14518e3c6d9f5`、AAB `cdd07152f8bef376ce8fec294619060f585592a47d2a5ff05ab81e8524f1565b`。1788 项载荷、四片测试签名、清单身份和静态 16 KiB 对齐通过，配套报告 SHA-256 `2a718847f2ed8ff2287d112ec4ca08d8725dbab09e0a30b125bfc7666944b940`。
+
+LGE-AN10 4 KiB 两轮分别实装四片并回读一致，经同一回环夹具验证各一次工具 POST。401 和 403 均保持「结果待确认」，在未展开详情时分别可见检查 Bearer Token 和账号权限的提示。结果页无合成凭据或响应正文，两轮均通过目标包标记窗口崩溃审计，结束清理测试包及临时转发并返回桌面。证据目录 `/private/tmp/aggregate-a7-inline-recovery-release.e0eTKE`，401 与 403 子目录的日志 SHA-256 分别是 `803c65ebab6bf0c49314ffcdda81ef8ab552396e18b0334cfa8ee367b62a7a3d` 和 `343315eeb0f8e06eb0535b6a351b09983a761801b22911038abd0f4435e7571e`，各有结果 XML 与截图。范围为回环 HTTP 和测试签名 4 KiB，生产 WSS 和实体 16 KiB 仍开放。
