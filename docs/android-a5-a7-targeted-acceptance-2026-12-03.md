@@ -190,3 +190,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 用 `bc7376f` 记录的普通包名测试签名四片，在 LGE-AN10 4 KiB 真机安装并逐片回读哈希。通过产品「设置 → Mac Host」手动输入合成无效邀请并点请求配对，页面显示「二维码内容无效或不受支持，请从 Mac Host 设置重新生成」，已保存的 Mac 列表仍为空，未进入 Mac 批准界面。完成标记 `A5_RELEASE_INVALID_INVITATION_PASS`，退出 0，测试包与临时 UI XML 清理并恢复桌面。
 
 扫码拒绝回退本轮未通过验收：临时包的 CAMERA 已报 `granted=false` 及 `USER_FIXED`，点击扫描后权限控制器仍进入前台。runner 因前台离开测试包而退出，未对权限界面发送输入并已卸载测试包。事件日志确认是权限控制器启动；没有据此推断用户实际可见的弹窗内容。保留 `/private/tmp/aggregate-a5-release-scan-fallback.uKN5ae/` 的扫码中止日志与无效邀请成功截图/XML。实际摄取二维码及生产配对仍待验收。
+
+### 2026-12-09 · 无窗口 Mac 夹具与 Android 真机 WSS
+
+在 `fcdecba` 加本次夹具改动的工作树运行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 python3 -u app/tool/run_android_host_setup_e2e.py --headless --device AEMN022427001360`，退出 0。Mac 端使用回环 Flutter tester 和独立 CryptoKit 签名验证工具，沿用临时 HOME、测试 TLS 证书、内存配对记录及临时 MacRuntime 数据。Android 端沿用隔离 APK 预检、标记窗口崩溃审计和卸载检查。在 LGE-AN10（4 KiB）通过 Android Keystore 配对、授权后的 WSS 业务调用、断开后的离线诊断及重连。业务覆盖普通 CLI、PTY、stdio/HTTP MCP，Node/npm/mpv 和音乐服务使用夹具，真实音乐登录与播放仍待验。执行结束后 user 0 无 Aggregate 包，ADB reverse 列表为空，HONOR Launcher 在前台。
+
+隔离 Debug APK SHA-256 `546ec1097b54dc18857cfc353d5ddf2743581c3b186afa4e35965be2a91391b0`。日志 `/private/tmp/aggregate-a5-headless.iEAFKk/runner.log`，SHA-256 `0ba77e80976cfc45df6c15c2d0da09682989cc79e441330dfb1347c44efeb032`。55 项 Python runner 测试和两份 Dart 夹具定向分析通过。无窗口入口仅支持回环，本次未验证生产 Mac 身份、原生 MethodChannel 验签、生产 WSS 错误矩阵或 16 KiB 实机。

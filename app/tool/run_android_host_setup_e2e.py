@@ -137,7 +137,14 @@ def main() -> int:
             "fixture is reached directly over Wi-Fi instead of ADB reverse"
         ),
     )
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="use a loopback-only Flutter tester and standalone CryptoKit verifier",
+    )
     options = parser.parse_args()
+    if options.headless and options.host_address:
+        parser.error("--headless is available only for the loopback fixture")
     if not options.device:
         parser.error("pass --device or set ANDROID_SERIAL")
 
@@ -207,6 +214,21 @@ def main() -> int:
         mac_environment = os.environ.copy()
         mac_environment["HOME"] = str(fake_home)
         mac_environment["AGGREGATE_DART_EXECUTABLE"] = str(dart_executable)
+        if options.headless:
+            verifier = fixture_dir / "verify-fixture-signature"
+            run(
+                [
+                    "xcrun", "swiftc",
+                    str(APP_DIR / "integration_test" / "fixtures" / "android_host_verify_signature.swift"),
+                    "-o", str(verifier),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            mac_environment["AGGREGATE_FIXTURE_SIGNATURE_VERIFIER"] = str(verifier)
+            mac_target = ["tool/macos_android_host_headless_test.dart"]
+        else:
+            mac_target = ["integration_test/macos_android_host_setup_fixture_test.dart", "-d", "macos"]
         with mac_log.open("w") as output:
             mac_process = subprocess.Popen(
                 [
@@ -215,9 +237,7 @@ def main() -> int:
                     "--no-pub",
                     "--reporter",
                     "expanded",
-                    "integration_test/macos_android_host_setup_fixture_test.dart",
-                    "-d",
-                    "macos",
+                    *mac_target,
                     f"--dart-define=aggregateHostSetupFixtureDirectory={fixture_dir}",
                     *(
                         [
@@ -373,6 +393,8 @@ def main() -> int:
             else "Mac loopback Host fixture: PASS"
         )
         print("Android physical Keystore + WSS setup flow: PASS")
+        if options.headless:
+            print("Mac host mode: headless loopback with standalone CryptoKit verifier")
         print(
             "Scope: direct private-LAN WSS proxy, test certificate, fake "
             "Node/npm/mpv/CLI, isolated HOME and MacRuntime data"
