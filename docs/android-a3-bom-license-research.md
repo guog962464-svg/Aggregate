@@ -374,3 +374,11 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 `jni` 根 LICENSE 是 BSD-3-Clause，解压后的 APK/AAB `NOTICES.Z` 均在 `jni` 分组保留该文本。实际编译的 `global_jni_env.c`、其包含的同名头文件及 NDK `jni.h` 都带 Android Open Source Project 的 Apache-2.0 文件头，生成件也声明来源是 Android NDK JNI 头。两份制品均含通用 Apache-2.0 条款文本，但本轮未在 `jni` 分组识别出对应条款。平台相关生成件的专属归属和完整发行通知仍需复核。[Apache 2.0 原文](https://www.apache.org/licenses/LICENSE-2.0)。
 
 逐输入与通知证据 `/private/tmp/aggregate-dartjni-license.ZzKVXp/evidence.json` SHA-256 `673166250e7b547ee22d9145159535e6ad7013e657a5d92ea91ff7c66ea9b9cc`。只读取现有编译记录及制品，并在临时目录复放 strip；未重建应用、未操作设备或改变 SBOM 状态。
+
+### 2026-12-09 · Android libapp.so AOT 复放与输入核对
+
+在 24425ac 普通候选的 Flutter 构建缓存中定位与 Gradle merged 原生输入相同的 `arm64-v8a/app.so`，其 SHA-256 为 `ce37c2d1bb179ee052d6972a809ba78edc2bd20b74f31771f6820d26c75fb816`。同目录核算 `app.dill` SHA-256 `85a39269eb0971417c0ffb1c16ea20d30776bb3601cb71afb153930aa5fa54bd`。使用留存 Flutter 引擎 `cf636b1dfb818dd6a3ff16e390e93b1a036969c8` 的 Android arm64 Release `gen_snapshot --deterministic --snapshot_kind=app-aot-elf --elf=<临时目录>/app.so app.dill` 复放，输出与缓存逐字节相同。第一次使用不同输出文件名，产物摘要不同，比较保留在证据中。用 NDK r28.2 的 `llvm-strip --strip-unneeded` 复放 Gradle 阶段，输出与候选 APK/AAB 内 `libapp.so` 同为 `23abd187522826031c0ce657568c0861ba32ebeeff190719de8609ac76ab61a0`。
+
+对 KernelSnapshot stamp 列出的 1,730 个不同输入核对 Flutter 文件缓存。标准 MD5 有 222 项与记录不同；使用当前 Flutter SDK 自身的 FileStore 分块哈希重算，1,730 项全部匹配。164 个仓库跟踪输入另与 Git `24425ac` 的 blob 逐项匹配，其余为 2 个仓库内生成输入和 1,564 个仓库外输入。此为留存 Kernel 到最终包内 ELF 的可复放证据，前端 Kernel 编译未复放，亦未推导树裁剪后的完整许可归属。
+
+证据 `/private/tmp/aggregate-aot-source.G5MtfI/evidence.json` SHA-256 `b546d57cdf8ed4265ef1ebadd1d14794b93d35d7301af04db5330f9213ee3ba4`。同目录保存首次输出、同名复放输出、strip 结果与文件缓存重算结果。本轮未打包应用或操作设备。
