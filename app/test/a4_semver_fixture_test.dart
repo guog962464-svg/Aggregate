@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/a4_semver_fixture.dart';
@@ -17,23 +18,18 @@ void main() {
     final install = Directory('${version.path}/install');
     final target = Directory('${install.path}/node_modules/semver');
     await target.create(recursive: true);
-    const assets =
-        'android/nodebridge/src/main/assets/a4-npm-cli/node_modules/semver';
-    final source = Directory(
-      Directory(assets).existsSync() ? assets : 'app/$assets',
-    );
-    await for (final file
-        in source
-            .list(recursive: true, followLinks: false)
-            .where((entry) => entry is File)
-            .cast<File>()) {
-      final relative = file.path
-          .substring(source.path.length)
-          .replaceFirst(RegExp('^/'), '');
-      final output = File('${target.path}/$relative');
-      await output.parent.create(recursive: true);
-      await file.copy(output.path);
-    }
+    const fixture = 'test/fixtures/npm/semver-7.8.6.tgz';
+    final archive = File(File(fixture).existsSync() ? fixture : 'app/$fixture');
+    final digest = await sha512.bind(archive.openRead()).single;
+    expect('sha512-${base64Encode(digest.bytes)}', semverFixtureIntegrity);
+    final unpack = await Process.run('tar', [
+      '-xzf',
+      archive.absolute.path,
+      '--strip-components=1',
+      '-C',
+      target.path,
+    ]);
+    expect(unpack.exitCode, 0, reason: unpack.stderr.toString());
 
     const bin = {'semver': 'bin/semver.js'};
     await File('${version.path}/aggregate-cli.json').writeAsString(

@@ -697,3 +697,18 @@ The current-main 4 KB test-signed Release cold start is accepted for this device
 | arm64 AAB | 25,666,254 | `72ba9e4db49f2614f8c5caaccdab65bf34b0819f5da37d0bed1705c5adeb26ad` |
 
 APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `zipalign -c -P 16 4` 检查。两包 ZIP CRC 均通过，七个 arm64 DSO 逐库哈希一致，各自 20 个 ELF 加载段均满足 16 KB 对齐和文件偏移同余。未发现 NodeBridge、NodeProbe、libnode 或 npm 资产。Bundletool 1.18.3 校验 AAB 成功，配置标明 `PAGE_ALIGNMENT_16K`。apksigner 和 jarsigner 检查确认普通 APK 和 AAB 均未签名。未运行设备测试，正式签名和 16 KB 真机验收仍开放。
+
+### 2026-12-08 从干净检出验证应用回归和普通 Release
+
+以 `5e408ec` 的 Git 归档为基线，使用提交锁离线恢复依赖（`flutter pub get --offline --enforce-lockfile`）。首次测试有 453 项通过，1 项失败：semver 安装内容校验用例试图从未纳入仓库的 NodeProbe npm 资产目录复制源码。修正后，宿主测试直接读取 `test/fixtures/npm/semver-7.8.6.tgz`，先检查固定 SHA-512 再解包。仍检查真实包的锁文件、bin、文件总数和内容摘要，并故意更改单个文件的一个字节验证能否被拒绝。实机用例继续单独检查手机上的实际安装目录。
+
+在同一份干净检出中加入本次测试改动后，`flutter test --no-pub --concurrency=2` 运行既定范围内的 75 个应用测试文件，454/454 通过。沿用 A8 的三个排除文件：`accessibility_test.dart`、`workspace_search_semantics_test.dart`、`macos_dynamic_backdrop_text_contrast_test.dart`。四个共享包从仓库根运行 `dart test`，18/18 通过。应用 `flutter analyze --no-pub` 无问题。根锁文件 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
+
+另一份相同源码和测试输入的干净归档通过离线 Gradle 构建普通 arm64 Release（`flutter build apk` 和 `flutter build appbundle`，均使用 `--release --no-pub --target-platform android-arm64`）。应用 ID 为 `io.github.guog962464.aggregate`，版本为 0.3.7+8。
+
+| 产物 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| APK | 27,978,760 | `6e9b33e686173710bf97eea6984ae943e43b461de0901dc66ac3cd714c943422` |
+| AAB | 25,688,426 | `413f91dd4e9a0ff6ad5da2978bc098dc93c955a219709dad447ad7e17bf0add3` |
+
+两包 ZIP CRC 正常，七个 arm64 原生库逐库相同，各自 20 个 ELF 加载段满足 16 KB 对齐与文件偏移同余。APK 通过 `zipalign -c -P 16 4`。Bundletool 1.18.3 的 `validate` 通过，BundleConfig 为 `PAGE_ALIGNMENT_16K`。两包均无本次 semver 源归档、实验用 Node 库、npm 资产或 Node 服务声明。apksigner 和 jarsigner 确认普通产物仍未签名。本次没有安装或启动这些包，生产 Host、正式签名、历史原生崩溃及 16 KB 实体设备验证仍开放。
