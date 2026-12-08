@@ -659,6 +659,7 @@ final class NpmPackageOperationEvent {
     this.phase,
     this.installedPackage,
     this.failure,
+    this.cleanupPending = false,
   });
   final NpmPackageOperationId id;
   final NpmPackageOperationKind kind;
@@ -669,9 +670,15 @@ final class NpmPackageOperationEvent {
   final InstalledNpmPackage? installedPackage;
   final RuntimeFailure? failure;
 
+  /// Registry removal succeeded, but deleting the package files failed.
+  final bool cleanupPending;
+
   void validate() {
     id.validate();
-    if (sequence < 0 ||
+    if (cleanupPending &&
+            (kind != NpmPackageOperationKind.remove ||
+                state != NpmPackageOperationState.succeeded) ||
+        sequence < 0 ||
         state == NpmPackageOperationState.succeeded &&
             kind == NpmPackageOperationKind.install &&
             installedPackage == null ||
@@ -698,6 +705,7 @@ final class NpmPackageOperationEvent {
       if (installedPackage != null)
         'installedPackage': installedPackage!.toJson(),
       if (failure != null) 'failure': failure!.toJson(),
+      if (cleanupPending) 'cleanupPending': true,
     };
   }
 
@@ -707,6 +715,9 @@ final class NpmPackageOperationEvent {
     if (sequence is! int || sequence < 0) {
       throw const FormatException('invalid npm package operation sequence');
     }
+    if (json.containsKey('cleanupPending') && json['cleanupPending'] is! bool) {
+      throw const FormatException('invalid npm cleanup status');
+    }
     final event = NpmPackageOperationEvent(
       id: NpmPackageOperationId.fromJson(json['id']),
       kind: jsonEnum(NpmPackageOperationKind.values, json, 'kind'),
@@ -714,6 +725,7 @@ final class NpmPackageOperationEvent {
       state: jsonEnum(NpmPackageOperationState.values, json, 'state'),
       occurredAt: DateTime.parse(jsonString(json, 'occurredAt')),
       phase: json['phase'] as String?,
+      cleanupPending: json['cleanupPending'] as bool? ?? false,
       installedPackage: json['installedPackage'] == null
           ? null
           : InstalledNpmPackage.fromJson(json['installedPackage']),

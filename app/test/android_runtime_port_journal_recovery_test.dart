@@ -13,6 +13,60 @@ const _nodeProbeChannel = MethodChannel('aggregate/node_probe');
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('remove cleanup warning survives restart', () async {
+    final directory = await Directory.systemTemp.createTemp('npm-cleanup-');
+    addTearDown(() => directory.delete(recursive: true));
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+      if (call.method == 'capabilities') {
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': <Object>[],
+        };
+      }
+      if (call.method == 'runAllowlistedAction') {
+        return {
+          'kind': 3,
+          'exitCode': 0,
+          'detail': jsonEncode({
+            'removed': true,
+            'packageId': 'test-pkg',
+            'cleanupPending': true,
+          }),
+        };
+      }
+      throw MissingPluginException();
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+    );
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    final id = await runtime.removeNpmPackage(const NpmPackageId('test-pkg'));
+    final last = await runtime.watchNpmPackageOperation(id).last;
+    expect(last.state, NpmPackageOperationState.succeeded);
+    expect(last.toJson()['cleanupPending'], true);
+    await runtime.dispose();
+    final reopened = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    addTearDown(reopened.dispose);
+    expect(
+      (await reopened.watchNpmPackageOperation(id).last)
+          .toJson()['cleanupPending'],
+      true,
+    );
+  });
+
   test(
     'failed remove journal completion is recovered as unknown without replay',
     () async {

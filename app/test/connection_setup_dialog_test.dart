@@ -199,6 +199,7 @@ final class _NpmSetupFixture
   bool failInventory = false;
   final discardedNpmDrafts = <String>[];
   bool removePackageOnRequest = true;
+  bool removeCleanupPending = false;
   NpmPackageOperationState removeTerminalState =
       NpmPackageOperationState.succeeded;
   InstalledNpmPackage? lastInstalled;
@@ -299,6 +300,7 @@ final class _NpmSetupFixture
           kind: NpmPackageOperationKind.remove,
           sequence: 1,
           state: removeTerminalState,
+          cleanupPending: removeCleanupPending,
           occurredAt: DateTime.utc(2026),
         ),
       );
@@ -1406,6 +1408,30 @@ void main() {
     expect(setup.lastRemovedPackageId?.value, 'semver-package');
     expect(setup.installedPackages, isEmpty);
     expect(find.text('尚无已安装包。输入包名与精确版本后可在此安装。'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('package removal reports a remaining cleanup', (tester) async {
+    final setup = _NpmSetupFixture()
+      ..removeCleanupPending = true
+      ..installedPackages = const [
+        InstalledNpmPackage(
+          id: NpmPackageId('semver-package'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        ),
+      ];
+    await _openAndroidNpmSetupDialog(tester, setup);
+    await tester.ensureVisible(find.byKey(const Key('npm-cli-remove-package')));
+    await tester.tap(find.byKey(const Key('npm-cli-remove-package')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('npm-cli-confirm-remove')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1)),
+    );
+    await tester.pumpAndSettle();
+    expect(setup.installedPackages, isEmpty);
+    expect(find.text('包已从列表移除，但文件清理未完成，可能仍占用设备空间。'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -653,11 +653,13 @@ final class AndroidRuntimePort
     required NpmPackageOperationState state,
     InstalledNpmPackage? installedPackage,
     RuntimeFailure? failure,
+    bool cleanupPending = false,
   }) async {
     final terminal = operation.terminalEvent(
       state: state,
       installedPackage: installedPackage,
       failure: failure,
+      cleanupPending: cleanupPending,
     );
     try {
       await _persistNpmOperations(terminal);
@@ -753,9 +755,14 @@ final class AndroidRuntimePort
           payload['packageId'] != packageId.value) {
         throw const _AndroidNpmOutcomeUnknownFailure();
       }
+      if (payload['cleanupPending'] != null &&
+          payload['cleanupPending'] is! bool) {
+        throw const _AndroidNpmOutcomeUnknownFailure();
+      }
       await _finishNpmOperation(
         operation,
         state: NpmPackageOperationState.succeeded,
+        cleanupPending: payload['cleanupPending'] == true,
       );
       unawaited(_refreshNpmCliConnections());
       if (!_changes.isClosed) _changes.add(null);
@@ -2986,6 +2993,7 @@ final class _AndroidNpmPackageOperation {
     required NpmPackageOperationState state,
     InstalledNpmPackage? installedPackage,
     RuntimeFailure? failure,
+    bool cleanupPending = false,
   }) => NpmPackageOperationEvent(
     id: id,
     kind: kind,
@@ -2995,6 +3003,7 @@ final class _AndroidNpmPackageOperation {
     phase: kind == NpmPackageOperationKind.install ? 'install' : 'remove',
     installedPackage: installedPackage,
     failure: failure,
+    cleanupPending: cleanupPending,
   );
 }
 

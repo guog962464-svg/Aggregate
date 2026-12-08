@@ -407,6 +407,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       if (terminal?.state == NpmPackageOperationState.succeeded) {
         _changed();
         await _loadNpmPackages();
+        if (mounted && terminal?.cleanupPending == true) {
+          setState(() => error = '包已从列表移除，但文件清理未完成，可能仍占用设备空间。');
+        }
       } else {
         if (mounted) {
           setState(

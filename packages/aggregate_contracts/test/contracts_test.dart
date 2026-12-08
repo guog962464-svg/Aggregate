@@ -151,6 +151,37 @@ void main() {
     },
   );
 
+  test('npm cleanup warning round-trips and rejects invalid contexts', () {
+    final event = NpmPackageOperationEvent(
+      id: const NpmPackageOperationId('remove-1'),
+      kind: NpmPackageOperationKind.remove,
+      sequence: 1,
+      state: NpmPackageOperationState.succeeded,
+      occurredAt: DateTime.utc(2026),
+      cleanupPending: true,
+    );
+    expect(
+      NpmPackageOperationEvent.fromJson(event.toJson()).cleanupPending,
+      isTrue,
+    );
+    final legacy = {...event.toJson()}..remove('cleanupPending');
+    expect(NpmPackageOperationEvent.fromJson(legacy).cleanupPending, isFalse);
+    expect(
+      () => NpmPackageOperationEvent.fromJson({
+        ...legacy,
+        'cleanupPending': 'true',
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => NpmPackageOperationEvent.fromJson({
+        ...event.toJson(),
+        'state': 'running',
+      }),
+      throwsFormatException,
+    );
+  });
+
   test(
     'npm package operations preserve cancelable terminal state and receipt',
     () {
