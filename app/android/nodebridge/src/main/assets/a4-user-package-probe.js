@@ -461,7 +461,7 @@ function reclaimInterruptedPromotions(registeredPackageIds) {
         continue;
       }
       const packageId = match[1];
-      if (marker.schemaVersion !== 1 || marker.packageId !== packageId) continue;
+      if (marker?.schemaVersion !== 1 || marker.packageId !== packageId) continue;
 
       // The registry is authoritative: never remove a package already published there.
       // Only an exact recovery marker authorizes rollback of an unregistered version.

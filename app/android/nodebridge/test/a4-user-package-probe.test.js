@@ -486,6 +486,10 @@ test('the next install rolls back a move interrupted before registry publication
   const versions = path.join(fixture.packageStore, 'versions');
   const untracked = '1000-aabbccdd';
   fs.mkdirSync(path.join(versions, untracked));
+  const malformedMarker = path.join(
+    fixture.packageStore, '.staging', `promotion-${untracked}.json`,
+  );
+  fs.writeFileSync(malformedMarker, 'null');
   const before = new Set(fs.readdirSync(versions));
   const interrupted = runProbe(fixture, {action: 'install', packageSpec: '@fixture/before-registry@1.0.0'});
   assert.equal(interrupted.signal, 'SIGKILL');
@@ -498,6 +502,7 @@ test('the next install rolls back a move interrupted before registry publication
   assert.equal(retry.promoted, true);
   assert.equal(fs.existsSync(path.join(versions, abandoned[0])), false);
   assert.equal(fs.existsSync(marker), false);
+  assert.equal(fs.readFileSync(malformedMarker, 'utf8'), 'null');
   assert.deepEqual(fs.readdirSync(versions).sort(), [original.packageId, retry.packageId, untracked].sort());
 });
 
