@@ -200,6 +200,25 @@ void main() {
             reason: recovered.failure?.message,
           );
           expect(recovered.blocks.first.value, 'installed cli recovered\n');
+          final longer = await runtime.invoke(cancellable.id, const {
+            'argv': ['--complete-after-probe-budget'],
+          }, permissionGranted: true);
+          final longResult = await runtime
+              .watchRun(longer.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 25));
+          expect(
+            longResult.state,
+            RunState.succeeded,
+            reason: longResult.failure?.message,
+          );
+          expect(
+            longResult.blocks.first.value,
+            'installed cli completed after probe budget\n',
+          );
           await runtime.removeConnection(cancellableConnection.id);
           await verifyRegistryMcp(runtime);
           final installation = await runtime.installNpmPackage(

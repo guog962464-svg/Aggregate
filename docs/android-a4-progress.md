@@ -909,3 +909,9 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 读取 LGE-AN10 留存 crash/all 缓冲区，两个已知时间窗口均保留同一 PID/TID 上的 FORTIFY 与后续 SIGABRT 配对：`1796348046.875 → 1796348046.883` 对应 `23787/23812`，`1796350589.180 → 1796350589.192` 对应 `4473/4501`，两条 SIGABRT 的线程名均为 `a3-event-reader`。窗口内另有其他 PID 的 destroyed-mutex 行，未归入这两次崩溃。没有匹配的 debuggerd 调用栈或 Build ID；可见的 12 月 4 日 tombstone 头部没有这两组 PID/时间。找到的旧普通隔离 APK 哈希是修正后的 `1932a08a…`，未找到首次崩溃的 `6dc6bd39…`。脱敏报告 `/private/tmp/aggregate-a4-historical-stack.vi89c0_f/filtered-native-stacks.json` SHA-256 `bdcbc06b0418283eae5c4444fe05a4a99f4aef6993ebe2886515ee3049cea605`。
 
 更新 crash audit。对于已经通过包归属过滤、但没有 debuggerd 栈的 libc fatal-signal 行，输出信号、时间、与日志发出者一致的 PID/TID、以及白名单线程名。不会凭进程短名将未知事件归于测试包，也不输出原始日志正文。61 项 Python runner 测试通过，覆盖真实格式的截断进程名、已归属 PID 和不一致的线程编号。历史 SIGABRT 的具体 mutex 所属及销毁调用仍未确认。本轮没有安装、启动应用或清除设备日志。
+
+### 2026-12-08 · 已安装隔离 CLI 的执行时间
+
+将等待 11 秒后输出并退出的封存命令经 RuntimePort 在 4 KiB 真机运行。旧代码共用诊断探针的 10 秒 Binder 等待上限，实际返回 `outcomeUnknown`。修正后已安装命令使用现有本机 CLI 的 60 秒执行预算，诊断探针仍为 10 秒。达到等待上限时先释放 Worker 绑定，再收取流和诊断。没有终态回执时仍按结果未知呈现。
+
+同一个 `--run-device --scenario isolated-cli` 场景得到预期失败与修正后通过，后者也通过取消、后续调用和标记窗口崩溃审计。失败日志 `/private/tmp/aggregate-a4-cli-budget-red.5a0mTA/runner.log`，通过日志 `/private/tmp/aggregate-a4-cli-budget-green.U1NTyL/runner.log`。通过 APK SHA-256 `db3f5fa00f5f107564cee9c64be98459f8ba82a3314dde3167179e6a24b61655`。61 项 runner Python 测试和定向 Dart 分析通过，测试包已卸载且桌面恢复。此次真机测试覆盖超过原上限的正常结束，未专门等满 60 秒触发新上限。正式 Release、16 KiB 真机和历史崩溃根因仍待验收。

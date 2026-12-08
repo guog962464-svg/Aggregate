@@ -95,6 +95,10 @@ if (process.argv[2] === '--hold-for-cancel') {
   setTimeout(() => process.exit(73), 30000);
   return;
 }
+if (process.argv[2] === '--complete-after-probe-budget') {
+  setTimeout(() => console.log('installed cli completed after probe budget'), 11000);
+  return;
+}
 if (process.argv[2] === '--verify-after-cancel') {
   console.log('installed cli recovered');
   return;

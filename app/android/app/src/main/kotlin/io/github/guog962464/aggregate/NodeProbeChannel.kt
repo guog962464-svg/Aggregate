@@ -21,6 +21,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 
+internal const val INSTALLED_CLI_TIMEOUT_MS = 60_000
+
 /** Debug-only transport to the isolated, one-shot Node experiment. */
 internal class NodeProbeChannel(
     private val context: Context,
@@ -274,7 +276,7 @@ internal class NodeProbeChannel(
         val timeoutMs = when {
             command != 1 -> 15_000
             npmAction == "install" -> 180_000
-            npmAction == "run-cli" -> 60_000
+            npmAction == "run-cli" -> INSTALLED_CLI_TIMEOUT_MS
             else -> maxOf(15_000, delayMs + 15_000)
         }
         handler.postDelayed({

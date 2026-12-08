@@ -15,6 +15,7 @@ import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /** A fixed integration test of the app's actual isolated Binder service. */
 internal object IsolatedCliDeviceProbe {
@@ -100,7 +101,9 @@ internal object IsolatedCliDeviceProbe {
         } catch (_: Exception) {
             throw InvalidInstalledPackage()
         }
-        val receipt = execute(app, program, args, "", execution)
+        val receipt = execute(
+            app, program, args, "", execution, timeoutMs = INSTALLED_CLI_TIMEOUT_MS.toLong(),
+        )
         val exitCode = receipt["exitCode"] as? Int
         check(exitCode != null && exitCode >= 0) { "No valid isolated CLI exit receipt" }
         return mapOf(
@@ -118,8 +121,14 @@ internal object IsolatedCliDeviceProbe {
         )
     }
 
-    private fun execute(app: Context, program: InstalledCliSnapshot.Program, args: Array<String>, stdin: String,
-            execution: Execution): Map<String, Any?> = program.withDescriptors(app) { scriptFd, modulesFd ->
+    private fun execute(
+        app: Context,
+        program: InstalledCliSnapshot.Program,
+        args: Array<String>,
+        stdin: String,
+        execution: Execution,
+        timeoutMs: Long = 10_000,
+    ): Map<String, Any?> = program.withDescriptors(app) { scriptFd, modulesFd ->
         val ready = CompletableFuture<INodeIsolatedCliWorker>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -174,7 +183,8 @@ internal object IsolatedCliDeviceProbe {
                     diagnostic[1].close()
                 }
             }
-            val exit = runCatching { transaction.get(10, TimeUnit.SECONDS) }
+            val exit = runCatching { transaction.get(timeoutMs, TimeUnit.MILLISECONDS) }
+            if (exit.exceptionOrNull() is TimeoutException) execution.release()
             mapOf(
                 "exitCode" to exit.getOrNull(),
                 "error" to exit.exceptionOrNull()?.let { it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName },
