@@ -636,3 +636,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 以 `6b08bc6` 加上述隔离用例，在 LGE-AN10 / 4 KiB 通过 RuntimePort 安装 `semver@7.8.6`，验证已移动但尚未登记的版本目录及其恢复标记被清除，无标记的版本目录保留。执行 `python3 -u app/tool/run_android_a4_user_package_test.py --run-device`，Node v26.14.0，2 项通过、11 项按场景跳过，退出码 0。隔离包 APK SHA-256 `43e3f1e341a8699cc822e2f69d188dd6b77774d91395ce597f8e72e91b61e31c`，标记窗口没有发现隔离包崩溃。这里在手机上构造中断后的磁盘状态，实际安装进程的强制中断仍只在宿主测试覆盖。
 
 补充宿主回归：恢复标记包含合法 JSON `null` 时会保留标记及其关联目录，继续安装并正常回收其他有效标记。旧实现因读取空值属性在安装前退出，定向回归先失败。修复后 Node 探针测试 13/13 通过，语法和差异检查通过。此修补尚未重建 APK 或在设备运行。
+
+以 `29b7d1b` 加同一用例的无效标记夹具重建隔离 Debug APK，在 LGE-AN10 / 4 KiB 上确认合法 JSON `null` 标记及关联目录原样保留，有效标记仍回收，RuntimePort 安装成功。受保护 runner 退出 0，2 项通过、11 项跳过，标记窗口无隔离包崩溃。APK SHA-256 `4c6c346cf9ceb976ab7353ae4f564a358018872b0cdc41f4a09c86be7bd6316b`，日志 `/private/tmp/aggregate-a4-invalid-promotion.8Mt5Js`。隔离包已清理，Launcher 前台。

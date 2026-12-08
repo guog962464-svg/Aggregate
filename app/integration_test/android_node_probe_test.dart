@@ -281,6 +281,13 @@ void main() {
         final unmarkedVersion = Directory('$versions/1000-abad1dec');
         await interruptedVersion.create(recursive: true);
         await unmarkedVersion.create();
+        const invalidMarkerId = '1000-abad1ded';
+        final invalidMarkerVersion = Directory('$versions/$invalidMarkerId');
+        await invalidMarkerVersion.create();
+        final invalidMarker = File(
+          '${abandonedInstall.parent.path}/promotion-$invalidMarkerId.json',
+        );
+        await invalidMarker.writeAsString('null');
         final promotionMarker = File(
           '${abandonedInstall.parent.path}/promotion-$interruptedId.json',
         );
@@ -320,6 +327,8 @@ void main() {
           expect(await interruptedVersion.exists(), isFalse);
           expect(await promotionMarker.exists(), isFalse);
           expect(await unmarkedVersion.exists(), isTrue);
+          expect(await invalidMarkerVersion.exists(), isTrue);
+          expect(await invalidMarker.readAsString(), 'null');
           await verifyA4SemverFixture(support, installed.id);
           final inventory = await runtime.listInstalledNpmPackages();
           final registered = inventory.singleWhere(
