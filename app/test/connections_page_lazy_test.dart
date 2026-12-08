@@ -8,6 +8,48 @@ import 'package:flutter_test/flutter_test.dart';
 const _macOS = TargetPlatformVariant({TargetPlatform.macOS});
 
 void main() {
+  testWidgets('Android connection list and details identify HTTP execution', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final runtime = _runtime(
+      connections: [
+        const Connection(
+          id: ConnectionId('local-http'),
+          kind: ConnectionKind.mcpHttp,
+          label: '本机连接样本',
+          location: 'http://127.0.0.1:8080/mcp',
+        ),
+        Connection(
+          id: ConnectionId('host-http'),
+          kind: ConnectionKind.mcpHttp,
+          label: 'Host 连接样本',
+          location: 'http://127.0.0.1:8080/mcp',
+          executionTarget: ExecutionTarget.host('paired-mac'),
+        ),
+      ],
+    );
+    addTearDown(runtime.dispose);
+
+    await tester.pumpWidget(_page(runtime));
+    await tester.pumpAndSettle();
+    expect(find.text('HTTP MCP · 本机'), findsOneWidget);
+    expect(find.text('HTTP MCP · Mac Host'), findsOneWidget);
+
+    await tester.tap(find.text('本机连接样本'));
+    await tester.pumpAndSettle();
+    expect(find.text('HTTP MCP · 本机 · 预览'), findsOneWidget);
+
+    await tester.tap(find.text('返回连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Host 连接样本'));
+    await tester.pumpAndSettle();
+    expect(find.text('HTTP MCP · Mac Host · 预览'), findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
   testWidgets('desktop connection management builds only visible connections', (
     tester,
   ) async {

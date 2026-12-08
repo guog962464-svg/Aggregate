@@ -407,3 +407,5 @@ flowchart LR
 同一测试签名四片在 4 KiB 真机补验保存连接的生命周期。首次保存并调用成功后，仅对测试包 force-stop，再确认冷启动。原连接无需重新填写，测试服务收到新一轮 initialize 和 tools/list；再次运行工具时收到 tools/call，界面显示预期结果。经连接详情页确认删除后再次冷启动，连接页仍为空，服务请求计数未增加。首轮脚本在「最近使用」和「全部功能」同时出现同一工具时因定位不唯一而退出；复跑明确选择「最近使用」中的工具，完成标记 `A7_RELEASE_HTTP_RESTART_DELETE_PASS`，退出 0。测试包、转发与设备 UI XML 已清理，恢复桌面。证据 `/private/tmp/aggregate-a7-release-http-restart.wJFiZI/`。本轮使用无凭证的回环 HTTP fixture，未验证生产 WSS 或设备凭证恢复。
 
 使用同一四片 Release 候选补验带凭证连接。宿主回环服务只接受本轮随机合成的 Bearer Token；首次保存并调用通过，真机冷启动后无需重新输入即可重新握手、发现及调用工具，服务仅接受了凭证匹配的请求。删除连接并再次冷启动后无旧连接请求；以相同名称和 URL 新建且不填 Token，服务返回 401，界面提示认证失败且保存仍禁用。保留的界面 XML 和结果文本检查未发现合成值。记录 `/private/tmp/aggregate-a7-release-http-credentials.svBA2G/`，完成标记 `A7_RELEASE_HTTP_CREDENTIAL_RECOVERY_PASS`，测试包、转发和设备 UI XML 已清理。此结果证明 4 KiB 测试签名候选的凭证功能恢复以及删除后新连接未继承旧凭证；未直接读取或核验 Keystore 底层条目，生产 WSS 仍待验收。
+
+冷启动验收的连接页显示过「远程 MCP」，同一连接的运行页却正确标为「此设备」。连接列表和详情现在明确分开显示适配器与执行位置，例如「HTTP MCP · 本机」与「HTTP MCP · Mac Host」。Android 窄屏 Widget 回归使用相同 URL、不同执行目标，分别验证列表和详情取配置的执行目标。连接管理、导航及连接向导共 33 项通过，定向分析无问题。本次标签变更尚未重新构建或安装到设备；上文真机截图仍对应原候选。

@@ -700,7 +700,7 @@ class ConnectionsPageState extends State<ConnectionsPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${_kind(connection.kind)} · ${widget.runtime.isPreview ? '预览' : _status(connection.status)}',
+            '${_connectionSubtitle(connection)} · ${widget.runtime.isPreview ? '预览' : _status(connection.status)}',
           ),
           const SizedBox(height: 20),
           Text('程序或地址', style: Theme.of(context).textTheme.bodySmall),
@@ -940,7 +940,7 @@ class ConnectionsPageState extends State<ConnectionsPage> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            subtitle: Text(_kind(connection.kind)),
+            subtitle: Text(_connectionSubtitle(connection)),
             trailing: Text(
               widget.runtime.isPreview ? '预览' : _status(connection.status),
               style: TextStyle(
@@ -983,8 +983,11 @@ Color _statusColor(ConnectionStatus status) => switch (status) {
 String _kind(ConnectionKind kind) => switch (kind) {
   ConnectionKind.cli => 'CLI 程序',
   ConnectionKind.mcpStdio => '本机 MCP',
-  ConnectionKind.mcpHttp => '远程 MCP',
+  ConnectionKind.mcpHttp => 'HTTP MCP',
 };
+
+String _connectionSubtitle(Connection connection) =>
+    '${_kind(connection.kind)} · ${_targetName(connection.executionTarget)}';
 
 String _status(ConnectionStatus status) => switch (status) {
   ConnectionStatus.ready => '就绪',
