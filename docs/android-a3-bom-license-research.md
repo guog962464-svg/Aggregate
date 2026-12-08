@@ -252,3 +252,11 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 向上逐项核对 merged 输入，`libflutter.so` 来自固定引擎 JAR，`libbarhopper_v3.so` 来自 `com.google.mlkit:barcode-scanning:17.3.0` AAR，相机的两个 JNI 库来自 `androidx.camera:camera-core:1.6.1` AAR。每份 Maven 容器的 SHA-256 与 APK 绑定的 Gradle 图一致。其余六项分别匹配固定 Node 26 输入中的两库，以及本地 JNI/AOT/native assets 中间产物中的四库。逐库哈希、容器内成员名及两个 strip 工具的 SHA-256 记录在 `/private/tmp/aggregate-node-product-assets.TE0my5/product-native-strip-replay.json`，报告 SHA-256 `daa8b91c6caece448eadde5b2f23ee3c57eedda229a54818d4c16d21bd3d98e1`。
 
 本轮复现打包变换，读取留存 Java/Android 构建产物，无新编译和设备操作。AAR/JAR 和本地中间件的上游完整源码及编译证据、法律许可与 NOTICE 范围、系统依赖闭包仍开放。
+
+### 2026-12-08 · 相机和扫码原生库的通知交付证据
+
+用普通候选绑定的 Gradle 图核对两个本机 AAR 的 SHA-256，读取其许可声明与通知。CameraX `androidx.camera:camera-core:1.6.1` 的 POM 分别声明 Apache 2.0 与 BSD-3-Clause，AAR 含 10,175 字节的 `META-INF/androidx/camera/camera-core/LICENSE.txt`。整包 APK、AAB 和设备 base-master 分片均包含与该 AAR 成员逐字节相同的文件。POM 没有说明如何将声明分别对应到两个原生库。
+
+ML Kit `com.google.mlkit:barcode-scanning:17.3.0` 的 POM 指向 ML Kit Terms of Service，AAR 另含 `third_party_licenses.json`（98 个索引名）和 `third_party_licenses.txt`。按文件内容核对，两个文件均没有以完整原样出现在 APK、AAB 或四片分包中。按索引取原文区间并去掉首尾空白，98 项中 23 项的文本可在普通 APK 解压后的 Flutter `NOTICES.Z` 中找到。该文本命中未核对归属；其余未命中也可能有其他排版或交付来源。应继续核定 ML Kit 的分发条款及完整通知交付，现有材料不支持将整个扫码库标为某个 SPDX 表达式。
+
+报告 `/private/tmp/aggregate-node-product-assets.TE0my5/product-aar-notice-evidence.json` 记录各容器哈希、原始声明、通知文件哈希及逐容器比较，SHA-256 `277d7b40c9df08b1792e38a11002e9e30f3f91e7488854e4998785dced49bed6`。本轮仅读留存制品，未改包、构建或操作设备。
