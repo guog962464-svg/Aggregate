@@ -581,7 +581,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
   Future<void> openTerminal() async {
     if (!(form.currentState?.validate() ?? true)) return;
     final arguments = form.currentState?.arguments() ?? <String, Object?>{};
-    final argv = arguments['argv'];
+    final argv = arguments['argv'] ?? const <String>[];
     if (argv is! List || argv.any((item) => item is! String)) return;
     if (!await _confirmExecution(
           arguments,
@@ -783,7 +783,11 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     required bool compact,
     bool macDesignPrimary = false,
   }) {
-    final kind = widget.capability.id.kind;
+    final runtime = widget.runtime;
+    final id = widget.capability.id;
+    final canOpenTerminal = runtime is TerminalCapabilityPort
+        ? (runtime as TerminalCapabilityPort).canOpenTerminal(id)
+        : id.kind == CapabilityKind.cliCommand;
     final primary = AggregateActionButton(
       key: const Key('capability-run'),
       style: AggregateActionStyle.primary,
@@ -802,9 +806,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
       runSpacing: 8,
       children: [
         primaryControl,
-        if (kind == CapabilityKind.cliCommand &&
-            !widget.runtime.isPreview &&
-            widget.runtime.features.terminal)
+        if (canOpenTerminal && !runtime.isPreview && runtime.features.terminal)
           AggregateActionButton(
             style: AggregateActionStyle.secondary,
             onPressed: _isActiveRunState(state) ? null : openTerminal,

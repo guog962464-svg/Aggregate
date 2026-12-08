@@ -14,6 +14,51 @@ import 'package:flutter_test/flutter_test.dart';
 const _macOS = TargetPlatformVariant({TargetPlatform.macOS});
 
 void main() {
+  testWidgets('Android npm action opens and closes an interactive terminal', (
+    tester,
+  ) async {
+    final runtime = _RunRuntime()..terminalEnabled = true;
+    addTearDown(runtime.dispose);
+    const capability = Capability(
+      id: CapabilityId(
+        ConnectionId('connection-1'),
+        CapabilityKind.cliAction,
+        'bin',
+      ),
+      title: '本机命令',
+      description: '测试 npm 命令。',
+      permission: PermissionLevel.unknown,
+      inputSchema: {
+        'type': 'object',
+        'properties': {
+          'argv': {
+            'type': 'array',
+            'items': {'type': 'string'},
+          },
+        },
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CapabilityRunPage(runtime: runtime, capability: capability),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final terminal = find.byIcon(Icons.terminal);
+    await tester.ensureVisible(terminal);
+    await tester.tap(terminal);
+    await tester.pumpAndSettle();
+    expect(runtime.terminalCommand, isNull);
+    await tester.tap(find.text('确认执行').last);
+    await tester.pumpAndSettle();
+    expect(runtime.terminalCommand?.connection.value, 'connection-1');
+    expect(runtime.terminalCommand?.arguments, isEmpty);
+    expect(runtime.invocations, 0);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(runtime.terminalCloseCalls, 1);
+  }, variant: TargetPlatformVariant({TargetPlatform.android}));
+
   test('mobile themes keep body text at accessible contrast', () {
     for (final theme in [AggregateTheme.light, AggregateTheme.dark]) {
       expect(
@@ -732,7 +777,7 @@ const _matrixCapability = Capability(
   },
 );
 
-final class _RunRuntime implements RuntimePort {
+final class _RunRuntime implements RuntimePort, TerminalCapabilityPort {
   final StreamController<RunEvent> events =
       StreamController<RunEvent>.broadcast(sync: true);
   Completer<List<Connection>>? connectionLookup;
@@ -748,7 +793,37 @@ final class _RunRuntime implements RuntimePort {
   bool get isPreview => false;
 
   @override
-  RuntimeFeatures get features => RuntimeFeatures.httpOnly;
+  RuntimeFeatures get features =>
+      terminalEnabled ? RuntimeFeatures.localDesktop : RuntimeFeatures.httpOnly;
+
+  bool terminalEnabled = false;
+  CliCommand? terminalCommand;
+  int terminalCloseCalls = 0;
+
+  @override
+  bool canOpenTerminal(CapabilityId id) =>
+      terminalEnabled && id.kind == CapabilityKind.cliAction;
+
+  @override
+  Future<TerminalSession> openTerminal(CliCommand command) async {
+    terminalCommand = command;
+    return const TerminalSession('test-terminal');
+  }
+
+  @override
+  Stream<String> watchTerminal(TerminalSession session) => const Stream.empty();
+
+  @override
+  Future<void> resizeTerminal(
+    TerminalSession session,
+    int columns,
+    int rows,
+  ) async {}
+
+  @override
+  Future<void> closeTerminal(TerminalSession session) async {
+    terminalCloseCalls++;
+  }
 
   @override
   Future<List<Connection>> listConnections() async =>

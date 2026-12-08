@@ -532,3 +532,9 @@ Debug NodeBridge 的本机终端通过 RuntimePort 按列和行设置 PTY 窗口
 Debug NodeBridge 支持通过 RuntimePort 向当前本机终端的专用 Node 进程发送 SIGINT。Binder 服务验证调用 UID 和终端 owner，MCP 会话继续使用原有管道。该接口以专用进程为信号目标。控制终端、前台进程组和键盘 Ctrl+C 的信号语义仍待实现。
 
 LGE-AN10 / Android 15 / 4 KB 上，隔离 CLI 收到 RuntimePort 中断后报告 SIGINT 并退出。隔离 stdio 测试 2/2，标记日志窗口未发现隔离包崩溃，测试包已清理。APK SHA-256 `c5da371aae68a3aa0b9c6b54a658ad7ea727a7731a3ba02a0f6b079b13673f1e`。相关 Flutter 宿主测试 37/37，定向 analyze 通过。终端界面和 Release 可用性仍待接入，历史 SIGABRT 根因仍未确认。
+
+### 2026-12-08 本机 npm CLI 运行页终端入口
+
+包含 NodeBridge 终端的 Debug 构建会为就绪的本机 npm CLI 命令显示「终端」。运行页保留确认对话框，允许无参数启动，复用现有 TerminalPage。原有 cliAction ID 继续用于运行记录和收藏，终端可用性由 RuntimePort 单独声明。
+
+运行页 Widget 验证确认后打开会话、空参数、返回时关闭。相关 Flutter 宿主测试 51/51，定向 analyze 通过。LGE-AN10 / Android 15 / 4 KB 隔离测试 2/2，通过实际安装的 npm CLI 发现验证终端能力，并经 RuntimePort 验证尺寸、输入回显、SIGINT 和删除连接的会话清理。标记窗口未发现隔离包崩溃，隔离包已清理。APK SHA-256 `6aa69d5c586931e77b41668b81df05aeeac5bf1fa0d8c2789389b63f0697a229`。设备回归覆盖运行时，真实触控、系统键盘、前台进程组和 Release 仍待验收。

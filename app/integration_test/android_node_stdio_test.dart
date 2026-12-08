@@ -191,6 +191,11 @@ void main() {
             ),
           ),
         );
+        final cliAction = (await first.searchCapabilities(
+          const SearchQuery('', kind: CapabilityKind.cliAction),
+        )).singleWhere((item) => item.id.connection.value == cli.id.value);
+        expect(cliAction.id.kind, CapabilityKind.cliAction);
+        expect(first.canOpenTerminal(cliAction.id), isTrue);
         final session = await first.openTerminal(CliCommand(cli.id, const []));
         final terminalOutput = StreamIterator(first.watchTerminal(session));
         expect(

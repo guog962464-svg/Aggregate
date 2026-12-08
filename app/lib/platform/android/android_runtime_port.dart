@@ -30,6 +30,7 @@ final class AndroidRuntimePort
         ConnectionSetupTargetPort,
         LocalNpmPackagePort,
         LocalNpmCleanupPort,
+        TerminalCapabilityPort,
         RuntimeChangeSource,
         RuntimePresentationPort {
   AndroidRuntimePort._(
@@ -1749,6 +1750,8 @@ final class AndroidRuntimePort
           );
           return;
         }
+        entry.terminalAvailable = await _stdio.available();
+        if (_disposing || entry.retired) return;
         entry.capabilities = [_npmCliCapability(entry, installed)];
         entry.status = ConnectionStatus.ready;
         entry.diagnostic = null;
@@ -2814,6 +2817,20 @@ final class AndroidRuntimePort
   }
 
   @override
+  bool canOpenTerminal(CapabilityId id) {
+    if (_remoteConnections[id.connection.value] case final remote?) {
+      return id.kind == CapabilityKind.cliCommand &&
+          remote.connection.kind == ConnectionKind.cli;
+    }
+    final entry = _entries[id.connection.value];
+    return entry != null &&
+        !entry.retired &&
+        entry.status == ConnectionStatus.ready &&
+        entry.terminalAvailable &&
+        entry.capabilities.any((item) => item.id.key == id.key);
+  }
+
+  @override
   Future<TerminalSession> openTerminal(CliCommand command) async {
     final remote = _remoteConnectionFor(command.connection);
     if (remote == null) {
@@ -3191,6 +3208,7 @@ final class _AndroidEntry {
   NpmPackageSpec? npmPackageSpec;
   Future<void>? refreshing;
   bool retired = false;
+  bool terminalAvailable = false;
   List<Capability> capabilities = const [];
   ConnectionStatus status = ConnectionStatus.unavailable;
   String? version;

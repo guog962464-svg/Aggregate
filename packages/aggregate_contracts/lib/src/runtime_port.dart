@@ -41,6 +41,12 @@ abstract interface class RuntimePort {
   Future<void> closeTerminal(TerminalSession session);
 }
 
+/// Lets a runtime declare which actions can open an interactive terminal
+/// without changing their persistent capability IDs.
+abstract interface class TerminalCapabilityPort {
+  bool canOpenTerminal(CapabilityId id);
+}
+
 /// Optional, platform-neutral capability for managing npm packages in the
 /// runtime that owns a connection. Implementations keep installation paths,
 /// registry configuration, and process handles private to that runtime.
