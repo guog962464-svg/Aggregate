@@ -588,3 +588,9 @@ Node 26 的隔离 Debug APK 新增 assets/a4-node26-notices 内三份已校验�
 本轮重新准备的输入见 /private/tmp/aggregate-node26-notices.GRJ8uD/inputs。Node LICENSE、NDK 根和 LLVM NOTICE 的 SHA-256 分别为 8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c、a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58 和 f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1。
 
 Android 工具 70 项及独立准备器 2 项测试均通过。隔离 stdio APK build-only 通过 10 个 arm64 库的 ELF/ZIP 对齐、签名、身份、许可文本与原生库哈希校验。APK SHA-256 3f82cb47e3469e841134a2a200afffd3da3d502aa5953a1a1b64385f59645c98。随包原文只证明上述文件已交付，完整组件表达式、额外 NOTICE 义务、正式来源证明和法律发行审批仍开放。
+
+### 2026-12-08 当前 Node 26 的 4 KiB 真机复验
+
+在 adc39d5 的最新 Node 26 输入和许可资产下，LGE-AN10（API 35，PAGE_SIZE=4096）连续通过 stdio 与 npm 两个隔离场景。stdio APK 3f82cb47e3469e841134a2a200afffd3da3d502aa5953a1a1b64385f59645c98，结果 2/2，覆盖本机终端、前台子进程信号、输入连接和 MCP。npm APK c56075a277b44e506a5016823bc40d958445724594d3300b5cf14d1e65f4df29，结果 2 项通过、11 项按场景跳过；实际 Node v26.14.0，semver@7.8.6 安装、有效及无效参数退出码、已保存 CLI 与实际 npm stdio MCP 配置恢复、调用和清理均通过。
+
+两轮均通过隔离包签名、16 KiB 静态对齐、二进制/许可哈希和标记窗口 crash audit；测试包已卸载，普通包状态保持一致，最后在 HONOR Launcher。12 月 4 日 SIGABRT 在本轮未复现，历史根因仍开放。本轮验证 4 KiB 实体 Debug 路径，正式 Release 的本机 Node 和 16 KiB 运行仍待验收。

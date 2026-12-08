@@ -770,3 +770,9 @@ Android 工具回归 61/61 通过，其中新增测试验证任何已选分包�
 A4 真机 runner 保留原 LGE-AN10 / 4096 字节的默认路径。拿到实体 16 KiB arm64 设备后，在既有 Node 26 输入和 ALLOW_DEVICE_TEST=1 前提下，可使用 `python3 app/tool/run_android_a4_user_package_test.py --scenario stdio --run-device --device SERIAL --page-size 16384`。必须显式指定设备，检查该设备实际 PAGE_SIZE、arm64 ABI、模拟器标记以及设备当前桌面，再检查隔离包未安装。结束后按实际桌面校验前台恢复。A8 的 Release 冷启动共用同一桌面前置检查。
 
 Android 工具测试 66/66 通过。LGE-AN10 实时读回 4096 字节，16 KiB 预检正确拒绝；其 4 KiB 和 Release 冷启动预检也因设备仍锁屏而退出，未安装测试包。此轮验证的是运行器前置行为，16 KiB 实体安装运行及当前隔离 Release 的 4 KiB 冷启动仍未执行。
+
+### 2026-12-08 当前隔离 Release 的 4 KiB 真机冷启动
+
+LGE-AN10 恢复并留在桌面后，从 adc39d5 重新构建隔离 Release：flutter build apk --release --no-pub --target-platform android-arm64 --android-project-arg=aggregateIsolatedIntegration=true。APK SHA-256 ed2c1ae47277e3f29ca9ce18fb135e46c31d008afc3c51a396c9251cb1fa2f28。runner 确认隔离 applicationId、测试签名、非 debuggable、7 个 arm64 库的 ELF 及 APK ZIP 对齐。
+
+设备现场报 API 35、PAGE_SIZE=4096。运行结果为 Status: ok、LaunchState: COLD，TotalTime 1328 ms、WaitTime 1330 ms；3 秒后 PID 24572 仍活跃且 MainActivity resumed，启动检查窗口内未匹配到隔离包崩溃。隔离测试包已卸载，设备回到 HONOR Launcher。此结果关闭当前隔离测试签名包的 4 KiB 冷启动验证，正式签名、生产 Host 和实体 16 KiB 仍待验收。
