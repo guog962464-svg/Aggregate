@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import tempfile
 import threading
-import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -228,6 +227,7 @@ class DeviceCrashAuditTests(unittest.TestCase):
     def capture_lines(self, lines):
         capture = _CrashLogCapture.__new__(_CrashLogCapture)
         capture.start, capture.end, capture.ready_marker = self.START, self.END, "READY"
+        capture.drain_marker, capture.drained = "DRAIN", threading.Event()
         capture.started, capture.ended, capture.ready = (threading.Event() for _ in range(3))
         capture.error, capture.lines = None, []
         capture.process = SimpleNamespace(stdout=StringIO("\n".join(lines)))
@@ -249,6 +249,25 @@ class DeviceCrashAuditTests(unittest.TestCase):
         self.assertNotIn(lines[2], capture.lines)
         self.assertEqual(_package_crash_lines("\n".join(capture.lines), self.START, self.END), [lines[4]])
 
+    def test_reader_drains_a_late_in_window_crash_after_end_marker(self):
+        crash = f"2.000 44 44 F libc: Fatal signal 6 {EXPECTED_APPLICATION_ID}:node"
+        capture = self.capture_lines([
+            f"1.000 1 1 I {CRASH_TAG}: {self.START}",
+            f"3.000 1 1 I {CRASH_TAG}: {self.END}",
+            crash,
+            f"4.000 44 44 F libc: SIGABRT {EXPECTED_APPLICATION_ID}:node",
+        ])
+        self.assertEqual(_package_crash_lines("\n".join(capture.lines), self.START, self.END), [crash])
+
+    def test_reader_includes_crash_at_marker_millisecond(self):
+        crash = f"3.000 44 44 F libc: SIGABRT {EXPECTED_APPLICATION_ID}:node"
+        capture = self.capture_lines([
+            f"1.000 1 1 I {CRASH_TAG}: {self.START}",
+            crash,
+            f"3.000 1 1 I {CRASH_TAG}: {self.END}",
+        ])
+        self.assertEqual(_package_crash_lines("\n".join(capture.lines), self.START, self.END), [crash])
+
     def test_live_audit_with_offline_adb_fixture(self):
         # The child emits only newly written records. There is no final ring buffer.
         with tempfile.TemporaryDirectory() as tmp:
@@ -266,7 +285,10 @@ class DeviceCrashAuditTests(unittest.TestCase):
                 "            else: time.sleep(.01)\n"
                 "elif sys.argv[3:5] == ['shell', 'log']:\n"
                 "    with open(path, 'a') as stream:\n"
-                "        print(time.time(), '1 1 I A4UserPackageRunner:', sys.argv[-1], file=stream)\n"
+                "        stamp = time.time()\n"
+                "        print(stamp, '1 1 I A4UserPackageRunner:', sys.argv[-1], file=stream)\n"
+                "        if sys.argv[-1].startswith('A4_DEVICE_TEST_END_'):\n"
+                f"            print(stamp, '501 501 F libc: Fatal signal 6 (SIGABRT) {EXPECTED_APPLICATION_ID}:node', file=stream)\n"
                 "else: sys.exit(1)\n"
             )
             binary.chmod(0o700)
@@ -278,9 +300,6 @@ class DeviceCrashAuditTests(unittest.TestCase):
             }):
                 capture = _start_crash_audit("fixture")
                 try:
-                    with log.open("a") as out:
-                        print(time.time(), "501 501 F libc: Fatal signal 6 (SIGABRT)",
-                              EXPECTED_APPLICATION_ID + ":node", file=out)
                     errors = _finish_crash_audit(capture)
                     self.assertRegex(" ".join(errors), "isolated app crash.*SIGABRT")
                     self.assertIsNotNone(capture.process.poll())

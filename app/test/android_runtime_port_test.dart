@@ -602,6 +602,79 @@ void main() {
   );
 
   test(
+    'npm setup retries the initial busy capability query and a busy save',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var busy = true;
+      const pkg = InstalledNpmPackage(
+        id: NpmPackageId('installed-package'),
+        spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        bins: ['semver'],
+      );
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (busy) {
+          throw PlatformException(code: 'busy', message: '/private/example');
+        }
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': [pkg.toJson()],
+        };
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+      final dir = await Directory.systemTemp.createTemp('aggregate-npm-busy-');
+      addTearDown(() => dir.delete(recursive: true));
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: dir,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(runtime.dispose);
+      const draft = ConnectionSetupDraft(
+        adapterId: 'npm-cli',
+        spec: ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Semver',
+          npmCli: NpmCliReference(
+            packageId: NpmPackageId('installed-package'),
+            bin: 'semver',
+          ),
+        ),
+      );
+      const guidance = '本机 npm 运行时正在处理其他请求，请稍后重试。';
+      final first = await runtime.testConnectionSetup(draft);
+      expect(first.canSave, isFalse);
+      expect(first.checks.single.detail, guidance);
+      busy = false;
+      final good = await runtime.testConnectionSetup(draft);
+      expect(good.canSave, isTrue);
+      busy = true;
+      await expectLater(
+        runtime.saveConnectionSetup(good.draftId),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'safe retry guidance',
+            guidance,
+          ),
+        ),
+      );
+      expect(await runtime.listConnections(), isEmpty);
+      busy = false;
+      expect(
+        (await runtime.saveConnectionSetup(good.draftId)).status,
+        ConnectionStatus.ready,
+      );
+    },
+  );
+
+  test(
     'Android npm bin connection persists and runs through RuntimePort',
     () async {
       final messenger =

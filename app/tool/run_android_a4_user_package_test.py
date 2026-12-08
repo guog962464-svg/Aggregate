@@ -500,7 +500,7 @@ def _package_crash_lines(logcat: str, start_marker: str, end_marker: str) -> lis
         line
         for line in lines
         if (timestamp := _logcat_epoch(line)) is not None
-        and start_epoch < timestamp < end_epoch
+        and start_epoch <= timestamp <= end_epoch
     ]
     package_pids: set[int] = set()
     for line in window:
@@ -529,6 +529,8 @@ class _CrashLogCapture:
         self.ready = threading.Event()
         self.start = f"A4_DEVICE_TEST_START_{token}"
         self.end = f"A4_DEVICE_TEST_END_{token}"
+        self.drain_marker = f"A4_DEVICE_TEST_DRAIN_{token}"
+        self.drained = threading.Event()
         self.started = threading.Event()
         self.ended = threading.Event()
         self.lines: list[str] = []
@@ -548,12 +550,15 @@ class _CrashLogCapture:
                     if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.ready_marker}"):
                         self.ready.set()
                         continue
+                    if line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.drain_marker}"):
+                        self.drained.set()
+                        continue
                     start = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.start}")
                     end = line.rstrip().endswith(f"{CRASH_AUDIT_TAG}: {self.end}")
                     if not (start or end or EXPECTED_APPLICATION_ID in line
                             or CRASH_INDICATOR.search(line)):
                         continue
-                    if not start and not self.started.is_set():
+                    if not start and not self.ready.is_set() and not self.started.is_set():
                         continue
                     total_bytes += len(line.encode("utf-8"))
                     if total_bytes > 8 * 1024 * 1024:
@@ -563,8 +568,8 @@ class _CrashLogCapture:
                         self.started.set()
                     if end:
                         self.ended.set()
-                        return
-                self.error = "device log stream ended before the end marker"
+                if not self.ended.is_set():
+                    self.error = "device log stream ended before the end marker"
         except Exception as error:
             self.error = str(error)
 
@@ -605,12 +610,21 @@ def _finish_crash_audit(capture: _CrashLogCapture) -> list[str]:
     try:
         time.sleep(1)
         capture.marker(capture.end, capture.ended)
-        crashes = _package_crash_lines("\n".join(capture.lines), capture.start, capture.end)
+        # END bounds timestamps, not delivery order across Android log buffers.
+        # Drain through a later marker, then read the host pipe through EOF.
+        time.sleep(1)
+        capture.marker(capture.drain_marker, capture.drained)
     except Exception as error:
         return [f"device crash status is unknown: {error}"]
     finally:
         capture.close()
 
+    if capture.reader.is_alive() or capture.error:
+        return [f"device crash status is unknown: {capture.error or 'log reader did not finish'}"]
+    try:
+        crashes = _package_crash_lines("\n".join(capture.lines), capture.start, capture.end)
+    except PreflightError as error:
+        return [f"device crash status is unknown: {error}"]
     if crashes:
         shown = " | ".join(line[-400:] for line in crashes[:5])
         extra = f" (+{len(crashes) - 5} more)" if len(crashes) > 5 else ""

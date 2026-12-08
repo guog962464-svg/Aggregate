@@ -223,8 +223,6 @@ final class AndroidNodeProbeClient {
           });
     } on MissingPluginException {
       return false;
-    } on PlatformException {
-      return false;
     }
   }
 

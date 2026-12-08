@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/support/npm_inventory_matcher.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   const enabled = bool.fromEnvironment('A3_PROBE_ENABLED');
@@ -283,9 +285,7 @@ void main() {
           final registered = inventory.singleWhere(
             (item) => item.id.value == installed.id.value,
           );
-          expect(registered.spec.name, installed.spec.name);
-          expect(registered.spec.version, installed.spec.version);
-          expect(registered.bins, contains('semver'));
+          expect(registered, matchesInstalledReceipt(installed));
 
           final connection = await runtime.addConnection(
             ConnectionSpec(

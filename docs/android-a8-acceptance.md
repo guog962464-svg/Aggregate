@@ -682,3 +682,18 @@ The current-main 4 KB test-signed Release cold start is accepted for this device
 - APK 27,913,224 bytes，SHA-256 `f82a9ac2211b5873bb11b4e7836db9e00aa679af0e4e54512fd79bcb9ee67b0a`。AAB 25,662,831 bytes，SHA-256 `9a3b8443171584a87d2b37b663e2347f6e29d38d4b5dd93b5975db36666b8f16`。两个普通产物均未签名。ZIP CRC、APK `zipalign -c -P 16 4` 通过。APK 和 AAB 各含七个 arm64 DSO，逐库哈希一致，20 个 `PT_LOAD` 均满足 16 KB 静态对齐和 offset/vaddr 同余。两包均无 Node 探针原生库或 A3/A4 资源。
 - 固定 Bundletool 1.18.3 JAR SHA-256 `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`。`validate` 通过，`dump config` 报告 `PAGE_ALIGNMENT_16K`。使用 arm64/API 35、476dpi、zh-CN/en 的离线设备配置生成五个分包（base、arm64、密度、中文、英文）。分包集 SHA-256 为 `7e69e84bc1722b69e41518bb3e273e28bf87feb25b91d13bfced64e9ad527690`。五个分包均通过 ZIP CRC、`zipalign -c -P 16 4` 和同一临时证书的签名验证，arm64 分包的七个 DSO 与普通 APK/AAB 完全匹配。临时签名密钥已移除。
 - 本轮只覆盖宿主机离线构建、分包和静态检查。未安装产物，正式签名与 16 KB 实体设备运行仍待完成。
+
+## 2026-12-08 A8 锁定依赖的离线回归
+
+在 `0680e66` 的隔离源码副本运行 `flutter pub get --offline --enforce-lockfile`，根锁文件 SHA-256 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。沿用既有验收范围，排除 `accessibility_test.dart`、`workspace_search_semantics_test.dart` 和 `macos_dynamic_backdrop_text_contrast_test.dart`。基线 69 个 app 测试文件的 433 项全部通过。同步本次改动并加入新测试文件后，以 `flutter test --no-pub --concurrency=2` 运行同一范围，70 个文件的 437 项全部通过，无跳过。
+
+共享包另有 18 项测试通过，其中 contracts 9 项、domain 3 项、runtime 2 项、connectors 4 项。connectors 首次从包目录运行，未能定位仓库根目录的 fixture，回到仓库根目录用 `dart test packages/aggregate_connectors/test` 运行通过。这些结果只覆盖宿主测试，不含无障碍验收、设备运行或生产 Host。
+
+用同一隔离副本和提交锁在 app 目录运行 `flutter build apk --release --target-platform android-arm64 --no-pub` 和 `flutter build appbundle --release --target-platform android-arm64 --no-pub`。Gradle 使用离线缓存，两项退出码均为 0，未设置探针或隔离包选项。
+
+| 普通 Release 产物 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| arm64 APK | 27,913,224 | `47d47ed3242e16623d542c540e958ae5251b592e270447feb53c6476fe959244` |
+| arm64 AAB | 25,666,254 | `72ba9e4db49f2614f8c5caaccdab65bf34b0819f5da37d0bed1705c5adeb26ad` |
+
+APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `zipalign -c -P 16 4` 检查。两包 ZIP CRC 均通过，七个 arm64 DSO 逐库哈希一致，各自 20 个 ELF 加载段均满足 16 KB 对齐和文件偏移同余。未发现 NodeBridge、NodeProbe、libnode 或 npm 资产。Bundletool 1.18.3 校验 AAB 成功，配置标明 `PAGE_ALIGNMENT_16K`。apksigner 和 jarsigner 检查确认普通 APK 和 AAB 均未签名。未运行设备测试，正式签名和 16 KB 真机验收仍开放。

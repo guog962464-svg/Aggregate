@@ -230,8 +230,12 @@ final class AndroidRuntimePort
   @override
   Future<ConnectionSetupPort> setupForTarget(ExecutionTarget target) async {
     if (target.kind == ExecutionTargetKind.device) {
-      final npmAvailable = await isLocalNpmPackageManagementAvailable();
-      return _AndroidDeviceConnectionSetupPort(this, npmAvailable);
+      try {
+        final npmAvailable = await isLocalNpmPackageManagementAvailable();
+        return _AndroidDeviceConnectionSetupPort(this, npmAvailable);
+      } on PlatformException catch (cause) {
+        throw StateError(_npmSetupFailure(cause));
+      }
     }
     final hostId = target.hostId!;
     final host = hostManager.hosts
@@ -336,8 +340,16 @@ final class AndroidRuntimePort
 
   @override
   Future<bool> isLocalNpmPackageManagementAvailable() =>
-      _npmPackageAvailability ??= _nodeProbeClient
-          .supportsLocalPackageManagement();
+      _npmPackageAvailability ??= _probeNpmPackageAvailability();
+
+  Future<bool> _probeNpmPackageAvailability() async {
+    try {
+      return await _nodeProbeClient.supportsLocalPackageManagement();
+    } catch (_) {
+      _npmPackageAvailability = null;
+      rethrow;
+    }
+  }
 
   @override
   Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async {
@@ -1364,7 +1376,12 @@ final class AndroidRuntimePort
           if (_removingNpmPackageIds.contains(reference.packageId.value)) {
             throw StateError('此 npm 包正在移除，请刷新包清单后重试');
           }
-          final capabilities = await _nodeProbeClient.capabilities();
+          final AndroidNodeProbeCapabilities capabilities;
+          try {
+            capabilities = await _nodeProbeClient.capabilities();
+          } on PlatformException catch (cause) {
+            throw StateError(_npmSetupFailure(cause));
+          }
           final installed = capabilities.installedPackages
               .where((item) => item.id.value == reference.packageId.value)
               .firstOrNull;
