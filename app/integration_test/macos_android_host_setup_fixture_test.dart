@@ -152,6 +152,7 @@ exec /usr/bin/printf "$@"
       requestedPort: 0,
     );
 
+    String? approvedMcpDeviceId;
     var approving = false;
     Object? approvalError;
     Timer? approvalTimer;
@@ -250,6 +251,7 @@ exec /usr/bin/printf "$@"
                     }
                   : const {},
             );
+            if (mcpToolsPairing) approvedMcpDeviceId = request.deviceId;
           }
         } on Object catch (error) {
           approvalError = error;
@@ -276,14 +278,25 @@ exec /usr/bin/printf "$@"
       );
       dropControlServer = controlServer;
       controlServer.listen((request) async {
+        final path = request.uri.path;
         if (request.method != 'POST' ||
-            request.uri.path != '/drop-active-tunnels') {
+            (path != '/drop-active-tunnels' && path != '/revoke-mcp-device')) {
           request.response.statusCode = HttpStatus.notFound;
           await request.response.close();
           return;
         }
         try {
-          await proxy.dropActiveTunnels();
+          if (path == '/drop-active-tunnels') {
+            await proxy.dropActiveTunnels();
+          } else {
+            final deviceId = approvedMcpDeviceId;
+            if (deviceId == null) {
+              request.response.statusCode = HttpStatus.conflict;
+              await request.response.close();
+              return;
+            }
+            await transport.revokeDevice(deviceId);
+          }
           request.response.statusCode = HttpStatus.noContent;
         } on Object catch (error) {
           request.response

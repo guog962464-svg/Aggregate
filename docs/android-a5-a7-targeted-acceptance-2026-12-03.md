@@ -210,3 +210,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 宿主回归稳定重现了首轮拒绝的一条可达路径。设备已提交有效签名请求，Mac 尚未批准时，公开挑战接口此前返回 `notPaired`，WSS 映射为 Android 的 `pairingRejected`，使只重试 `approvalRequired` 的配对流程提前终止。修复后在有效待批准记录存在时返回 `approvalRequired`；批准前不发挑战。原始真机日志未保留 RPC 数字码，无法确认历史失败必由此触发。
 
 修复前定向用例按预期失败，修复后 pairing authority、Host WSS transport 和 Android WSS 三份测试 26/26，定向分析通过。以 `e186801` 加本次修改运行同一无窗口隔离命令，4 KiB 真机配对、轮换后配对和业务流程通过，标记窗口崩溃审计及清理通过。APK SHA-256 `c3a070518dce689a14f8384e387f4a1b02a2022f1b2b6fda59037085f743be79`。日志 `/private/tmp/aggregate-a5-pending.0t0bC2/runner.log` SHA-256 `ff5503850a2bf6ac2925f539ec390faaa456ef05769678d8b730edbd056ec786`。待批准分支由宿主定向测试直接覆盖，真机日志未记录是否命中该时间窗，生产身份和生产 Host 验收仍开放。
+
+### 2026-12-09 · Host 撤销后断开和拒绝运行
+
+回环 Mac 夹具撤销该轮批准的 Android 测试身份。Android 断开活动 WSS，重连被拒且状态为认证失效。已缓存功能在派发前返回 authenticationRequired。首轮实际重连触发同步状态流重入，第二轮暴露已失效认证被归为普通连接失败。修复以异步广播派发状态变化并保留即时状态读回，同时在调用前按已知认证状态选择错误码。两轮失败证据分别留存在 /private/tmp/aggregate-a5-revoke.hEpEKe/runner.log 和 /private/tmp/aggregate-a5-revoke.TKj1Ns/runner.log。
+
+以 102739e 加本次改动运行同一无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计与包清理通过。APK SHA-256 efa82dd57d4853075fd57a27a892dd7a79c83b14b1b1c17c06b8df703739eb45。日志 /private/tmp/aggregate-a5-revoke.Z3H3qH/runner.log，SHA-256 f0d191f74ba0dbd588cd90fcb944f4369fcb0e68ad9fc3933ec6b90a6c1d8216。64 项定向 Flutter 测试及分析通过。此轮未覆盖撤销瞬间仍在运行的任务及资源清理，也未使用生产 Host 或正式签名。

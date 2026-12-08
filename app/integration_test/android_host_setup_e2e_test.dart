@@ -525,26 +525,8 @@ void main() {
             change.hostId == pairedMcpHost.hostId &&
             change.status == AndroidHostStatus.online,
       );
-      final controlClient = HttpClient();
-      try {
-        final request = await controlClient
-            .postUrl(
-              Uri(
-                scheme: 'http',
-                host: '127.0.0.1',
-                port: dropControlPort,
-                path: '/drop-active-tunnels',
-              ),
-            )
-            .timeout(const Duration(seconds: 5));
-        final response = await request.close().timeout(
-          const Duration(seconds: 5),
-        );
-        expect(response.statusCode, HttpStatus.noContent);
-        await response.drain<void>();
-      } finally {
-        controlClient.close(force: true);
-      }
+      await _postFixtureControl(dropControlPort, '/drop-active-tunnels');
+
       await abruptDrop.timeout(const Duration(seconds: 10));
       expect(
         manager.statusFor(pairedMcpHost.hostId),
@@ -637,12 +619,62 @@ void main() {
       expect(missing.failure?.phase, 'spawn');
       expect(missing.failure?.message, contains('无法启动程序'));
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
+
+      final revoked = manager.statusChanges.firstWhere(
+        (change) =>
+            change.hostId == pairedMcpHost.hostId &&
+            change.status != AndroidHostStatus.online &&
+            change.status != AndroidHostStatus.connecting,
+      );
+      await _postFixtureControl(dropControlPort, '/revoke-mcp-device');
+      await revoked.timeout(const Duration(seconds: 15));
+      expect(manager.isConnected(pairedMcpHost.hostId), isFalse);
+
+      await expectLater(
+        manager.connect(pairedMcpHost.hostId),
+        throwsA(
+          isA<AndroidHostPairingException>().having(
+            (error) => error.failure,
+            'failure',
+            AndroidHostPairingFailure.pairingRejected,
+          ),
+        ),
+      );
+      expect(
+        manager.statusFor(pairedMcpHost.hostId),
+        AndroidHostStatus.authenticationInvalid,
+      );
+      final revokedRun = await runtime.invoke(plainCliTool.id, const {
+        'value': 'must-not-dispatch-after-revocation',
+      }, permissionGranted: true);
+      final revokedResult = await runtime
+          .watchRun(revokedRun.id)
+          .firstWhere((event) => event.state == RunState.failed)
+          .timeout(const Duration(seconds: 10));
+      expect(
+        revokedResult.failure?.code,
+        RuntimeErrorCode.authenticationRequired,
+      );
     } finally {
       await runtime.dispose();
       await directory.delete(recursive: true);
     }
     debugPrint('A5_HOST_SETUP_TEST_COMPLETED');
   });
+}
+
+Future<void> _postFixtureControl(int port, String path) async {
+  final client = HttpClient();
+  try {
+    final request = await client
+        .postUrl(Uri(scheme: 'http', host: '127.0.0.1', port: port, path: path))
+        .timeout(const Duration(seconds: 5));
+    final response = await request.close().timeout(const Duration(seconds: 5));
+    expect(response.statusCode, HttpStatus.noContent, reason: path);
+    await response.drain<void>().timeout(const Duration(seconds: 5));
+  } finally {
+    client.close(force: true);
+  }
 }
 
 final class _NoopHostDiscovery implements AndroidHostDiscoveryPort {

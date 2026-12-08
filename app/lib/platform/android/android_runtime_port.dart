@@ -2303,12 +2303,15 @@ final class AndroidRuntimePort
     JsonMap arguments,
   ) async {
     if (!hostManager.isConnected(remote.hostId)) {
+      final status = hostManager.statusFor(remote.hostId);
       _emit(
         run,
         RunState.failed,
         failure: RuntimeFailure(
-          RuntimeErrorCode.connectionFailed,
-          _hostStatusDiagnostic(hostManager.statusFor(remote.hostId)),
+          status == AndroidHostStatus.authenticationInvalid
+              ? RuntimeErrorCode.authenticationRequired
+              : RuntimeErrorCode.connectionFailed,
+          _hostStatusDiagnostic(status),
           phase: 'remote',
         ),
       );

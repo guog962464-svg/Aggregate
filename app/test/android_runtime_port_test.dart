@@ -1962,7 +1962,7 @@ void main() {
       final result = await runtime
           .watchRun(run.id)
           .firstWhere((event) => event.state == RunState.failed);
-      expect(result.failure?.code, RuntimeErrorCode.connectionFailed);
+      expect(result.failure?.code, RuntimeErrorCode.authenticationRequired);
       expect(manager.methods, isNot(contains('run.invoke')));
       expect(await runtime.listConnections(), hasLength(1));
     },

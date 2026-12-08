@@ -229,9 +229,7 @@ final class AndroidHostManager implements AndroidHostManagerPort {
   final Map<String, int> _reconnectAttempts = {};
   final Map<String, int> _connectionGenerations = {};
   final Map<String, AndroidHostStatus> _statuses = {};
-  final _statusChanges = StreamController<AndroidHostStatusChange>.broadcast(
-    sync: true,
-  );
+  final _statusChanges = StreamController<AndroidHostStatusChange>.broadcast();
   final List<String> notices = [];
   Future<void> _tail = Future<void>.value();
   var _disposed = false;
