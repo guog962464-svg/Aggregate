@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import io.github.guog962464.aggregate.nodeprobe.INodeIsolatedCliWorker
 import io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -21,7 +22,7 @@ internal object IsolatedCliDeviceProbe {
         const fs = require('node:fs');
         try {
           if (fs.readFileSync(0, 'utf8') !== 'input') throw new Error('stdin mismatch');
-          fs.writeSync(1, JSON.stringify([process.pid, process.version, ...process.argv.slice(1)]) + '\n');
+          fs.writeSync(1, JSON.stringify([process.pid, process.version, ...process.argv.slice(2)]) + '\n');
           fs.writeSync(2, 'isolated diagnostic\n');
           process.exitCode = 23;
         } catch (error) {
@@ -30,7 +31,21 @@ internal object IsolatedCliDeviceProbe {
         }
     """
 
-    fun run(app: Context): Map<String, Any?> {
+    fun run(app: Context, mode: String): Map<String, Any?> {
+        val program = when (mode) {
+            "normal" -> script
+            "exit" -> """
+                const fs = require('node:fs');
+                fs.writeSync(1, 'before exit\n');
+                process.exit(17);
+                fs.writeSync(1, 'after exit\n');
+            """
+            "throw" -> """
+                require('node:fs').writeSync(1, 'before exception\n');
+                setImmediate(() => { throw new Error('isolated probe exception'); });
+            """
+            else -> throw IllegalArgumentException("Unknown isolated CLI probe mode")
+        }
         val ready = CompletableFuture<INodeIsolatedCliWorker>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -50,11 +65,16 @@ internal object IsolatedCliDeviceProbe {
         var bound = false
         fun pipe() = ParcelFileDescriptor.createPipe().also { owned.addAll(it) }
         try {
-            source.writeText(script)
+            source.writeText(program)
             val scriptFd = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY)
             owned.add(scriptFd)
-            bound = app.bindService(Intent(app, NodeIsolatedCliService::class.java),
-                connection, Context.BIND_AUTO_CREATE)
+            val intent = Intent(app, NodeIsolatedCliService::class.java)
+            bound = if (Build.VERSION.SDK_INT >= 29) {
+                app.bindIsolatedService(intent, Context.BIND_AUTO_CREATE, UUID.randomUUID().toString().replace("-", ""),
+                    app.mainExecutor, connection)
+            } else {
+                app.bindService(intent, connection, Context.BIND_AUTO_CREATE)
+            }
             check(bound) { "Could not bind isolated CLI worker" }
             val worker = ready.get(5, TimeUnit.SECONDS)
             val input = pipe()

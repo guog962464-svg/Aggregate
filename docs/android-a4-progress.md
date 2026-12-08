@@ -732,3 +732,9 @@ LGE-AN10（4 KiB）最终诊断 APK SHA-256 `b59773caa6c550e0386083c3f086741d18e
 A/B 诊断中移除 argv 仍丢失 Binder 回执；复用 standalone 的 VM 入口也重现。后者在同一 Worker UID/PID 的 `ApplicationExitInfo` 返回 `REASON_CRASH_NATIVE`（5），设备原生回溯显示 `TriggerUncaughtException → node::Exit → libc exit → ART Mutex::~Mutex → SIGABRT`。给固定脚本加异常捕获后，真机返回退出码 24 和 `TypeError process.getuid is not a function`。早期日志窗口未检出崩溃的判定因此不能作为无崩溃证据；OEM 进程名可附加两段冒号限定符，runner 已覆盖该名字、对应 PID 与近似包名负例。无 argv 构建另观察到清理期间重启的不同 PID 报包已不存在，该 Java 崩溃与上述 Node 原生路径分开记录。
 
 修正后仍使用原本的只读描述符和 argv 路径。Binder 直接核对独立 UID，Node 的 `process.pid` 与 Binder 返回的 Worker PID 相同。LGE-AN10 4 KiB 使用 `--run-device --scenario isolated-cli` 成功，固定脚本验证 stdin、独立 stdout/stderr、标准 UTF-8 参数（中文、非 BMP 及 `--help`）和退出码 23；完成标记存在，runner 退出 0，标记窗口未发现崩溃。APK SHA-256 `e736f4b2ad161f2f761ca202bb00ab6a712d8586860a0047535155d85c36bf05`。隔离包已卸载，Launcher 前台。Python runner 52/52，Dart 定向分析通过。诊断日志位于 `/private/tmp/aggregate-worker-vm-entry.3F0fvb`、`/private/tmp/aggregate-worker-trap-js.HzuAGI`，通过日志位于 `/private/tmp/aggregate-worker-android-pid.ctnCWH`。此轮覆盖固定脚本自然结束；任意脚本显式退出或未捕获异常仍需受控回执设计，尚未接通 RuntimePort 或已安装 npm 包，也不能解释 12 月 4 日历史 NodeProbe 崩溃。
+
+### 2026-12-08：独立 UID CLI 显式退出和未捕获异常
+
+独立 Worker 改用 Node 嵌入式 Environment 和 `SetProcessExitHandler`，在环境退出时记录退出码并停止执行，再经 Binder 返回。这样已覆盖的 JS 退出不会调用 Android 进程的 libc `exit()`。CLI 收到标准 Node argv（应用名、入口、用户参数），NodeProbe 和既有应用 UID stdio 继续使用原入口。[Node C++ 嵌入文档](https://nodejs.org/api/embedding.html)
+
+LGE-AN10 4 KiB 的 `--run-device --scenario isolated-cli` 通过，三次调用使用不同的独立 Worker PID。自然结束返回 23，并验证 Unicode argv 和流分离；显式 `process.exit(17)` 返回 17，退出后的语句未执行；异步未捕获异常返回 1，保留异常前 stdout。诊断轮观察到异常 stderr 为空，因此当前尚无异常文本交付保证。最终 runner 退出 0，标记窗口无崩溃记录，隔离包已卸载、设备回到 Launcher。APK SHA-256 `a84c0cfb2b6a6187652229912787185341b2e790f0c4e227d77af3138602ae19`，日志 `/private/tmp/aggregate-worker-exit-receipts.1pNok9`。Python 52/52，Dart 定向分析通过。此证据限于 Node 26 隔离 Debug 固定脚本。进程被杀或 Binder 未回复仍属结果未知，RuntimePort 安装包接线、正式 Release 和 16 KiB 真机仍开放。

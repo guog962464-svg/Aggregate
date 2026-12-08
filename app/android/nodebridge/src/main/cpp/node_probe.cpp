@@ -7,8 +7,8 @@
 
 #include <cerrno>
 #include <cstdint>
+#include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 static int start_node(const std::vector<std::string>& arguments) {
@@ -156,6 +156,44 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeIsolatedCliService_nativeConne
   return aggregate_node::connect_stdio(input, output, diagnostic);
 }
 
+static int run_node_environment(const std::vector<std::string>& args,
+                                const std::string& source) {
+  const auto initialization = node::InitializeOncePerProcess(args, {
+      node::ProcessInitializationFlags::kDisableNodeOptionsEnv,
+      node::ProcessInitializationFlags::kNoDefaultSignalHandling,
+  });
+  if (initialization->early_return()) return initialization->exit_code();
+
+  int exit_code = -1;
+  {
+    std::vector<std::string> errors;
+    std::optional<int> requested_exit;
+    auto setup = node::CommonEnvironmentSetup::Create(
+        initialization->platform(), &errors, initialization->args(),
+        initialization->exec_args());
+    if (setup) {
+      auto* isolate = setup->isolate();
+      auto* environment = setup->env();
+      v8::Locker locker(isolate);
+      v8::Isolate::Scope isolate_scope(isolate);
+      v8::HandleScope handle_scope(isolate);
+      v8::Context::Scope context_scope(setup->context());
+      // Let Node stop executing without running the Android process's libc
+      // exit handlers. The Binder transaction still owns the exit receipt.
+      node::SetProcessExitHandler(environment, [&](node::Environment* target, int code) {
+        requested_exit = code;
+        node::Stop(target);
+      });
+      const auto loaded = node::LoadEnvironment(environment, source.c_str());
+      const int loop_exit = loaded.IsEmpty() ? 1 : node::SpinEventLoop(environment).FromMaybe(1);
+      exit_code = requested_exit.value_or(loop_exit);
+      node::Stop(environment);
+    }
+  }
+  node::TearDownOncePerProcess();
+  return exit_code;
+}
+
 static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
   constexpr size_t max_script_bytes = 512 * 1024;
   struct stat info{};
@@ -177,9 +215,9 @@ static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
   if (offset != static_cast<size_t>(info.st_size)) return -1;
   source.resize(offset);
   if (source.find('\0') != std::string::npos) return -1;
-  std::vector<std::string> args{"node", "-e", std::move(source), "--"};
+  std::vector<std::string> args{"node", "aggregate-isolated-cli"};
   if (!append_argv(env, arguments, args)) return -1;
-  return start_node(args);
+  return run_node_environment(args, source);
 }
 
 extern "C" JNIEXPORT jint JNICALL

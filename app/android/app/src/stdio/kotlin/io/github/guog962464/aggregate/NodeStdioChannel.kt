@@ -54,9 +54,10 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
             ) return result.notImplemented()
             if (testingIsolatedCli) return result.error("busy", "Isolated CLI probe is active", null)
+            val mode = call.argument<String>("mode") ?: "normal"
             testingIsolatedCli = true
             Thread({
-                val outcome = runCatching { IsolatedCliDeviceProbe.run(app) }
+                val outcome = runCatching { IsolatedCliDeviceProbe.run(app, mode) }
                 main.post {
                     testingIsolatedCli = false
                     outcome.fold(
