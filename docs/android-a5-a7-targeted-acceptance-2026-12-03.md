@@ -222,3 +222,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 Android 通过产品 RuntimePort 经 WSS 打开 Mac PTY，等待终端输出就绪。Mac 夹具读取独立的进程 PID 文件，先验证该 PID 仍存活，再调用同一真实 Host 撤销入口，并在响应 Android 前有界等待该 PID 消失。Android 随后验证断开、重连拒绝和调用前认证拦截；期间客户端没有发送 terminal.close。由此覆盖撤销时活跃 PTY 的进程释放，普通长时 run.invoke 作业、其他子进程及生产 Host 仍待单独验收。
 
 以 db3f931 加本次测试改动执行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口崩溃审计及隔离清理通过。APK SHA-256 b0f3bfafa2a1543133f2b6eb89bd8d0250ee135ccee2c7b12adfaa7deed64b86。日志 /private/tmp/aggregate-a5-revoke-pty.r2mUNa/runner.log，SHA-256 049b6ca0c70cb77d392b22f04b099aafc635ff099280ccf3bf180404d33cdfc3。55 项 Python runner 测试及两份 Dart 集成测试定向分析通过。
+
+### 2026-12-09 · 撤销在途 Mac CLI 作业
+
+Android 经真实 RuntimePort/WSS 启动一个长时 run.invoke CLI 和一个独立远程 PTY。Mac 夹具在撤销前确认两个不同的 PID 均存活，通过真实 Host 入口撤销该设备后，在响应前等待两个 PID 都退出。Android 端没有请求取消或关闭，并断言 CLI 终态为已确认取消或结果未知，错误码与终态一致。日志仅保留整轮通过，未单独打印具体命中的终态。该夹具使用固定无副作用的 CLI 作业，未验证任意子进程树或外部副作用回滚。
+
+在 5ac3739 加本次测试改动运行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计、隔离包及 reverse 清理通过。APK SHA-256 d426106ab0a4e81fc2f847227d4f998be3644e7cff42bb734cf7fab4675bc13c。日志 /private/tmp/aggregate-a5-revoke-run.ftdWZM/runner.log，SHA-256 9e4b0aecc9f0fccd54d716d1837656ecf56c723d99f4cc1262169000ee57d619。两份 Dart 集成测试定向分析通过。生产 Host 与正式签名仍需独立验收。

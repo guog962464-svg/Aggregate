@@ -76,6 +76,10 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     );
     final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
     await plainCliExecutable.writeAsString(r'''#!/bin/sh
+if [ "$2" = hold-until-revoked ]; then
+  printf '%s\n' "$$" > "$0.revoked-run-pid"
+  exec /bin/sleep 90
+fi
 if [ "$2" = remove-fixture ]; then
   /bin/rm "$0" || exit 1
 fi
@@ -298,17 +302,29 @@ exec /usr/bin/printf "$@"
               await request.response.close();
               return;
             }
-            final pidFile = File('$fixtureHome/host-revoked-terminal-pid');
-            final pid = int.parse(await pidFile.readAsString());
-            expect(pid, greaterThan(1));
-            final before = await Process.run('/bin/kill', ['-0', '$pid']);
-            expect(
-              before.exitCode,
-              0,
-              reason: 'Terminal was not alive before revocation',
+            final terminalPidFile = File(
+              '$fixtureHome/host-revoked-terminal-pid',
             );
+            final runPidFile = File(
+              '${plainCliExecutable.path}.revoked-run-pid',
+            );
+            final pids = <int>[];
+            for (final pidFile in [terminalPidFile, runPidFile]) {
+              await _waitForFile(pidFile);
+              final pid = int.parse(await pidFile.readAsString());
+              expect(pid, greaterThan(1));
+              final before = await Process.run('/bin/kill', ['-0', '$pid']);
+              expect(
+                before.exitCode,
+                0,
+                reason:
+                    '${pidFile.uri.pathSegments.last} was inactive before revocation',
+              );
+              pids.add(pid);
+            }
+            expect(pids.toSet(), hasLength(2));
             await transport.revokeDevice(deviceId);
-            await _waitForProcessExit(pid);
+            await Future.wait(pids.map(_waitForProcessExit));
           }
           request.response.statusCode = HttpStatus.noContent;
         } on Object catch (error) {

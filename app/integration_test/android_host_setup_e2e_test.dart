@@ -596,6 +596,21 @@ void main() {
         ),
         isTrue,
       );
+      final heldRun = await runtime.invoke(plainCliTool.id, const {
+        'value': 'hold-until-revoked',
+      }, permissionGranted: true);
+      final heldRunTerminal = runtime
+          .watchRun(heldRun.id)
+          .firstWhere(
+            (event) => const {
+              RunState.succeeded,
+              RunState.failed,
+              RunState.cancelled,
+              RunState.timedOut,
+              RunState.outcomeUnknown,
+            }.contains(event.state),
+          );
+
       final removeExecutable = await runtime.invoke(plainCliTool.id, const {
         'value': 'remove-fixture',
       }, permissionGranted: true);
@@ -645,6 +660,19 @@ void main() {
             change.status != AndroidHostStatus.connecting,
       );
       await _postFixtureControl(dropControlPort, '/revoke-mcp-device');
+      final interruptedRun = await heldRunTerminal.timeout(
+        const Duration(seconds: 15),
+      );
+      expect(
+        interruptedRun.state,
+        anyOf(RunState.cancelled, RunState.outcomeUnknown),
+      );
+      expect(
+        interruptedRun.failure?.code,
+        interruptedRun.state == RunState.cancelled
+            ? RuntimeErrorCode.cancelled
+            : RuntimeErrorCode.outcomeUnknown,
+      );
       await revoked.timeout(const Duration(seconds: 15));
       expect(manager.isConnected(pairedMcpHost.hostId), isFalse);
 
