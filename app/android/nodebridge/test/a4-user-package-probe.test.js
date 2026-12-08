@@ -67,6 +67,35 @@ function createFixture() {
       };
     }
     const packageRoot = path.join(prefix, 'node_modules', name);
+    if (name === 'nested-cli') {
+      const packages = {
+        'node_modules/nested-cli': {
+          name, version, bin: {'nested-cli': 'index.js'}, dependencies: {leaf: '1.0.0', middle: '1.0.0'},
+          source: "console.log(require('leaf') + ':' + require('middle'));",
+        },
+        'node_modules/leaf': {name: 'leaf', version: '1.0.0', source: "module.exports = 'outer';"},
+        'node_modules/middle': {
+          name: 'middle', version: '1.0.0', dependencies: {leaf: '2.0.0'}, source: "module.exports = require('leaf');",
+        },
+        'node_modules/middle/node_modules/leaf': {
+          name: 'leaf', version: '2.0.0', source: "module.exports = 'inner';",
+        },
+      };
+      const lock = {'': {dependencies: {'nested-cli': version}}};
+      for (const [key, {source, ...metadata}] of Object.entries(packages)) {
+        const directory = path.join(prefix, key);
+        fs.mkdirSync(directory, {recursive: true});
+        fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(metadata));
+        fs.writeFileSync(path.join(directory, 'index.js'), source);
+        lock[key] = {
+          version: metadata.version,
+          resolved: 'https://registry.npmjs.org/fixture.tgz',
+          integrity: 'sha512-YQ==',
+        };
+      }
+      fs.writeFileSync(path.join(prefix, 'package-lock.json'), JSON.stringify({lockfileVersion: 3, packages: lock}));
+      process.exit(0);
+    }
     if (name === '@fixture/link') {
       const outsideRoot = path.join(__dirname, 'linked-package-outside-install');
       fs.mkdirSync(path.join(outsideRoot, 'bin'), {recursive: true});
@@ -235,6 +264,42 @@ function runProbe(fixture, request) {
       : null,
   };
 }
+
+test('seals and resolves two locked copies of the same CommonJS package', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const installed = runProbe(fixture, {
+    action: 'install', packageSpec: 'nested-cli@1.0.0', cliArgs: [],
+  });
+  assert.equal(installed.result.promoted, true, JSON.stringify(installed.result));
+
+  const directory = path.join(fixture.packageStore, 'versions', installed.result.packageId);
+  const seal = JSON.parse(fs.readFileSync(path.join(directory, 'aggregate-cli.json'), 'utf8')).isolatedCliSeal;
+  assert.equal(seal.schemaVersion, 3);
+  assert.deepEqual(seal.packages, {
+    'node_modules/nested-cli': '1.0.0',
+    'node_modules/leaf': '1.0.0',
+    'node_modules/middle': '1.0.0',
+    'node_modules/middle/node_modules/leaf': '2.0.0',
+  });
+  assert.equal(seal.files, 8);
+  const fixtureFiles = {};
+  for (const key of Object.keys(seal.packages)) {
+    for (const file of ['package.json', 'index.js']) {
+      const name = key + '/' + file;
+      fixtureFiles[name] = fs.readFileSync(path.join(directory, 'install', name), 'utf8');
+    }
+  }
+  const loader = fs.readFileSync(path.join(__dirname, '../src/main/assets/a4-isolated-cli-loader.js'), 'utf8');
+  const output = spawnSync(process.execPath, ['-e',
+    `const fixtureFiles = ${JSON.stringify(fixtureFiles)};
+     const graphPackages = ${JSON.stringify(Object.keys(seal.packages))};
+     const entryPath = 'node_modules/nested-cli/index.js';
+     ${loader}`,
+  ], {encoding: 'utf8', timeout: 10000});
+  assert.equal(output.status, 0, output.stderr);
+  assert.equal(output.stdout, 'outer:inner\n');
+});
 
 test('installs a pinned package without scripts, promotes atomically, and runs its JS bin', (t) => {
   const fixture = createFixture();

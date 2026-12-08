@@ -2,7 +2,19 @@
 const fixtureRoot = 'file:///aggregate-cli-snapshot/';
 const {createRequire, isBuiltin, registerHooks} = require('node:module');
 const entry = new URL(entryPath, fixtureRoot);
-const packageRoots = graphPackages.map(name => 'node_modules/' + name + '/');
+const packageRoots = graphPackages.map(name => name + '/').sort((a, b) => b.length - a.length);
+const packageRootOf = name => packageRoots.find(root => name.startsWith(root)) || '';
+
+function dependencyRoot(parent, name) {
+  let ancestor = packageRootOf(parent).slice(0, -1);
+  while (ancestor) {
+    const nested = ancestor + '/node_modules/' + name + '/';
+    if (packageRoots.includes(nested)) return nested;
+    const previous = ancestor.lastIndexOf('/node_modules/');
+    ancestor = previous < 0 ? '' : ancestor.slice(0, previous);
+  }
+  return 'node_modules/' + name + '/';
+}
 const hasModule = name => Object.hasOwn(fixtureFiles, name);
 
 function fileCandidate(name) {
@@ -38,16 +50,17 @@ registerHooks({
     let name;
     let floor;
     if (specifier.startsWith('./') || specifier.startsWith('../')) {
-      floor = packageRoots.find(root => parent.startsWith(root)) || '';
+      floor = packageRootOf(parent);
       const target = new URL(specifier, context.parentURL).href;
       if (!target.startsWith(fixtureRoot + floor)) throw new Error('Import escapes snapshot package');
       name = target.slice(fixtureRoot.length);
     } else {
       const parts = specifier.split('/');
       const owner = parts.slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
-      floor = 'node_modules/' + owner + '/';
+      floor = dependencyRoot(parent, owner);
       if (!packageRoots.includes(floor)) throw new Error('Module absent from lock snapshot');
-      const target = new URL('node_modules/' + specifier, fixtureRoot).href;
+      const subpath = parts.slice(owner.split('/').length).join('/');
+      const target = new URL(floor + subpath, fixtureRoot).href;
       if (target !== fixtureRoot + floor.slice(0, -1) && !target.startsWith(fixtureRoot + floor)) {
         throw new Error('Import escapes snapshot dependency');
       }
@@ -55,7 +68,9 @@ registerHooks({
       if (name === floor.slice(0, -1)) name = floor;
     }
     const candidate = moduleCandidate(name, floor);
-    if (!candidate) throw new Error('Module absent from snapshot');
+    if (!candidate || (floor && packageRootOf(candidate) !== floor)) {
+      throw new Error('Module absent from snapshot package');
+    }
     return {url: fixtureRoot + candidate, shortCircuit: true};
   },
   load(url, context, next) {

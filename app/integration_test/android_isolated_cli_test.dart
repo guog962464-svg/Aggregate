@@ -6,6 +6,7 @@ import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -293,6 +294,32 @@ void main() {
           } finally {
             await dependency.writeAsBytes(dependencyBytes, flush: true);
           }
+          final nestedId = await stageNestedSnapshot(support);
+          expect(
+            await isolatedClient.supportsIsolatedCli(nestedId, 'nested-cli'),
+            isTrue,
+          );
+          final nestedConnection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Nested CommonJS fixture',
+              npmCli: NpmCliReference(packageId: nestedId, bin: 'nested-cli'),
+            ),
+          );
+          final nested =
+              (await runtime.searchCapabilities(
+                const SearchQuery('nested-cli'),
+              )).singleWhere(
+                (item) => item.id.connection.value == nestedConnection.id.value,
+              );
+          final nestedResult = await invoke('', id: nested.id, arguments: []);
+          expect(
+            nestedResult.state,
+            RunState.succeeded,
+            reason: nestedResult.failure?.message,
+          );
+          expect(nestedResult.blocks.first.value, 'outer:inner\n');
+          expect((nestedResult.blocks.last.value as Map)['exitCode'], 0);
         } finally {
           await runtime.dispose();
         }
@@ -304,6 +331,92 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_ISOLATED_CLI_TEST'),
   );
+}
+
+// The host installer test exercises promotion. This independent fixture
+// exercises Android's snapshot reader and Binder with two installed versions.
+Future<NpmPackageId> stageNestedSnapshot(Directory files) async {
+  const id = NpmPackageId('8800-fedcba98');
+  final store = Directory('${files.path}/a4-user-packages');
+  final version = Directory('${store.path}/versions/${id.value}');
+  expect(await version.exists(), isFalse);
+  const packages = <String, ({String name, String version, String source})>{
+    'node_modules/nested-cli': (
+      name: 'nested-cli',
+      version: '1.0.0',
+      source: "console.log(require('leaf') + ':' + require('middle'));",
+    ),
+    'node_modules/leaf': (
+      name: 'leaf',
+      version: '1.0.0',
+      source: "module.exports = 'outer';",
+    ),
+    'node_modules/middle': (
+      name: 'middle',
+      version: '1.0.0',
+      source: "module.exports = require('leaf');",
+    ),
+    'node_modules/middle/node_modules/leaf': (
+      name: 'leaf',
+      version: '2.0.0',
+      source: "module.exports = 'inner';",
+    ),
+  };
+  const bins = {'nested-cli': 'index.js'};
+  final rows = <String, Digest>{};
+  var total = 0;
+  for (final package in packages.entries) {
+    final item = package.value;
+    final content = {
+      'package.json': jsonEncode({
+        'name': item.name,
+        'version': item.version,
+        if (item.name == 'nested-cli') 'bin': bins,
+      }),
+      'index.js': item.source,
+    };
+    for (final entry in content.entries) {
+      final relative = '${package.key}/${entry.key}';
+      final data = utf8.encode(entry.value);
+      final file = File('${version.path}/install/$relative');
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(data, flush: true);
+      rows[relative] = sha256.convert(data);
+      total += data.length;
+    }
+  }
+  final paths = rows.keys.toList()..sort();
+  final identity = paths.map((name) => '${rows[name]}  $name\n').join();
+  await File('${version.path}/aggregate-cli.json').writeAsString(
+    jsonEncode({
+      'schemaVersion': 1,
+      'packageSpec': 'nested-cli@1.0.0',
+      'packageName': 'nested-cli',
+      'packageVersion': '1.0.0',
+      'packageCliBins': ['nested-cli'],
+      'binFiles': bins,
+      'isolatedCliSeal': {
+        'schemaVersion': 3,
+        'packages': packages.map((key, value) => MapEntry(key, value.version)),
+        'files': rows.length,
+        'bytes': total,
+        'sha256': sha256.convert(utf8.encode(identity)).toString(),
+        'bins': bins,
+      },
+    }),
+    flush: true,
+  );
+
+  final registry = File('${store.path}/packages.json');
+  final contents =
+      jsonDecode(await registry.readAsString()) as Map<String, dynamic>;
+  final ids = contents['packageIds'] as List<dynamic>;
+  expect(ids, isNot(contains(id.value)));
+  ids.add(id.value);
+  final next = File('${registry.path}.nested-fixture');
+  await next.writeAsString(jsonEncode(contents), flush: true);
+  await next.rename(registry.path);
+  return id;
 }
 
 final class _NoCredentials implements AndroidCredentialStore {

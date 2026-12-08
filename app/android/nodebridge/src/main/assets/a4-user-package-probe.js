@@ -556,7 +556,7 @@ function installRequestedPackage() {
   return {name, version};
 }
 
-// Seal a flat CommonJS lockfile closure into one bounded snapshot.
+// Seal a CommonJS lockfile closure into one bounded snapshot.
 function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
   const maxFiles = 128;
   const maxBytes = 256 * 1024;
@@ -572,14 +572,17 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
         lockedPackages['node_modules/' + name]?.version !== version) return null;
 
     const candidates = new Map();
+    const rootKey = 'node_modules/' + name;
     for (const [key, locked] of Object.entries(lockedPackages)) {
       if (key === '') continue;
       if (!key.startsWith('node_modules/')) return null;
-      const packageName = key.slice('node_modules/'.length);
-      if (!isPackageName(packageName) || candidates.size >= 16 ||
+      const relative = key.slice('node_modules/'.length);
+      const chain = relative.split('/node_modules/');
+      const packageName = chain.at(-1);
+      if (chain.length > 8 || !chain.every(isPackageName) || candidates.size >= 16 ||
           !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity ?? '') ||
           new URL(locked.resolved).origin !== 'https://registry.npmjs.org') return null;
-      const root = resolvePackageRoot(installRoot, packageName);
+      const root = resolvePackageRoot(installRoot, relative);
       if (!root) return null;
       const packageFile = path.join(root, 'package.json');
       const packageStat = fs.lstatSync(packageFile);
@@ -590,19 +593,31 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
           manifest.exports !== undefined || manifest.imports !== undefined ||
           Object.keys(manifest.optionalDependencies ?? {}).length !== 0 ||
           Object.keys(manifest.peerDependencies ?? {}).length !== 0) return null;
-      candidates.set(packageName, {root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {})});
+      candidates.set(key, {root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {})});
     }
+    function resolveDependency(key, dependency) {
+      if (!isPackageName(dependency)) return null;
+      let ancestor = key;
+      while (ancestor) {
+        const nested = ancestor + '/node_modules/' + dependency;
+        if (candidates.has(nested)) return nested;
+        const parent = ancestor.lastIndexOf('/node_modules/');
+        ancestor = parent < 0 ? '' : ancestor.slice(0, parent);
+      }
+      return 'node_modules/' + dependency;
+    }
+
     const reachable = new Set();
-    const pending = [name];
+    const pending = [rootKey];
     while (pending.length > 0) {
       const current = pending.pop();
       if (reachable.has(current)) continue;
       const item = candidates.get(current);
       if (!item) return null;
       reachable.add(current);
-      pending.push(...item.dependencies);
+      pending.push(...item.dependencies.map(dependency => resolveDependency(current, dependency)));
     }
-    if (reachable.size !== candidates.size || candidates.get(name)?.root !== packageRoot) return null;
+    if (reachable.size !== candidates.size || candidates.get(rootKey)?.root !== packageRoot) return null;
     const bins = Object.entries(binFiles).filter(([, entry]) => /\.(?:cjs|js)$/.test(entry));
     if (bins.length === 0) return null;
 
@@ -611,7 +626,8 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
     function visit(directory, relative, depth) {
       if (depth > 8) throw new Error('package depth limit');
       for (const item of fs.readdirSync(directory, {withFileTypes: true})) {
-        if (!segments.test(item.name) || item.name === 'node_modules') throw new Error('unsupported package path');
+        if (!segments.test(item.name)) throw new Error('unsupported package path');
+        if (item.name === 'node_modules' && item.isDirectory()) continue;
         const file = path.join(directory, item.name);
         const nameInTree = relative + item.name;
         if (item.isDirectory()) {
@@ -641,13 +657,13 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
         }
       }
     }
-    for (const [dependency, item] of candidates) {
-      visit(item.root, `node_modules/${dependency}/`, 1);
+    for (const [key, item] of candidates) {
+      visit(item.root, key + '/', 1);
     }
     rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     const index = rows.map(([file, digest]) => `${digest}  ${file}\n`).join('');
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       packages: Object.fromEntries([...candidates].map(([dependency, item]) => [dependency, item.version])),
       sha256: crypto.createHash('sha256').update(index).digest('hex'),
       files: rows.length,

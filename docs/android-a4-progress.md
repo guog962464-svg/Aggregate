@@ -768,3 +768,11 @@ LGE-AN10 4 KiB 以 `--run-device --scenario isolated-cli` 验证真实 registry 
 封存格式 v2 把 npm lockfile 中平铺、由入口包可达的每个 CommonJS 包纳入文件清单，校验 registry/SRI、包名/版本、路径和整棵闭包摘要。独立 Worker 从同一快照解析相对导入、已封存的裸包名、CommonJS package main/index 和 JSON。依赖内部的相对路径不能跨出自己的包。格式 v1 与固定 semver 7.8.6 仍可读。当前限制仍包括最多 16 包、128 文件和 256 KiB 原始内容，不支持嵌套重复版本、exports/imports、optional/peer、ESM 或原生附件。开关依然限定隔离 Debug 中选择这条执行路径。
 
 LGE-AN10 4 KiB 通过实际 npm 安装的 `semver@7.5.4`、`lru-cache` 和 `yallist` 运行范围计算 `-r ^1 1.2.3`，RuntimePort 收到 `1.2.3` 与退出码 0。更改传递依赖 `yallist/yallist.js` 后在 Binder 派发前拒绝。首轮安装和资格查询已通过，测试随后因比较连接 ID 对象而没有选中能力；改为比较 ID 值后复跑通过。同一场景也保留之前的 semver 7.8.6、json5 和固定脚本取消覆盖。最终 runner 退出 0，标记窗口内未检出崩溃；已卸载隔离包，Launcher 前台。APK SHA-256 `03ab00d8bd6e60b4c83a2be57c1215727b4134ab26c126e4715f244dc0ab9d34`，日志 `/private/tmp/aggregate-isolated-flat-graph.n9r5Jx`。安装器 JS 13/13、runner 52/52、Dart 分析通过，standalone loader 宿主输出 `1.2.3`。通用依赖解析、MCP/PTY、正式 Release 和 16 KiB 实机验收仍开放。
+
+### 2026-12-08：独立 CLI 支持嵌套 CommonJS 依赖
+
+封存格式 v3 以 lockfile 的安装路径标识包实例，支持同名包在不同层级具有不同版本。安装器按最近的 `node_modules` 查找锁定依赖并核验可达闭包；加载器按调用文件所在的最深包根向外查找，保留各包实例身份和各自的相对路径范围。v1/v2 快照仍可读，限制仍为最多 16 包、128 文件和 256 KiB，暂不支持 exports/imports、optional/peer、ESM 或原生附件。
+
+宿主 14/14 测试包括受控模拟 npm 安装，把 `leaf@1` 与某依赖内的 `leaf@2` 封存为两个实例，用实际 loader 验证输出 `outer:inner`。LGE-AN10 4 KiB 将同样结构预置为 v3 测试快照，通过 RuntimePort 和独立 Binder Worker 验证相同输出和退出 0。同场景继续实际安装官方 registry 的 semver 7.5.4 平铺闭包，验证版本范围计算和传递依赖篡改拒绝。尚未用真实 registry 包在真机重现嵌套多版本的安装。
+
+首轮平铺回归在定位测试连接时因比较 ID 对象而失败，修正为比较 ID 值后通过。最终 runner `--run-device --scenario isolated-cli` 退出 0，标记窗口无崩溃；隔离包已卸载，桌面前台。APK SHA-256 `452d884537949ac117a43a2197560432459b7a68ca241777dedb91f0823f4894`，日志 `/private/tmp/aggregate-nested-graph-device.HPlZsb`。Python 52/52、Dart 定向分析和 standalone semver loader 通过。正式签名 Release、16 KiB 实机、独立 UID MCP/PTY 仍开放。

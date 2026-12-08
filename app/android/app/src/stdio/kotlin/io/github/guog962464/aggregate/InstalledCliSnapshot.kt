@@ -51,12 +51,19 @@ internal object InstalledCliSnapshot {
         val files = seal.getInt("files")
         val bytes = seal.getInt("bytes")
         val schema = seal.optInt("schemaVersion")
-        require(schema == 1 || schema == 2)
-        val packages = if (schema == 2) seal.getJSONObject("packages") else null
+        require(schema in 1..3)
+        val packages = if (schema >= 2) seal.getJSONObject("packages") else null
         val graph = packages?.keys()?.asSequence()?.toList().orEmpty()
+        val rootKey = "node_modules/$name"
+        val packageRoots = graph.associateWith { if (schema == 2) "node_modules/$it" else it }
         if (packages != null) {
-            require(graph.size in 1..16 && name in graph && graph.all { it.matches(packageName) } &&
-                packages.getString(name) == metadata.getString("packageVersion"))
+            val rootVersion = packages.getString(if (schema == 2) name else rootKey)
+            require(graph.size in 1..16 && rootVersion == metadata.getString("packageVersion") &&
+                packageRoots.values.all { packagePath ->
+                    val chain = packagePath.removePrefix("node_modules/").split("/node_modules/")
+                    packagePath.startsWith("node_modules/") && chain.size <= 8 &&
+                        chain.all { it.matches(packageName) }
+                })
         }
         require(name.matches(packageName) &&
             (entry.endsWith(".js") || entry.endsWith(".cjs")) &&
@@ -70,7 +77,9 @@ internal object InstalledCliSnapshot {
         fun visit(directory: File, relative: String, depth: Int) {
             require(depth <= 8 && directory.canonicalFile == directory)
             for (file in requireNotNull(directory.listFiles())) {
-                require(segment.matches(file.name) && file.name != "node_modules" && file.canonicalFile == file)
+                require(segment.matches(file.name) && file.canonicalFile == file)
+                if (schema == 3 && file.name == "node_modules" && file.isDirectory) continue
+                require(file.name != "node_modules")
                 val path = relative + file.name
                 if (file.isDirectory) {
                     visit(file, "$path/", depth + 1)
@@ -90,12 +99,13 @@ internal object InstalledCliSnapshot {
         if (packages == null) {
             visit(root, "", 1)
         } else {
-            for (dependency in graph) {
-                val packagePrefix = "node_modules/$dependency/"
+            for ((key, packagePath) in packageRoots) {
+                val packagePrefix = "$packagePath/"
                 visit(File(version, "install/$packagePrefix"), packagePrefix, 1)
                 val manifest = JSONObject(modules.getString(packagePrefix + "package.json"))
+                val dependency = packagePath.removePrefix("node_modules/").substringAfterLast("/node_modules/")
                 require(manifest.optString("name") == dependency &&
-                    manifest.optString("version") == packages.getString(dependency))
+                    manifest.optString("version") == packages.getString(key))
             }
         }
         require(rows.size == files && remaining == 0 && modules.has(prefix + entry))
@@ -114,7 +124,7 @@ internal object InstalledCliSnapshot {
             File(root, declared).canonicalFile == File(root, entry))
         val loader = app.assets.open("a4-isolated-cli-loader.js").bufferedReader().use { it.readText() }
         val program = "const fixtureFiles = $modules;\n" +
-            "const graphPackages = ${JSONArray(graph)};\n" +
+            "const graphPackages = ${JSONArray(packageRoots.values.toList())};\n" +
             "const entryPath = ${JSONObject.quote(prefix + entry)};\n$loader"
         require(program.toByteArray().size <= 512 * 1024)
         return program
