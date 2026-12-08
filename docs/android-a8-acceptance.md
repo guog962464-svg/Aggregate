@@ -952,3 +952,9 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 以 bd90110 加本次产品源码修改构建普通包名候选，沿用 Node 26.14.0 固定输入和上文的四个 Gradle 属性、Dart 定义及 APK/AAB 构建命令。APK SHA-256 `47b71f2b32c45941f7be19d246f057f8feccfeb8e9c19ebe2ebb9958095eb1df`，AAB `8ced14e31d1f26532951abb9ac1d95e6992a5af428a63cf0746a1d47f2f4d069`。Bundletool 1.18.3 校验及 AAB 对齐配置通过。四片测试签名、清单身份、1788 项载荷及 ELF/ZIP 对齐通过；`split-parity.json` SHA-256 `9781ddb96429f88cd92b4abe63938eb8bdeae6ae51990ad452bd337462600ef4`。
 
 在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-auto-restart.py。LGE-AN10 现场页大小 4096 字节，四片安装回读一致。普通 UI 配对 Wi-Fi 测试 Host 并执行远程 CLI，强停后 PID 从 15259 变为 16864。打开设置只读取在线状态，未点击重连或重新配对；恢复的远程 CLI 返回预期标记，Mac 夹具独立核对重启前后各一次执行。标记窗口无目标包崩溃，测试包卸载、Launcher 前台，runner 退出 0。日志 `product-auto-restart.log` SHA-256 `50d4f1dbfc5ece6d3bd467af508fea60c92be3293c058f499cb7e1657752fcff`，同目录截图 `product-restart-cli-result.png` SHA-256 `de9e2eecbae2ae365f3f61ac81d6eced4b6ef7d0845e717ed412b6bc2966cda7`。主动断开持久化由自动测试覆盖；该候选的生产 Host、其他业务、正式签名及 16 KiB 真机仍开放。
+
+### 2026-12-09 · 用户主动断开后的冷启动对照
+
+复用 8e743cc 的同一普通包名测试签名候选。LGE-AN10 现场页大小 4096 字节，四片安装回读匹配。先配对测试 Mac Host 并执行远程 CLI；第一次冷启动（PID 18871 → 20523）恢复在线。从设置中的「Host 操作」选择「断开连接」，再次强停冷启动（PID 20523 → 21056），已保存 Host 连续 20 秒观察均显示离线，未见连接中或在线。随后通过原 Host 记录手动连接，无需新邀请，远程 CLI 再次成功。Mac 夹具核对两条命令各执行一次。标记窗口无目标包崩溃，测试包卸载，Launcher 恢复前台。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 /private/tmp/aggregate-host-autostart-product.1Y6F3k/product-explicit-disconnect.py，退出 0。日志 `product-explicit-disconnect.log` SHA-256 `cca710ebc44e0b2ce960425f0a117a815f380364df29bb55ee7a8509e5377f50`；同目录离线与手动恢复后运行截图 `product-disconnect-cold-offline.png`、`product-disconnect-cli-result.png` 分别为 `d12f52ef21543c1ad0e665b22ad8149ffe486cc6fd86dd160a7c8045d90ad2f2` 和 `2e87e5bb81614c271ad69a866176363a712171d955655e0d4f9d32c309f170d3`。此项补足主动断开后的 4 KiB UI 验收，生产 Host、正式签名及 16 KiB 实体仍待验收。
