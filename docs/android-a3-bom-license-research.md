@@ -326,3 +326,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 为 c5f4b71 普通未签名 Release 候选重新导出 Gradle 图及 APK/AAB 清单。Gradle 图相对 fc29fa2 仅改变 APK SHA-256，95 个节点、347 条运行边和 96 条约束相同。原静态链接证据通过 libnode.so 完全同哈希复用，APK 专属 Gradle 图只用于 APK；两份扫码通知与前一候选字节一致。
 
 证据 /private/tmp/aggregate-release-host-auth.BAIG9S/。APK SBOM 为 483 个组件、294 条依赖记录，SHA-256 863e1da58c8c42c7e85f014ba9f38ec8fea1bc17bb7ac1b94155b261ee6d7e06；AAB SBOM 为 385 个组件、198 条依赖记录，SHA-256 e73a7b56cab215445c0f68e6e8d22f43324de455462d77d7bb5a3606f6da14fd。CycloneDX 1.6 schema、本轮容器哈希、依赖引用和通知字节核对通过，组成仍为 incomplete，平台库完整来源和法律复核继续开放。
+
+### 2026-12-09 · Host 自动重连候选 SBOM
+
+为 8e743cc 普通未签名候选重新导出 `releaseRuntimeClasspath`。使用原构建的 Node 输入、Gradle 开关与 Dart 定义，执行 `./gradlew --offline -I ../../tool/android/export_gradle_runtime.init.gradle :app:exportAggregateRuntimeGraph`，并传 `-PaggregateGraphConfiguration=releaseRuntimeClasspath`、`-Ptarget-platform=android-arm64` 和输出路径。初次缺少目标平台参数，图多列了 armeabi-v7a 与 x86_64 的 Flutter 引擎解析输入。补用实际构建参数重导后，95 个节点、347 条运行依赖、96 条约束与前一批 arm64 候选一致，APK 绑定摘要为本轮制品。
+
+证据目录 `/private/tmp/aggregate-host-autostart-product.1Y6F3k/`。`gradle-runtime-arm64.json` SHA-256 为 `f17138fdf962a77af786b033a5c6222b27dc02c5cf91df81970cb7e8cb0d15e1`。APK 清单 483 个组件、294 条依赖记录，SHA-256 `bf8bfe4bb306a9b5883dcf92d2ee4b4dba7a2a66981be1cda12db2f8e7f1d0e3`；AAB 清单 385 个组件、198 条依赖记录，SHA-256 `9324bd8c75248124412c7facaf46cfc5d9dbd7770b1961661138358cf1c4fadf`。两者的 39 条 Node 归档边均限定于同哈希 libnode.so，Gradle 图只用于 APK，旧候选的动态加载报告未复用。30 项生成器测试、CycloneDX 1.6 schema、引用、制品摘要和包内扫码通知哈希均通过。组成仍为 `incomplete`，完整平台库来源、构建证明和发行许可待复核。
