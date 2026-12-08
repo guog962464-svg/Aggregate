@@ -995,3 +995,9 @@ Android 运行页在确认目标为本机 CLI 且无交互终端时，直接提�
 以 `8dd16f8` 重建 arm64 严格隔离普通候选 APK/AAB，1788 项载荷对照、AAB 清单及 16 KiB 配置、ELF/ZIP 检查和四分包测试签名通过。APK SHA-256 `7cf8384ad3aa12b9ec4a46f61dec11bf4213014a4e34eeac4317c93034fa5f13`，AAB `9167abc26e3af629a0e3245c268801c8acd72da37f1e854da3c1a0715faeeff8`，分包报告 `4c31506a02bae57afcf9e4233cde3eb9d988ba856c3ad4dae16d5b82278a7068`。
 
 LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3，运行页显示单次运行提示且未提供交互终端按钮；确认执行 `--version` 后显示 2.2.3 与退出码 0。标记窗口崩溃审计通过，卸载测试包并确认桌面恢复。验证日志 `/private/tmp/aggregate-a4-single-run-release.MG9gxb/check.log` SHA-256 `3115f7fb5358167b01ccac359f45c7202a854bb607d1f073528b0f826016880f`，同目录提示截图 `cli-single-run-hint.png` SHA-256 `e8fae66e8e71695a0a94f5a2ac90c359aa9f280cceb30481b5c910ea1e4968b6`。此轮只复验本机 CLI 提示和所测命令，独立 UID PTY 与正式发布门槛仍待验收。
+
+### 2026-12-09 · 普通候选独立 UID 本机 MCP 带参数提示
+
+使用 c35d75b 的普通包名严格隔离四分包在 LGE-AN10 4 KiB 真机验收。产品 UI 实装 Everything Server 2.4.1，通过 stdio 握手，观察到独立 Worker PID 23348，App PID 21383。预览 Arguments Prompt 时，填写必填城市 Hangzhou 和可选州 Zhejiang，结果页显示「运行成功」及包含两值的预期提示文本。四分包设备回读一致，目标包标记窗口崩溃审计通过，测试包卸载后桌面前台。
+
+首次定位匹配到搜索框与提示条目，脚本退出并清理；第二次打开正确表单，但因空输入框的 UIAutomator 转储没有输出字段标签而未通过脚本等待。按两项 EditText 及预览操作定位后复验通过，退出 0。这些转储不足以判断 TalkBack 行为。首两次日志分别位于 `/private/tmp/aggregate-a4-local-prompt.L6T9J8/check.log` 和 `/private/tmp/aggregate-a4-local-prompt-recheck.bmw17Q/check.log`；通过日志 `/private/tmp/aggregate-a4-local-prompt-fields.0HljFF/check.log` SHA-256 `cc07c4dff1c6cedfa469ff029c568b85debf1c7c4d5bfd8b426d0561abc83255`。同目录保存表单、结果和截图。验证范围限指定包的本机参数化提示。
