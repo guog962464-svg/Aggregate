@@ -1043,3 +1043,11 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 产品界面从 npm registry 安装 `json5@2.2.3` 并保存本机 CLI 连接。执行 `--version` 显示版本 2.2.3 和退出码 0。向同一连接传入预先确认不存在的 `/aggregate-a4-fixture-missing-42d1.json5`，界面显示运行失败、ENOENT 和退出码 1。标记窗口目标包崩溃审计通过，运行器退出 0。卸载本轮安装包后另行核对用户 0 下无 Aggregate 包，Launcher 前台。范围限该包、两个 CLI 调用及 4 KiB 测试签名候选。
 
 在仓库根以 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-24425ac-npm-cli.TMTsLL/product-npm-cli.py` 运行，ADB 在 PATH。日志 SHA-256 `cd7ec370ebaf00a9de1a67361110a87c7f8d371f25196d90e46baea95bee9b87`，runner SHA-256 `b8101937573f8b125684564f0b1d0c7c2f94e83586d699556b626759e207b303`。同目录留存两次结果 XML 和截图。历史 SIGABRT、独立 Worker 信号诊断、正式签名与 16 KiB 真机保持开放。
+
+### 2026-12-09 · 24425ac 普通候选 npm 包引用与移除保护
+
+使用 A8 页首哈希绑定的 `24425ac` 普通 arm64 严格隔离候选四片。预检确认 LGE-AN10 实体 4 KiB、用户 0、Launcher 前台、同名包不存在，四片校验固定测试证书并无覆盖安装，设备回读哈希一致。
+
+产品 UI 安装 `sleep-ms@2.0.1` 并保存本机 CLI 连接。存在引用时，移除按钮语义状态为禁用。删除本轮创建的连接后，包显示无引用，移除按钮启用。二次确认移除后刷新列表，空状态保留且测试连接按钮禁用。目标包标记窗口崩溃审计通过，runner 退出 0。卸载本轮安装包后另行确认用户 0 无 Aggregate 包、Launcher 前台。本轮未执行 CLI 或测量释放空间。
+
+运行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-24425ac-npm-remove.1Z2j4f/check.py`，工作目录为仓库根，ADB 在 PATH。日志 SHA-256 `e65f70c58d41094b64f1181e5b1154df261b047499f77a0d5dae7f0d1361b334`，脚本 SHA-256 `792ad70caa6c16b11dcbc3d7f022c3e1a07a188589086945c97c182ec10533e3`。同目录保留引用、移除确认和刷新状态 XML。

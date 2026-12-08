@@ -2,7 +2,7 @@
 
 ## 当前验收状态（2026-12-09）
 
-最新留存的普通包名 arm64 Release 候选基线为 `24425ac`，显式启用严格隔离 Node 构建选项。它在 4 KiB 真机复验了本机回环 HTTP MCP 的 401／403 调用结果指引，以及本机 json5 正常和 ENOENT 退出、npm stdio MCP 冷启动恢复、Echo 和文本资源读取。上一批 `ba6f047` 候选保有回环 HTTP 成功和工具失败、本机 npm CLI 和 stdio MCP 的独立真机证据。两批四分包均为测试签名，制品摘要和验收边界见 [A8 候选对照](android-a8-acceptance.md)。默认 Release 及发行范围以当前产品说明为准。
+最新留存的普通包名 arm64 Release 候选基线为 `24425ac`，显式启用严格隔离 Node 构建选项。它在 4 KiB 真机复验了本机回环 HTTP MCP 的 401／403 调用结果指引，以及本机 json5 正常和 ENOENT 退出、npm 引用和移除保护、npm stdio MCP 冷启动恢复、Echo 和文本资源读取。上一批 `ba6f047` 候选保有回环 HTTP 成功和工具失败、本机 npm CLI 和 stdio MCP 的独立真机证据。两批四分包均为测试签名，制品摘要和验收边界见 [A8 候选对照](android-a8-acceptance.md)。默认 Release 及发行范围以当前产品说明为准。
 
 | 阶段 | 已核实 | 仍开放 |
 | --- | --- | --- |
