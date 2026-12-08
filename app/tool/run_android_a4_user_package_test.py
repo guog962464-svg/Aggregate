@@ -45,6 +45,7 @@ class Scenario:
     target: str
     marker: str
     defines: tuple[str, ...]
+    with_node: bool = True
 
 
 NPM = Scenario(INTEGRATION_TEST, LIVE_TEST_MARKER, DART_DEFINES)
@@ -59,6 +60,7 @@ HTTP_STATUS = Scenario(
     "integration_test/android_http_status_test.dart",
     "A7_HTTP_STATUS_TEST_COMPLETED",
     ("--dart-define=A7_HTTP_STATUS_TEST=true",),
+    with_node=False,
 )
 SCENARIOS = {"npm": NPM, "stdio": STDIO, "isolated-cli": ISOLATED_CLI, "http-status": HTTP_STATUS}
 
@@ -225,7 +227,7 @@ def build_flutter_drive_command(flutter: str, serial: str, scenario: Scenario = 
 def gradle_environment(scenario: Scenario = NPM) -> dict[str, str]:
     env = os.environ.copy()
     env["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"] = "true"
-    if scenario == HTTP_STATUS:
+    if not scenario.with_node:
         for flag in ("a3Probe", "a4Node26Probe", "a4IsolatedNodeRelease",
                      "a4NodeProductCandidate", "a4RequireIsolatedNpm"):
             env[f"ORG_GRADLE_PROJECT_{flag}"] = "false"
@@ -495,7 +497,7 @@ def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) ->
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         raise PreflightError(f"APK ELF alignment validation failed: {error}") from error
     print(f"Verified 16 KiB ZIP alignment and ELF headers for {native_count} arm64 libraries.", flush=True)
-    if scenario != HTTP_STATUS and env.get("A4_NODE26_PROBE") == "1":
+    if scenario.with_node and env.get("A4_NODE26_PROBE") == "1":
         validate_node26_apk(APK_PATH)
         print("Verified pinned Node 26 libraries and npm assets in APK.", flush=True)
     apk_hash = _sha256_file(APK_PATH)

@@ -1,3 +1,4 @@
+import base64
 from contextlib import redirect_stdout
 import hashlib
 from io import StringIO
@@ -10,6 +11,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import zipfile
+
+from run_android_host_setup_e2e import redact_fixture_key
 
 from run_android_a4_user_package_test import (
     APK_PATH,
@@ -133,6 +136,17 @@ class DevicePreflightTests(unittest.TestCase):
     def test_existing_4k_device_is_still_the_default(self):
         self.prepare_device(serial=EXPECTED_SERIAL, page_size="4096")
         self.assertEqual(preflight_device(EXPECTED_SERIAL)["pageSize"], "4096")
+
+
+class HostFixtureKeyRedactionTests(unittest.TestCase):
+    def test_redacts_raw_and_command_line_forms(self):
+        key = "synthetic fixture key"
+        encoded = base64.b64encode(key.encode()).decode()
+        diagnostic = f"fixture failed: {key}; --dart-define=fixture={encoded}"
+        self.assertEqual(
+            redact_fixture_key(diagnostic, key),
+            "fixture failed: [fixture key redacted]; --dart-define=fixture=[fixture key redacted]",
+        )
 
 
 class HttpStatusCaseTests(unittest.TestCase):

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from contextlib import redirect_stdout
 import ipaddress
 import json
 import os
@@ -18,9 +19,13 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
+from run_android_a4_user_package_test import (
+    APK_PATH, PreflightError, Scenario, _sha256_file, build_and_validate_apk,
+    preflight_device, resolve_aapt, resolve_flutter, run_device_test,
+)
+
 
 APP_DIR = Path(__file__).resolve().parents[1]
-ISOLATED_PACKAGE = "io.github.guog962464.aggregate.integration"
 SERVICE_TYPE = "_aggregate-host._tcp"
 
 
@@ -28,21 +33,18 @@ def run(args: list[str], *, cwd: Path | None = None, **kwargs):
     return subprocess.run(args, cwd=cwd, check=True, **kwargs)
 
 
-def package_is_installed(device: str, package: str) -> bool:
-    result = subprocess.run(
-        ["adb", "-s", device, "shell", "pm", "path", package],
-        capture_output=True,
-        text=True,
-    )
-    return result.stdout.strip().startswith("package:")
+def redact_fixture_key(text: str, secret: str) -> str:
+    if not secret:
+        return text
+    encoded = base64.b64encode(secret.encode()).decode()
+    return text.replace(secret, "[fixture key redacted]").replace(encoded, "[fixture key redacted]")
 
 
 def tail(path: Path, secret: str, count: int = 100) -> str:
     if not path.exists():
         return "(no log was produced)"
     content = path.read_text(errors="replace")
-    if secret:
-        content = content.replace(secret, "[fixture key redacted]")
+    content = redact_fixture_key(content, secret)
     return "\n".join(content.splitlines()[-count:])
 
 
@@ -156,23 +158,12 @@ def main() -> int:
             parser.error("--host-address must match the current en0 IPv4 address")
 
     device = options.device
-    devices = run(["adb", "devices", "-l"], capture_output=True, text=True).stdout
-    device_line = next(
-        (line for line in devices.splitlines() if line.startswith(device + " ")),
-        None,
-    )
-    if device_line is None or " device " not in device_line:
-        parser.error(f"{device} is not an online ADB device")
-    if device.startswith("emulator-") or re.search(
-        r"(?:^|\s)(?:model:.*(?:emulator|sdk)|device:.*(?:emulator|generic))",
-        device_line,
-        re.IGNORECASE,
-    ):
-        parser.error("this acceptance runner requires physical Android hardware")
-
-    package_ids = (ISOLATED_PACKAGE, ISOLATED_PACKAGE + ".test")
-    if any(package_is_installed(device, package) for package in package_ids):
-        parser.error("an isolated integration package is already installed")
+    if os.environ.get("ALLOW_DEVICE_TEST") != "1":
+        parser.error("set ALLOW_DEVICE_TEST=1 to run the isolated physical-device fixture")
+    try:
+        preflight_device(device)
+    except PreflightError as error:
+        parser.error(str(error))
 
     fixture_dir = Path(tempfile.mkdtemp(prefix="aggregate-host-setup-e2e-"))
     mac_log = fixture_dir / "mac.log"
@@ -181,7 +172,7 @@ def main() -> int:
     fixture_secret = ""
     mac_process: subprocess.Popen | None = None
     reverse_ports: list[int] = []
-    reverse_added = False
+    installed_reverse_ports: list[int] = []
     android_result_written = False
     success = False
 
@@ -332,60 +323,48 @@ def main() -> int:
                     "-s",
                     device,
                     "reverse",
+                    "--no-rebind",
                     f"tcp:{port}",
                     f"tcp:{port}",
                 ],
                 capture_output=True,
                 text=True,
             )
-            reverse_added = True
+            installed_reverse_ports.append(port)
 
-        environment = os.environ.copy()
-        environment["ORG_GRADLE_PROJECT_aggregateIsolatedIntegration"] = "true"
-        android_command = [
-            "flutter",
-            "test",
-            "--no-pub",
-            "--no-uninstall",
-            "--reporter",
-            "expanded",
+        scenario = Scenario(
             "integration_test/android_host_setup_e2e_test.dart",
-            "-d",
-            device,
-            "--dart-define=aggregateHostSetupFixtureInvitationBase64="
-            + base64.b64encode(payload.encode()).decode(),
-            "--dart-define=aggregateHostSetupFixtureSecretBase64="
-            + base64.b64encode(fixture_secret.encode()).decode(),
-            "--dart-define=aggregateHostMcpFixtureInvitationBase64="
-            + base64.b64encode(mcp_payload.encode()).decode(),
-            f"--dart-define=aggregateHostSetupFixtureDropControlPort={drop_control_port}",
-        ]
-        try:
-            with android_log.open("w") as output:
-                android = subprocess.run(
-                    android_command,
-                    cwd=APP_DIR,
-                    env=environment,
-                    stdout=output,
-                    stderr=subprocess.STDOUT,
-                    timeout=600,
-                )
-        except subprocess.TimeoutExpired:
-            (fixture_dir / "android-result.txt").write_text("failed")
-            android_result_written = True
-            raise TimeoutError("Android integration test exceeded 10 minutes")
-
-        result = "passed" if android.returncode == 0 else f"failed:{android.returncode}"
+            "A5_HOST_SETUP_TEST_COMPLETED",
+            (
+                "--dart-define=aggregateHostSetupFixtureInvitationBase64="
+                + base64.b64encode(payload.encode()).decode(),
+                "--dart-define=aggregateHostSetupFixtureSecretBase64="
+                + base64.b64encode(fixture_secret.encode()).decode(),
+                "--dart-define=aggregateHostMcpFixtureInvitationBase64="
+                + base64.b64encode(mcp_payload.encode()).decode(),
+                f"--dart-define=aggregateHostSetupFixtureDropControlPort={drop_control_port}",
+            ),
+            with_node=False,
+        )
+        with android_log.open("w") as output, redirect_stdout(output):
+            flutter = resolve_flutter()
+            artifact = build_and_validate_apk(flutter, resolve_aapt(), scenario)
+            before = preflight_device(device)
+            if _sha256_file(APK_PATH) != artifact["sha256"]:
+                raise RuntimeError("the verified Android APK changed before installation")
+            android_result = run_device_test(flutter, device, before, scenario)
+        result = "passed" if android_result == 0 else f"failed:{android_result}"
         (fixture_dir / "android-result.txt").write_text(result)
         android_result_written = True
-        if android.returncode:
-            raise RuntimeError(f"Android integration test exited {android.returncode}")
+        if android_result:
+            raise RuntimeError(f"Android integration test exited {android_result}")
 
         mac_return = mac_process.wait(timeout=90)
         if mac_return:
             raise RuntimeError(f"Mac fixture test exited {mac_return}")
         for log_path in (mac_log, android_log):
-            if fixture_secret in log_path.read_text(errors="replace"):
+            content = log_path.read_text(errors="replace")
+            if redact_fixture_key(content, fixture_secret) != content:
                 raise RuntimeError("fixture private key appeared in an integration log")
         success = True
         print(
@@ -401,7 +380,7 @@ def main() -> int:
             else "Scope: test certificate, fake Node/npm/mpv/CLI, isolated HOME and MacRuntime data"
         )
     except Exception as error:
-        print(f"INTEGRATION FAILURE: {type(error).__name__}: {error}")
+        print(f"INTEGRATION FAILURE: {type(error).__name__}: {redact_fixture_key(str(error), fixture_secret)}")
         print("--- Mac fixture (last 100 lines) ---")
         print(tail(mac_log, fixture_secret))
         print("--- Android client (last 100 lines) ---")
@@ -416,25 +395,17 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 mac_process.kill()
                 mac_process.wait()
-        if reverse_added:
-            for port in reversed(reverse_ports):
-                subprocess.run(
-                    ["adb", "-s", device, "reverse", "--remove", f"tcp:{port}"],
-                    capture_output=True,
-                    text=True,
-                )
-        for package in package_ids:
-            if package_is_installed(device, package):
-                subprocess.run(
-                    ["adb", "-s", device, "uninstall", package],
-                    capture_output=True,
-                    text=True,
-                )
+        for port in reversed(installed_reverse_ports):
+            removed = subprocess.run(
+                ["adb", "-s", device, "reverse", "--remove", f"tcp:{port}"],
+                capture_output=True,
+                text=True,
+            )
+            if removed.returncode:
+                success = False
+                print(f"Could not remove fixture reverse mapping tcp:{port}")
         shutil.rmtree(fixture_dir, ignore_errors=True)
-        print(
-            "Cleanup: fixture reverse mapping removed; isolated test packages "
-            "removed; normal Aggregate package was not targeted"
-        )
+        print("Fixture cleanup finished; Android package cleanup uses the guarded runner.")
 
     return 0 if success else 1
 

@@ -170,3 +170,9 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 在 LGE-AN10 执行 `ALLOW_DEVICE_TEST=1 python3 -u app/tool/run_android_a4_user_package_test.py --run-device --scenario http-status`，现场 PAGE_SIZE=4096，runner 退出 0。APK SHA-256 `024b00e7f5b15391b1da615bfa3bf1fe4164ed9d0a47fa2e4e97614a89988692`。业务用例与 tearDown 计数 2/2，完成标记和标记窗口崩溃审计均通过。隔离包已清理，user 0 无普通或隔离 Aggregate 包，桌面恢复。日志 `/private/tmp/aggregate-a7-http-device.nPWawR/runner.log` SHA-256 `695e1eef0f55ab380567cc537dc8b1d13fc169b030410b878c0e4a92f342479c`。59 项 Python runner 测试和 Dart 定向分析通过。本轮未连接生产 Host，也未验证生产 WSS 错误矩阵。
 
 同一 `http-status` 真机场景进一步改为通过产品 `ConnectionSetupDialog` 输入连接信息和测试。LGE-AN10 现场 4 KiB，实际回环 500、401、403 对应诊断分别显示，保存控件均为 disabled 且无回调，点击不会保存，列表仍为空。日志继续验证无合成 Token 或正文。runner 退出 0，完成标记和崩溃审计通过，测试包已卸载，设备恢复桌面。Dart 定向分析通过。日志及 APK 哈希见 `/private/tmp/aggregate-a7-http-ui.fbyckp/runner.log`。这次覆盖 Android 设置页的本机 HTTP 反馈，生产 Host WSS、真实密钥及分屏输入法未验。
+
+### 跨设备 WSS 测试的安装预检
+
+Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。命令需显式设置 `ALLOW_DEVICE_TEST=1`，在启动夹具前检查设备和普通包状态，在安装前重新检查设备与实际 APK SHA-256。通过预检的 `.integration` APK 由 Flutter 使用预构建二进制运行，沿用标记窗口崩溃审计和清理检查。ADB reverse 使用 `--no-rebind`，只清理由本轮成功绑定的端口。失败诊断遮蔽临时夹具密钥原文及 Base64 形式。Android 夹具新增主机显式断开后调用获 `connectionFailed` 和离线提示的断言。
+
+60 项 Python runner 测试和 Android 集成测试的 Dart 分析通过。使用同一 Android 测试入口生成 build-only APK，未注入会话参数；隔离包名、Debug、无 instrumentation、签名和 7 个 arm64 ELF 静态对齐预检通过，SHA-256 `3ba4290658fa26f97ca9a2b97199741f60eefff8939df4fa270692a2d0bdcd52`。本轮未启动 Mac fixture 或操作手机；新增跨机诊断断言须用配对夹具实测，生产 Host 矩阵仍开放。

@@ -9,6 +9,7 @@ import 'package:aggregate/platform/android/android_host_manager.dart';
 import 'package:aggregate/platform/android/android_host_pairing_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate/platform/android/android_runtime_store.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -590,6 +591,16 @@ void main() {
         ),
         isTrue,
       );
+      final offlineRun = await runtime.invoke(plainCliTool.id, const {
+        'value': 'must-not-be-dispatched-offline',
+      }, permissionGranted: true);
+      final offlineResult = await runtime
+          .watchRun(offlineRun.id)
+          .firstWhere((event) => event.state == RunState.failed)
+          .timeout(const Duration(seconds: 10));
+      expect(offlineResult.failure?.code, RuntimeErrorCode.connectionFailed);
+      expect(offlineResult.failure?.message, contains('离线'));
+
       final reconnectedHost = await manager.connect(pairedMcpHost.hostId);
       expect(reconnectedHost.hostId, pairedMcpHost.hostId);
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
@@ -607,6 +618,7 @@ void main() {
       await runtime.dispose();
       await directory.delete(recursive: true);
     }
+    debugPrint('A5_HOST_SETUP_TEST_COMPLETED');
   });
 }
 
