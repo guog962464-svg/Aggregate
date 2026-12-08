@@ -234,3 +234,5 @@ Android 经真实 RuntimePort/WSS 启动一个长时 run.invoke CLI 和一个独
 Android 用真实 Keystore 签名的同一 WSS 会话发送两个 operationId 与载荷相同的 run.invoke，两次返回同一运行编号；用该 operationId 改变参数再发，Host 返回 -32003。Mac 夹具通过 CLI 写入的文件独立核对，只有原始操作的一条执行记录。该轮按顺序发送，未验证会话重连、Host 重启或并发重发。
 
 以 b950833 加本次改动运行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计和隔离清理通过。APK SHA-256 e335027594a829723a4e66cd4584f476c892bb9063b8ff6d5aade86bba6cf6d1。日志 /private/tmp/aggregate-a5-idempotency.zCOVGk/runner.log，SHA-256 0f8767f5e26bd89b53ab8acb0aedcbbb4f41f7390bf2c754bde81290a1887863。Host RPC 定向测试 35/35 和 Dart 定向分析通过。首轮比较了两个反序列化 RunId 对象的身份，失败记录在 /private/tmp/aggregate-a5-idempotency.sqmr5J/runner.log；复验改为比较其值。生产 WSS 仍待验。
+
+同一验证进一步覆盖突然断开后的重连。Android 先在原 WSS 会话调用并重发，然后由回环代理切断活跃连接。Android 确认离线并自动重连，再使用原 operationId 和载荷重发；三次响应的运行编号相同，改参数仍得到 -32003，Mac 执行日志仍只有一条。以 956cc02 加本次测试改动运行同一命令，4 KiB 真机、标记窗口审计与隔离清理通过，Dart 定向分析通过。APK SHA-256 7f15fe84bd3da1adfcbf27796871346926943a983c4fa7b765e6579853f1c841。日志 /private/tmp/aggregate-a5-idempotency-reconnect.2ynam2/runner.log，SHA-256 7b5d6e58d81f7f4ffc54926fa475f955d1f2c0bef876278cd39dc70f911f487b。此轮复用同一 Host 进程中的已完成结果，首个回执在断开前已收到；首回执丢失、Host 重启、并发重发和生产网络仍待独立验收。
