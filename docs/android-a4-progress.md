@@ -638,3 +638,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 补充宿主回归：恢复标记包含合法 JSON `null` 时会保留标记及其关联目录，继续安装并正常回收其他有效标记。旧实现因读取空值属性在安装前退出，定向回归先失败。修复后 Node 探针测试 13/13 通过，语法和差异检查通过。此修补尚未重建 APK 或在设备运行。
 
 以 `29b7d1b` 加同一用例的无效标记夹具重建隔离 Debug APK，在 LGE-AN10 / 4 KiB 上确认合法 JSON `null` 标记及关联目录原样保留，有效标记仍回收，RuntimePort 安装成功。受保护 runner 退出 0，2 项通过、11 项跳过，标记窗口无隔离包崩溃。APK SHA-256 `4c6c346cf9ceb976ab7353ae4f564a358018872b0cdc41f4a09c86be7bd6316b`，日志 `/private/tmp/aggregate-a4-invalid-promotion.8Mt5Js`。隔离包已清理，Launcher 前台。
+
+以 `33c9427` 和固定 Node v26.14.0 输入执行 `flutter build apk --release --no-pub --target-platform android-arm64`，测试签名的隔离 Release APK SHA-256 为 `5e81bcca9a988a75390e866c2d14283d006d5cea63fd6ba1050d388a99ae6e8c`。包内恢复脚本与源码逐字节一致，包名、非 debuggable、签名、10 个 arm64 库的 ELF 和 APK ZIP 对齐均通过。使用 `run_android_release_cold_start.py` 在 LGE-AN10（现场页大小 4096 字节）冷启动，runner 退出 0，MainActivity resumed，PID 3680，系统报告启动耗时 1564 ms；隔离包已卸载。该轮覆盖 Release 应用冷启动，Release 的 npm 命令和 MCP 资源/提示仍需单独复验。
