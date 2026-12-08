@@ -556,3 +556,9 @@ LGE-AN10 / Android 15 / 4 KB 隔离测试用默认终端模式启动 npm CLI，�
 LGE-AN10 / Android 15 / 4 KB 的隔离回归让本机 Node CLI 启动一个同前台组的 Android shell 子进程。分别从终端写入 Ctrl+C 字节和调用 RuntimePort 的中断接口。两次都观察到 Node 与子进程处理 SIGINT，子进程退出码为 0。并行 MCP 会话在每次中断后仍由原 PID 和同一实例响应，调用计数连续。窗口变化事件及既有终端页面流程也通过。
 
 隔离集成 2/2、定向分析和标记日志崩溃检查通过，隔离包已清理。APK SHA-256 `b26f1859dc5de4e8d4c2ff3d4f29b6ac4f82a5b62a159d604fba7dcaf4a64483`。独立后台进程组、shell 作业切换、实际系统输入法、正式 Release 及 16 KB 真机仍待验证。
+
+### 2026-12-08 Android 原生输入连接的中文组合回归
+
+LGE-AN10 / Android 15 / 4 KB 隔离测试进入本机 npm CLI 终端页，使用焦点窗口内的 Android InputConnection 模拟输入法组合 nihao 并确认「你好」。真实 Node CLI 收到 UTF-8 回显「你好」，未收到未确认的拼音；回显后页面中断和正常退出仍通过。测试方法只接受 .integration Debug 包中的焦点 FlutterView，输入为固定夹具。
+
+隔离集成 2/2、定向分析和崩溃日志检查通过，隔离包已清理。APK SHA-256 d8abebe77ccf21a2c18d977ea70c55c35e5efd5e60e2d7433d0173cb2da99713。这覆盖 Android 原生输入连接到本地 PTY 的路径，厂商键盘候选交互、正式 Release 和 16 KB 真机仍待验收。

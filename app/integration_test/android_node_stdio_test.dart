@@ -457,11 +457,15 @@ Future<void> _verifyTerminalPage(
     () => outputContains('TTY:true,true,true'),
     'Opening the terminal page did not start the CLI',
   );
-  terminal().textInput('x');
+  await tester.tap(surface);
+  await tester.pumpAndSettle();
+  await const MethodChannel('aggregate/node_stdio')
+      .invokeMethod<void>('testImeComposition');
   await _waitFor(
-    () => outputContains('INPUT:x SIZE:'),
-    'Terminal page input did not reach the CLI',
+    () => outputContains('INPUT:你好 SIZE:'),
+    'Committed Android IME text did not reach the CLI',
   );
+  expect(terminal().buffer.getText(), isNot(contains('INPUT:nihao')));
   await tester.tap(find.byTooltip('中断程序'));
   await _waitFor(
     () => outputContains('RECEIVED:SIGINT'),

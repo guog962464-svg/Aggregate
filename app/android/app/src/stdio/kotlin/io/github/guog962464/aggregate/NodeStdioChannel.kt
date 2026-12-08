@@ -1,6 +1,8 @@
 package io.github.guog962464.aggregate
 
+import android.app.Activity
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
@@ -12,6 +14,8 @@ import android.os.ParcelFileDescriptor as Fd
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.view.inputmethod.EditorInfo
+import io.flutter.embedding.android.FlutterView
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -27,6 +31,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     private external fun nativeOpenTerminal(): IntArray?
     private external fun nativeResizeTerminal(master: Int, columns: Int, rows: Int): Boolean
 
+    private val activity = context as? Activity
     private val app = context.applicationContext
     private val channel = MethodChannel(messenger, "aggregate/node_stdio")
     private val main = Handler(Looper.getMainLooper())
@@ -42,6 +47,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
+        if (call.method == "testImeComposition") {
+            return commitTestComposition(result)
+        }
         if (call.method == "open") {
             val id = call.argument<String>("packageId")
             val bin = call.argument<String>("bin")
@@ -72,6 +80,25 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             "close" -> worker.release(result)
             else -> result.notImplemented()
         }
+    }
+
+    // Exercise the native input connection with a fixed IME composition in
+    // the isolated integration APK. Never inject input into another window.
+    private fun commitTestComposition(result: MethodChannel.Result) {
+        if (app.packageName != "io.github.guog962464.aggregate.integration" ||
+            app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
+        ) return result.notImplemented()
+
+        val view = activity?.currentFocus as? FlutterView
+        if (view == null || !view.hasWindowFocus()) {
+            return result.error("testFocus", "Isolated Flutter window is not focused", null)
+        }
+        val connection = view.onCreateInputConnection(EditorInfo())
+        if (connection == null ||
+            !connection.setComposingText("nihao", 1) ||
+            !connection.commitText("你好", 1)
+        ) return result.error("testIme", "Native input connection rejected composition", null)
+        result.success(null)
     }
 
     fun close() {
