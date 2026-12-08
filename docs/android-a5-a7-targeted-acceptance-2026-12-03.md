@@ -272,3 +272,11 @@ LGE-AN10 4 KiB 隔离 Debug 包挂载产品 CapabilityRunPage，通过输入参�
 MacRuntime 在独立内存凭证存储中保存合成 Bearer Token，经真实 HTTP MCP 完成发现和一次成功调用。随后夹具让相同 Token 的工具 POST 返回 HTTP 401。Android 产品页经 Wi-Fi WSS 发起工具调用，在结果面板显示“结果待确认”，展开错误详情后提示 MCP 认证失效并指引检查执行端、更新连接凭据。屏幕不回显 Token，Mac 已保存连接文件也不包含 Token。后续 Host 撤销、CLI 和 PTY 释放、Host 身份失效结果页仍通过。早期失败分别涉及会话活动恢复后的确认文案和夹具长作业缺少清单 schema 字段，最后使用独立长作业功能复验。
 
 以 685b913 加本次测试改动执行无窗口 Wi-Fi 截图命令，LGE-AN10 4 KiB，退出 0，崩溃审计和隔离清理通过。APK SHA-256 346fea0e2e930bf9120ef8161abc6962f526d92ce422a8e8ee8d5391131be97f。日志 /private/tmp/aggregate-a7-mcp-token.Zkyw13/runner.log，SHA-256 cc647ec34718a35233300ce6a66146107026a2516ce4fed227910acb128b9d9c。[Token 失效深色截图](screenshots/android-a7.6/a7-wss-mcp-token-expired-dark.png) 1312×2848，SHA-256 0c9b8367b848cc24b222ba279b9ebfecf202edd6cc4b681af28a9a7f0942b813。两个 Dart 文件的定向分析通过。使用真实 HTTP 状态及 WSS 传输、测试凭证和测试 Host，生产服务和正式签名仍需独立验收。
+
+### 2026-12-09 · 普通候选在测试 Host 停止后的结果页
+
+复用 4423f35 普通包名测试签名四片，在 LGE-AN10 现场 4 KiB 安装并回读匹配。手机经 Wi-Fi WSS 配对测试 Mac Host，先成功调用 CLI，Mac 夹具核对该次命令执行。保留新打开的远程命令页，然后结束测试 Host。首轮在自动重连期间提交，界面显示「运行失败」「配对 Mac」，详情为「正在连接 Mac Host」。该轮未满足稳定离线断言，保留 `product-host-reconnecting.log` 与 `product-host-reconnecting-details.xml`。
+
+第二轮在 Host 退出后等 112 秒使自动重连窗口结束，再从保留页面提交。运行页显示「运行失败」「配对 Mac」及检查网络与执行端在线状态，展开详情显示「Mac Host 离线」，没有成功输出或「结果待确认」。测试 Host 已退出，手机仍将命令定位到原 Mac 执行端。目标包标记窗口审计及清理通过，Launcher 恢复前台。
+
+在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-terminal-denied.AdQykr/product-host-offline.py，第二轮退出 0。同目录日志 `product-host-offline.log` SHA-256 `be5be356b8185b86cbb934099ba6c8d65465d050ca7dd5438698e86bb237037d`，截图 `product-offline-cli-result.png` SHA-256 `22e645503ef732edeb02c558a3d24af5c96cc0e9bba4883baff9b9b41d4adaa6`。范围为测试 Host 和普通候选 4 KiB UI 的发起前断线；生产 WSS、已派发后断线和 16 KiB 真机另验。
