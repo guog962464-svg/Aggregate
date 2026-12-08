@@ -979,3 +979,9 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 用 98904b9 归档的普通候选测试签名四分包，在 LGE-AN10 4 KiB 实际安装并回读一致。产品界面从 registry 安装 Everything Server、完成本机 stdio MCP 握手并保存连接。强停应用再冷启动，未重装 npm 包已恢复工具；前后均观察到独立于应用 UID 的 Worker（PID 7884 与 8179）。Echo 返回固定文本，读取 architecture.md 得到目标 URI、text/markdown 及 Everything Server 标题。标记窗口崩溃审计通过，测试包卸载并恢复 Launcher。
 
 在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONDONTWRITEBYTECODE=1、PYTHONPATH=app/tool，运行 `python3 -u /private/tmp/aggregate-a4-current-npm-mcp.ns4UKy/product-npm-mcp.py`，退出 0。日志 `check.log` SHA-256 `0a52f9f6e6df6b479bc213a660d5a2720bf8b387425b836ee7b97096f4dc2712`，同目录留存 Echo 与资源截图。范围限指定包、文本资源、测试签名和 4 KiB。
+
+### 2026-12-09 · 历史原生崩溃符号化前置核对
+
+离线复核历史脱敏报告，crash 和 all 两份记录的过滤后回溯均为空，仍无法识别 destroyed mutex 的所有者。用 NDK r30 的 `llvm-readelf -n` 检查留存的当前普通候选 APK/AAB 和既有隔离 Release APK。三份容器各有 10 个 arm64 ELF，均有 8 个 GNU Build ID；普通 APK 与 AAB 的逐库摘要和 Build ID 一致。三个包内 `libnode.so` 的 SHA-256 均为 `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5`，与固定构建输入逐字节一致，输入和包内库都未声明 GNU Build ID。另一未声明 Build ID 的库为 `libflutter_pty2.so`。
+
+当前候选的 `libaggregate_node_probe.so` 有 Build ID `bfa8d3af04a56206729667cc5adae20e256126f1`。将来若该候选发生崩溃，应按准确容器及库 SHA-256 留存 `libnode.so` 和对应符号输入，同时记录报告中的模块、相对 PC、PID/TID、请求及代次。当前制品的摘要不能反推历史崩溃二进制，历史 SIGABRT 仍开放。清单 `/private/tmp/aggregate-native-build-id.Cewf2u/build-id-inventory.json` SHA-256 `2308136f1a42efc63d2f0006d7e66afcc547b42a49caa1c7324341c0e529a52f`。本轮未操作设备。
