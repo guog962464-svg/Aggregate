@@ -258,6 +258,7 @@ class ResolvedGradleComponentTest(unittest.TestCase):
         row = self.manifest["components"][1]
         row["pomLicenseEvidence"] = {
             "status": "direct-declarations",
+            "queryOutcome": "component-unresolved",
             "source": "single-coordinate-cache-pom",
             "sha256": "c" * 64,
             "declarations": [{"name": "Example License", "url": ""}],
@@ -268,6 +269,17 @@ class ResolvedGradleComponentTest(unittest.TestCase):
         self.assertEqual(json.loads(properties["aggregate:pom-license-evidence"]), row["pomLicenseEvidence"])
         row["pomLicenseEvidence"]["declarations"] = []
         with self.assertRaisesRegex(ValueError, "POM license declaration list"):
+            GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+
+    def test_verification_failure_cannot_claim_pom_bytes(self):
+        row = self.manifest["components"][1]
+        evidence = {"status": "query-verification-failed", "queryOutcome": "verification-failed"}
+        row["pomLicenseEvidence"] = evidence
+        components, _ = GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+        properties = {p["name"]: p["value"] for p in components[1]["properties"]}
+        self.assertEqual(json.loads(properties["aggregate:pom-license-evidence"]), evidence)
+        evidence["source"] = "single-coordinate-cache-pom"
+        with self.assertRaisesRegex(ValueError, "after verification failure"):
             GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
 
     def test_rejects_mismatched_apk_and_invalid_artifact_hash(self):

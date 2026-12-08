@@ -594,3 +594,7 @@ Android 工具 70 项及独立准备器 2 项测试均通过。隔离 stdio APK 
 在 adc39d5 的最新 Node 26 输入和许可资产下，LGE-AN10（API 35，PAGE_SIZE=4096）连续通过 stdio 与 npm 两个隔离场景。stdio APK 3f82cb47e3469e841134a2a200afffd3da3d502aa5953a1a1b64385f59645c98，结果 2/2，覆盖本机终端、前台子进程信号、输入连接和 MCP。npm APK c56075a277b44e506a5016823bc40d958445724594d3300b5cf14d1e65f4df29，结果 2 项通过、11 项按场景跳过；实际 Node v26.14.0，semver@7.8.6 安装、有效及无效参数退出码、已保存 CLI 与实际 npm stdio MCP 配置恢复、调用和清理均通过。
 
 两轮均通过隔离包签名、16 KiB 静态对齐、二进制/许可哈希和标记窗口 crash audit；测试包已卸载，普通包状态保持一致，最后在 HONOR Launcher。12 月 4 日 SIGABRT 在本轮未复现，历史根因仍开放。本轮验证 4 KiB 实体 Debug 路径，正式 Release 的本机 Node 和 16 KiB 运行仍待验收。
+
+### 2026-12-08 操作日志恢复与管道的宿主复验
+
+基线 `8a63790`。执行 `flutter test --no-pub --reporter expanded test/android_runtime_port_journal_recovery_test.dart test/android_runtime_port_test.dart` 共 41/41 通过。已提交的 RuntimePort 接缝覆盖安装和移除日志写入失败、重开后回读结果未知及不重放。用 `clang++ -std=c++17 -Wall -Wextra -Werror` 编译并运行现有 `stdio_pipes_test.cpp`，退出 0。已有断言覆盖重复 fd 别名、命名 FIFO 的读写端共用、stdout 提前关闭后仍可独立观察 stdin EOF。macOS 此轮未执行 Linux 专属匿名 pipe 分支；此前 Android shell 验证范围记录如上。本轮复用已有用例，未使用设备。

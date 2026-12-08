@@ -154,3 +154,13 @@ A4 npm 运行器以 build-only 重建了 APK，SHA-256 与 LGE-AN10 已验工件
 
 - 外部解析图 /private/tmp/aggregate-a4-gradle-pom-evidence-1208.json SHA-256 54b06a04e7aae3db45713e8bb77f0df02f1d63e3825afab75d9109bfd426fadf。
 - 500 组件 BOM /private/tmp/aggregate-a4-node26-with-pom-1208.cdx.json SHA-256 4f9db41a1b834c96c4aa3e9ed0388a96888d586d48ea8214596e521ad63a5358。104 项证据均可读，composition 仍为 incomplete，生成器 25/25 测试通过。
+
+### 2026-12-08 区分 Gradle 查询与缓存中的 POM 证据
+
+基于 `8a63790`，针对同一已验 APK 的离线导出，在 104 个 Maven 坐标中记录到 1 个 `resolved` 和 103 个 `artifact-unresolved`。临时诊断只检查异常类型及离线缓存未命中特征，103 项均为 Gradle `ArtifactResolveException` 且提示离线模式下查询所需制品未缓存。同坐标唯一缓存文件仍可供查阅，尚未绑定到实际解析的仓库。组件或制品查询没有返回所需条目时分别记录；明确的 Gradle 依赖验证失败会单独记录并停止该坐标的缓存回退。导出保留结果类别，不导出原始异常消息。
+
+POM 读取只接受 Maven `project` 根及标准或空命名空间，忽略其他命名空间中的同名元素。无直接 `name` 或 `url` 的 10 项单独标记；其余 94 项声明内容、104 项 POM 哈希及父坐标与上轮一致。CycloneDX 保留查询结果和来源，不据此填充 `licenses`。组件仍为 500，composition 仍为 `incomplete`。
+
+离线 Gradle 导出、26 个生成器单测及 XML 定向夹具通过。XML 夹具覆盖前缀 Maven 命名空间、忽略外来命名空间声明、仅有注释的许可条目以及拒绝错误根。Gradle 图 `/private/tmp/aggregate-a4-gradle-pom-query-1208.json` SHA-256 `99a202a86aa3a61fb0328877c04a5de37ab68fab958156b1b6fe0e004e214403`；CycloneDX `/private/tmp/aggregate-a4-node26-pom-query-1208.cdx.json` SHA-256 `9e8523daf0e1920e729588af3a178a660e434590feb2de03d2d8277ec5761c40`。发行许可、完整 NOTICE 与构建来源证明仍待复核。
+
+后续用同一提交输入和配置在线查询一次（移除 `--offline`），Gradle 退出 0，104/104 均通过 `MavenPomArtifact` 查询取得。104 个 POM 的哈希、声明和父坐标与离线记录相同，APK 哈希、运行时图和已解析 AAR/JAR 哈希也一致。在线成果 `/private/tmp/aggregate-a4-gradle-pom-online-1208.json` SHA-256 `a7dd3f5708939b4f3bd6d7594317a5b4e41243ad77349af6f45e93611b126b0d`，对应 `/private/tmp/aggregate-a4-node26-pom-online-1208.cdx.json` SHA-256 `812b970e44f0a43a1634ae691a2a02eda9f4da13341eb6435ece06cbd9e0f141`。本次可直接引用同配置下 Gradle 查询返回的 POM 原文。查询与运行时制品解析分别执行，尚无逐个组件的仓库源证明。

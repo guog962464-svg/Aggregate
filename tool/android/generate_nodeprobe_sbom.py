@@ -420,13 +420,32 @@ def validate_gradle_pom_evidence(evidence: object, coordinate: str) -> dict[str,
     if not isinstance(evidence, dict):
         raise ValueError(f"invalid POM evidence for {coordinate}")
     status = evidence.get("status")
+    query_outcome = evidence.get("queryOutcome")
+    normalized = {"status": status}
+    if "queryOutcome" in evidence:
+        if query_outcome not in (
+            "resolved", "verification-failed", "component-unresolved", "component-not-listed",
+            "artifact-unresolved", "artifact-not-listed",
+        ):
+            raise ValueError(f"invalid POM query outcome for {coordinate}")
+        normalized["queryOutcome"] = query_outcome
+    if status == "query-verification-failed" or query_outcome == "verification-failed":
+        if status != "query-verification-failed" or query_outcome != "verification-failed" or (
+            {"source", "sha256", "declarations", "parent"} & evidence.keys()
+        ):
+            raise ValueError(f"invalid POM evidence after verification failure for {coordinate}")
+        return normalized
     if status in ("no-pom-found", "ambiguous-cache-pom"):
-        return {"status": status}
-    if status not in ("direct-declarations", "no-direct-declarations"):
+        if query_outcome == "resolved":
+            raise ValueError(f"missing POM evidence for resolved query for {coordinate}")
+        return normalized
+    if status not in ("direct-declarations", "no-direct-declarations", "no-direct-name-or-url"):
         raise ValueError(f"invalid POM evidence status for {coordinate}")
     source = evidence.get("source")
     if source not in ("gradle-query", "single-coordinate-cache-pom"):
         raise ValueError(f"invalid POM evidence source for {coordinate}")
+    if query_outcome is not None and (source == "gradle-query") != (query_outcome == "resolved"):
+        raise ValueError(f"POM evidence source does not match query outcome for {coordinate}")
     digest = validate_inventory_digest(evidence.get("sha256"), f"POM for {coordinate}")
     declarations = evidence.get("declarations")
     if not isinstance(declarations, list) or bool(declarations) != (status == "direct-declarations"):
@@ -437,10 +456,10 @@ def validate_gradle_pom_evidence(evidence: object, coordinate: str) -> dict[str,
             or not isinstance(row.get("url"), str) or not (row["name"] or row["url"])
         ):
             raise ValueError(f"invalid POM license declaration for {coordinate}")
-    normalized = {
-        "status": status, "source": source, "sha256": digest,
+    normalized.update({
+        "source": source, "sha256": digest,
         "declarations": [{"name": row["name"], "url": row["url"]} for row in declarations],
-    }
+    })
     if isinstance(parent := evidence.get("parent"), str) and parent:
         normalized["parent"] = parent
     return normalized

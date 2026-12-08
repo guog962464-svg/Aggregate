@@ -5,6 +5,8 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.artifacts.result.UnresolvedArtifactResult
+import org.gradle.api.artifacts.result.UnresolvedComponentResult
 import org.gradle.maven.MavenModule
 import org.gradle.maven.MavenPomArtifact
 
@@ -46,20 +48,42 @@ gradle.projectsEvaluated {
                 componentFilter { it instanceof ModuleComponentIdentifier }
             }.artifacts.artifacts.groupBy { componentKey(it.id.componentIdentifier) }
             def moduleIds = resolution.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+            // Gradle 9.3 wraps verification exceptions in unresolved query results.
+            def verificationFailed = { Throwable failure ->
+                for (def cause = failure; cause != null; cause = cause.cause) {
+                    if (cause.class.name == 'org.gradle.api.internal.artifacts.verification.exceptions.DependencyVerificationException') {
+                        return true
+                    }
+                }
+                false
+            }
             def poms = app.dependencies.createArtifactResolutionQuery()
                 .forComponents(moduleIds)
                 .withArtifacts(MavenModule, MavenPomArtifact)
-                .execute().resolvedComponents.collectEntries { component ->
-                    def candidates = component.getArtifacts(MavenPomArtifact).findAll {
-                        it instanceof ResolvedArtifactResult
+                .execute().components.collectEntries { component ->
+                    def key = componentKey(component.id)
+                    if (component instanceof UnresolvedComponentResult) {
+                        return [(key): [outcome: verificationFailed(component.failure)
+                            ? 'verification-failed' : 'component-unresolved']]
                     }
+                    def results = component.getArtifacts(MavenPomArtifact)
+                    if (results.any { it instanceof UnresolvedArtifactResult && verificationFailed(it.failure) }) {
+                        return [(key): [outcome: 'verification-failed']]
+                    }
+                    def candidates = results.findAll { it instanceof ResolvedArtifactResult }
                     if (candidates.size() > 1) {
                         throw new GradleException("Multiple POM files resolved for ${component.id}")
                     }
-                    [(componentKey(component.id)): candidates ? candidates.first().file : null]
+                    [(key): candidates ? [outcome: 'resolved', file: candidates.first().file]
+                        : [outcome: results ? 'artifact-unresolved' : 'artifact-not-listed']]
                 }
             def pomEvidence = { ModuleComponentIdentifier id ->
-                def pom = poms[componentKey(id)]
+                def query = poms[componentKey(id)] ?: [outcome: 'component-not-listed']
+                def evidence = [queryOutcome: query.outcome]
+                if (query.outcome == 'verification-failed') {
+                    return evidence + [status: 'query-verification-failed']
+                }
+                def pom = query.file
                 def source = 'gradle-query'
                 if (pom == null) {
                     def cache = new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1')
@@ -67,20 +91,31 @@ gradle.projectsEvaluated {
                     def filename = "${id.module}-${id.version}.pom"
                     def candidates = (coordinate.listFiles() ?: []).findAll { it.isDirectory() }
                         .collect { new File(it, filename) }.findAll { it.isFile() }
-                    if (candidates.size() > 1) return [status: 'ambiguous-cache-pom']
-                    if (candidates.isEmpty()) return [status: 'no-pom-found']
+                    if (candidates.size() > 1) return evidence + [status: 'ambiguous-cache-pom']
+                    if (candidates.isEmpty()) return evidence + [status: 'no-pom-found']
                     pom = candidates.first()
                     source = 'single-coordinate-cache-pom'
                 }
-                def document = new XmlSlurper(false, false).parse(pom)
-                def declarations = document.licenses.license.collect { license ->
-                    [name: license.name.text().trim(), url: license.url.text().trim()]
+                def document = new XmlSlurper(false, true).parse(pom)
+                def ns = document.namespaceURI()
+                if (document.name() != 'project' || !(ns in ['', 'http://maven.apache.org/POM/4.0.0'])) {
+                    throw new GradleException("Invalid Maven POM document for ${id}")
+                }
+                def children = { node, name ->
+                    node.children().findAll { it.name() == name && it.namespaceURI() == ns }
+                }
+                def declarations = children(document, 'licenses').collectMany { licenses ->
+                    children(licenses, 'license').collect { license ->
+                        [name: children(license, 'name').text().trim(), url: children(license, 'url').text().trim()]
+                    }
                 }.findAll { it.name || it.url }
-                def evidence = [status: declarations ? 'direct-declarations' : 'no-direct-declarations',
-                                source: source, sha256: digest(pom), declarations: declarations]
-                if (document.parent.size() == 1) {
-                    def parent = document.parent
-                    evidence.parent = [parent.groupId.text(), parent.artifactId.text(), parent.version.text()].join(':')
+                evidence.putAll(status: declarations ? 'direct-declarations' : 'no-direct-name-or-url',
+                                source: source, sha256: digest(pom), declarations: declarations)
+                def parents = children(document, 'parent')
+                if (parents.size() == 1) {
+                    evidence.parent = ['groupId', 'artifactId', 'version'].collect {
+                        children(parents[0], it).text().trim()
+                    }.join(':')
                 }
                 evidence
             }
