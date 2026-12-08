@@ -648,3 +648,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 使用同一组隔离 Release 分包，在 LGE-AN10 的真实产品界面安装 `@modelcontextprotocol/server-everything` 精确版本 `2.4.1`，以 `["stdio"]` 测试并保存本机连接。握手和发现通过，共 35 项能力（资源 8 项、提示 4 项）。读取 `architecture.md` 返回 `demo://resource/static/document/architecture.md` 的 Markdown，预览 `Simple Prompt` 返回 `This is a simple prompt without arguments.`，两页均显示运行成功。证据见 `/private/tmp/a4-release-ui.efVrHr/resource-result.xml` 和 `prompt-result.xml`。测试前的两次包名输入错误已纠正。隔离包已卸载，Launcher 前台。本轮覆盖 Release 产品界面下的 npm 安装、MCP 资源读取及提示预览，未采集独立崩溃审计窗口。
 
 同一组隔离 Release 分包的本机 CLI 复验：LGE-AN10 产品界面安装并保存 `semver@7.8.6`。对 `["1.2.3"]` 执行得到 stdout `1.2.3`、退出码 0，对 `["bogus"]` 执行得到失败状态及退出码 1。界面证据见 `/private/tmp/a4-release-cli-current/valid-result.xml` 和 `invalid-result.xml`。隔离包已卸载。此轮覆盖单次 CLI 执行，未采集独立崩溃审计窗口。
+
+冷启动 runner 已支持将 `--aab` 与 `--split-dir` 传给原有 `--apk` 命令。它会检查隔离包身份、签名和载荷一致性，安装完整分包并回读设备上的哈希，再进入原有冷启动与清理。以相同四个分包在 LGE-AN10（4096 字节页）直接运行通过，四个哈希一致，PID 17870，冷启动 1522 ms，隔离包已卸载。原单 APK 验证单测 2/2 通过。

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -15,6 +16,7 @@ from run_android_a4_user_package_test import (
     PreflightError, parse_aapt_package, require_home_foreground, resolve_aapt,
 )
 from verify_android_native_alignment import verify_native_alignment
+from verify_android_release_payload import verify as verify_release_payload
 
 
 PACKAGE = "io.github.guog962464.aggregate.integration"
@@ -62,17 +64,61 @@ def validate_release_apk(apk: Path) -> int:
     return count
 
 
+def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path, str]:
+    splits = sorted(directory.glob("*.apk"))
+    if len(splits) < 2:
+        raise PreflightError("a split selection must contain multiple APKs")
+    aapt = resolve_aapt()
+    build_tools = Path(aapt).parent
+    for split in splits:
+        badging = subprocess.run(
+            [aapt, "dump", "badging", str(split)],
+            check=True, capture_output=True, text=True, timeout=30,
+        ).stdout
+        if parse_aapt_package(badging) != PACKAGE or re.search(
+            r"^application-debuggable(?:\s|$)", badging, re.MULTILINE,
+        ):
+            raise PreflightError(f"invalid isolated Release split: {split.name}")
+        subprocess.run(
+            [str(build_tools / "apksigner"), "verify", str(split)],
+            check=True, timeout=60,
+        )
+    verify_release_payload(apk, aab, [directory], zipalign=build_tools / "zipalign")
+    return {split: hashlib.sha256(split.read_bytes()).hexdigest() for split in splits}
+
+
+def verify_installed_splits(device: str, expected: dict[Path, str]) -> None:
+    entries = adb(device, "shell", "pm", "path", PACKAGE).stdout.splitlines()
+    actual = []
+    for entry in entries:
+        if not entry.startswith("package:"):
+            raise RuntimeError("unexpected installed split path response")
+        digest = adb(device, "shell", "sha256sum", entry.removeprefix("package:")).stdout
+        actual.append(digest.split(maxsplit=1)[0] if digest.strip() else "")
+    if sorted(actual) != sorted(expected.values()):
+        raise RuntimeError("installed split hashes differ from validated inputs")
+    print(f"Installed split hashes match: {len(actual)}", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="ADB serial of physical hardware")
     parser.add_argument("--apk", required=True, type=Path, help="test-signed isolated Release APK")
     parser.add_argument("--validate-only", action="store_true", help="verify the APK without using ADB")
+    parser.add_argument("--aab", type=Path, help="bundle paired with --split-dir")
+    parser.add_argument("--split-dir", type=Path, help="one complete extracted device split selection")
     args = parser.parse_args()
+    if (args.aab is None) != (args.split_dir is None):
+        parser.error("--aab and --split-dir must be supplied together")
     apk = args.apk.expanduser().resolve()
     if not apk.is_file():
         parser.error(f"APK does not exist: {apk}")
     count = validate_release_apk(apk)
     print(f"Verified signed isolated Release APK and 16 KiB alignment of {count} arm64 libraries.", flush=True)
+    splits = (
+        validate_split_selection(apk, args.aab.resolve(), args.split_dir.resolve())
+        if args.split_dir is not None else {}
+    )
     if args.validate_only:
         return 0
     if not args.device:
@@ -102,8 +148,13 @@ def main() -> int:
     baseline = max((timestamp for timestamp, _ in previous), default=0.0)
     installed_by_this_run = False
     try:
-        adb(args.device, "install", str(apk))
+        if splits:
+            adb(args.device, "install-multiple", *(str(split) for split in splits))
+        else:
+            adb(args.device, "install", str(apk))
         installed_by_this_run = True
+        if splits:
+            verify_installed_splits(args.device, splits)
         adb(args.device, "shell", "am", "force-stop", PACKAGE, check=False)
         started = adb(
             args.device,
