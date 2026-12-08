@@ -21,12 +21,12 @@
 
 ## Android 内部测试
 
-Android 仍是实验版本，当前没有 Release APK/AAB，也没有发布签名。安装、能力范围和证据见 [Android 内部测试指南](android-user-guide.md) 与 [A8 验收记录](android-a8-acceptance.md)。
+Android 仍是实验版本，现有 Release APK/AAB 为内部候选，正式发布签名待完成。安装、能力范围和证据见 [Android 内部测试指南](android-user-guide.md) 与 [A8 验收记录](android-a8-acceptance.md)。
 
 | 提示或现象 | 处理步骤 |
 | --- | --- |
-| Android 包无法作为正式版安装或升级 | 当前只有内部 Debug APK，签名为 Android Debug；没有正式 Release 包。不要把 Debug 包上传 Play 或作为发行版本。 |
-| 手机上没有 CLI/npm/stdio MCP | 这些能力不在 Android 主 App 中。将 CLI、TUI、stdio MCP 配置在 Mac Host，并选择 Mac 执行目标。Node/npm 固定样本只属于独立 Debug 探针。 |
+| Android 包无法作为正式版安装或升级 | 内部 Debug 和 Release 分包使用测试证书。核对包名和签名；有现有安装时请保留数据，改用测试机或单独包名的构建。 |
+| 手机上没有 CLI/npm/stdio MCP | 默认构建不包含 Node。内部本机测试需用显式启用 Node 的构建；远程 CLI、TUI、stdio MCP 可配置在 Mac Host，并选择 Mac 执行目标。强制独立 UID 的 Release 候选不提供本机 PTY。 |
 | 手机无法连接 Mac Host | 确认 Mac Host 正在运行、配对未过期、两台设备网络可达，并检查 Host 上设备授权及目标连接权限。USB ADB reverse 仅供开发测试。 |
 | Android 远程 HTTP MCP 的 HTTPS/Token 错误 | 远程端点使用 HTTPS，Token 填在独立凭证字段；不要将秘密放在 URL 中。回环 HTTP 仅用于手机本机服务。 |
 | Android 上网易云连接成功但听不到声音 | CLI、账号和音频输出由配对 Mac 执行。检查 Mac 的 mpv、队列和音频设备；当前声音不会输出到手机扬声器。 |
