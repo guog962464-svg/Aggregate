@@ -398,3 +398,9 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 在引擎修订 `cf636b1dfb818dd6a3ff16e390e93b1a036969c8` 的 Android Java 源目录按顶层类路径定位，203 个有定义条目均找到对应源码路径及 Git blob，包括嵌套类所归属的顶层文件。证据是路径和名称对应，仍缺上游构建输入清单及编译复放，无法确定内联或合并后的方法级归属。完整引擎编译依赖、发行通知归属和 SBOM 仍开放。
 
 逐类记录 `/private/tmp/aggregate-embedding-source.bkHn15/evidence.json` SHA-256 `689c8c2334159aa9055b576f8d1564386cda3c952b8332f9f2ae7ecdebe20373`。仅分析留存制品与固定 Git tree，无构建或设备操作。
+
+### 2026-12-09 · 普通候选 Flutter embedding 源码许可头与包内通知
+
+上一节的 203 个独立 DEX 类定义对应 97 个不同 Java 源文件。逐一从固定引擎 Git blob 读取文件头，97 个均声明 Flutter Authors 版权并引用 BSD-style LICENSE。固定引擎根 LICENSE 的 SHA-256 为 `89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9`。两份候选制品的 Flutter `NOTICES.Z` 解压后摘要相同，包含该 LICENSE 全文。全文匹配块的实际分组标签不含 `flutter_embedding_release` 或对应 Maven 坐标。
+
+这补足了所核对 Java 源文件的一手许可头和正文随包证据。上游实际编译输入、方法级归属、专属发行通知归属与完整 SBOM 仍待复核。复跑脚本与逐文件证据位于 `/private/tmp/aggregate-embedding-notice.B60U2B/`，其中 `evidence.json` SHA-256 为 `22188fb13c2653d08d1f110b2405a0c416c2179e9e5a4bcfdc6e635f3c89984e`。本轮仅核对固定源码与留存制品。
