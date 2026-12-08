@@ -34,5 +34,5 @@ registerHooks({
     };
   },
 });
-process.argv = ['node', entry.pathname, '1.2.3'];
+process.argv = [process.execPath, entry.pathname, ...process.argv.slice(2)];
 createRequire(fixtureRoot + 'loader.cjs')('./bin/semver.js');

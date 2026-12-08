@@ -150,9 +150,13 @@ final class AndroidNodeProbeResult {
 final class AndroidNodeProbeClient {
   const AndroidNodeProbeClient({
     this.channel = const MethodChannel('aggregate/node_probe'),
+    this.integrationIsolatedCliChannel,
   });
 
   final MethodChannel channel;
+
+  /// Only the isolated Debug acceptance build implements this endpoint.
+  final MethodChannel? integrationIsolatedCliChannel;
 
   Future<AndroidNodeProbeCapabilities> capabilities() async {
     final response = await channel.invokeMapMethod<Object?, Object?>(
@@ -221,13 +225,34 @@ final class AndroidNodeProbeClient {
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(bin)) {
       throw const FormatException('CLI 名称格式无效');
     }
+    final argv = checkedCliArguments(arguments);
+    final isolated = integrationIsolatedCliChannel;
+    if (isolated != null) {
+      return _runIsolatedCli(isolated, packageId, bin, argv);
+    }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
       if (runId != null) 'runId': runId.value,
       'packageId': packageId.value,
       'bin': bin,
-      'arguments': checkedCliArguments(arguments),
+      'arguments': argv,
     });
+  }
+
+  Future<AndroidNodeProbeResult> _runIsolatedCli(
+    MethodChannel isolated,
+    NpmPackageId packageId,
+    String bin,
+    List<String> argv,
+  ) async {
+    final response = await isolated.invokeMapMethod<Object?, Object?>(
+      'runInstalledIsolatedCli',
+      {'packageId': packageId.value, 'bin': bin, 'arguments': argv},
+    );
+    return AndroidNodeProbeResult.fromPlatform(
+      AndroidNodeProbeAction.runInstalledCli,
+      response,
+    );
   }
 
   static List<String> checkedCliArguments(Object? value) {
@@ -274,6 +299,12 @@ final class AndroidNodeProbeClient {
   }
 
   Future<void> cancel({RunId? runId}) async {
+    if (runId != null && integrationIsolatedCliChannel != null) {
+      throw PlatformException(
+        code: 'unavailable',
+        message: 'Isolated CLI cancellation is not connected',
+      );
+    }
     await channel.invokeMethod<void>(
       'cancel',
       runId == null ? null : {'runId': runId.value},

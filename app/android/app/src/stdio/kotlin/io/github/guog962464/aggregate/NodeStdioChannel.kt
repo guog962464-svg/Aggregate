@@ -49,7 +49,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
-        if (call.method == "testIsolatedCli") {
+        if (call.method == "testIsolatedCli" || call.method == "runInstalledIsolatedCli") {
             if (app.packageName != "io.github.guog962464.aggregate.integration" ||
                 app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
             ) return result.notImplemented()
@@ -57,13 +57,28 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             val mode = call.argument<String>("mode") ?: "normal"
             testingIsolatedCli = true
             Thread({
-                val outcome = runCatching { IsolatedCliDeviceProbe.run(app, mode) }
+                val outcome = runCatching {
+                    if (call.method == "testIsolatedCli") {
+                        IsolatedCliDeviceProbe.run(app, mode)
+                    } else {
+                        val id = requireNotNull(call.argument<String>("packageId"))
+                        val bin = requireNotNull(call.argument<String>("bin"))
+                        val args = requireNotNull(call.argument<List<String>>("arguments"))
+                        IsolatedCliDeviceProbe.runInstalled(app, id, bin, args.toTypedArray())
+                    }
+                }
                 main.post {
                     testingIsolatedCli = false
                     outcome.fold(
                         onSuccess = { result.success(it) },
-                        onFailure = { result.error("outcomeUnknown",
-                            "Isolated CLI did not return a result: ${it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName}", null) },
+                        onFailure = {
+                            if (it is IsolatedCliDeviceProbe.InvalidInstalledPackage) {
+                                result.error("invalidArgument", "Installed CLI input rejected before dispatch", null)
+                            } else {
+                                result.error("outcomeUnknown",
+                                    "Isolated CLI did not return a result: ${it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName}", null)
+                            }
+                        },
                     )
                 }
             }, "isolated-cli-device-probe").start()

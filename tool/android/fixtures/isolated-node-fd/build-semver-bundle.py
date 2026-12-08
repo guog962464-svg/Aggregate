@@ -83,8 +83,12 @@ def main() -> None:
     if args.installed_package is not None:
         modules = verified_installed_modules(args.installed_package, modules)
     files = {name: data.decode("utf-8") for name, data in modules.items()}
-    loader = Path(__file__).with_name("semver-loader.js").read_text()
-    args.output.write_text(f"const fixtureFiles = {json.dumps(files, sort_keys=True)};\n{loader}")
+    loader = (Path(__file__).resolve().parents[4] /
+              "app/android/nodebridge/src/main/assets/a4-isolated-semver-loader.js").read_text()
+    args.output.write_text(
+        f"const fixtureFiles = {json.dumps(files, sort_keys=True)};\n"
+        f"process.argv[2] = '1.2.3';\n{loader}"
+    )
 
 
 if __name__ == "__main__":

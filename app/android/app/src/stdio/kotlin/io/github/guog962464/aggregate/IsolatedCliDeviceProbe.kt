@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import io.github.guog962464.aggregate.nodeprobe.INodeIsolatedCliWorker
 import io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService
+import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
@@ -46,6 +47,36 @@ internal object IsolatedCliDeviceProbe {
             """
             else -> throw IllegalArgumentException("Unknown isolated CLI probe mode")
         }
+        return execute(app, program, arrayOf("中文", "😀", "--help"), "input")
+    }
+
+    class InvalidInstalledPackage : IllegalArgumentException("Installed CLI did not match the fixed sample")
+
+    fun runInstalled(app: Context, packageId: String, bin: String, args: Array<String>): Map<String, Any?> {
+        val program = try {
+            InstalledSemverSnapshot.read(app, packageId, bin)
+        } catch (_: Exception) {
+            throw InvalidInstalledPackage()
+        }
+        val receipt = execute(app, program, args, "")
+        val exitCode = receipt["exitCode"] as? Int
+        check(exitCode != null && exitCode >= 0) { "No valid isolated CLI exit receipt" }
+        return mapOf(
+            "kind" to 3,
+            "exitCode" to exitCode,
+            "detail" to JSONObject(mapOf(
+                "action" to "run-cli",
+                "packageId" to packageId,
+                "bin" to bin,
+                "exitCode" to exitCode,
+                "stdout" to receipt["stdout"],
+                "stderr" to receipt["stderr"],
+                "outputTruncated" to false,
+            )).toString(),
+        )
+    }
+
+    private fun execute(app: Context, program: String, args: Array<String>, stdin: String): Map<String, Any?> {
         val ready = CompletableFuture<INodeIsolatedCliWorker>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -80,7 +111,7 @@ internal object IsolatedCliDeviceProbe {
             val input = pipe()
             val output = pipe()
             val diagnostic = pipe()
-            ParcelFileDescriptor.AutoCloseOutputStream(input[1]).use { it.write("input".toByteArray()) }
+            ParcelFileDescriptor.AutoCloseOutputStream(input[1]).use { it.write(stdin.toByteArray()) }
             val stdout = executor.submit<String> { readOutput(output[0]) }
             val stderr = executor.submit<String> { readOutput(diagnostic[0]) }
             val identity = executor.submit<IntArray> { worker.workerIdentity() }.get(5, TimeUnit.SECONDS)
@@ -90,7 +121,7 @@ internal object IsolatedCliDeviceProbe {
             val startedAt = System.currentTimeMillis()
             val transaction = executor.submit<Int> {
                 try {
-                    worker.run(scriptFd, arrayOf("中文", "😀", "--help"), input[0], output[1], diagnostic[1])
+                    worker.run(scriptFd, args, input[0], output[1], diagnostic[1])
                 } finally {
                     output[1].close()
                     diagnostic[1].close()

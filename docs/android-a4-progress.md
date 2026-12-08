@@ -738,3 +738,9 @@ A/B 诊断中移除 argv 仍丢失 Binder 回执；复用 standalone 的 VM 入�
 独立 Worker 改用 Node 嵌入式 Environment 和 `SetProcessExitHandler`，在环境退出时记录退出码并停止执行，再经 Binder 返回。这样已覆盖的 JS 退出不会调用 Android 进程的 libc `exit()`。CLI 收到标准 Node argv（应用名、入口、用户参数），NodeProbe 和既有应用 UID stdio 继续使用原入口。[Node C++ 嵌入文档](https://nodejs.org/api/embedding.html)
 
 LGE-AN10 4 KiB 的 `--run-device --scenario isolated-cli` 通过，三次调用使用不同的独立 Worker PID。自然结束返回 23，并验证 Unicode argv 和流分离；显式 `process.exit(17)` 返回 17，退出后的语句未执行；异步未捕获异常返回 1，保留异常前 stdout。诊断轮观察到异常 stderr 为空，因此当前尚无异常文本交付保证。最终 runner 退出 0，标记窗口无崩溃记录，隔离包已卸载、设备回到 Launcher。APK SHA-256 `a84c0cfb2b6a6187652229912787185341b2e790f0c4e227d77af3138602ae19`，日志 `/private/tmp/aggregate-worker-exit-receipts.1pNok9`。Python 52/52，Dart 定向分析通过。此证据限于 Node 26 隔离 Debug 固定脚本。进程被杀或 Binder 未回复仍属结果未知，RuntimePort 安装包接线、正式 Release 和 16 KiB 真机仍开放。
+
+### 2026-12-08：RuntimePort 执行已安装的 semver（独立 UID）
+
+在隔离 Debug 验收包中，RuntimePort 通过原包管理通道实际安装 `semver@7.8.6`，再通过显式注入的测试通道，将已保存连接的 package ID、bin、argv 交给应用侧。应用侧验证 registry 和入口元数据，用固定归档的 54 文件/118657 字节树摘要校验读取到的内容，将匹配的 JS/JSON 组装为只读描述符输入。构建工具与 Android 复用同一模块加载器。独立 Worker 保持与应用不同的 UID，按照真实调用参数执行已安装 bin。未收到有效 Binder 退出回执时仍返回结果未知。
+
+LGE-AN10 4 KiB 上 `--run-device --scenario isolated-cli` 退出 0。通过 RuntimePort 保存连接后，有效参数输出 `7.8.6`、退出 0，无效参数返回退出 1；将已安装入口追加内容后，应用侧重新核验并在派发前拒绝，测试随后还原入口。标记窗口内未检出隔离包崩溃，隔离包已卸载、Launcher 前台。APK SHA-256 `31de2babb9f18cfc88acea6ad25d8961b83135afd033857393afbc6905946ea8`，日志 `/private/tmp/aggregate-installed-semver-uid.ywE5ql`。Dart 定向 39/39、analyze、Python 52/52，宿主原模块加载夹具输出 `1.2.3`。范围为测试包内特定纯 JS 样本，现有产品路径仍走原运行时；该独立路由的取消、其他 npm 包、普通签名 Release、16 KiB 实体机仍待验收。

@@ -1,4 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:aggregate/platform/android/android_application_directory.dart';
+import 'package:aggregate/platform/android/android_credential_store.dart';
+import 'package:aggregate/platform/android/android_node_probe_client.dart';
+import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate_contracts/aggregate_contracts.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +49,99 @@ void main() {
           threw['workerPid'],
         }, hasLength(3));
 
+        final directory = await Directory.systemTemp.createTemp(
+          'a4-isolated-runtime-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final runtime = await AndroidRuntimePort.open(
+          dataDirectory: directory,
+          credentialStore: const _NoCredentials(),
+          nodeProbeClient: const AndroidNodeProbeClient(
+            integrationIsolatedCliChannel: MethodChannel(
+              'aggregate/node_stdio',
+            ),
+          ),
+        );
+        try {
+          final installation = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          );
+          final installed =
+              (await runtime
+                      .watchNpmPackageOperation(installation)
+                      .toList()
+                      .timeout(const Duration(minutes: 3)))
+                  .last;
+          expect(
+            installed.state,
+            NpmPackageOperationState.succeeded,
+            reason: installed.failure?.message,
+          );
+          await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated semver',
+              npmCli: NpmCliReference(
+                packageId: installed.installedPackage!.id,
+                bin: 'semver',
+              ),
+            ),
+          );
+          final capability = (await runtime.searchCapabilities(
+            const SearchQuery('semver'),
+          )).single;
+
+          Future<RunEvent> invoke(String value) async {
+            final handle = await runtime.invoke(capability.id, {
+              'argv': [value],
+            }, permissionGranted: true);
+            return runtime
+                .watchRun(handle.id)
+                .firstWhere(
+                  (event) =>
+                      event.state == RunState.succeeded ||
+                      event.failure != null,
+                )
+                .timeout(const Duration(seconds: 30));
+          }
+
+          final valid = await invoke('7.8.6');
+          expect(
+            valid.state,
+            RunState.succeeded,
+            reason: valid.failure?.message,
+          );
+          expect(valid.blocks.first.value, '7.8.6\n');
+          expect((valid.blocks.last.value as Map)['exitCode'], 0);
+          final invalid = await invoke('not-a-semver');
+          expect(
+            invalid.state,
+            RunState.failed,
+            reason: invalid.failure?.message,
+          );
+          expect((invalid.blocks.last.value as Map)['exitCode'], 1);
+          final support = await androidApplicationSupportDirectory();
+          final id = installed.installedPackage!.id.value;
+          final entry = File(
+            '${support.path}/a4-user-packages/versions/$id/install/node_modules/semver/bin/semver.js',
+          );
+          final original = await entry.readAsBytes();
+          try {
+            await entry.writeAsString(
+              '\n// changed fixture\n',
+              mode: FileMode.append,
+            );
+            final rejected = await invoke('7.8.6');
+            expect(rejected.state, RunState.failed);
+            expect(rejected.failure?.code, RuntimeErrorCode.invalidArguments);
+            expect(rejected.blocks, isEmpty);
+          } finally {
+            await entry.writeAsBytes(original, flush: true);
+          }
+        } finally {
+          await runtime.dispose();
+        }
+
         // The protected runner checks the marker as well as Flutter's exit.
         // ignore: avoid_print
         print('A4_ISOLATED_CLI_TEST_COMPLETED');
@@ -49,4 +149,16 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_ISOLATED_CLI_TEST'),
   );
+}
+
+final class _NoCredentials implements AndroidCredentialStore {
+  const _NoCredentials();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw StateError(
+    'Unexpected credential access: ${invocation.memberName}',
+  );
+
+  @override
+  Future<void> removeOrphans(Set<String> activeRefs) async {}
 }
