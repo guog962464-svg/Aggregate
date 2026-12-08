@@ -284,3 +284,11 @@ Release 变体直接从其解析到的 `com.google.mlkit:barcode-scanning` AAR �
 对留存测试 APK 的三个库用 `llvm-readelf -d` 再查 `DT_NEEDED`，去重后的六个名称均出现在这一 Worker 快照中。只读核对了四个设备文件的 SHA-256。当前普通候选的 `libnode.so` 和 `libc++_shared.so` 与测试件同字节，桥接库哈希不同。观察限这一隔离 Debug Worker 和所选库，未证明普通 Release 的实际路径、完整源码许可证、延迟加载与整个应用进程闭包。
 
 `--run-device --scenario isolated-cli` 退出 0，完成标记和崩溃审计通过，定向 Dart 分析通过，测试包清理并回桌面。隔离 APK SHA-256 `473aa2cf1d7686107fe70f1a38d0771ccf4f3aa7f0d2626144c595f0e5149de8`。日志和报告位于 `/private/tmp/aggregate-a3-node-runtime-libs.5FsPJW/`，`native-loader-observation.json` SHA-256 `7699836f2e32296ef18d36d931f50e3a0991a399f7c962b9ead59845fa24e95b`。
+
+### 2026-12-08 · 普通 Release 候选的 Worker 加载路径
+
+在同一台 4 KiB LGE-AN10 上安装此前由 AAB 生成的四个测试签名 split，逐个回读校验哈希。独立 instrumentation APK 使用同一测试证书，定向启动普通包名下非 debuggable 的私有 `NodeIsolatedCliService`，以只读描述符传入固定脚本。应用 UID 11389、Worker UID 99040，Worker PID 1673，Node 版本 26.14.0，脚本退出码 23。Instrumentation 返回成功，前后 crash buffer 未出现新的精确匹配目标进程记录，两个测试包均已移除且桌面恢复。
+
+Release 候选三个 APK 库的直接 `DT_NEEDED` 共六个名称，全部出现在这次快照；桥接库自身也在快照中。与 Debug 相比，Release 桥接库字节不同。两次报告的三个 Bionic APEX 路径与一个 system liblog 路径一致，四个设备文件 SHA-256 再次回读一致。范围限这一台设备单个 Worker 启动后的七个关注对象；延迟加载、其他进程、完整系统依赖和许可证闭包、正式签名及 16 KiB 实机仍未验证。
+
+证据位于 `/private/tmp/aggregate-a3-product-loader.eyGN5g/`。候选 APK SHA-256 `f76b0173fd8409480443a2cca7b36f2190e83bf0188cf88dd4ff9759c3f05bd4`，instrumentation APK SHA-256 `76f89602bebfc0c9dc2d8147a81f86076033796e80922b2c583a1cc5fe294e58`。`product-native-loader-observation.json` SHA-256 `f2fed380784014b8dd11a950382dc807275e706f2c26d7698f1b92e15a9cdbea`，包含 AAB、分包对照、探针源码与日志摘要。
