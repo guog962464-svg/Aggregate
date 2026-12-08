@@ -415,3 +415,9 @@ flowchart LR
 用 `e4aadbc` 和经固定哈希校验的 Node 26.14.0 输入重建普通包名 Release APK/AAB。使用 `flutter build apk/appbundle --release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`（分别调用），启用 `a3Probe`、`a4Node26Probe`、`a4NodeProductCandidate`、`a4RequireIsolatedNpm`。未签名 APK SHA-256 `8d6aa78c8167106dcdef3a6d60eb5389151d9146662263248fb8255cadd1476a`，未签名 AAB SHA-256 `c236bc34c9e9b038dda48a7b0e458616bc7dbe0ad1ad9774d4768473fcacb656`。Bundletool 1.18.3 验证通过，AAB 为 `PAGE_ALIGNMENT_16K`；经测试证书生成的四个安装分包与 APK/AAB 对照 1788 项 payload 一致，16 KiB ELF 和 ZIP 对齐检查均通过。
 
 在 LGE-AN10 4 KiB 真机安装四片并按哈希回读，产品界面保存回环 HTTP MCP 后，连接列表显示「HTTP MCP · 本机」，详情显示「HTTP MCP · 本机 · 就绪」。完成标记 `A7_RELEASE_HTTP_EXECUTION_LABEL_PASS`，测试包、转发及临时 UI XML 已清理，手机恢复桌面。证据位于 `/private/tmp/aggregate-release-label-refresh.fSdhDu/`，分包对照 JSON SHA-256 `fe1544504978bfc5a046bf16dd6c82d3e8adff899adb8672ba849e3bd7782860`。Mac Host 标签的验收仍为 Widget 级别，生产 WSS、正式签名和 16 KiB 实机仍开放。
+
+### 2026-12-09 · 当前短窗与输入遮挡回归
+
+基线 4484ead，在 app 目录运行 flutter test --no-pub test/android_workspace_short_pane_test.dart test/connection_setup_dialog_test.dart test/android_mobile_navigation_test.dart --reporter expanded，33 项通过。覆盖短窗滚动、模拟键盘遮挡下的表单操作、紧凑导航及 npm 设置。日志 /private/tmp/aggregate-a7-current-short-pane.log，SHA-256 8a8ff00444f9a1728cbff47cb09ca649572d3d2231d89d51720e0ccc3517ee69。
+
+LGE-AN10 当前仅见 Launcher 前台，系统分屏容器为空，未发设备输入。短窗真实系统键盘与正式候选的分屏表单联动仍待稳定上下分屏后验证。Widget 的模拟 viewInsets 不能作为该实机结果。
