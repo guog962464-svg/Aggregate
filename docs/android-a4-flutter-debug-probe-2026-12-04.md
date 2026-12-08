@@ -96,3 +96,10 @@
 - 保存后的连接以 `ConnectionSpec.npmCli` 表示，仅持有 package ID 与 bin，不写 executable/work directory 等绝对路径；AndroidRuntimePort 恢复连接时验证包/bin，并将它暴露为需明确权限确认的一次性 `cliAction`，经 `invoke/watchRun/cancelRun` 执行。
 - 两个 Flutter 测试文件共 31/31 通过，四个涉及源码/测试文件 `flutter analyze --no-pub` 无问题。390×844 Widget fake 覆盖空包→精确版本→包/bin 选择→测试→保存以及取消；MethodChannel fake 覆盖持久化、重载、权限门控、argv 与只含包/bin的 spec。根锁 SHA 保持 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。
 - 这是 Debug-only Flutter/MethodChannel fake 测试，不是真实 npm、Node service、APK 或设备验收。NodeBridge 仅在 `-Pa3Probe=true` 的 Debug 构建进入；普通 Release 不具备此适配器。包卸载/引用处理、持久化 operation recovery、stdio MCP、交互式 CLI/TUI、任意 lifecycle scripts 和 native addons 未覆盖。A3.6/Node26+NDK r30 来源与许可/NOTICE、Play 对外部 native addons 的政策判断、正式签名、4 KB 产品包与 16 KB 真机仍是开放门槛。
+
+## 2026-12-08 Node 26 与 RuntimePort 集成用例
+
+- 在基线 `f91f501` 上合入 Node 26 Debug 构建守卫。隔离用例先验证运行时版本和 JNI 头版本一致，再沿用 RuntimePort 的 semver 安装、CLI 调用、引用保护、移除和终态回读。Node 26 用户包探针走内嵌 JS 路径，安装禁用包脚本，跳过独立 `node` 启动器检查。旧版用户包路径和生命周期探针仍要求启动器。
+- 从 Node 官方分发目录恢复源码包，SHA-256 `41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622` 与固定输入一致。准备脚本重新校验原候选 APK 并提取两份 DSO 和 617 个源码或头文件。输入清单位于 `/private/tmp/aggregate-a4-node26-refresh.eeCjHa/inputs/input-manifest.json`，SHA-256 `c388bb5b9bc1527707d1242ff8938c330efc53fc9fb3823315b2e5880c2e409b`。包内 npm 为既有实验资产 12.2.2。
+- 受保护 runner 以离线 Gradle 构建 arm64 `.integration` Debug APK，SHA-256 `38f9297e9573a957bcfd149a15660d034e15e9c836fdb73cd1f098b21a0650ac`。v2 签名、`zipalign -c -P 16 4`、包内 Node/r30 libc++ 哈希和 10 个 DSO 的 29 个 `PT_LOAD` 静态检查均通过。APK 含内嵌 npm 资产，未带独立启动器。A4 Python runner 测试 28/28、集成 Dart 文件静态分析和 `git diff --check` 通过。单独验证 Release 和 Profile 均被 Debug 守卫拒绝。
+- 这次仅构建和静态验收。Node 26 下的 semver、引用保护、终态回读和退出恢复仍须执行 4 KB 真机用例。正式发布集成、签名和 16 KB 真机仍开放。

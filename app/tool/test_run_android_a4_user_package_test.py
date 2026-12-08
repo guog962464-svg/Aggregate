@@ -1,5 +1,6 @@
 from contextlib import redirect_stdout
 from io import StringIO
+import os
 import threading
 from types import SimpleNamespace
 import unittest
@@ -14,8 +15,10 @@ from run_android_a4_user_package_test import (
     _package_crash_lines,
     _package_path,
     _top_resumed_activity,
+    dart_defines,
     build_flutter_drive_command,
     flutter_build_command,
+    gradle_environment,
     run_device_test,
     validate_apk_identity,
 )
@@ -81,6 +84,38 @@ class FlutterCommandTests(unittest.TestCase):
         defines = [item for item in build if item.startswith("--dart-define=")]
         drive_defines = [item for item in drive if item.startswith("--dart-define=")]
         self.assertEqual(defines, drive_defines)
+
+    @patch.dict(os.environ, {"A4_EXPECTED_NODE_VERSION": "v26.14.0"})
+    def test_expected_node_version_is_passed_to_build_and_drive(self):
+        expected = "--dart-define=A4_EXPECTED_NODE_VERSION=v26.14.0"
+        self.assertIn(expected, flutter_build_command("/flutter"))
+        self.assertIn(
+            expected,
+            build_flutter_drive_command("/flutter", "AEMN022427001360"),
+        )
+
+    @patch.dict(
+        os.environ,
+        {
+            "A4_NODE26_PROBE": "1",
+            "A4_EXPECTED_NODE_VERSION": "v26.14.0",
+            "A4_NODE26_INPUT_ROOT": "relative-node-inputs",
+        },
+    )
+    def test_node26_build_requires_an_absolute_prepared_input_root(self):
+        with self.assertRaisesRegex(PreflightError, "absolute directory"):
+            gradle_environment()
+
+    @patch.dict(
+        os.environ,
+        {
+            "A4_NODE26_PROBE": "1",
+            "A4_NODE26_INPUT_ROOT": "/tmp/node26-inputs",
+        },
+    )
+    def test_node26_build_requires_the_expected_runtime_version(self):
+        with self.assertRaisesRegex(PreflightError, "A4_EXPECTED_NODE_VERSION"):
+            gradle_environment()
 
     def test_drive_uses_the_exact_prebuilt_apk_and_isolated_test_driver(self):
         command = build_flutter_drive_command("/flutter", "AEMN022427001360")

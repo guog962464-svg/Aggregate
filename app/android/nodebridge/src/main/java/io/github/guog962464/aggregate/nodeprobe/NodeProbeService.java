@@ -1,5 +1,7 @@
 package io.github.guog962464.aggregate.nodeprobe;
 
+import io.github.guog962464.aggregate.nodebridge.BuildConfig;
+
 import android.app.Service;
 import android.content.Intent;
 import android.system.ErrnoException;
@@ -285,7 +287,11 @@ public final class NodeProbeService extends Service {
                     }
                 }
             } else if (npmProbe || userPackageProbe) {
-                ensureNodeCommandAliases();
+                // The Node 26 candidate supports embedded JS with scripts disabled.
+                // The separate npm lifecycle probe still needs the standalone launcher.
+                if (!BuildConfig.A4_NODE26_PROBE || npmProbe) {
+                    ensureNodeCommandAliases();
+                }
                 File npmCliDirectory = new File(getFilesDir(), "a4-npm-cli");
                 File npmCliEntry = new File(npmCliDirectory, "bin/npm-cli.js");
                 File npmManifestFile = new File(getFilesDir(), "a4-npm-manifest.json");

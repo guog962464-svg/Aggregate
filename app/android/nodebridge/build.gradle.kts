@@ -5,15 +5,67 @@ plugins {
 android {
     namespace = "io.github.guog962464.aggregate.nodebridge"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
+    val a4Node26Probe = providers.gradleProperty("a4Node26Probe").orNull == "true"
+    val a3Probe = providers.gradleProperty("a3Probe").orNull == "true"
+    val isolatedIntegration =
+        providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
+    require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
+        "The Node 26 candidate is restricted to the isolated A4 Debug integration build"
+    }
+    val node26InputRoot = providers.gradleProperty("a4Node26InputRoot").orNull
+    require(!a4Node26Probe || !node26InputRoot.isNullOrBlank()) {
+        "a4Node26InputRoot must point to the hash-verified Node 26 candidate inputs"
+    }
+    val node26Root = node26InputRoot?.let(::file)
+    require(!a4Node26Probe || File(node26Root, "jniLibs/arm64-v8a/libnode.so").isFile) {
+        "Node 26 candidate libnode.so was not found under a4Node26InputRoot"
+    }
+    require(!a4Node26Probe || File(node26Root, "jniLibs/arm64-v8a/libc++_shared.so").isFile) {
+        "Node 26 candidate libc++_shared.so was not found under a4Node26InputRoot"
+    }
+    require(!a4Node26Probe || File(node26Root, "source/node-v26.14.0/src/node.h").isFile) {
+        "Node 26 source headers were not found under a4Node26InputRoot"
+    }
+    ndkVersion = if (a4Node26Probe) "30.0.16248370" else "28.2.13676358"
     val allProbeAbis = providers.gradleProperty("a3ProbeAllAbis").orNull == "true"
+    require(!a4Node26Probe || !allProbeAbis) {
+        "The Node 26 candidate currently supports only its verified arm64 ABI"
+    }
+    if (a4Node26Probe) {
+        gradle.taskGraph.whenReady {
+            val nodeRuntimeTasks = allTasks.filter {
+                it.path.startsWith(":app:") || it.path.startsWith(":nodebridge:")
+            }
+            val nonDebugTasks = nodeRuntimeTasks.filter {
+                val isNonDebugVariant =
+                    it.name.contains("Release", ignoreCase = true) ||
+                        it.name.contains("Profile", ignoreCase = true)
+                isNonDebugVariant &&
+                    !it.name.contains("Debug", ignoreCase = true) &&
+                    it.name != "preProfileBuild"
+            }
+            require(nonDebugTasks.isEmpty()) {
+                "The Node 26 candidate can only be used by Debug Gradle tasks; " +
+                    "non-Debug tasks: ${nonDebugTasks.joinToString { it.path }}"
+            }
+        }
+    }
 
-    if (allProbeAbis) {
+    if (a4Node26Probe) {
+        sourceSets.getByName("main").jniLibs.setSrcDirs(
+            listOf(File(node26Root, "jniLibs")),
+        )
+    } else if (allProbeAbis) {
         sourceSets.getByName("main").jniLibs.srcDir("src/allAbis/jniLibs")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     defaultConfig {
         minSdk = 24
+        buildConfigField("boolean", "A4_NODE26_PROBE", a4Node26Probe.toString())
         ndk {
             abiFilters += if (allProbeAbis) {
                 listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -24,6 +76,11 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags += "-std=c++20"
+                if (a4Node26Probe) {
+                    arguments += listOf(
+                        "-DA4_NODE26_INPUT_ROOT=${node26Root!!.absolutePath}",
+                    )
+                }
             }
         }
     }
