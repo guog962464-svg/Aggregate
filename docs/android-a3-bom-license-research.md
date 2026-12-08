@@ -314,3 +314,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 对 `e4aadbc` 构建的普通候选重新导出 `releaseRuntimeClasspath`。旧导出器只找 `app-release.apk`，但 AGP 为未签名候选实际生成 `app-release-unsigned.apk`。修正后读取 AGP 的 `output-metadata.json`，仅接受所选变体唯一的无过滤 APK，并校验同目录的文件名。使用相同 Node 输入、Release 参数及 Dart 隔离定义离线重跑成功，APK 绑定哈希与 `bc7376f` 验收件一致。图含 95 个组件、347 条运行依赖和 96 条约束，清单 SHA-256 `62a5472b2ccdb750ad23316d4d5354e8ef8fa9354c74f65f9369e5b565d30807`。
 
 `/private/tmp/aggregate-release-label-refresh.fSdhDu/` 内的 `product-apk.cdx.json` 为 483 个组件、294 条依赖记录，SHA-256 `cdd3182b218fbc04162d1fdb9e1faafa7332e3883d59f5652df596de6614c92f`；`product-aab.cdx.json` 为 385 个组件、198 条依赖记录，SHA-256 `02fff88a414e5a38b03d0f339d7368107d82dac79ebd11fb0a197128ab3b0ae5`。两份清单均按 libnode 内容哈希复用静态链接证据，只有 APK 带本轮 Gradle 图。30 项生成器单测、容器哈希及依赖引用核对通过，组成仍为 `incomplete`。旧 APK 专属 Worker 加载报告未绑到新容器；本轮没有运行设备。
+
+### 2026-12-09 · CLI 诊断修复候选的清单与差异对照
+
+为 `fc29fa2` 的普通候选重新导出离线 Gradle 图及 APK/AAB SBOM。与 `e4aadbc` 候选相比，Gradle 图仅改变绑定的 APK SHA-256，95 个节点、347 条运行依赖和 96 条约束均相同。APK/AAB/分包对照的 1788 项中，唯一内容变化是包内 `assets/a4-isolated-cli-loader.js`，两份扫码通知逐项摘要保持一致。比较范围限分包对照工具所列的 base 内容，不外推到 APK 清单、Android 资源与签名元数据。
+
+`/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/` 中 `gradle-runtime.json` SHA-256 `0113402c6069775eff6ea1f3e8e1f9abd11607a5b0ec3aa3a54b18b0baf9bafb`；`product-apk.cdx.json` 483 个组件、294 条依赖记录，SHA-256 `0320d94a9019d552a496ec13b82909ed549dc043080836c589409e7b5d39e365`；`product-aab.cdx.json` 385 个组件、198 条依赖记录，SHA-256 `9467e50d40ca21b2658e197fa743cc691afcb550b5fc5758e0a79d68388fab5a`。本地 CycloneDX 1.6 schema、两份容器哈希、依赖引用和通知摘要校验通过，组成仍为 `incomplete`，APK 专属 Gradle 图仅进入 APK 清单。真机运行后安装的 `json5@2.2.3` 不属 APK/AAB 容器载荷；此次无设备操作。
