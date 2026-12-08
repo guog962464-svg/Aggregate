@@ -923,3 +923,16 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 载荷工具新增 `--aapt`，冷启动 runner 在安装前启用。每个分包集必须恰有一个 base，且 split 名唯一。各片的包名与 versionCode 须和单独 APK 一致，base 另核对 versionName 与 debuggable。报告把读取到的 APK 清单身份绑定到各归档哈希。AAB 的清单身份仍由 Bundletool 独立检查，载荷报告不比较完整清单或资源表。
 
 沿用上节制品，在同一载荷、对齐及证书命令中增加 `--aapt`。普通候选包名 `io.github.guog962464.aggregate`、versionCode 8、base versionName 0.3.7，三个 split 名为 `config.arm64_v8a`、`config.xxxhdpi`、`config.zh`，全部通过。报告 `/private/tmp/aggregate-release-host-auth.BAIG9S/product-split-manifest-parity.json` SHA-256 `ea766decfaeeeb152d1739ee14a65403af6fc99802858367cab686c4b1d14b4a`。15 项载荷/对齐和 6 项冷启动工具测试通过；负例覆盖错误包名、错误版本、重复 split 名、缺 base、base 调试标记不一致和缺失版本。此次没有重新安装或运行应用。
+
+### 2026-12-09 · 分包身份预检接入后的真机冷启动
+
+使用 `efb8316` runner 和既有测试签名隔离制品，从仓库根执行：
+
+```sh
+d=/private/tmp/aggregate-a4-release-uid-final.tBYi8L
+python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 \
+  --page-size 4096 --apk "$d/app-release.apk" --aab "$d/app-release.aab" \
+  --split-dir "$d/device-splits"
+```
+
+运行前重新核对留存 SHA-256（APK `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`、AAB `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`，四片匹配原 `device-split-parity.json`）。LGE-AN10 现场 4096 字节页。通过安装前清单身份、签名、静态对齐及载荷校验，四片安装后哈希回读一致。MainActivity 报告 `LaunchState: COLD`、1964 ms，观察时 PID 19294 存活，标记窗口未见隔离包崩溃，runner 退出 0。测试包清理后确认不存在，普通包路径前后一致，HONOR Launcher 恢复前台。日志 `/private/tmp/aggregate-split-identity-cold.DzZtWR/cold-start.log` SHA-256 `36a407ac8463d119044a0333c47d40033049bf9777b6e91f1a2ba398eb92f1a9`。范围为同批隔离包冷启动，未复跑业务、正式签名或 16 KiB 实机。
