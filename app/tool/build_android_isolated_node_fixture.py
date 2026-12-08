@@ -28,6 +28,7 @@ def run(*args: str | Path, **kwargs):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="path for the new fixture APK")
+    parser.add_argument("--installed-semver", type=Path, help="verify an installed semver package tree")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -63,9 +64,13 @@ def main() -> None:
         run(build_tools / "d8", "--lib", android_jar, "--min-api", "24", "--output", work,
             *sorted(classes.rglob("*.class")))
         bundle = work / "semver-bundle.js"
+        installed_args = (
+            ["--installed-package", args.installed_semver]
+            if args.installed_semver is not None else []
+        )
         run(
             "python3", FIXTURE / "build-semver-bundle.py",
-            ROOT / "app/test/fixtures/npm/semver-7.8.6.tgz", bundle,
+            ROOT / "app/test/fixtures/npm/semver-7.8.6.tgz", bundle, *installed_args,
         )
         unsigned = work / "unsigned.apk"
         run(aapt, "package", "-f", "-M", FIXTURE / "AndroidManifest.xml", "-I", android_jar,
