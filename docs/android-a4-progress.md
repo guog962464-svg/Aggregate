@@ -830,3 +830,11 @@ LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated
 独立 Worker 现在可通过同步只读目录列举、文件类型与大小查询以及读取接口访问封存的 UTF-8 Markdown 和文本资源。资源与模块分别序列化，资源不参与模块解析，总 JSON 仍限 16 MiB；不可解码文本仍计入树的完整性摘要，但不暴露为文本文件。虚拟视图只包含封存路径，未授权 Android 应用目录访问，文件写入、二进制资源、完整 stat 元数据和异步文件 API 未纳入此范围。
 
 宿主真实 registry 安装树原始入口复现了资源列表缺失，再用新 loader 验证 `resources/list` 和 `resources/read` 返回发布包里的 `architecture.md`。LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated-cli` 复跑 2/2，独立 UID 路线经 RuntimePort 发现 `demo://resource/static/document/architecture.md`，读取并断言 URI、`text/markdown` 和正文标题，原 Echo 后续与清理保持通过。首次真机已返回文档，但测试错按字符串断言结构化块；修正后退出 0，标记窗口无隔离包崩溃，测试包已卸载且 Launcher 前台。APK SHA-256 `9aa1902a845cf90c45ca6cb0079e5fe4b5bcd9deff9d478d515fca943dc25940`，日志 `/private/tmp/aggregate-registry-mcp-resource-verified.log`。Node 16/16、Python 52/52、定向 Dart analyze 通过。独立 PTY、普通 Release、历史 SIGABRT 和 16 KiB 真机仍开放。
+
+### 2026-12-08 · 独立 UID PTY 从端权限对照
+
+以 `a91a2b8` 为基线，沿用临时 `io.github.guog962464.aggregate.uidprobe` Activity／非导出 isolatedProcess Service 骨架。两边运行同一个 JNI 诊断函数，分别新建自己的 PTY。诊断仅调用 `posix_openpt`、`grantpt`、`unlockpt`、`ptsname_r`、`stat` 和常规 `open(O_RDWR | O_NOCTTY | O_CLOEXEC)`，随后关闭描述符。JNI 用 NDK r30 构建，APK 通过本机测试签名验证。APK SHA-256 `c5b27b3fa7a2fcb43670bde4f01c8dbec273f862750b4987bb894fc8deabeee6`，源码与日志在 `/private/tmp/aggregate-pty-access.xUbpXq`。
+
+LGE-AN10 / 4 KiB / SELinux Enforcing。应用 UID/GID 11357 对自己的从端 `stat_errno=0 owner=11357 group=11357 mode=600 open_errno=0`；独立 Worker UID/GID 99867 对自己的从端 `stat_errno=0 owner=99867 group=99867 mode=600 open_errno=13`。同一构建和调用序列下，独立 Worker 能查到从端且其 UID/GID 与所有者、组一致，常规所有者读写位不能解释拒绝。可读 logcat 中未找到匹配 AVC，证据不足以定位具体 Android 安全规则。该探针未调用 Node、未附着控制终端，也未更改权限或系统策略。测试包安装前不存在，运行后已卸载并确认 Launcher 前台。
+
+这个结果把独立 PTY 阻点收敛到从端的读写打开。现有应用 UID 的 PTY 路线和独立 UID 的管道路线仍适用各自已验范围；普通产品独立终端仍待受支持的分配方式或平台证据。
