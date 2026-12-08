@@ -49,6 +49,9 @@ void main() {
     await tester.tap(terminal);
     await tester.pumpAndSettle();
     expect(runtime.terminalCommand, isNull);
+    expect(find.text('确认打开终端'), findsOneWidget);
+    expect(find.text('初始命令权限'), findsOneWidget);
+    expect(find.textContaining('这些命令可能修改执行端的数据'), findsOneWidget);
     await tester.tap(find.text('确认执行').last);
     await tester.pumpAndSettle();
     expect(runtime.terminalCommand?.connection.value, 'connection-1');

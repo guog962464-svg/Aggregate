@@ -437,6 +437,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     JsonMap arguments, {
     Capability? capability,
     bool retryingUnknownOutcome = false,
+    bool openingTerminal = false,
   }) async {
     final confirmedCapability = capability ?? widget.capability;
     final tokens =
@@ -445,6 +446,8 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     final permission = confirmedCapability.permission;
     final permissionWarning = retryingUnknownOutcome
         ? '上一次调用结果仍未知。重复执行可能造成重复写入；请先确认执行端状态。'
+        : openingTerminal
+        ? '终端输入会发送到所示执行目标。你可以在会话中继续输入命令，这些命令可能修改执行端的数据。'
         : permission == PermissionLevel.externalWrite
         ? '请确认执行目标与输入内容。外部写入可能无法撤回。'
         : _permissionExplanation(permission);
@@ -452,7 +455,11 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
           context: context,
           builder: (_) => GlassAlertDialog(
             title: Text(
-              retryingUnknownOutcome ? '确认重新执行' : '确认执行',
+              retryingUnknownOutcome
+                  ? '确认重新执行'
+                  : openingTerminal
+                  ? '确认打开终端'
+                  : '确认执行',
               key: const Key('execution-confirmation-title'),
             ),
             content: ConstrainedBox(
@@ -496,7 +503,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                   _confirmationDetailRow(
                     context,
                     keyName: 'permission',
-                    label: '权限',
+                    label: openingTerminal ? '初始命令权限' : '权限',
                     value: _permissionLabel(permission),
                   ),
                   const SizedBox(height: 10),
@@ -532,11 +539,13 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        permission == PermissionLevel.read
+                        !openingTerminal && permission == PermissionLevel.read
                             ? Icons.info_outline_rounded
                             : Icons.warning_amber_rounded,
                         size: 16,
-                        color: permission == PermissionLevel.read
+                        color:
+                            !openingTerminal &&
+                                permission == PermissionLevel.read
                             ? tokens.muted
                             : tokens.danger,
                       ),
@@ -546,7 +555,9 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                           permissionWarning,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: permission == PermissionLevel.read
+                                color:
+                                    !openingTerminal &&
+                                        permission == PermissionLevel.read
                                     ? tokens.muted
                                     : tokens.danger,
                                 height: 1.35,
@@ -585,6 +596,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     if (argv is! List || argv.any((item) => item is! String)) return;
     if (!await _confirmExecution(
           arguments,
+          openingTerminal: true,
           retryingUnknownOutcome: state == RunState.outcomeUnknown,
         ) ||
         !mounted) {
