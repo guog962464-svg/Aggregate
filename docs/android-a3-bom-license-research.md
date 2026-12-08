@@ -412,3 +412,14 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 未 strip 的复放产物与留存中间产物逐字节一致（SHA-256 `7f9cb09e2eb2f6d25109f8f255035b30a00e0d7a85cbb28a6fa302250a9ed519`）。strip 后与 APK 和 AAB 内成员逐字节一致（SHA-256 `0f331e2d8f12342dfb704bccc5b6bb0309833375be2af3640e0d54fbf079a1b8`）。复放 link map 中的不同静态归档成员数为 libc++ 28、libc++abi 17、libunwind 4、compiler-rt builtins 10。这些库的成员证据属于桥接库本身。逐成员源码及许可归属、桥接源码发行授权及整体 SBOM 仍待复核。
 
 复跑脚本、实际输入摘要、命令与 map 位于 `/private/tmp/aggregate-node-bridge-source.53PIsm/`。证据 JSON SHA-256 为 `8166afef190a1ea8c2181c1fffbff835db1420eda50d16be4c1c914deb9ec84c`。未重新打包或使用设备。
+
+### 2026-12-09 · Node JNI 桥接库保留的 NDK 静态归档成员
+
+从 24425ac 候选逐字节复放的桥接库 link map 提取 59 个带输出段的不同归档成员。用实际 NDK r30 归档的 `llvm-ar t/p` 核对成员唯一性并逐个记录 SHA-256。编译器来源修订为 Android LLVM `9f872551d3c681d06fd303b36f16ed5c274735eb`。
+
+- libunwind 4 个、compiler-rt builtins 10 个。实际归档和成员 SHA-256 均与已有 NDK source map 一致，重新获取的固定源文件 SHA-256 也全部匹配。5 个 outline atomics 变体沿用固定构建规则至 `aarch64/lse.S` 的生成映射。
+- libc++ 28 个、libc++abi 17 个。每个成员均在对应固定 `src` 子树找到唯一同名源码，且路径均见于固定 `src/CMakeLists.txt`。原始 NDK 逐对象编译命令缺失，此路径映射仍待逐对象复放验证。
+
+59 个成员对应源码的文件头均声明 `Apache-2.0 WITH LLVM-exception`。已记录四个固定项目 LICENSE 文本的摘要，其中 libc++、libc++abi 和 libunwind 文本也保留 legacy 条款。逐成员完整贡献历史、间接头文件归属、实际发行许可选择及通知范围仍待核定，SBOM 保持 incomplete。
+
+复跑脚本和 59 项记录见 `/private/tmp/aggregate-bridge-ndk-members.NNMMuc/`。证据 JSON SHA-256 为 `9348b85d86ec403f8927e5df9e0cb891403181c5443a6b22dd27dc80b7dce183`。本轮仅读取固定来源、留存归档与链接映射。
