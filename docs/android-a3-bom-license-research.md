@@ -208,3 +208,7 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 当前 APK 和 AAB 的 `META-INF/version-control-info.textproto`（AAB 的 `base/root/` 下）均只报告 `NO_SUPPORTED_VCS_FOUND`，无法从该字段提取提交。根据本轮构建记录，以 `33c9427f1d125446ec56d79b7422e26c50748186` 为产品构建基线，回读 Git tree `b59cc80d3497d5eb2b36426d5423c4c9d4691fbc` 和提交版锁文件 SHA-256 `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87`。重新计算 APK、AAB 和四个分包的哈希，均与原载荷报告一致。从提交读取的恢复脚本与 APK、AAB 和 base split 中的资产逐字节一致，SHA-256 `a6fe56329f84020c3f36e19900304a7a6e040bf33f6c1c37a68e36c2f80652fb`。
 
 本地证据文件 `/private/tmp/aggregate-current-aab.iQETpy/current-build-evidence.json` SHA-256 为 `a52b0ebe029736c127f61c812aa7e814ff0854f8685202c995b71fe7ffcd3043`，记录上述绑定及当时使用的 Node 输入清单哈希。它绑定本地记录和抽查资产，完整构建输入、可验证的发行方构建证明仍待完成。
+
+### 2026-12-08 当前隔离 Release 的系统库候选
+
+对已验 APK（SHA-256 `5e81bcca9a988a75390e866c2d14283d006d5cea63fd6ba1050d388a99ae6e8c`）的 10 个 arm64 ELF 读取 `DT_NEEDED`。42 条直接依赖中有 2 条指向 APK 内的库，其余 40 条对应 8 个不同的系统库名。LGE-AN10 现场页大小为 4096 字节，在检查的系统、系统扩展、厂商、产品和 APEX 库目录中，这 8 个名称均找到一项 `/system/lib64` 候选。只读获取候选 ELF，逐项核对设备和宿主 SHA-256，并记录 Build ID 与各自直接依赖。报告 `/private/tmp/aggregate-current-aab.iQETpy/platform-native-candidates.json` SHA-256 `0bbdc949a304f43a38a83e4b9380d33c5a7986a9696306b134508f47e942cdfd`。这是特定设备镜像的系统文件证据；进程链接器实际选址、间接和动态加载依赖及系统库发行授权仍开放。
