@@ -2,15 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:aggregate/features/invocation/capability_run_page.dart';
 import 'package:aggregate/platform/android/android_application_directory.dart';
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_node_probe_client.dart';
 import 'package:aggregate/platform/android/android_node_stdio_client.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:terminal_view/terminal_view.dart';
 
 import 'support/a4_stdio_fixture.dart';
 import 'support/a4_pty_probe.dart';
@@ -224,6 +227,7 @@ void main() {
         expect(terminalOutput.current, contains('RECEIVED:SIGINT'));
         await first.closeTerminal(session);
         await terminalOutput.cancel();
+        await _verifyTerminalPage(tester, first, cliAction);
         final removedSession = await first.openTerminal(
           CliCommand(cli.id, const []),
         );
@@ -372,6 +376,63 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_STDIO_BINDER_TEST'),
   );
+}
+
+Future<void> _verifyTerminalPage(
+  WidgetTester tester,
+  AndroidRuntimePort runtime,
+  Capability capability,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: CapabilityRunPage(runtime: runtime, capability: capability),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final launch = find.byIcon(Icons.terminal);
+  await tester.ensureVisible(launch);
+  await tester.tap(launch);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('确认执行').last);
+
+  final surface = find.byType(TerminalView);
+  Terminal terminal() => tester.widget<TerminalView>(surface).terminal;
+  Future<bool> outputContains(String text) async {
+    await tester.pump();
+    return surface.evaluate().length == 1 &&
+        terminal().buffer.getText().contains(text);
+  }
+
+  await _waitFor(
+    () => outputContains('TTY:true,true,true'),
+    'Opening the terminal page did not start the CLI',
+  );
+  terminal().textInput('x');
+  await _waitFor(
+    () => outputContains('INPUT:x SIZE:'),
+    'Terminal page input did not reach the CLI',
+  );
+  await tester.tap(find.byTooltip('中断程序'));
+  await _waitFor(
+    () => outputContains('RECEIVED:SIGINT'),
+    'The interrupt control did not reach the CLI',
+  );
+  await _waitFor(() async {
+    await tester.pump();
+    final failure = find.textContaining(RegExp(r'终端.*失败|终端连接中断'));
+    if (failure.evaluate().isNotEmpty) {
+      fail(
+        'Terminal reported an error after SIGINT: '
+        '${tester.widget<Text>(failure.first).data}',
+      );
+    }
+    return find.text('终端会话已结束，输出仍可查看。').evaluate().isNotEmpty;
+  }, 'The terminal did not report a normal session end');
+  await tester.pageBack();
+  await tester.pumpAndSettle();
+  expect(surface, findsNothing);
+  expect(launch, findsOneWidget);
+  await tester.pumpWidget(const SizedBox.shrink());
 }
 
 Future<void> _verifyCliCancellation(

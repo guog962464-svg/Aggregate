@@ -9,6 +9,9 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor as Fd
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -196,8 +199,18 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             reader.execute {
                 try {
                     val bytes = ByteArray(16384)
-                    val count = source.read(bytes)
-                    main.post { reading = false; result.success(if (count < 0) null else bytes.copyOf(count)) }
+                    val count = if (terminal) {
+                        try {
+                            Os.read(source.fd, bytes, 0, bytes.size)
+                        } catch (failure: ErrnoException) {
+                            // The PTY master reports EIO after the last slave closes.
+                            if (failure.errno != OsConstants.EIO) throw failure
+                            0
+                        }
+                    } else {
+                        source.read(bytes)
+                    }
+                    main.post { reading = false; result.success(if (count <= 0) null else bytes.copyOf(count)) }
                 } catch (_: Exception) {
                     main.post { reading = false; result.error("closed", "Read failed", null) }
                 }
@@ -225,7 +238,8 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 return result.error("invalidArgument", "Invalid terminal size", null)
             }
             val master = terminalMaster
-            if (disposed || master == null || opening != null || !bound) {
+            // Binder can disconnect before the reader drains the PTY.
+            if (disposed || master == null || opening != null) {
                 return result.error("closed", "No active terminal", null)
             }
             if (!nativeResizeTerminal(master.fd, columns, rows)) {
