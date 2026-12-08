@@ -390,3 +390,11 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 前端退出码 0，编译错误数 0。复放 `app.dill` 与缓存逐字节相同，SHA-256 为 `85a39269eb0971417c0ffb1c16ea20d30776bb3601cb71afb153930aa5fa54bd`。去掉 depfile 的输出目标后，输入清单逐字节相同。前后检查的 9 份缓存和工具文件 SHA-256 均未变化。连同上一节的 AOT 与 strip 复放，此结果把留存的前端输入连接到该候选的 APK/AAB 内 `libapp.so`。完整 SDK 上游来源、树裁剪后的许可归属和整体 SBOM 仍待复核。
 
 实参、日志、输入摘要及复放输出见 `/private/tmp/aggregate-kernel-replay.pfxo9x/`，其中 `evidence.json` SHA-256 为 `8ec3987f5ca8bd0d384f06087696db141782e1a13b9265e077c50298f9f40ce3`。本轮只运行前端编译，未打包或操作设备。
+
+### 2026-12-09 · 普通候选 Flutter embedding 的 DEX 与固定源码索引
+
+24425ac 候选 APK 的 `classes.dex` 与 AAB 的 `base/dex/classes.dex`、留存 R8 中间产物逐字节相同，SHA-256 为 `6cd04935291c987a42b9f0696416e8ad92f01c246e32ad98ff5ff5ffb1766705`。使用这批产物对应的 R8 mapping 和 Android Build Tools 36.0.0 的 `dexdump`，重新核对 Gradle 图绑定的 embedding JAR。448 项中 203 项有独立 DEX 类定义，14 项带 R8 removed 标记，231 项无独立类定义。旧隔离候选的计数一致，但其 DEX 与 mapping 摘要不同。
+
+在引擎修订 `cf636b1dfb818dd6a3ff16e390e93b1a036969c8` 的 Android Java 源目录按顶层类路径定位，203 个有定义条目均找到对应源码路径及 Git blob，包括嵌套类所归属的顶层文件。证据是路径和名称对应，仍缺上游构建输入清单及编译复放，无法确定内联或合并后的方法级归属。完整引擎编译依赖、发行通知归属和 SBOM 仍开放。
+
+逐类记录 `/private/tmp/aggregate-embedding-source.bkHn15/evidence.json` SHA-256 `689c8c2334159aa9055b576f8d1564386cda3c952b8332f9f2ae7ecdebe20373`。仅分析留存制品与固定 Git tree，无构建或设备操作。
