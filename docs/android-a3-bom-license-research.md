@@ -214,3 +214,13 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 对已验 APK（SHA-256 `5e81bcca9a988a75390e866c2d14283d006d5cea63fd6ba1050d388a99ae6e8c`）的 10 个 arm64 ELF 读取 `DT_NEEDED`。42 条直接依赖中有 2 条指向 APK 内的库，其余 40 条对应 8 个不同的系统库名。LGE-AN10 现场页大小为 4096 字节，在检查的系统、系统扩展、厂商、产品和 APEX 库目录中，这 8 个名称均找到一项 `/system/lib64` 候选。只读获取候选 ELF，逐项核对设备和宿主 SHA-256，并记录 Build ID 与各自直接依赖。报告 `/private/tmp/aggregate-current-aab.iQETpy/platform-native-candidates.json` SHA-256 `0bbdc949a304f43a38a83e4b9380d33c5a7986a9696306b134508f47e942cdfd`。这是特定设备镜像的系统文件证据；进程链接器实际选址、间接和动态加载依赖及系统库发行授权仍开放。
 
 继续在相同设备指纹上只读遍历这 8 个名称。从 system、system_ext、product、vendor、odm 与 APEX 的 arm64 库目录收集同名路径；仅在路径唯一时读取 ELF 并向下追踪，读到多路径或缺失则停止该支。共检查 307 个库名，294 个有唯一路径并记录了 2974 条直接依赖，10 个存在多路径且 realpath 去重后仍不同，3 个未找到（`libicu.so`、`libandroidicu.so`、`libnativehelper.so`）。递归搜索发现 `libc.so` 有两个候选，补足上一轮浅层搜索的范围。报告 `/private/tmp/aggregate-current-aab.iQETpy/platform-native-static-traversal.json` SHA-256 `b5acd6333321328eafc67e08d40f41ccb7b89fcd7fb9966dceb3594151ea6948`。未解析链接器命名空间或运行时加载，不能用于确定进程实际加载集合。
+
+### 2026-12-08 · 独立 Worker Release 的 SBOM 与源码证据
+
+将 Release 运行时图绑定至 `a481612` 构建且后来在 LGE-AN10 实装的隔离 APK `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`。先用 `cmp` 核对 Gradle 输出 APK 与验收留存件。用原四个隔离构建属性、固定 Node 26 输入和 arm64，在线运行 `./gradlew -I ../../tool/android/export_gradle_runtime.init.gradle :app:exportAggregateRuntimeGraph -Ptarget-platform=android-arm64 -PaggregateGraphConfiguration=releaseRuntimeClasspath -PaggregateGraphOutput=<output>`。95 个节点、347 条运行依赖和 96 条约束，以及解析制品、POM 原文声明、哈希和来源，与上一份在线图同值；只有绑定的 APK 哈希不同。
+
+对当前 APK 用 `generate_nodeprobe_sbom.py`、`--gradle-runtime-manifest` 和显式 `--reuse-node26-static-link-by-library-hash` 生成清单。复用只涵盖字节一致的 libnode.so；其余 APK 证据按当前产物读取。CycloneDX 1.6 Draft 7 schema 与格式校验通过，483 个组件、294 条依赖记录、引用可解析且组件引用唯一。仍标 `incomplete`。当前发布容器内有 40 条未随包分发的设备平台库依赖。运行后从 registry 安装的包不属于此容器清单。
+
+另将构建基线 `a481612a2adb81b9a317867fb12260cfba48d039`、Git tree `9613b5218189befd16f9ac0039a0937267b7c77b`、提交版 workspace lock、Node 输入清单、容器及四片分包哈希绑定到一个本地证据 JSON。对照提交读取的 npm 安装脚本与独立加载器，均与 APK、AAB 和 base split 的资产逐字节相同。随包三份 Node/NDK 许可与 NOTICE 文件同样跨三种载荷一致。
+
+产物目录 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`：Gradle 图 `release-gradle-runtime.json` SHA-256 `88a023b330fb2fbbbc7ef9feafe527d776ae706252712e9f60f1093f629d116b`，BOM `current-release.cdx.json` SHA-256 `9f90485108cc448bb24fec80e503013a8be8c80d22696624ae142ae95e59061f`，源码与容器记录 `release-source-evidence.json` SHA-256 `92139027cc2e73f3faeed5651cae051b14746fcc9f2ede0dfb8c0b57c3ecce28`。本轮无新构建或设备操作。许可证结论、完整构建来源证明、实际平台链接闭包、正式签名和 16 KiB 实机仍开放。
