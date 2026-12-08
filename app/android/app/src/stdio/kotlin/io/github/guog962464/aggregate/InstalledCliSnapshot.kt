@@ -142,16 +142,20 @@ internal object InstalledCliSnapshot {
         val fd = Os.open(file.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or
             OsConstants.O_NONBLOCK or OsConstants.O_CLOEXEC, 0)
         try {
-            require(OsConstants.S_ISREG(Os.fstat(fd).st_mode))
-            val data = ByteArray(maxBytes + 1)
+            val stat = Os.fstat(fd)
+            require(OsConstants.S_ISREG(stat.st_mode) && stat.st_size in 0L..maxBytes.toLong())
+            // Reserve one extra byte to detect growth after fstat without allocating
+            // the remaining snapshot budget for each individual file.
+            val expectedSize = stat.st_size.toInt()
+            val data = ByteArray(expectedSize + 1)
             var size = 0
             while (size < data.size) {
                 val count = Os.read(fd, data, size, data.size - size)
                 if (count == 0) break
                 size += count
             }
-            require(size <= maxBytes)
-            return data.copyOf(size)
+            require(size == expectedSize)
+            return data.copyOf(expectedSize)
         } finally {
             Os.close(fd)
         }
