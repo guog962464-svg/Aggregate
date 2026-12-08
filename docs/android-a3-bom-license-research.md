@@ -382,3 +382,11 @@ CMake 输出与 Gradle merged 输入摘要均为 `7ffd7c10a4a25d31164f0d02d1fd8f
 对 KernelSnapshot stamp 列出的 1,730 个不同输入核对 Flutter 文件缓存。标准 MD5 有 222 项与记录不同；使用当前 Flutter SDK 自身的 FileStore 分块哈希重算，1,730 项全部匹配。164 个仓库跟踪输入另与 Git `24425ac` 的 blob 逐项匹配，其余为 2 个仓库内生成输入和 1,564 个仓库外输入。此为留存 Kernel 到最终包内 ELF 的可复放证据，前端 Kernel 编译未复放，亦未推导树裁剪后的完整许可归属。
 
 证据 `/private/tmp/aggregate-aot-source.G5MtfI/evidence.json` SHA-256 `b546d57cdf8ed4265ef1ebadd1d14794b93d35d7301af04db5330f9213ee3ba4`。同目录保存首次输出、同名复放输出、strip 结果与文件缓存重算结果。本轮未打包应用或操作设备。
+
+### 2026-12-09 · Android Dart Kernel 前端隔离复放
+
+沿用 24425ac 候选的工作目录、已核对的源码与依赖、Flutter 3.47.8 / Dart 3.13.7、Release 平台 Kernel 和留存插件注册文件，使用 Flutter SDK 自带 `dartaotruntime` 直接调用 `frontend_server_aot.dart.snapshot`。按 Flutter 工具源码重建 Android AOT/TFA 参数、产品模式定义及 `A4_REQUIRE_ISOLATED_NPM=true`，编译 `package:aggregate/main.dart`。输出 Kernel 和 depfile 均位于临时目录。
+
+前端退出码 0，编译错误数 0。复放 `app.dill` 与缓存逐字节相同，SHA-256 为 `85a39269eb0971417c0ffb1c16ea20d30776bb3601cb71afb153930aa5fa54bd`。去掉 depfile 的输出目标后，输入清单逐字节相同。前后检查的 9 份缓存和工具文件 SHA-256 均未变化。连同上一节的 AOT 与 strip 复放，此结果把留存的前端输入连接到该候选的 APK/AAB 内 `libapp.so`。完整 SDK 上游来源、树裁剪后的许可归属和整体 SBOM 仍待复核。
+
+实参、日志、输入摘要及复放输出见 `/private/tmp/aggregate-kernel-replay.pfxo9x/`，其中 `evidence.json` SHA-256 为 `8ec3987f5ca8bd0d384f06087696db141782e1a13b9265e077c50298f9f40ce3`。本轮只运行前端编译，未打包或操作设备。
