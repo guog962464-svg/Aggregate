@@ -522,3 +522,7 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 LGE-AN10 / Android 15 / 4 KB 隔离包回归覆盖 RuntimePort 打开会话、三个标准流为 TTY、输入及回显、调用关闭、删除连接后会话不可写；同一 stdio 集成文件 2/2 通过，标记窗口无隔离包崩溃。APK SHA-256 `d939f12053a6acd4a46da9bf709e2f78438adaf8133a8c314d54c932edd42ab2`。三个相关 Flutter 宿主测试文件 46/46 通过，修改文件定向分析无问题。旧版本机终端入口在该实机回归中先以 UnsupportedError 失败。
 
 此阶段尚未接入终端界面、尺寸调整、控制终端与中断信号，不代表通用 TUI 已可用；PTY 合并 stdout/stderr。普通 Release 仍不包含 NodeBridge。12 月 4 日历史 SIGABRT 根因、正式签名和 16 KB 真机验收仍开放，本轮无新增崩溃不消除历史记录。
+
+### 2026-12-08 本机终端尺寸调整
+
+Debug NodeBridge 的本机终端通过 RuntimePort 按列和行设置 PTY 窗口尺寸，使用与 Mac Host 终端相同的参数范围。LGE-AN10 / Android 15 / 4 KB 隔离包验证了拒绝 0 列、设置 93 列 × 27 行后由 Node 读回实际尺寸，以及既有终端输入、关闭和 MCP 用例。集成测试 2/2，标记日志窗口未发现隔离包崩溃，相关宿主测试 37/37，定向分析通过。APK SHA-256 `8c8b4aa9186c4795ac967ccdec19a3c2cb3bd853613d4ca966dc9e2ca5a37d79`。终端界面、控制终端及中断信号仍待实现。

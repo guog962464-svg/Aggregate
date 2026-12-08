@@ -2894,13 +2894,12 @@ final class AndroidRuntimePort
     int columns,
     int rows,
   ) async {
-    if (_localTerminals.containsKey(session.id)) {
-      throw UnsupportedError('本机终端尺寸调整尚未实现');
-    }
-    final remote = _activeRemoteTerminal(session);
     if (columns < 1 || columns > 400 || rows < 1 || rows > 200) {
       throw const FormatException('终端尺寸无效');
     }
+    final local = _localTerminals[session.id];
+    if (local != null) return local.worker.resize(columns, rows);
+    final remote = _activeRemoteTerminal(session);
     await hostManager.call(remote.hostId, 'terminal.resize', {
       'operationId': _newHostOperationId(),
       'terminalId': remote.terminalId,

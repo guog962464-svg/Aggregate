@@ -92,6 +92,11 @@ final class AndroidNodeTerminal {
     }
   }
 
+  Future<void> resize(int columns, int rows) => _channel.invokeMethod<void>(
+    'resize',
+    {'session': _pipe.session, 'columns': columns, 'rows': rows},
+  );
+
   Future<void> close() => _pipe.close();
 }
 

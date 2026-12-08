@@ -22,6 +22,7 @@ import java.util.concurrent.Executors
 /** One process per session. Pull stdout with backpressure and drain stderr separately. */
 internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     private external fun nativeOpenTerminal(): IntArray?
+    private external fun nativeResizeTerminal(master: Int, columns: Int, rows: Int): Boolean
 
     private val app = context.applicationContext
     private val channel = MethodChannel(messenger, "aggregate/node_stdio")
@@ -63,6 +64,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         when (call.method) {
             "read" -> worker.read(result)
             "write" -> worker.write(call.argument<ByteArray>("bytes"), result)
+            "resize" -> worker.resize(call.argument<Any>("columns"), call.argument<Any>("rows"), result)
             "close" -> worker.release(result)
             else -> result.notImplemented()
         }
@@ -83,6 +85,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private var reading = false
         private var writing = false
         private var remote: INodeStdioWorker? = null
+        private var terminalMaster: Fd? = null
         private var stdin: Fd.AutoCloseOutputStream? = null
         private var stdout: Fd.AutoCloseInputStream? = null
         private var stderr: Fd.AutoCloseInputStream? = null
@@ -148,6 +151,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                     ?: throw IllegalStateException("PTY unavailable")
                 val master = Fd.adoptFd(endpoints[0]).also { owned.add(it) }
                 val slave = Fd.adoptFd(endpoints[1]).also { owned.add(it) }
+                terminalMaster = master
                 val readEnd = Fd.dup(master.fileDescriptor).also { owned.add(it) }
                 stdin = Fd.AutoCloseOutputStream(master)
                 stdout = Fd.AutoCloseInputStream(readEnd)
@@ -213,6 +217,20 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                     main.post { writing = false; result.error("closed", "Write failed", null) }
                 }
             }
+        }
+
+        fun resize(columns: Any?, rows: Any?, result: MethodChannel.Result) {
+            if (columns !is Int || columns !in 1..400 || rows !is Int || rows !in 1..200) {
+                return result.error("invalidArgument", "Invalid terminal size", null)
+            }
+            val master = terminalMaster
+            if (disposed || master == null || opening != null || !bound) {
+                return result.error("closed", "No active terminal", null)
+            }
+            if (!nativeResizeTerminal(master.fd, columns, rows)) {
+                return result.error("resizeFailed", "Could not resize terminal", null)
+            }
+            result.success(null)
         }
 
         private fun unbind() {

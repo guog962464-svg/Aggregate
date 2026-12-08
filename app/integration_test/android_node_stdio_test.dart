@@ -198,12 +198,17 @@ void main() {
           isTrue,
         );
         expect(terminalOutput.current, contains('TTY:true,true,true'));
+        await expectLater(
+          first.resizeTerminal(session, 0, 27),
+          throwsFormatException,
+        );
+        await first.resizeTerminal(session, 93, 27);
         await first.writeTerminal(session, 'x');
         expect(
           await terminalOutput.moveNext().timeout(const Duration(seconds: 15)),
           isTrue,
         );
-        expect(terminalOutput.current, contains('INPUT:x'));
+        expect(terminalOutput.current, contains('INPUT:x SIZE:93x27'));
         await first.closeTerminal(session);
         await terminalOutput.cancel();
         final removedSession = await first.openTerminal(

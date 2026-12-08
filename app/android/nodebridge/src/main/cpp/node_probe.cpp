@@ -3,6 +3,8 @@
 
 #include "stdio_pipes.h"
 
+#include <sys/ioctl.h>
+
 #include <string>
 #include <vector>
 
@@ -82,6 +84,15 @@ Java_io_github_guog962464_aggregate_NodeStdioChannel_nativeOpenTerminal(
     return nullptr;
   }
   return result;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_guog962464_aggregate_NodeStdioChannel_nativeResizeTerminal(
+    JNIEnv*, jobject, jint master, jint columns, jint rows) {
+  struct winsize size = {};
+  size.ws_col = static_cast<unsigned short>(columns);
+  size.ws_row = static_cast<unsigned short>(rows);
+  return ioctl(master, TIOCSWINSZ, &size) == 0;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

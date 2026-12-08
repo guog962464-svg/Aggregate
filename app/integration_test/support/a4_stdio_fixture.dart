@@ -119,7 +119,8 @@ const _terminalSource = r'''
 console.log(`TTY:${Boolean(process.stdin.isTTY)},${Boolean(process.stdout.isTTY)},${Boolean(process.stderr.isTTY)}`);
 if (process.stdin.isTTY) process.stdin.setRawMode(true);
 process.stdin.once('data', data => {
-  console.log(`INPUT:${data.toString('utf8')}`);
+  const [columns, rows] = new (require('node:tty').WriteStream)(1).getWindowSize();
+  console.log(`INPUT:${data.toString('utf8')} SIZE:${columns}x${rows}`);
   process.exit(0);
 });
 ''';
