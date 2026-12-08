@@ -744,3 +744,9 @@ LGE-AN10 4 KiB 的 `--run-device --scenario isolated-cli` 通过，三次调用�
 在隔离 Debug 验收包中，RuntimePort 通过原包管理通道实际安装 `semver@7.8.6`，再通过显式注入的测试通道，将已保存连接的 package ID、bin、argv 交给应用侧。应用侧验证 registry 和入口元数据，用固定归档的 54 文件/118657 字节树摘要校验读取到的内容，将匹配的 JS/JSON 组装为只读描述符输入。构建工具与 Android 复用同一模块加载器。独立 Worker 保持与应用不同的 UID，按照真实调用参数执行已安装 bin。未收到有效 Binder 退出回执时仍返回结果未知。
 
 LGE-AN10 4 KiB 上 `--run-device --scenario isolated-cli` 退出 0。通过 RuntimePort 保存连接后，有效参数输出 `7.8.6`、退出 0，无效参数返回退出 1；将已安装入口追加内容后，应用侧重新核验并在派发前拒绝，测试随后还原入口。标记窗口内未检出隔离包崩溃，隔离包已卸载、Launcher 前台。APK SHA-256 `31de2babb9f18cfc88acea6ad25d8961b83135afd033857393afbc6905946ea8`，日志 `/private/tmp/aggregate-installed-semver-uid.ywE5ql`。Dart 定向 39/39、analyze、Python 52/52，宿主原模块加载夹具输出 `1.2.3`。范围为测试包内特定纯 JS 样本，现有产品路径仍走原运行时；该独立路由的取消、其他 npm 包、普通签名 Release、16 KiB 实体机仍待验收。
+
+### 2026-12-08：独立 CLI 取消与 RunId 所有权
+
+隔离 Debug 的 CLI 执行和取消使用相同 RunId。仅匹配当前执行的取消能释放其独立 Worker 绑定；若取消先于连接完成，稍后建立的绑定也会直接释放。原调用仍独立等待 Binder 终态，收到的有效退出码仍有效，未收到退出码按结果未知处理。取消请求的成功回复仅表示已接受该控制请求。
+
+LGE-AN10 4 KiB 真机 `--run-device --scenario isolated-cli` 退出 0。固定等待脚本先写入 ready，错误 RunId 被拒绝；正确 RunId 释放绑定，原 Binder 调用返回 `DeadObjectException`，保留 ready 输出且没有退出码。随后 RuntimePort 安装并经新 Worker 执行 semver 的用例通过。标记窗口无隔离包崩溃，隔离包已卸载，桌面在前台。APK SHA-256 `2eb53c096c909e2a747255c146926fb74a63da7a06d447e29733398be96a7452`，日志 `/private/tmp/aggregate-isolated-cancel.rm1BRW`。Dart 定向 40/40 和静态分析通过。真机取消覆盖固定等待脚本的独立 Binder 路径，已安装样本的 run/cancel 参数一致性由 Dart 用例验证；此轮未在真机取消一个正在执行的 npm 包，未验证任意包或正式 Release。

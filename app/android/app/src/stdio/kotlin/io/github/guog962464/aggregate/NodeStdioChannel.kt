@@ -43,32 +43,46 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     }
 
     private val workers = mutableMapOf<String, Worker>()
-    private var testingIsolatedCli = false
+    private var isolatedCli: IsolatedCliDeviceProbe.Execution? = null
+    private val canTestIsolatedCli get() =
+        app.packageName == "io.github.guog962464.aggregate.integration" &&
+            app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     init { channel.setMethodCallHandler(::handle) }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
+        if (call.method == "cancelInstalledIsolatedCli" || call.method == "testIsolatedCliReady") {
+            if (!canTestIsolatedCli) return result.notImplemented()
+            val active = isolatedCli
+            val id = call.argument<String>("runId")
+            if (id == null || active == null || active.runId != id) {
+                return result.error("unavailable", "No matching isolated CLI execution", null)
+            }
+            if (call.method == "testIsolatedCliReady") return result.success(active.sawOutput)
+            active.release()
+            return result.success(null)
+        }
         if (call.method == "testIsolatedCli" || call.method == "runInstalledIsolatedCli") {
-            if (app.packageName != "io.github.guog962464.aggregate.integration" ||
-                app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
-            ) return result.notImplemented()
-            if (testingIsolatedCli) return result.error("busy", "Isolated CLI probe is active", null)
+            if (!canTestIsolatedCli) return result.notImplemented()
+            if (isolatedCli != null) return result.error("busy", "Isolated CLI probe is active", null)
             val mode = call.argument<String>("mode") ?: "normal"
-            testingIsolatedCli = true
+            val runId = call.argument<String>("runId")
+            val execution = IsolatedCliDeviceProbe.Execution(runId)
+            isolatedCli = execution
             Thread({
                 val outcome = runCatching {
                     if (call.method == "testIsolatedCli") {
-                        IsolatedCliDeviceProbe.run(app, mode)
+                        IsolatedCliDeviceProbe.run(app, mode, execution)
                     } else {
                         val id = requireNotNull(call.argument<String>("packageId"))
                         val bin = requireNotNull(call.argument<String>("bin"))
                         val args = requireNotNull(call.argument<List<String>>("arguments"))
-                        IsolatedCliDeviceProbe.runInstalled(app, id, bin, args.toTypedArray())
+                        IsolatedCliDeviceProbe.runInstalled(app, id, bin, args.toTypedArray(), execution)
                     }
                 }
                 main.post {
-                    testingIsolatedCli = false
+                    isolatedCli = null
                     outcome.fold(
                         onSuccess = { result.success(it) },
                         onFailure = {
@@ -140,6 +154,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     fun close() {
         channel.setMethodCallHandler(null)
+        isolatedCli?.release()
         workers.values.toList().forEach { it.release(null) }
     }
 

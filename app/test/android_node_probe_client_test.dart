@@ -34,6 +34,41 @@ void main() {
     calls.clear();
   });
 
+  test(
+    'isolated CLI uses the same run owner for execution and cancellation',
+    () async {
+      const isolated = MethodChannel('aggregate/node_stdio');
+      messenger.setMockMethodCallHandler(isolated, (call) async {
+        calls.add(call);
+        return call.method == 'runInstalledIsolatedCli'
+            ? {'kind': 3, 'exitCode': 0, 'detail': '{}'}
+            : null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(isolated, null));
+      const client = AndroidNodeProbeClient(
+        channel: _channel,
+        integrationIsolatedCliChannel: isolated,
+      );
+      const runId = RunId('isolated-run');
+      final result = await client.runInstalledCli(
+        packageId: const NpmPackageId('1796356075794-c2c22843'),
+        bin: 'semver',
+        arguments: ['1.2.3'],
+        runId: runId,
+      );
+      await client.cancel(runId: runId);
+      expect(result.exitCode, 0);
+      expect(calls.map((call) => call.method), [
+        'runInstalledIsolatedCli',
+        'cancelInstalledIsolatedCli',
+      ]);
+      expect(calls.map((call) => call.arguments['runId']), [
+        runId.value,
+        runId.value,
+      ]);
+    },
+  );
+
   test('unavailable probe publishes no runnable actions', () async {
     messenger.setMockMethodCallHandler(_channel, (call) async {
       calls.add(call);

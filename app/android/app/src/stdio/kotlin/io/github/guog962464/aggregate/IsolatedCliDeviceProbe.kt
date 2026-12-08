@@ -19,6 +19,35 @@ import java.util.concurrent.TimeUnit
 
 /** A fixed integration test of the app's actual isolated Binder service. */
 internal object IsolatedCliDeviceProbe {
+    class Execution(val runId: String?) {
+        private var stopped = false
+        private var unbind: (() -> Unit)? = null
+
+        @Volatile var sawOutput = false
+
+        @Synchronized fun requireActive() {
+            check(!stopped) { "Isolated CLI binding was released" }
+        }
+
+        fun attach(release: () -> Unit) {
+            val stoppedBeforeAttach = synchronized(this) {
+                if (stopped) true else {
+                    unbind = release
+                    false
+                }
+            }
+            if (stoppedBeforeAttach) release()
+        }
+
+        fun release() {
+            val action = synchronized(this) {
+                stopped = true
+                unbind.also { unbind = null }
+            }
+            action?.invoke()
+        }
+    }
+
     private const val script = """
         const fs = require('node:fs');
         try {
@@ -32,7 +61,7 @@ internal object IsolatedCliDeviceProbe {
         }
     """
 
-    fun run(app: Context, mode: String): Map<String, Any?> {
+    fun run(app: Context, mode: String, execution: Execution): Map<String, Any?> {
         val program = when (mode) {
             "normal" -> script
             "exit" -> """
@@ -41,24 +70,29 @@ internal object IsolatedCliDeviceProbe {
                 process.exit(17);
                 fs.writeSync(1, 'after exit\n');
             """
+            "wait" -> """
+                require('node:fs').writeSync(1, 'ready\n');
+                setTimeout(() => { process.exitCode = 42; }, 20000);
+            """
             "throw" -> """
                 require('node:fs').writeSync(1, 'before exception\n');
                 setImmediate(() => { throw new Error('isolated probe exception'); });
             """
             else -> throw IllegalArgumentException("Unknown isolated CLI probe mode")
         }
-        return execute(app, program, arrayOf("中文", "😀", "--help"), "input")
+        return execute(app, program, arrayOf("中文", "😀", "--help"), "input", execution)
     }
 
     class InvalidInstalledPackage : IllegalArgumentException("Installed CLI did not match the fixed sample")
 
-    fun runInstalled(app: Context, packageId: String, bin: String, args: Array<String>): Map<String, Any?> {
+    fun runInstalled(app: Context, packageId: String, bin: String, args: Array<String>,
+            execution: Execution): Map<String, Any?> {
         val program = try {
             InstalledSemverSnapshot.read(app, packageId, bin)
         } catch (_: Exception) {
             throw InvalidInstalledPackage()
         }
-        val receipt = execute(app, program, args, "")
+        val receipt = execute(app, program, args, "", execution)
         val exitCode = receipt["exitCode"] as? Int
         check(exitCode != null && exitCode >= 0) { "No valid isolated CLI exit receipt" }
         return mapOf(
@@ -76,7 +110,8 @@ internal object IsolatedCliDeviceProbe {
         )
     }
 
-    private fun execute(app: Context, program: String, args: Array<String>, stdin: String): Map<String, Any?> {
+    private fun execute(app: Context, program: String, args: Array<String>, stdin: String,
+            execution: Execution): Map<String, Any?> {
         val ready = CompletableFuture<INodeIsolatedCliWorker>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -93,26 +128,32 @@ internal object IsolatedCliDeviceProbe {
         val source = File.createTempFile("a4-isolated-cli-", ".js", app.cacheDir)
         val executor = Executors.newFixedThreadPool(3)
         val owned = mutableListOf<ParcelFileDescriptor>()
-        var bound = false
         fun pipe() = ParcelFileDescriptor.createPipe().also { owned.addAll(it) }
         try {
             source.writeText(program)
             val scriptFd = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY)
             owned.add(scriptFd)
             val intent = Intent(app, NodeIsolatedCliService::class.java)
-            bound = if (Build.VERSION.SDK_INT >= 29) {
+            execution.requireActive()
+            val bound = if (Build.VERSION.SDK_INT >= 29) {
                 app.bindIsolatedService(intent, Context.BIND_AUTO_CREATE, UUID.randomUUID().toString().replace("-", ""),
                     app.mainExecutor, connection)
             } else {
                 app.bindService(intent, connection, Context.BIND_AUTO_CREATE)
             }
             check(bound) { "Could not bind isolated CLI worker" }
+            execution.attach {
+                ready.completeExceptionally(IllegalStateException("Isolated CLI binding was released"))
+                runCatching { app.unbindService(connection) }
+            }
             val worker = ready.get(5, TimeUnit.SECONDS)
             val input = pipe()
             val output = pipe()
             val diagnostic = pipe()
             ParcelFileDescriptor.AutoCloseOutputStream(input[1]).use { it.write(stdin.toByteArray()) }
-            val stdout = executor.submit<String> { readOutput(output[0]) }
+            val stdout = executor.submit<String> {
+                readOutput(output[0]) { execution.sawOutput = true }
+            }
             val stderr = executor.submit<String> { readOutput(diagnostic[0]) }
             val identity = executor.submit<IntArray> { worker.workerIdentity() }.get(5, TimeUnit.SECONDS)
             check(identity.size == 2 && identity[1] > 0) { "Invalid CLI worker identity" }
@@ -121,6 +162,7 @@ internal object IsolatedCliDeviceProbe {
             val startedAt = System.currentTimeMillis()
             val transaction = executor.submit<Int> {
                 try {
+                    execution.requireActive()
                     worker.run(scriptFd, args, input[0], output[1], diagnostic[1])
                 } finally {
                     output[1].close()
@@ -139,7 +181,7 @@ internal object IsolatedCliDeviceProbe {
                 "stderr" to stderr.get(3, TimeUnit.SECONDS),
             )
         } finally {
-            if (bound) runCatching { app.unbindService(connection) }
+            execution.release()
             for (fd in owned) runCatching { fd.close() }
             executor.shutdownNow()
             source.delete()
@@ -163,7 +205,7 @@ internal object IsolatedCliDeviceProbe {
         return null
     }
 
-    private fun readOutput(fd: ParcelFileDescriptor): String =
+    private fun readOutput(fd: ParcelFileDescriptor, onData: () -> Unit = {}): String =
         ParcelFileDescriptor.AutoCloseInputStream(fd).use { stream ->
             val bytes = ByteArray(4097)
             var size = 0
@@ -171,6 +213,7 @@ internal object IsolatedCliDeviceProbe {
                 val count = stream.read(bytes, size, bytes.size - size)
                 if (count < 0) break
                 size += count
+                onData()
             }
             check(size < bytes.size) { "Worker output exceeds probe limit" }
             String(bytes, 0, size, Charsets.UTF_8)

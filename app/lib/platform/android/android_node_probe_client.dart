@@ -228,7 +228,7 @@ final class AndroidNodeProbeClient {
     final argv = checkedCliArguments(arguments);
     final isolated = integrationIsolatedCliChannel;
     if (isolated != null) {
-      return _runIsolatedCli(isolated, packageId, bin, argv);
+      return _runIsolatedCli(isolated, packageId, bin, argv, runId);
     }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
@@ -244,10 +244,16 @@ final class AndroidNodeProbeClient {
     NpmPackageId packageId,
     String bin,
     List<String> argv,
+    RunId? runId,
   ) async {
     final response = await isolated.invokeMapMethod<Object?, Object?>(
       'runInstalledIsolatedCli',
-      {'packageId': packageId.value, 'bin': bin, 'arguments': argv},
+      {
+        'packageId': packageId.value,
+        'bin': bin,
+        'arguments': argv,
+        if (runId != null) 'runId': runId.value,
+      },
     );
     return AndroidNodeProbeResult.fromPlatform(
       AndroidNodeProbeAction.runInstalledCli,
@@ -299,11 +305,12 @@ final class AndroidNodeProbeClient {
   }
 
   Future<void> cancel({RunId? runId}) async {
-    if (runId != null && integrationIsolatedCliChannel != null) {
-      throw PlatformException(
-        code: 'unavailable',
-        message: 'Isolated CLI cancellation is not connected',
-      );
+    final isolated = integrationIsolatedCliChannel;
+    if (runId != null && isolated != null) {
+      await isolated.invokeMethod<void>('cancelInstalledIsolatedCli', {
+        'runId': runId.value,
+      });
+      return;
     }
     await channel.invokeMethod<void>(
       'cancel',

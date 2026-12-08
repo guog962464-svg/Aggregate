@@ -49,6 +49,49 @@ void main() {
           threw['workerPid'],
         }, hasLength(3));
 
+        const isolatedChannel = MethodChannel('aggregate/node_stdio');
+        const isolatedClient = AndroidNodeProbeClient(
+          integrationIsolatedCliChannel: isolatedChannel,
+        );
+        const waitingId = RunId('a4-isolated-wait');
+        final waiting = isolatedChannel.invokeMapMethod<String, dynamic>(
+          'testIsolatedCli',
+          {'mode': 'wait', 'runId': waitingId.value},
+        );
+
+        Future<bool> waitingHasOutput() async =>
+            await isolatedChannel.invokeMethod<bool>('testIsolatedCliReady', {
+              'runId': waitingId.value,
+            }) ??
+            false;
+        final readyDeadline = Stopwatch()..start();
+        while (!await waitingHasOutput()) {
+          if (readyDeadline.elapsed > const Duration(seconds: 5)) {
+            throw StateError('Isolated CLI did not produce its ready marker');
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        }
+        await expectLater(
+          isolatedClient.cancel(runId: const RunId('a4-isolated-other')),
+          throwsA(
+            isA<PlatformException>().having(
+              (error) => error.code,
+              'code',
+              'unavailable',
+            ),
+          ),
+        );
+        expect(await waitingHasOutput(), isTrue);
+        await isolatedClient.cancel(runId: waitingId);
+        final stopped = await waiting.timeout(const Duration(seconds: 8));
+        expect(stopped?['stdout'], 'ready\n');
+        expect(stopped?['exitCode'], isNull);
+        expect(
+          stopped?['error'],
+          'DeadObjectException',
+          reason: stopped.toString(),
+        );
+
         final directory = await Directory.systemTemp.createTemp(
           'a4-isolated-runtime-',
         );
