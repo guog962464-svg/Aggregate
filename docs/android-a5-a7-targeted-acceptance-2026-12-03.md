@@ -248,3 +248,9 @@ Android 用真实 Keystore 签名的同一 WSS 会话发送两个 operationId �
 在 8e4ec50 加本次 runner 改动执行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 python3 -u app/tool/run_android_host_setup_e2e.py --headless --host-address 192.168.8.4 --device AEMN022427001360`，退出 0。LGE-AN10 现场为 4 KiB，路由从 192.168.8.7 经 wlan0 直达 Mac en0。代理只接受预检得出的手机源地址并转发到回环测试 Host，测试控制端口仍只经 ADB reverse。运行中独立观察 Wi-Fi 代理监听 TCP 55887，ADB reverse 只有控制端口 TCP 55888，WSS 未经过 USB 转发。通过真实 Android Keystore 配对、业务调用、断线重连、幂等和拒绝越权及撤销清理。结束后测试包和 reverse 均已清理，桌面恢复。
 
 APK SHA-256 642d9335a078fa1476bc8453bfb5c20f8985000e981111b943f977e9b90d7fc7。日志 /private/tmp/aggregate-a5-headless-wifi.jh07bK/runner.log，SHA-256 dd23d92e9cd4693c022ec3240fae6bca791c6bfe47e8e083c3baf37f73306e12。标记窗口崩溃审计、55 项 Python runner 测试及 Dart 定向分析通过。使用固定测试证书、独立 CryptoKit 和无窗口夹具；Bonjour/NSD、生产 Host、音乐账户和 16 KiB 真机仍待验。
+
+### 2026-12-09 · 原生 Android NSD 发现与 Wi-Fi 重连
+
+在 3aaca21 加本次改动，沿用无窗口 Wi-Fi 命令并增加 `--discover`，退出 0。测试 Mac 使用系统 dns-sd 在 en0 发布 _aggregate-host._tcp 与 Host ID，将服务指向同一 Wi-Fi WSS 代理。初始配对仍用邀请；断线后 Android 通过产品 MethodChannel 与系统 NsdManager 解析目标地址，必须匹配预期 WSS 端点后才交给 HostManager 重连。测试禁用保存地址回退，完成重发与其余业务断言。ADB reverse 仍仅转发控制端口，结束后广播进程退出、隔离包和 reverse 清理。
+
+APK SHA-256 c13232bad81731d7bcae5c3c2f38aaac289ce5abdceb3b1d10ff43c55d9d3c90。4 KiB、标记窗口崩溃审计及清理通过。日志 /private/tmp/aggregate-a5-nsd.GD5GFU/runner.log，SHA-256 de67c42d3ab3d079a4c4dddb63b0e72bb1dd00ad63177d11d48eb723898c3e86。55 项 Python 测试和 Dart 定向分析通过。此轮验收 Android 原生 NSD 和发现后的业务重连。Mac 生产 Bonjour MethodChannel、正式签名及 16 KiB 实机仍待独立验证。

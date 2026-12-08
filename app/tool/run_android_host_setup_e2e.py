@@ -146,7 +146,14 @@ def main() -> int:
         action="store_true",
         help="use a headless Flutter tester and standalone CryptoKit verifier",
     )
+    parser.add_argument(
+        "--discover",
+        action="store_true",
+        help="require Bonjour/Android NSD during headless Wi-Fi reconnect",
+    )
     options = parser.parse_args()
+    if options.discover and not (options.headless and options.host_address):
+        parser.error("--discover requires --headless and --host-address")
     if not options.device:
         parser.error("pass --device or set ANDROID_SERIAL")
 
@@ -196,6 +203,7 @@ def main() -> int:
     fixture_secret_file = fixture_dir / "setup-private-key.pem"
     fixture_secret = ""
     mac_process: subprocess.Popen | None = None
+    bonjour_process: subprocess.Popen | None = None
     reverse_ports: list[int] = []
     installed_reverse_ports: list[int] = []
     android_result_written = False
@@ -334,6 +342,19 @@ def main() -> int:
         ):
             raise RuntimeError("MCP fixture invitation does not match the Host")
         reverse_port = parsed.port
+        if options.discover:
+            host_id = invitation.get("hostId")
+            if not isinstance(host_id, str) or not re.fullmatch(r"host-[a-f0-9]{32}", host_id):
+                raise RuntimeError("invalid fixture Host ID for discovery")
+            bonjour_process = subprocess.Popen(
+                [
+                    "/usr/bin/dns-sd", "-i", "en0", "-R", f"Aggregate Fixture {host_id[-8:]}",
+                    "_aggregate-host._tcp", "local.", str(reverse_port), f"hostId={host_id}",
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+
         try:
             drop_control_port = int(
                 (fixture_dir / "drop-control-port.txt").read_text().strip()
@@ -386,6 +407,11 @@ def main() -> int:
                 "--dart-define=aggregateHostMcpFixtureInvitationBase64="
                 + base64.b64encode(mcp_payload.encode()).decode(),
                 f"--dart-define=aggregateHostSetupFixtureDropControlPort={drop_control_port}",
+                *(
+                    ("--dart-define=aggregateHostSetupFixtureRequireDiscovery=true",)
+                    if options.discover
+                    else ()
+                ),
             ),
             with_node=False,
         )
@@ -409,6 +435,10 @@ def main() -> int:
             content = log_path.read_text(errors="replace")
             if redact_fixture_key(content, fixture_secret) != content:
                 raise RuntimeError("fixture private key appeared in an integration log")
+        if bonjour_process is not None:
+            if bonjour_process.poll() is not None:
+                raise RuntimeError("fixture Bonjour publisher exited prematurely")
+            print("Android native NSD and discovered-endpoint WSS reconnect: PASS")
         success = True
         print(
             "Mac LAN WSS fixture: PASS"
@@ -446,6 +476,13 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 mac_process.kill()
                 mac_process.wait()
+        if bonjour_process is not None and bonjour_process.poll() is None:
+            bonjour_process.terminate()
+            try:
+                bonjour_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                bonjour_process.kill()
+                bonjour_process.wait()
         for port in reversed(installed_reverse_ports):
             removed = subprocess.run(
                 ["adb", "-s", device, "reverse", "--remove", f"tcp:{port}"],

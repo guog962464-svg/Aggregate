@@ -38,12 +38,18 @@ void main() {
     final directory = await Directory.systemTemp.createTemp(
       'aggregate-android-host-setup-',
     );
+    const requireDiscovery = bool.fromEnvironment(
+      'aggregateHostSetupFixtureRequireDiscovery',
+    );
+    final discovery = requireDiscovery
+        ? _RequiredFixtureDiscovery(invitation.endpoints.single)
+        : const _NoopHostDiscovery();
     final manager = AndroidHostManager(
       AndroidRuntimeStore(directory),
       pairingClient: AndroidHostPairingClient(
         identity: const AndroidHostDeviceIdentity(),
       ),
-      discovery: const _NoopHostDiscovery(),
+      discovery: discovery,
     );
     final runtime = await AndroidRuntimePort.open(
       dataDirectory: directory,
@@ -593,6 +599,9 @@ void main() {
       await abruptReconnect.timeout(const Duration(seconds: 30));
       expect(manager.statusFor(pairedMcpHost.hostId), AndroidHostStatus.online);
       expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
+      if (discovery is _RequiredFixtureDiscovery) {
+        expect(discovery.resolvedCount, greaterThan(0));
+      }
       final afterAbruptReconnect = (await runtime.listConnections())
           .where((item) => item.executionTarget == target)
           .toList(growable: false);
@@ -790,6 +799,28 @@ Future<void> _postFixtureControl(int port, String path) async {
     await response.drain<void>().timeout(const Duration(seconds: 5));
   } finally {
     client.close(force: true);
+  }
+}
+
+final class _RequiredFixtureDiscovery implements AndroidHostDiscoveryPort {
+  _RequiredFixtureDiscovery(this.expectedEndpoint);
+
+  final AndroidHostEndpoint expectedEndpoint;
+  int resolvedCount = 0;
+
+  @override
+  Future<List<AndroidHostEndpoint>> discover(String hostId) async {
+    final endpoints = await const MethodChannelAndroidHostDiscovery().discover(
+      hostId,
+    );
+    final matching = endpoints
+        .where((item) => item.uri == expectedEndpoint.uri)
+        .toList(growable: false);
+    if (matching.isEmpty) {
+      throw StateError('Android NSD did not resolve the fixture endpoint');
+    }
+    resolvedCount++;
+    return matching;
   }
 }
 
