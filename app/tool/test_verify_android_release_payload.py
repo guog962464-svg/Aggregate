@@ -140,3 +140,36 @@ class ReleasePayloadTest(unittest.TestCase):
         ):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 verify(self.apk, self.aab, [self.parts], **kwargs)
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_binds_each_apk_manifest_identity_to_report(self, run):
+        base = "package: name='app.test' versionCode='8' versionName='0.3.7'\n"
+        config = "package: name='app.test' versionCode='8' versionName='' split='config.arm64'\n"
+        run.side_effect = [SimpleNamespace(stdout=value) for value in (base, config, base)]
+        report = self.root / "manifest-identity.json"
+        verify(self.apk, self.aab, [self.parts], aapt=Path("/sdk/aapt"), report=report)
+        evidence = json.loads(report.read_text())
+        self.assertEqual(evidence["apk"]["manifestIdentity"]["versionCode"], "8")
+        split, split_base = evidence["splitSelections"][0]
+        self.assertEqual(split["manifestIdentity"]["splitName"], "config.arm64")
+        self.assertEqual(split_base["manifestIdentity"], evidence["apk"]["manifestIdentity"])
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_rejects_invalid_manifest_identities_with_matching_payload(self, run):
+        base = "package: name='app.test' versionCode='8' versionName='0.3.7'\n"
+        config = "package: name='app.test' versionCode='8' versionName='' split='config.arm64'\n"
+        for split_record, base_record, error in (
+            (config.replace("app.test", "other.app"), base, "package name or versionCode differs"),
+            (config.replace("versionCode='8'", "versionCode='7'"), base, "package name or versionCode differs"),
+            (config, config, "duplicate manifest split name"),
+            (config, config.replace("config.arm64", "config.zh"), "missing base APK manifest"),
+            (config, base + "application-debuggable\n", "base manifest identity differs"),
+            ("package: name='app.test'\n", base, "versionCode missing"),
+        ):
+            with self.subTest(error=error):
+                run.side_effect = [SimpleNamespace(stdout=value)
+                                   for value in (base, split_record, base_record)]
+                report = self.root / "rejected-manifest.json"
+                with self.assertRaisesRegex(ValueError, error):
+                    verify(self.apk, self.aab, [self.parts], aapt=Path("/sdk/aapt"), report=report)
+                self.assertFalse(report.exists())

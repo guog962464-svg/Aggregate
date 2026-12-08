@@ -5,6 +5,7 @@ extract-apks. Android resources, manifests and APK signing metadata are
 outside this comparison. This covers the base module, including base/root.
 With --zipalign, also check ELF and APK ZIP alignment. Use --apksigner and
 --split-signer-sha256 together to verify and pin the signer of every split.
+Use --aapt to check the APK manifest identities in every split selection.
 The standalone APK and AAB may be unsigned. No device or keys are used.
 """
 import argparse
@@ -93,13 +94,58 @@ def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
     return frozenset(digest.lower() for digest in digests)
 
 
+def apk_manifest_identity(aapt, apk):
+    output = subprocess.run(
+        [str(aapt), "dump", "badging", str(apk)],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout
+    package_lines = re.findall(r"^package: (.+)$", output, re.MULTILINE)
+    if len(package_lines) != 1:
+        raise ValueError(f"{apk}: expected one manifest package record")
+    fields = dict(re.findall(r"(\w+)='([^']*)'", package_lines[0]))
+    package_name = fields.get("name", "")
+    version_code = fields.get("versionCode", "")
+    if not package_name or not re.fullmatch(r"[0-9]+", version_code):
+        raise ValueError(f"{apk}: manifest package name or versionCode missing")
+    return {
+        "packageName": package_name,
+        "versionCode": version_code,
+        "versionName": fields.get("versionName", ""),
+        "splitName": fields.get("split", ""),
+        "debuggable": bool(re.search(r"^application-debuggable(?:\s|$)", output, re.MULTILINE)),
+    }
+
+
+def verify_split_manifests(aapt, apk, directories, selections):
+    standalone = apk_manifest_identity(aapt, apk)
+    if standalone["splitName"]:
+        raise ValueError(f"{apk}: the standalone APK must not declare a split")
+    manifests = {apk: standalone}
+    for directory, splits in zip(directories, selections):
+        seen = set()
+        for split in splits:
+            observed = apk_manifest_identity(aapt, split)
+            if any(observed[key] != standalone[key] for key in ("packageName", "versionCode")):
+                raise ValueError(f"{split}: package name or versionCode differs from the standalone APK")
+            name = observed["splitName"]
+            if name in seen:
+                raise ValueError(f"{split}: duplicate manifest split name {name or '(base)'}")
+            if not name and observed != standalone:
+                raise ValueError(f"{split}: base manifest identity differs from the standalone APK")
+            seen.add(name)
+            manifests[split] = observed
+        if "" not in seen:
+            raise ValueError(f"{directory}: missing base APK manifest")
+    return manifests
+
+
 def archive_identity(path):
     with path.open("rb") as stream:
         return {"name": path.name, "sha256": stream_digest(stream).hex()}
 
 
 def verify(apk, aab, directories, *, zipalign=None, report=None,
-           apksigner=None, split_signer_sha256=None):
+           apksigner=None, split_signer_sha256=None, aapt=None):
     if (apksigner is None) != (split_signer_sha256 is None):
         raise ValueError("provide both --apksigner and --split-signer-sha256")
     if split_signer_sha256 is not None:
@@ -132,6 +178,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
         for split in split_apks:
             if apk_signers(apksigner, split) != {split_signer_sha256}:
                 raise ValueError(f"{split}: signing certificate does not match expected split signer")
+    if aapt is not None:
+        manifests = verify_split_manifests(aapt, apk, directories, selections)
     if report is not None:
         if any(archive_identity(path) != identities[path] for path in containers):
             raise ValueError("an input archive changed during payload verification")
@@ -146,6 +194,11 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
         }
         if split_signer_sha256 is not None:
             evidence["verifiedSplitSignerSha256"] = split_signer_sha256
+        if aapt is not None:
+            evidence["apk"]["manifestIdentity"] = manifests[apk]
+            for selection, splits in zip(evidence["splitSelections"], selections):
+                for identity, split in zip(selection, splits):
+                    identity["manifestIdentity"] = manifests[split]
         with report.open("x", encoding="utf-8") as stream:
             json.dump(evidence, stream, indent=2, ensure_ascii=False)
             stream.write("\n")
@@ -161,10 +214,12 @@ if __name__ == "__main__":
     parser.add_argument("--report", type=Path, help="write a new JSON report with archive and payload hashes")
     parser.add_argument("--apksigner", type=Path, help="Android Build Tools apksigner executable")
     parser.add_argument("--split-signer-sha256", help="expected SHA-256 certificate digest for every split")
+    parser.add_argument("--aapt", type=Path, help="Android Build Tools aapt executable for APK manifest checks")
     args = parser.parse_args()
     try:
         count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign, report=args.report,
-                       apksigner=args.apksigner, split_signer_sha256=args.split_signer_sha256)
+                       apksigner=args.apksigner, split_signer_sha256=args.split_signer_sha256,
+                       aapt=args.aapt)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"{count} payload files match in the APK, AAB and each of {len(args.split_dirs)} split selections")
@@ -172,3 +227,5 @@ if __name__ == "__main__":
         print("16 KiB ELF and APK ZIP alignment checks passed")
     if args.apksigner is not None:
         print("All delivered splits match the expected signing certificate")
+    if args.aapt is not None:
+        print("APK manifest identities and unique split names verified")

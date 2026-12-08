@@ -917,3 +917,9 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 在 `verify_android_release_payload.py` 中同时使用 `--apksigner` 和 `--split-signer-sha256`，逐片验签并要求每片的签名证书集合只包含预期摘要。启用时，报告在每个分包归档哈希之外保存 `verifiedSplitSignerSha256`。普通 APK/AAB 仍可作为未签名载荷对照输入。
 
 对 c5f4b71 的留存普通候选，使用 Android Build Tools 的 `zipalign` 和 `apksigner`，传入已有 APK、AAB、`splits/` 及测试证书 SHA-256 `55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832`，1788 项载荷、16 KiB 静态对齐及四片证书全部通过。报告 `/private/tmp/aggregate-release-host-auth.BAIG9S/product-split-signer-parity.json` SHA-256 `3ef37264d48c1e9656ef9eaf8006f4c90b3af95646423bfc0f36910f344382f5`。同批制品用全零预期摘要复验，首片即拒绝，退出 1，没有生成报告。对齐及载荷校验 13 项、冷启动 runner 6 项通过。本轮未重新签名、构建或安装，正式发布签名和 16 KiB 实机仍开放。
+
+### 2026-12-09 · 分包安装身份核验
+
+载荷工具新增 `--aapt`，冷启动 runner 在安装前启用。每个分包集必须恰有一个 base，且 split 名唯一。各片的包名与 versionCode 须和单独 APK 一致，base 另核对 versionName 与 debuggable。报告把读取到的 APK 清单身份绑定到各归档哈希。AAB 的清单身份仍由 Bundletool 独立检查，载荷报告不比较完整清单或资源表。
+
+沿用上节制品，在同一载荷、对齐及证书命令中增加 `--aapt`。普通候选包名 `io.github.guog962464.aggregate`、versionCode 8、base versionName 0.3.7，三个 split 名为 `config.arm64_v8a`、`config.xxxhdpi`、`config.zh`，全部通过。报告 `/private/tmp/aggregate-release-host-auth.BAIG9S/product-split-manifest-parity.json` SHA-256 `ea766decfaeeeb152d1739ee14a65403af6fc99802858367cab686c4b1d14b4a`。15 项载荷/对齐和 6 项冷启动工具测试通过；负例覆盖错误包名、错误版本、重复 split 名、缺 base、base 调试标记不一致和缺失版本。此次没有重新安装或运行应用。

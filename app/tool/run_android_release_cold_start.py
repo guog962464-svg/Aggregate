@@ -95,7 +95,7 @@ def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path
             raise PreflightError(f"invalid isolated Release split: {split.name}")
         if apk_signers(apksigner, split) != expected_signers:
             raise PreflightError(f"split signing certificates differ from the standalone APK: {split.name}")
-    verify_release_payload(apk, aab, [directory], zipalign=build_tools / "zipalign")
+    verify_release_payload(apk, aab, [directory], zipalign=build_tools / "zipalign", aapt=Path(aapt))
     return {split: hashlib.sha256(split.read_bytes()).hexdigest() for split in splits}
 
 
