@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Embedded Node worker. Its descriptors and process lifetime belong to one MCP session. */
-public final class NodeStdioService extends Service {
+public class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
     private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);

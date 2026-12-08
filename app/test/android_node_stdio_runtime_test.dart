@@ -53,16 +53,18 @@ void main() {
     openStarted = Completer<void>();
     resumeOpen = Completer<void>();
     pauseOpen = false;
-    var starting = false;
-    Process? worker;
-    StreamIterator<List<int>>? output;
+    var starting = 0;
+    final workers = <String, Process>{};
+    final outputs = <String, StreamIterator<List<int>>>{};
     messenger.setMockMethodCallHandler(stdio, (call) async {
       switch (call.method) {
         case 'available':
           return true;
         case 'open':
-          if (starting || worker != null) throw PlatformException(code: 'busy');
-          starting = true;
+          if (starting + workers.length >= 2) {
+            throw PlatformException(code: 'stdioCapacity');
+          }
+          starting++;
           if (pauseOpen) {
             openStarted.complete();
             await resumeOpen.future;
@@ -76,36 +78,38 @@ void main() {
             'test/fixtures/android_stdio_echo.cjs',
             ...(call.arguments['arguments'] as List).cast<String>(),
           ]);
-          worker = process;
-          starting = false;
+          final session = 's-${++opens}';
+          workers[session] = process;
+          starting--;
           unawaited(process.stderr.drain<void>());
-          output = StreamIterator(
+          outputs[session] = StreamIterator(
             process.stdout.expand((data) sync* {
               for (var i = 0; i < data.length; i += 16384) {
                 yield data.sublist(i, (i + 16384).clamp(0, data.length));
               }
             }),
           );
-          return 's-${++opens}';
+          return session;
         case 'read':
-          expect((call.arguments as Map)['session'], 's-$opens');
-          final iterator = output!;
+          final iterator = outputs[(call.arguments as Map)['session']]!;
           return await iterator.moveNext()
               ? Uint8List.fromList(iterator.current)
               : null;
         case 'write':
-          expect((call.arguments as Map)['session'], 's-$opens');
+          final worker = workers[(call.arguments as Map)['session']]!;
           final bytes = (call.arguments as Map)['bytes'] as Uint8List;
           expect(bytes.length, lessThanOrEqualTo(16384));
           if (bytes.length > largestWrite) largestWrite = bytes.length;
-          worker!.stdin.add(bytes);
-          await worker!.stdin.flush();
+          worker.stdin.add(bytes);
+          await worker.stdin.flush();
           return null;
         case 'close':
-          final process = worker!;
+          final session = (call.arguments as Map)['session'];
+          final process = workers[session]!;
           await process.stdin.close();
           expect(await process.exitCode.timeout(const Duration(seconds: 3)), 0);
-          worker = null;
+          workers.remove(session);
+          outputs.remove(session);
           closes++;
           return null;
         default:
@@ -113,7 +117,9 @@ void main() {
       }
     });
     addTearDown(() {
-      worker?.kill();
+      for (final process in workers.values) {
+        process.kill();
+      }
       messenger.setMockMethodCallHandler(probe, null);
       messenger.setMockMethodCallHandler(stdio, null);
     });
@@ -203,6 +209,55 @@ void main() {
     label: 'Local',
     arguments: argv,
     npmCli: reference,
+  );
+
+  test(
+    'two saved local servers route calls independently and restore together',
+    () async {
+      var runtime = await open();
+      try {
+        final first = await runtime.addConnection(spec);
+        final second = await runtime.addConnection(spec);
+        expect(first.id.value, isNot(second.id.value));
+        Future<void> verify(ConnectionId id, String message) async {
+          final cap = (await runtime.searchCapabilities(
+            const SearchQuery('echo'),
+          )).singleWhere((cap) => cap.id.connection.value == id.value);
+          final run = await runtime.invoke(cap.id, {
+            'text': message,
+          }, permissionGranted: true);
+          final terminal = await runtime
+              .watchRun(run.id)
+              .firstWhere(
+                (e) => e.state == RunState.succeeded || e.failure != null,
+              );
+          expect(terminal.blocks.single.value, message);
+        }
+
+        Future<void> verifyBoth() => Future.wait([
+          verify(first.id, 'first server'),
+          verify(second.id, 'second server'),
+        ]);
+        await verifyBoth();
+        final third = await runtime.testConnectionSetup(
+          const ConnectionSetupDraft(adapterId: 'npm-stdio', spec: spec),
+        );
+        expect(third.canSave, isFalse);
+        expect(third.checks.last.detail, contains('同时运行'));
+        expect(await runtime.listConnections(), hasLength(2));
+        await runtime.dispose();
+        runtime = await open();
+        await verifyBoth();
+        await runtime.removeConnection(first.id);
+        await verify(second.id, 'survives sibling shutdown');
+        final replacement = await runtime.addConnection(spec);
+        await verify(replacement.id, 'new session');
+        await verify(second.id, 'still independent');
+      } finally {
+        await runtime.dispose();
+      }
+      expect(closes, opens);
+    },
   );
 
   test('concurrent refreshes share one replacement worker', () async {

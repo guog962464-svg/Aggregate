@@ -59,6 +59,9 @@ class StdioCaseTests(unittest.TestCase):
                 '  A: android:name(0x01010003)="io.github.guog962464.aggregate.nodeprobe.NodeStdioService"\n'
                 '  A: android:exported(0x01010010)=(type 0x12)0x0\n'
                 '  A: android:process(0x01010011)=":mcp_node"\n')
+        primary = good
+        secondary = primary.replace("NodeStdioService", "SecondNodeStdioService").replace(":mcp_node", ":mcp_node_2")
+        good = primary + secondary
         with tempfile.TemporaryDirectory() as temp:
             apk = Path(temp) / "test.apk"
             def write_kernel(value):
@@ -66,7 +69,8 @@ class StdioCaseTests(unittest.TestCase):
                     out.writestr("assets/flutter_assets/kernel_blob.bin", value)
             write_kernel(STDIO.marker)
             validate_stdio_artifact(good, apk)
-            for bad in (good.replace(":mcp_node", ":node"), good.replace("0x12)0x0", "0x12)0xffffffff"),
+            for bad in (primary, secondary, primary + primary, good.replace(":mcp_node_2", ":mcp_node"),
+                        primary + secondary.replace("0x12)0x0", "0x12)0xffffffff"), good.replace(":mcp_node", ":node"), good.replace("0x12)0x0", "0x12)0xffffffff"),
                         good.replace("NodeStdioService", "OtherService")):
                 with self.assertRaises(PreflightError):
                     validate_stdio_artifact(bad, apk)

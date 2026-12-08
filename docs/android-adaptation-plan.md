@@ -1558,3 +1558,7 @@ Mac `192.168.8.4/24` 与 LGE AN10 `192.168.8.7/24` 双向 ping 各 2/2；从 And
 - 这些是 Flutter Widget 与 fake MethodChannel 验证；本轮没有组装 APK、运行实际 npm/Node 服务或操作设备。NodeBridge 仍仅由 `-Pa3Probe=true` Debug 构建接入，普通 Release 隐藏该适配器。包卸载 UI及引用保护与 RuntimePort 操作记录恢复由下方 2026-12-08 定向纵切覆盖；真实 Android 进程强杀恢复、Node Service 跨进程恢复、stdio MCP、交互式终端及任意 npm 生命周期脚本仍待验证。A4 本机 npm/CLI 总目标和 A3.6 来源/许可证/NOTICE、Play 原生 addon、正式签名、4 KB/16 KB 真机门槛继续开放；A5/A6/A7.6 不由此关闭。
 - **2026-12-08 包移除与引用保护：**`LocalNpmPackagePort` 查询保存连接对 package ID 的引用；连接设置 UI 在引用存在或查询失败时禁用移除并显示原因，无引用时经二次确认跟踪移除终态并刷新清单。RuntimePort 在串行写入区内再次检查引用，并阻止移除期间或移除后保存旧 setup draft。两项 RuntimePort 与四项 Widget 定向测试通过（6/6）；相关 Dart/Flutter analyze、format 与 diff check 通过。测试使用 MethodChannel/内存 fixture；未组装 APK、未调用真实 npm/Node 或操作设备。任意包信任、正式签名、4 KB 产品包和 16 KB 真机以及 A3.6/A5/A6/A7.6 仍是独立开放门槛。
 - **2026-12-08 npm 操作记录恢复：**安装和移除在发送前写入应用私有操作记录，最多保留 32 项；写入失败不派发操作并保留既有历史。重启可按 operation ID 读取已确认终态，缺失终态时报告结果未知并提示查看包清单；终态记录失败时，本会话保留终态并明确说明重启恢复边界。RuntimePort 和连接设置测试 39/39 通过。详见 [A4 操作记录恢复](android-a4-progress.md#2026-12-08-a4-npm-操作记录恢复)。真实设备进程强杀、Node Service 跨进程恢复、Release 和 16 KB 真机门槛仍开放。
+
+## 2026-12-08 A4 本机 npm 与双 stdio 真机结果
+
+LGE-AN10 的 Android 15 / 4 KB 环境已通过两项隔离 Debug 测试：安装和调用 semver@7.8.6（含退出码 1 与移除保护），以及两个独立进程中的本地 stdio MCP 同时调用、重开运行时后恢复和独立删除。两次测试的日志窗口内均未发现目标应用崩溃。历史 SIGABRT 根因、长期稳定性、正式分发及 16 KB 真机仍待验证。详见 [A4 真机结果与 APK 摘要](android-a4-progress.md#2026-12-08-两个本机-stdio-会话与-semver-真机复验)。

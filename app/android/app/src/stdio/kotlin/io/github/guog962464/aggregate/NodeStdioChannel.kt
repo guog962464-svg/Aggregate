@@ -14,24 +14,29 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.github.guog962464.aggregate.nodeprobe.INodeStdioWorker
 import io.github.guog962464.aggregate.nodeprobe.NodeStdioService
+import io.github.guog962464.aggregate.nodeprobe.SecondNodeStdioService
 import java.io.Closeable
 import java.util.UUID
 import java.util.concurrent.Executors
 
-/** One bound worker. Pull stdout to preserve pipe backpressure, drain stderr separately. */
+/** One process per session. Pull stdout with backpressure and drain stderr separately. */
 internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     private val app = context.applicationContext
     private val channel = MethodChannel(messenger, "aggregate/node_stdio")
     private val main = Handler(Looper.getMainLooper())
-    private var current: Worker? = null
+    private companion object {
+        // Shared by Flutter engines in this app process; a closing owner keeps
+        // its service until its local endpoints have been reclaimed.
+        val slots = StdioWorkerSlots(listOf(NodeStdioService::class.java, SecondNodeStdioService::class.java))
+    }
+
+    private val workers = mutableMapOf<String, Worker>()
 
     init { channel.setMethodCallHandler(::handle) }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
-        val worker = current
         if (call.method == "open") {
-            if (worker != null) return result.error("busy", "Worker in use", null)
             val id = call.argument<String>("packageId")
             val bin = call.argument<String>("bin")
             if (id == null || bin == null) return result.error("invalidArgument", "Missing bin", null)
@@ -39,12 +44,16 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             if (args !is List<*> || args.size > 32 || args.any { it !is String }) {
                 return result.error("invalidArgument", "Invalid startup arguments", null)
             }
-            val next = Worker(id, bin, args.map { it as String }.toTypedArray(), result)
-            current = next
+            val session = UUID.randomUUID().toString()
+            val service = slots.acquire(session)
+                ?: return result.error("stdioCapacity", "All local MCP workers are in use", null)
+            val next = Worker(session, service, id, bin, args.map { it as String }.toTypedArray(), result)
+            workers[session] = next
             next.bind()
             return
         }
-        if (worker == null || call.argument<String>("session") != worker.id) {
+        val worker = workers[call.argument<String>("session")]
+        if (worker == null) {
             if (call.method == "close") return result.success(null)
             return result.error("closed", "Worker closed", null)
         }
@@ -58,11 +67,10 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     fun close() {
         channel.setMethodCallHandler(null)
-        current?.release(null)
+        workers.values.toList().forEach { it.release(null) }
     }
 
-    private inner class Worker(val pkg: String, val bin: String, val args: Array<String>, var opening: MethodChannel.Result?) : ServiceConnection {
-        val id = UUID.randomUUID().toString()
+    private inner class Worker(val id: String, val service: Class<out NodeStdioService>, val pkg: String, val bin: String, val args: Array<String>, var opening: MethodChannel.Result?) : ServiceConnection {
         private val owner = Binder()
         private val control = Executors.newSingleThreadExecutor()
         private val reader = Executors.newSingleThreadExecutor()
@@ -78,7 +86,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private val deadline = Runnable { if (opening != null) release(null) }
 
         fun bind() {
-            bound = try { app.bindService(Intent(app, NodeStdioService::class.java), this, Context.BIND_AUTO_CREATE) }
+            bound = try { app.bindService(Intent(app, service), this, Context.BIND_AUTO_CREATE) }
                     catch (_: RuntimeException) { false }
             if (!bound) release(null) else main.postDelayed(deadline, 5000)
         }
@@ -192,7 +200,8 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 reader.shutdown()
                 writer.shutdown()
                 control.shutdown()
-                if (current === this) current = null
+                workers.remove(id)
+                slots.release(id)
                 if (timedOut) result?.error("timeout", "Worker exit unconfirmed", null)
                 else result?.success(null)
             }

@@ -1403,7 +1403,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
               ] else if (_usesManagedBin(adapter)) ...[
                 if (adapter.id == 'npm-stdio')
                   const Text(
-                    '测试会在此设备启动所选 bin 并读取 MCP 工具目录。保存后会在重新打开连接时启动；同一时间支持一个本机会话。',
+                    '测试会在此设备启动所选 bin 并读取 MCP 工具目录。保存后会在重新打开连接时启动；最多可同时运行两个本机 stdio MCP 会话。',
                   ),
                 ..._npmCliFields(context),
                 if (adapter.id == 'npm-stdio')

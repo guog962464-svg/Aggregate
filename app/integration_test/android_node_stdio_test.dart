@@ -19,13 +19,15 @@ void main() {
     (tester) async {
       await tester.runAsync(() async {
         const probe = MethodChannel('aggregate/node_probe');
-        final info = await probe.invokeMapMethod<String, dynamic>(
+        final envelope = await probe.invokeMapMethod<String, dynamic>(
           'capabilities',
         );
-        expect(info?['applicationId'], a4StdioAppId);
-        expect(info?['headerVersion'], 'v26.14.0');
+        expect(envelope?['kind'], 10);
+        final info = jsonDecode(envelope!['detail'] as String) as Map<String, dynamic>;
+        expect(info['applicationId'], a4StdioAppId);
+        expect(info['headerVersion'], 'v26.14.0');
         final files = await androidApplicationSupportDirectory();
-        await stageA4StdioFixture(files, info!['applicationId'] as String);
+        await stageA4StdioFixture(files, info['applicationId'] as String);
         final dir = await Directory.systemTemp.createTemp('a4-stdio-runtime-');
         addTearDown(() => dir.delete(recursive: true));
         Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
@@ -43,10 +45,14 @@ void main() {
           arguments: a4StdioArguments,
         );
         final text = '设备 MCP\n' * 4096;
-        Future<String> verifyTool(AndroidRuntimePort runtime) async {
+        Future<({String instance, int pid})> verifyTool(
+          AndroidRuntimePort runtime,
+          ConnectionId id, {
+          int calls = 1,
+        }) async {
           final tool = (await runtime.searchCapabilities(
             const SearchQuery('echo'),
-          )).single;
+          )).singleWhere((cap) => cap.id.connection.value == id.value);
           final denied = await runtime.invoke(tool.id, {'text': 'denied'});
           expect(
             (await runtime
@@ -80,13 +86,17 @@ void main() {
           );
           expect(body['text'], text);
           expect(body['argv'], a4StdioArguments);
-          expect(body['calls'], 1);
+          expect(body['calls'], calls);
           expect(body['instance'], isNotEmpty);
-          return body['instance'] as String;
+          return (
+            instance: body['instance'] as String,
+            pid: body['pid'] as int,
+          );
         }
 
         final first = await open();
         late ConnectionId id;
+        late ConnectionId otherId;
         late String firstInstance;
         try {
           final setup = await first.setupForTarget(ExecutionTarget.device);
@@ -105,20 +115,45 @@ void main() {
             reason: saved.diagnostic,
           );
           id = saved.id;
+          final other = await first.addConnection(spec);
+          expect(
+            other.status,
+            ConnectionStatus.ready,
+            reason: other.diagnostic,
+          );
+          otherId = other.id;
+          final pair = await Future.wait([
+            verifyTool(first, id),
+            verifyTool(first, otherId),
+          ]);
+          expect(pair.first.pid, isNot(pair.last.pid));
+          expect(pair.first.instance, isNot(pair.last.instance));
+          firstInstance = pair.first.instance;
           await expectLater(
             const AndroidNodeStdioClient().connect('busy', ref),
             throwsA(
-              isA<PlatformException>().having((e) => e.code, 'code', 'busy'),
+              isA<PlatformException>().having(
+                (e) => e.code,
+                'code',
+                'stdioCapacity',
+              ),
             ),
           );
-          firstInstance = await verifyTool(first);
+          expect(
+            (await verifyTool(first, id, calls: 2)).instance,
+            firstInstance,
+          );
         } finally {
           await first.dispose();
         }
         final restored = await open();
         try {
-          expect((await restored.listConnections()).single.id.value, id.value);
-          final restoredInstance = await verifyTool(restored);
+          expect(
+            (await restored.listConnections()).map((c) => c.id.value),
+            unorderedEquals([id.value, otherId.value]),
+          );
+          final restoredInstance = (await verifyTool(restored, id)).instance;
+          final other = await verifyTool(restored, otherId);
           expect(restoredInstance, isNot(firstInstance));
           final refreshed = await Future.wait([
             restored.refreshConnection(id),
@@ -131,8 +166,13 @@ void main() {
               reason: connection.diagnostic,
             );
           }
-          expect(await verifyTool(restored), isNot(restoredInstance));
+          expect(
+            (await verifyTool(restored, id)).instance,
+            isNot(restoredInstance),
+          );
           await restored.removeConnection(id);
+          expect(await verifyTool(restored, otherId, calls: 2), other);
+          await restored.removeConnection(otherId);
           expect(await restored.listConnections(), isEmpty);
           expect(
             await restored.searchCapabilities(const SearchQuery('echo')),

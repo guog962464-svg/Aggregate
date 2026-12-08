@@ -357,3 +357,18 @@ NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保�
 如果磁盘上保留了运行中摘要，重新打开运行时会将该记录转为“结果未知”，不会再次执行命令。写入活动摘要失败时会保留提示，无法据此保证重启后能找回该条记录。测试覆盖旧 Flutter 运行时销毁后的迟到回执，以及新运行时读取同一目录的行为。这里验证的是宿主文件读写与 Flutter 会话逻辑，未实测 Android 系统终止进程。
 
 基线 `c31f163` 上回归用例先复现了活动列表中找不到运行。修复后，使用 Git 导出的源码和本次差异，以 `flutter pub get --offline --enforce-lockfile` 恢复提交锁。A8 既定范围内 75 个文件、462 个 Flutter 用例全部通过，`flutter analyze --no-pub` 通过。普通适配回归仍沿用 A8 记录中的三项排除。本机 Node 26 隔离 Debug APK 构建并核验通过，SHA-256 为 `071f2ab1c7ee7dbe62f26abfbb9388b02acc40cc1562e47c270338b8ab399f63`。本轮未执行 ADB，没有新增真机或正式 Release 验收结果。
+
+### 2026-12-08 两个本机 stdio 会话与 semver 真机复验
+
+在 LGE-AN10（Android 15、API 35、arm64、4 KB 页）上分别运行两个 Node v26.14.0 隔离 Debug APK。两次均使用 `app/tool/run_android_a4_user_package_test.py` 的 `--run-device`，验证包名、预期场景的完成标记、隔离包清理和有起止标记的崩溃日志窗口。
+
+| 场景 | 实际结果 | 测试 APK SHA-256 |
+| --- | --- | --- |
+| `--scenario stdio` | 同一个离线 MCP 样本的两条连接同时返回正确结果，PID 与服务实例标识均不同。第三条连接被拒绝。重开 RuntimePort 后恢复两条连接，刷新并删除其中一条后，另一条仍由原进程响应。 | `a1ff19850a79a155d0779c83ed75c1be3e1c749f058e073f0d4b5f83c86d667d` |
+| `--scenario npm` | 安装固定版本 semver@7.8.6 后核对安装回执和清单。有效参数返回版本，非法参数经进程退出回执返回 1。重开运行时后通过保存的连接再次调用成功，有引用时拒绝卸载，移除连接后卸载并读回操作记录。 | `68aacbe50794d5f20e23f5aa8ca0f78e910aaa38bfab8a67099be4c7d4b40fd6` |
+
+stdio 初次运行因测试从能力回执外层取 applicationId 而提前失败。按实际协议读取 detail 后，两个场景分别输出 `A4_STDIO_BINDER_TEST_COMPLETED` 和 `A4_LIVE_NPM_TEST_COMPLETED`，运行器均退出 0，各自日志窗口均未发现隔离包原生或 Java 崩溃。此前 semver 场景的 SIGABRT 仍保留为历史失败，本轮不能确定被销毁的 mutex 或证明长期稳定。设备收尾检查确认桌面在前台，原新闻任务仍在后台，两个测试包已移除，普通包与测试前一样未安装。
+
+两个 stdio 进程使用同一应用 UID，各自持有独立的 Node 实例和标准输入输出。最多同时占用两个名额，测试连接也会占用名额。Flutter 四文件定向回归 57/57，JVM 会话名额测试 1/1，Python 运行器测试 41/41，应用静态分析通过。此次未验证任意第三方包、系统强杀后的持久恢复、正式签名发行或 16 KB 实体设备。
+
+未启用探针标志的普通 arm64 Release APK 离线组装成功（SHA-256 `35db6ec21d54d34ef124c0f8d9aa1fca162f7420c400274885577fc581531df8`）。清单未声明 NodeProbe 或两个 stdio Service，包内未发现上述 Node 库或实验入口脚本。APK 通过 16 KB ZIP 对齐检查，保持未签名，未安装到手机。

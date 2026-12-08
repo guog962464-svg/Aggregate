@@ -1594,10 +1594,13 @@ final class AndroidRuntimePort
         entry.capabilities = [_npmCliCapability(entry, installed)];
         entry.status = ConnectionStatus.ready;
         entry.diagnostic = null;
-      } on Object {
+      } on Object catch (cause) {
         entry.status = ConnectionStatus.unavailable;
-        entry.diagnostic = entry.spec.kind == ConnectionKind.mcpStdio
-            ? '无法连接本机 MCP，请确认所选 bin 支持 stdio，且没有其他本机 MCP 会话占用进程。'
+        entry.diagnostic =
+            cause is PlatformException && cause.code == 'stdioCapacity'
+            ? _stdioCapacityMessage
+            : entry.spec.kind == ConnectionKind.mcpStdio
+            ? '无法连接本机 MCP，请确认所选 bin 支持 stdio，并检查启动参数。'
             : '无法读取本机 npm 包列表，请稍后刷新。';
       }
       return;
@@ -1673,7 +1676,12 @@ final class AndroidRuntimePort
     for (final summary in _localActivitySnapshot().take(100)) summary.toJson(),
   ]);
 
+  static const _stdioCapacityMessage = '已有两个本机 MCP 会话同时运行。请先释放一个会话，再重试。';
+
   String _npmSetupFailure(Object cause) {
+    if (cause is PlatformException && cause.code == 'stdioCapacity') {
+      return _stdioCapacityMessage;
+    }
     if (cause is FormatException &&
         const {
           '当前 Android 构建未包含本地 npm 运行时',

@@ -377,12 +377,14 @@ def validate_node26_apk(apk: Path) -> None:
 
 
 def validate_stdio_artifact(manifest_dump: str, apk: Path) -> None:
-    services = [block for block in re.split(r"(?m)^\s*E: ", manifest_dump)
-                if block.startswith("service ") and
-                re.search(r'android:name\([^)]*\)="io\.github\.guog962464\.aggregate\.nodeprobe\.NodeStdioService"', block)]
-    if (len(services) != 1 or not re.search(r'android:process\([^)]*\)=":mcp_node"', services[0]) or
-            not re.search(r"android:exported\([^)]*\)=\(type 0x12\)0x0\s", services[0])):
-        raise PreflightError("missing private MCP worker service in isolated APK")
+    blocks = [block for block in re.split(r"(?m)^\s*E: ", manifest_dump) if block.startswith("service ")]
+    for service, process in (("NodeStdioService", ":mcp_node"), ("SecondNodeStdioService", ":mcp_node_2")):
+        full_name = re.escape("io.github.guog962464.aggregate.nodeprobe." + service)
+        matches = [block for block in blocks if re.search(r'android:name\([^)]*\)="' + full_name + '"', block)]
+        if (len(matches) != 1 or
+                not re.search(r'android:process\([^)]*\)="' + process + '"', matches[0]) or
+                not re.search(r"android:exported\([^)]*\)=\(type 0x12\)0x0(?:\s|$)", matches[0])):
+            raise PreflightError(f"missing private MCP worker {service} in isolated APK")
     with zipfile.ZipFile(apk) as package:
         kernel = "assets/flutter_assets/kernel_blob.bin"
         if kernel not in package.namelist() or STDIO.marker.encode() not in package.read(kernel):
