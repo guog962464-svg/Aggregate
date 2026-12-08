@@ -812,3 +812,11 @@ Android 快照读取按已打开描述符的 `fstat` 大小分配缓冲区，附
 启动脚本与已校验模块 JSON 通过两个只读文件描述符交接。JNI 保留 512 KiB 启动脚本限制，并独立检查最多 16 MiB 的常规模块数据文件，拒绝同一文件别名。Node 按已核对大小读取，拒绝变长、短读及无效 UTF-8 后再解码 JSON。独立 CLI 和独立 MCP 共用该交接，原有脚本探针可省略模块描述符；安装侧封存配额保持不变。
 
 LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated-cli` 退出 0，2/2 和标记窗口崩溃审计通过。新增 Binder 探针实际读取 768 KiB 固定模块数据并回报字节数，同一套件还验证既有独立 CLI 和 MCP 预置 Echo 路径。APK SHA-256 `5cd88d017f43d2ffacf3eafaec7f259762f19f8eb82be731fc5d606b4f299438`，日志 `/private/tmp/aggregate-snapshot-split-device.log`。隔离包已卸载，Launcher 前台。Python runner 52/52，集成测试 Dart analyze 无问题。真实 registry MCP 包仍需扩大安装闭包准入并验证原始 bin；本轮使用固定测试数据验证传输。
+
+### 2026-12-08 · 真实 MCP 原始入口的宿主对照
+
+以 `fd91357` 为基线，在临时实验中把封存上限提高到 96 包、3,072 文件和 24 MiB。生产安装脚本使用 npm 12.2.2 实装 `@modelcontextprotocol/server-everything@2.4.1`，产生 82 包、2,357 文件、21,577,733 字节的封存，逐文件摘要重算与 seal 一致。封存不包含安装目录里的 npm bin shim 和锁文件。取生产 loader 使用的 JS/CJS/MJS/JSON 文件组成 1,075 项 JSON，宿主 Python 序列化输出为 8,701,452 字节，SHA-256 `ef884f67bdae55562fe01a5f78a757f1148fb9af60ae91e0584143eb788a5c48`。锁 SHA-256 `dc4d479ca331a16a5efa59ba389e39cf4c95a4a86c12d46621fbfa2e80c2b7d5`。这是宿主编码大小，实际 Android JSON 大小尚未测量。
+
+在同一宿主 Node v24.14.1 上，直接运行原始 `dist/index.js stdio`，逐次发送 initialize、initialized、tools/list、tools/call；收到 Everything Reference Server 2.4.1、16 个工具和 `Echo: aggregate-large-registry`，关闭 stdin 后退出 0。用原样生产 loader 和同一封存的原始入口运行 `launch.cjs stdio`，initialize 收到 EOF 且进程退出 0。发布入口通过 `realpathSync(argv1)` 和 `realpathSync(fileURLToPath(import.meta.url))` 判断是否启动服务，并吞掉路径解析异常。loader 提供的是虚拟快照 URL，模块加载钩子不为该 URL 提供真实文件系统路径。这个判断与观察到的静默退出一致。证据目录 `/private/tmp/aggregate-mcp-large-probe.YD7zwJ`，未操作设备。
+
+临时配额调整未进入提交。提高上限可以封存这个样本，但原始入口仍需能执行文件系统语义。后续应以已验证、只授权包文件的执行环境覆盖原始入口与资源读取，避免把定制 Echo 入口或静默退出当作产品通过。
