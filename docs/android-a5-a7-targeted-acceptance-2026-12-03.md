@@ -280,3 +280,9 @@ MacRuntime 在独立内存凭证存储中保存合成 Bearer Token，经真实 H
 第二轮在 Host 退出后等 112 秒使自动重连窗口结束，再从保留页面提交。运行页显示「运行失败」「配对 Mac」及检查网络与执行端在线状态，展开详情显示「Mac Host 离线」，没有成功输出或「结果待确认」。测试 Host 已退出，手机仍将命令定位到原 Mac 执行端。目标包标记窗口审计及清理通过，Launcher 恢复前台。
 
 在仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-terminal-denied.AdQykr/product-host-offline.py，第二轮退出 0。同目录日志 `product-host-offline.log` SHA-256 `be5be356b8185b86cbb934099ba6c8d65465d050ca7dd5438698e86bb237037d`，截图 `product-offline-cli-result.png` SHA-256 `22e645503ef732edeb02c558a3d24af5c96cc0e9bba4883baff9b9b41d4adaa6`。范围为测试 Host 和普通候选 4 KiB UI 的发起前断线；生产 WSS、已派发后断线和 16 KiB 真机另验。
+
+### 2026-12-09 · 普通候选在远程命令派发后断线
+
+复用 4423f35 普通包名测试签名四片，LGE-AN10 现场 4 KiB，安装后回读匹配。产品界面经过直连 Wi-Fi WSS 配对测试 Mac Host，先执行普通 CLI 基线，再打开固定的等待命令。确认 Mac 已启动该命令（PID 50312 当时存活），随后从 Mac 回环控制端点仅中断夹具自身的活动 WSS 隧道。手机结果页保留「配对 Mac」，显示「结果待确认」与「检查活动状态」。继续观察 20 秒后，Mac 夹具确认等待命令只启动一次。标记窗口无目标包崩溃，测试包已卸载，桌面恢复。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-terminal-denied.AdQykr/product-dispatched-drop.py，退出 0。Mac 夹具及定向 analyze 通过。同目录日志 `product-dispatched-drop.log` SHA-256 `bc7c786ccd7a27b13609ebd36509c22cf76fae75d28a20e8b6cbea61a1d22e4d`，结果页截图 `product-dispatched-cli-result.png` SHA-256 `a3be5c31373be66d29c316a7108259ee6f63a011c8387ba63dbc009f001b7517`。测试证明命令实际派发后失去后续响应的 UI 和观察窗口内无重跑，未证实首个派发回执丢失、Host 重启后幂等或生产环境。

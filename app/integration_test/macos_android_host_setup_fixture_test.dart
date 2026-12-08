@@ -47,6 +47,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     const verifyProductTerminalDenied = bool.fromEnvironment(
       'aggregateHostSetupFixtureVerifyProductTerminalDenied',
     );
+    const verifyProductDispatchedDrop = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductDispatchedDrop',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -135,6 +138,7 @@ case "$2" in
     printf '%s\n' "$2" >> "$0.checked-cli-executions" || exit 1 ;;
 esac
 if [ "$2" = hold-until-revoked ]; then
+  printf '%s\n' "$$" >> "$0.held-run-starts" || exit 1
   printf '%s\n' "$$" > "$0.revoked-run-pid"
   exec /bin/sleep 90
 fi
@@ -443,6 +447,10 @@ exec /usr/bin/printf "$@"
           'product-remote-cli',
           if (verifyProductRestart) 'product-cli-after-restart',
         ]);
+        if (verifyProductDispatchedDrop) {
+          final starts = File('${plainCliExecutable.path}.held-run-starts');
+          expect(await starts.readAsLines(), hasLength(1));
+        }
         if (verifyProductTerminalDenied) {
           final terminalPidFile = File(
             '${plainCliExecutable.path}.product-terminal-pid',
