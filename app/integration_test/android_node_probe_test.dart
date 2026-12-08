@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:aggregate/platform/android/android_application_directory.dart';
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate/widgets/result_panel.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -227,6 +229,7 @@ void main() {
   testWidgets(
     'Android can install and invoke one trusted exact-version npm package',
     (tester) async {
+      late RunEvent invalidResult;
       await tester.runAsync(() async {
         final capabilities = await channel.invokeMethod<Map<Object?, Object?>>(
           'capabilities',
@@ -415,6 +418,7 @@ void main() {
               )
               .timeout(const Duration(seconds: 90));
           expect(invalidTerminal.state, RunState.failed);
+          invalidResult = invalidTerminal;
           final invalidMetadata = invalidTerminal.blocks.last.value as Map;
           expect(invalidMetadata['exitCode'], 1);
           expect(invalidMetadata['durationMs'], isA<int>());
@@ -461,9 +465,29 @@ void main() {
         } finally {
           await finalRuntime.dispose();
         }
-        // ignore: avoid_print
-        print('A4_LIVE_NPM_TEST_COMPLETED');
       });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ResultPanel(
+                state: invalidResult.state,
+                blocks: invalidResult.blocks,
+                failure: invalidResult.failure,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('运行失败'), findsOneWidget);
+      expect(find.textContaining('退出码 1 · 耗时 '), findsOneWidget);
+      await tester.ensureVisible(find.text('查看错误详情'));
+      await tester.tap(find.text('查看错误详情'));
+      await tester.pumpAndSettle();
+      expect(find.text('CLI 以退出码 1 结束。'), findsOneWidget);
+      // ignore: avoid_print
+      print('A4_LIVE_NPM_TEST_COMPLETED');
     },
     skip: !enabled || !localNodeLabEnabled || !liveNpmTestEnabled,
   );
