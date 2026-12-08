@@ -114,6 +114,10 @@ const _maxQueuedBytes = 10 * 1024 * 1024;
 final class _Pipe implements StreamSink<List<int>> {
   _Pipe(this.session) {
     output.onListen = _read;
+    output.onPause = () {
+      _readResume ??= Completer<void>();
+    };
+    output.onResume = _wakeReader;
   }
   final String session;
   final output = StreamController<List<int>>();
@@ -121,10 +125,21 @@ final class _Pipe implements StreamSink<List<int>> {
   Future<void>? _closing;
   final _done = Completer<void>();
   var _queued = 0;
+  Completer<void>? _readResume;
+
+  void _wakeReader() {
+    final paused = _readResume;
+    _readResume = null;
+    paused?.complete();
+  }
 
   Future<void> _read() async {
     try {
       while (_closing == null) {
+        if (_readResume case final paused?) {
+          await paused.future;
+          continue;
+        }
         final bytes = await _channel.invokeMethod<Uint8List>('read', {
           'session': session,
         });
@@ -194,7 +209,11 @@ final class _Pipe implements StreamSink<List<int>> {
   Future<void> get done => _done.future;
 
   @override
-  Future<void> close() => _closing ??= _release();
+  Future<void> close() {
+    final closing = _closing ??= _release();
+    _wakeReader();
+    return closing;
+  }
 
   Future<void> _release() async {
     try {

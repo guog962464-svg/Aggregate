@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate/platform/android/android_node_stdio_client.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +147,62 @@ void main() {
     });
     dir = await Directory.systemTemp.createTemp('aggregate-local-stdio-');
     addTearDown(() => dir.delete(recursive: true));
+  });
+
+  test('terminal backpressure stops new reads until resume or close', () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var reads = 0;
+    var closes = 0;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('aggregate/node_stdio'),
+      (call) async {
+        switch (call.method) {
+          case 'open':
+            return 'terminal-backpressure';
+          case 'read':
+            if (++reads > 8) return null;
+            return Uint8List.fromList(utf8.encode('$reads\n'));
+          case 'close':
+            closes++;
+            return null;
+          default:
+            throw MissingPluginException();
+        }
+      },
+    );
+    final worker = await const AndroidNodeStdioClient().openTerminal(reference);
+    final firstPause = Completer<void>();
+    final secondPause = Completer<void>();
+    final done = Completer<void>();
+    final received = <String>[];
+    late StreamSubscription<String> subscription;
+    subscription = worker.output.listen(
+      (chunk) {
+        received.add(chunk);
+        if (received.length == 1 || received.length == 3) {
+          subscription.pause();
+          (received.length == 1 ? firstPause : secondPause).complete();
+        }
+      },
+      onDone: done.complete,
+      onError: done.completeError,
+    );
+    addTearDown(subscription.cancel);
+    await firstPause.future.timeout(const Duration(seconds: 1));
+    await Future<void>.delayed(Duration.zero);
+    expect(reads, lessThanOrEqualTo(2));
+
+    subscription.resume();
+    await secondPause.future.timeout(const Duration(seconds: 1));
+    await Future<void>.delayed(Duration.zero);
+    expect(reads, lessThanOrEqualTo(4));
+    await worker.close().timeout(const Duration(seconds: 1));
+    final readsAtClose = reads;
+    subscription.resume();
+    await done.future.timeout(const Duration(seconds: 1));
+    expect(reads, readsAtClose);
+    expect(closes, 1);
   });
 
   for (final removing in [true, false]) {
