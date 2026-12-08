@@ -807,3 +807,15 @@ LGE-AN10 恢复并留在桌面后，从 adc39d5 重新构建隔离 Release：flu
 真机 `run_android_release_cold_start.py --page-size 4096 --apk … --aab … --split-dir …` 退出 0，设备回读四片哈希一致，MainActivity 冷启动成功，PID 3800 存活，TotalTime 2772 ms。清理后再次安装同一组分包，回读哈希再度一致。临时同签 instrumentation 通过私有 Binder 获得应用 UID 11365、独立 Worker UID 99874、PID 6156、Node v26.14.0 与退出码 23。两个检查窗口未见新增匹配崩溃。隔离包、测试工具包均卸载，普通包安装状态一致、Launcher 前台。产物与两份运行日志在 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`。
 
 本轮证明当前隔离 Release 分包的 4 KiB 安装、冷启动和独立 Worker 固定脚本。真实 registry CLI/MCP 界面由同载荷的整包验收记录覆盖，分包上的 registry 界面流程未重复运行。普通产品 Release、生产签名、应用商店分发、16 KiB 设备和历史 SIGABRT 根因仍开放。
+
+### 2026-12-08 · 原生强制隔离 Release 分包的产品运行
+
+以 `ce3f582` 的测试签名隔离 Release AAB（SHA-256 `5b92458ea3eb602ee9c3c8888d12256ce4aba0181e73dc47d3e8e29ae726536e`）为输入，用同一固定 Bundletool 1.18.3 和 LGE-AN10 现场设备规格生成 APKS，提取 base、arm64、xxxhdpi、zh。与配对 APK `e6c358aab168162e6cd0ab2b1858f7893d3039840d6614d9139c4df88104fece` 比较，1,794 项 base module 载荷一致，四片通过包名、非 debuggable、签名与 16 KiB 静态 ELF/ZIP 检查。APKS SHA-256 `2809d15c9546d7cb87f36be0b4802e06982a7ff7852736309c6a55f8d49ae667`，比对 JSON SHA-256 `54794119cfaa3223a9342ab4da1588d68b5f1c00be9d406d85fe7a42b11473ea`。
+
+LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装。安装完整分包集，回读四片哈希一致，MainActivity 冷启动成功（单次 1535 ms）。始终操作由这四片安装的真实产品界面：
+
+- 新装 `semver@7.8.6`，保存命令入口，执行 `["1.2.3"]` 得 stdout `1.2.3` 和退出 0，界面无本机终端入口。系统记录 `NodeIsolatedCliService` PID 17131／UID 99895。
+- 新装 `@modelcontextprotocol/server-everything@2.4.1`，原始 bin 以 `["stdio"]` 通过握手与发现、保存，工作台显示含 semver 在内的 36 项。Echo 返回 `Echo: strict-split-registry`，读取 `architecture.md` 显示 URI、Markdown MIME 与发布文档标题。应用 PID 15538／`u0_a1370`，MCP Worker PID 18306／`u0_i9897`。
+- 仅停止并重启测试包。工作台恢复 36 项，应用 PID 18861，独立 Worker PID 18987／`u0_i9898`，确认重建了服务会话。重启后未另发工具调用。
+
+比较安装前至恢复检查后的 crash buffer，未见新增隔离包匹配行。隔离包和临时 UI dump 已移除，普通包未安装且 Launcher 前台。证据位于 `/private/tmp/aggregate-a4-native-strict.0clbSb`。本轮覆盖当前严格内部 Release AAB 选定分包的 4 KiB 产品流程。普通产品 Release、正式签名及商店交付、独立 UID PTY、历史 SIGABRT 根因和 16 KiB 物理执行仍待验收。
