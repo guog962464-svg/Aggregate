@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'dart:convert';
 
 import 'package:aggregate_contracts/aggregate_contracts.dart';
@@ -20,7 +19,9 @@ const _mcpDiscoveryTimeout = Duration(seconds: 10);
 const _mcpOperationTimeout = Duration(seconds: 30);
 
 final class AndroidMcpSession {
-  AndroidMcpSession._(this.client, this.capabilities);
+  AndroidMcpSession._(this.client, this.capabilities, this._worker);
+
+  final _WorkerTransport? _worker;
 
   final mcp.McpClient client;
   final List<Capability> capabilities;
@@ -33,30 +34,52 @@ final class AndroidMcpSession {
     String? token, {
     http.Client? httpClient,
     AndroidMcpRequestLimiter? requestLimiter,
-  }) async {
+  }) => _connect(
+    id,
+    mcp.StreamableHttpClientTransport(
+      endpoint,
+      opts: mcp.StreamableHttpClientTransportOptions(
+        requestInit: token == null
+            ? null
+            : {
+                'headers': {'Authorization': 'Bearer $token'},
+              },
+        httpClient: AndroidMcpHttpClient(
+          inner: httpClient,
+          requestLimiter: requestLimiter,
+        ),
+      ),
+    ),
+  );
+
+  /// Takes ownership of an already-open worker. Only MCP frames belong on
+  /// stdout. The launcher handles stderr and must close stdin and stop the
+  /// worker (with a bounded shutdown) when closeWorker is called.
+  static Future<AndroidMcpSession> connectStdio(
+    String id, {
+    required Stream<List<int>> stdout,
+    required StreamSink<List<int>> stdin,
+    required Future<void> Function() closeWorker,
+  }) => _connect(id, _WorkerTransport(stdout, stdin, closeWorker));
+
+  static Future<AndroidMcpSession> _connect(
+    String id,
+    mcp.Transport transport,
+  ) async {
     final client = mcp.McpClient(
       const mcp.Implementation(name: 'aggregate-android', version: '0.3.0'),
     );
+    final worker = transport is _WorkerTransport ? transport : null;
     try {
-      final transport = mcp.StreamableHttpClientTransport(
-        endpoint,
-        opts: mcp.StreamableHttpClientTransportOptions(
-          requestInit: token == null
-              ? null
-              : {
-                  'headers': {'Authorization': 'Bearer $token'},
-                },
-          httpClient: AndroidMcpHttpClient(
-            inner: httpClient,
-            requestLimiter: requestLimiter,
-          ),
-        ),
-      );
       await client.connect(transport).timeout(const Duration(seconds: 12));
       final capabilities = await _discover(id, client);
-      return AndroidMcpSession._(client, capabilities);
+      return AndroidMcpSession._(client, capabilities, worker);
     } catch (_) {
-      await client.close();
+      try {
+        await client.close();
+      } finally {
+        await worker?.close();
+      }
       rethrow;
     }
   }
@@ -308,7 +331,40 @@ final class AndroidMcpSession {
     }
   }
 
-  Future<void> close() => client.close();
+  Future<void> close() async {
+    try {
+      await client.close();
+    } finally {
+      // The protocol detaches the transport on EOF. Still await worker cleanup.
+      await _worker?.close();
+    }
+  }
+}
+
+final class _WorkerTransport extends mcp.IOStreamTransport {
+  _WorkerTransport(
+    Stream<List<int>> stdout,
+    StreamSink<List<int>> stdin,
+    this._stop,
+  ) : super(stream: stdout, sink: stdin);
+
+  final Future<void> Function() _stop;
+  Future<void>? _closing;
+
+  @override
+  Future<void> close() {
+    // IOStreamTransport also calls close on EOF without awaiting its result.
+    // Keep the error available to an explicit session.close() in that case.
+    return _closing ??= (_shutdown()..ignore());
+  }
+
+  Future<void> _shutdown() async {
+    try {
+      await super.close();
+    } finally {
+      await _stop();
+    }
+  }
 }
 
 void _validateNextCursor(String? cursor, Set<String> seen, int pageCount) {
