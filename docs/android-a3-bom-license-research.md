@@ -132,3 +132,14 @@ Node 基准 commit 中的 V8 version macros 为 `13.6.233.17`；候选 inventory
 命令为 python3 tool/android/generate_nodeprobe_sbom.py APK OUTPUT --artifact-version a4-node26-current-android-4k --static-link-inventory docs/android-a3-node26.14.0-static-link-inventory.json --reuse-node26-static-link-by-library-hash。本次临时输出 /private/tmp/aggregate-a4-node26-current-repack.cdx.json，SHA-256 132c1cf05f3002a354ea00b9841933341bec028becac799039fe2d50c6e8bbab。共 389 个组件、358 条已解析 npm 依赖边、28 个静态来源组件及 39 条 libnode 链接归档边。三份新打包许可原文均作为文件组件列出且哈希匹配实际 APK。生成器测试 22/22；实际 APK 的默认严格模式拒绝旧候选哈希。
 
 清单继续标为 incomplete。它未提供此 APK 的完整 Gradle 运行时图、其他编译部件的完整发行许可，或正式构建证明。
+
+### 2026-12-08 Node 26 真机 APK 的 Gradle 运行时图
+
+A4 npm 运行器以 build-only 重建了 APK，SHA-256 与 LGE-AN10 已验工件一致（c56075a277b44e506a5016823bc40d958445724594d3300b5cf14d1e65f4df29）。以相同 Node 26 输入、arm64 和隔离属性，在 app/android 用 Gradle --offline 加载 tool/android/export_gradle_runtime.init.gradle，调用 :app:exportAggregateRuntimeGraph，并用 -PaggregateGraphOutput 指定输出。导出器记录对应 Debug APK 哈希，以及 debugRuntimeClasspath 的节点、依赖、约束和外部 AAR/JAR 文件哈希。由 CycloneDX 生成器读取时再次验证 APK 哈希。
+
+图包含 104 个 Maven 组件、7 个 Gradle 项目、376 条运行时依赖边和 96 条解析约束。约束只保留在图记录，不作为 CycloneDX 的运行时依赖边。当前的 500 组件 BOM 校验了唯一组件引用及依赖边引用，并保持 incomplete。组件记录按实际解析结果生成；AAR/JAR 哈希指向 DEX 合并或裁剪前的输入，不证明其全部内容已进入 APK，也不声明许可结论。
+
+- /private/tmp/aggregate-a4-gradle-runtime-1208.json SHA-256 403f30f1e5aca4801491b9f960924137e3038bf28dce7107a265c34a1b9aa2c4
+- /private/tmp/aggregate-a4-node26-with-gradle-1208.cdx.json SHA-256 084c687f801cc188ae57ea98a433eba8ede51e59764619ed1b211b08083e3c52
+
+生成器测试 24/24 通过。正式构建来源证明、逐组件发行许可与系统原生库版本仍待验收。

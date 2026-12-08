@@ -234,6 +234,34 @@ class BinaryLicenseInventoryTest(unittest.TestCase):
             self.validate(inventory)
 
 
+class ResolvedGradleComponentTest(unittest.TestCase):
+    def setUp(self):
+        self.manifest = {
+            "apkSha256": "a" * 64,
+            "configuration": "debugRuntimeClasspath",
+            "components": [
+                {"kind": "project", "coordinate": "project::nodebridge", "name": ":nodebridge"},
+                {"kind": "maven", "coordinate": "org.example:library:2", "group": "org.example",
+                 "name": "library", "version": "2",
+                 "artifacts": [{"name": "library.aar", "sha256": "b" * 64}]},
+            ],
+        }
+
+    def test_imports_exact_apk_graph_without_asserting_licenses(self):
+        components, refs = GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+        self.assertEqual(len(components), 2)
+        self.assertNotIn("licenses", components[1])
+        self.assertEqual(refs["org.example:library:2"], "pkg:maven/org.example/library@2")
+        self.assertTrue(refs["project::nodebridge"].startswith("urn:aggregate:gradle-project:"))
+
+    def test_rejects_mismatched_apk_and_invalid_artifact_hash(self):
+        with self.assertRaisesRegex(ValueError, "APK SHA-256"):
+            GENERATOR.resolved_gradle_components(self.manifest, "c" * 64)
+        self.manifest["components"][1]["artifacts"][0]["sha256"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "source artifact"):
+            GENERATOR.resolved_gradle_components(self.manifest, "a" * 64)
+
+
 class Node26ApkBindingTest(unittest.TestCase):
     def test_repacked_apk_requires_opt_in_and_exact_library(self):
         library = b"candidate library bytes"

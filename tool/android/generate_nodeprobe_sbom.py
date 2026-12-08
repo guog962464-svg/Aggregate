@@ -416,6 +416,63 @@ def gradle_runtime_components(
     return components, refs_by_coordinate
 
 
+def resolved_gradle_components(
+    manifest: dict[str, object], archive_hash: str,
+) -> tuple[list[dict[str, object]], dict[str, str]]:
+    if validate_inventory_digest(manifest.get("apkSha256"), "Gradle graph APK hash") != archive_hash:
+        raise ValueError("Gradle runtime graph APK SHA-256 does not match the archive")
+    configuration = manifest.get("configuration")
+    if configuration not in ("debugRuntimeClasspath", "releaseRuntimeClasspath"):
+        raise ValueError("invalid Gradle runtime configuration")
+    rows = manifest.get("components")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("resolved Gradle graph requires components")
+
+    components: list[dict[str, object]] = []
+    refs: dict[str, str] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("resolved Gradle component must be an object")
+        coordinate, name = row.get("coordinate"), row.get("name")
+        if not isinstance(name, str) or not name or not isinstance(coordinate, str):
+            raise ValueError("invalid resolved Gradle component identity")
+        if coordinate in refs:
+            raise ValueError(f"duplicate Gradle component: {coordinate}")
+        properties = [
+            property_item("aggregate:gradle-configuration", configuration),
+            property_item("aggregate:artifact-representation", "resolved input, not packaged bytes"),
+        ]
+        component: dict[str, object] = {
+            "type": "library", "name": name, "properties": properties,
+        }
+        if row.get("kind") == "maven":
+            group, version = row.get("group"), row.get("version")
+            if (
+                not isinstance(group, str) or not group or not isinstance(version, str)
+                or not version or coordinate != f"{group}:{name}:{version}"
+            ):
+                raise ValueError(f"invalid Maven coordinate: {coordinate}")
+            ref = gradle_component_ref(group, name, version)
+            artifacts = row.get("artifacts")
+            if not isinstance(artifacts, list):
+                raise ValueError(f"missing resolved artifact list for {coordinate}")
+            for artifact in artifacts:
+                if not isinstance(artifact, dict) or not isinstance(artifact.get("name"), str):
+                    raise ValueError(f"invalid resolved artifact for {coordinate}")
+                validate_inventory_digest(artifact.get("sha256"), f"source artifact for {coordinate}")
+            component.update(group=group, version=version, purl=ref)
+            properties.append(property_item("aggregate:resolved-source-artifacts", json.dumps(artifacts)))
+        elif row.get("kind") == "project" and coordinate == "project:" + name:
+            ref = "urn:aggregate:gradle-project:" + quote(name, safe="")
+            properties.append(property_item("aggregate:gradle-project", name))
+        else:
+            raise ValueError(f"invalid resolved Gradle component kind for {coordinate}")
+        refs[coordinate] = ref
+        component["bom-ref"] = ref
+        components.append(component)
+    return components, refs
+
+
 def resolve_npm_dependency(
     package_dir: str,
     npm_root: str,
@@ -1642,9 +1699,14 @@ def main() -> int:
         if gradle_runtime_manifest is not None:
             if not isinstance(gradle_runtime_manifest, dict):
                 raise ValueError("NodeProbe Gradle runtime manifest must be a JSON object")
-            gradle_components, gradle_runtime_refs = gradle_runtime_components(
-                gradle_runtime_manifest, names, archive
-            )
+            if gradle_runtime_manifest.get("format") == "aggregate-android-gradle-resolved-v1":
+                gradle_components, gradle_runtime_refs = resolved_gradle_components(
+                    gradle_runtime_manifest, archive_hash,
+                )
+            else:
+                gradle_components, gradle_runtime_refs = gradle_runtime_components(
+                    gradle_runtime_manifest, names, archive,
+                )
             components.extend(gradle_components)
 
         if (
@@ -2062,7 +2124,11 @@ def main() -> int:
             target_ref = gradle_runtime_refs.get(target)
             if source_ref is None or target_ref is None:
                 raise ValueError(f"Gradle runtime dependency references an unknown component: {raw_dependency}")
-            gradle_dependency_map.setdefault(source_ref, set()).add(target_ref)
+            constraint = raw_dependency.get("constraint", False)
+            if not isinstance(constraint, bool):
+                raise ValueError("Gradle constraint flag must be boolean")
+            if not constraint:
+                gradle_dependency_map.setdefault(source_ref, set()).add(target_ref)
     gradle_dependencies = [
         {"ref": ref, "dependsOn": sorted(targets)}
         for ref, targets in sorted(gradle_dependency_map.items())
@@ -2102,6 +2168,11 @@ def main() -> int:
             )
     if gradle_runtime_manifest is not None:
         scope_limit += "; Android Gradle runtime graph is limited to the supplied resolved configuration manifest"
+        if gradle_runtime_manifest.get("format") == "aggregate-android-gradle-resolved-v1":
+            scope_limit += (
+                "; Gradle artifacts represent resolved inputs, not packaged bytes or license approval; "
+                "resolution constraints are retained only in the graph input"
+            )
     metadata_properties = [
         property_item("aggregate:artifact-kind", artifact_kind),
         property_item("aggregate:artifact-sha256", archive_hash),
