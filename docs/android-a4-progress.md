@@ -437,3 +437,10 @@ NodeProbe 的移除回执可能显示包已从注册表移除但文件删除失�
 六个 Flutter 测试文件 79/79 通过，覆盖确认、取消、并发、操作编号、回执写入失败、运行时关闭、旧记录和上限。应用静态分析通过。隔离测试 APK SHA-256 `5bec8d4ee59e391991fcb259990ca088138d9525bf09f0d4d6726030c125b04e`，已检查隔离包身份和固定 Node 26 库。
 
 LGE-AN10 / Android 15 API 35 / 4 KB 页真机在补充运行时关闭同步后再次通过受保护的 stdio integration 用例。用例在隔离测试包内构造未注册的遗留目录和清理失败回执，通过 RuntimePort 发起清理并确认目标消失、已注册包保留。它还检查两条 MCP 会话、CLI 取消后原 PID 消失、后续 CLI 成功和另一 MCP 会话仍可调用。同一带标记日志窗口的 crash audit 未发现隔离应用崩溃。测试后的普通包和两个 integration 包均未安装，Launcher 前台。此单轮不证明历史 a3-event-reader SIGABRT 根因或长期稳定，UI 的实机点击与真实文件删除失败尚未单独复现。普通 Release、本机 npm 签名发行和 16 KB 真机仍未验收。
+
+
+### 2026-12-08 当前代码的 npm 安装与调用真机复验
+
+以 `49af15d` 为源码基线，受保护 runner 构建并验证 Node 26 隔离 Debug integration APK，SHA-256 `dc61b68793f57f7c9a443739a255c272c68efe6b29008a453519592d615c2984`。在用户允许使用的 LGE-AN10（Android 15 / API 35 / arm64 / 4 KB 页）运行固定 `semver@7.8.6` 用例。用例通过 AndroidRuntimePort 安装并核对安装回执、包清单及与固定归档的文件摘要，保存 CLI 连接并重新打开运行时；有效参数调用成功，无效参数通过原生通道返回非零退出码。被保存连接引用时移除被拒，删除连接后包移除成功，重启后操作记录可回读。
+
+Flutter runner 的该目标用例通过，其他未开启的探针用例跳过。标记窗口 crash audit 未发现隔离应用崩溃。测试后普通包与两个 integration 包均未安装，Launcher 前台。此次结果限固定 JS 包与 4 KB 单次运行；不会关闭普通 Release、本机任意 npm/CLI、历史 SIGABRT 根因或 16 KB 真机门槛。用户界面手动安装流程、真实文件清理失败和生产 Host 矩阵仍需分别验收。
