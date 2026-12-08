@@ -7,7 +7,7 @@ and declared npm dependencies/peer dependencies are recorded. A Gradle runtime
 manifest embedded in the archive or supplied separately records resolved Maven
 artifacts and their dependency edges. An optional candidate-specific static-link inventory
 can add linker archive components and direct link edges after matching the
-inventory to the exact APK/AAB and packaged libnode.so. For Node 26 APKs,
+inventory to the exact APK/AAB and packaged libnode.so. For Node 26 containers,
 explicit opt-in supports reuse scoped to a byte-identical libnode.so. Platform
 library versions and legal approval remain outside this generator; the output
 keeps its composition marked incomplete.
@@ -23,6 +23,7 @@ import struct
 import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import BinaryIO
 from urllib.parse import quote
 
 LICENSE_FILE_PREFIXES = ("license", "licence", "notice", "copying", "copyright")
@@ -44,12 +45,34 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def sha256_file(path: Path) -> str:
+def sha256_stream(stream: BinaryIO) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
     return digest.hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    with path.open("rb") as stream:
+        return sha256_stream(stream)
+
+
+def packaged_notice_assets(
+    archive: zipfile.ZipFile, artifact_kind: str
+) -> dict[str, str]:
+    """Record shipped notice bytes without inferring their license scope."""
+    prefix = "assets/third-party-notices/"
+    if artifact_kind == "aab":
+        prefix = "base/" + prefix
+    digests: dict[str, str] = {}
+    for entry in archive.infolist():
+        if entry.is_dir() or not entry.filename.startswith(prefix):
+            continue
+        if entry.filename in digests:
+            raise ValueError(f"duplicate packaged notice asset: {entry.filename}")
+        with archive.open(entry) as stream:
+            digests[entry.filename] = sha256_stream(stream)
+    return dict(sorted(digests.items()))
 
 
 def is_node26_static_link_inventory(inventory: object) -> bool:
@@ -1734,6 +1757,7 @@ def main() -> int:
     binary_license_mappings_by_path: dict[str, dict[str, object]] = {}
     with zipfile.ZipFile(args.archive) as archive:
         names = archive.namelist()
+        notice_assets = packaged_notice_assets(archive, artifact_kind)
         lib_prefixes = ("lib/", "base/lib/")
         gradle_manifest_paths = [
             path
@@ -2325,6 +2349,10 @@ def main() -> int:
                     binary_license_inventory_stats["coverage"],
                 ),
             ]
+        )
+    if notice_assets:
+        metadata_properties.append(
+            property_item("aggregate:packaged-third-party-notice-sha256", json.dumps(notice_assets))
         )
     if gradle_runtime_manifest is None:
         metadata_properties.append(

@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+from io import BytesIO
 import json
 import tempfile
 import unittest
@@ -12,6 +13,33 @@ SPEC = importlib.util.spec_from_file_location("generate_nodeprobe_sbom", MODULE_
 assert SPEC is not None and SPEC.loader is not None
 GENERATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GENERATOR)
+
+
+class PackagedNoticeAssetTest(unittest.TestCase):
+    def test_records_actual_apk_and_aab_notice_paths_and_hashes(self):
+        for artifact_kind, prefix in (("apk", ""), ("aab", "base/")):
+            with self.subTest(artifact_kind=artifact_kind):
+                path = prefix + "assets/third-party-notices/fixture/licenses.txt"
+                fixture = BytesIO()
+                with zipfile.ZipFile(fixture, "w") as archive:
+                    archive.writestr(path, b"fixture notice")
+                    archive.writestr(prefix + "assets/flutter_assets/NOTICES.Z", b"outside scope")
+                with zipfile.ZipFile(fixture) as archive:
+                    self.assertEqual(
+                        GENERATOR.packaged_notice_assets(archive, artifact_kind),
+                        {path: hashlib.sha256(b"fixture notice").hexdigest()},
+                    )
+
+    def test_rejects_ambiguous_zip_entries(self):
+        fixture = BytesIO()
+        path = "assets/third-party-notices/fixture/licenses.txt"
+        with zipfile.ZipFile(fixture, "w") as archive:
+            archive.writestr(path, b"first")
+            with self.assertWarns(UserWarning):
+                archive.writestr(path, b"second")
+        with zipfile.ZipFile(fixture) as archive:
+            with self.assertRaisesRegex(ValueError, "duplicate packaged notice"):
+                GENERATOR.packaged_notice_assets(archive, "apk")
 
 
 class SpdxExpressionSyntaxTest(unittest.TestCase):

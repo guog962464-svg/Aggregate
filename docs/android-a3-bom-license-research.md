@@ -268,3 +268,11 @@ Release 变体直接从其解析到的 `com.google.mlkit:barcode-scanning` AAR �
 使用严格隔离的普通 Node 候选配置执行 `flutter build apk` 和 `flutter build appbundle`（`--release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`）。两次构建退出 0。APK 和 AAB 中两份通知均与 SHA-256 已固定的 17.3.0 AAR 内条目逐字节一致。与上一候选比较，DEX、原生库、资产和 Java 资源范围内既有 1786 个条目逐字节未变。APK 的 `zipalign -c -P 16 4` 和 10 个 arm64 ELF 静态对齐通过，AAB 通过 Bundletool 校验且声明 `PAGE_ALIGNMENT_16K`。
 
 新制品位于 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23`，未签名 APK SHA-256 `663528d889916f0bd56f2b2cb64f3f742d1091bb99701fbc4d74769544e695ff`、AAB SHA-256 `89ebc2f3a66de3042d5e275dcfe143797b1cc588207786c1f6d13c45ae84e089`。本轮验证原始通知交付，仍需审查 [ML Kit 分发适用条款](https://developers.google.com/ml-kit/terms) 与其他依赖的许可和 NOTICE。新制品尚未做分包安装或真机验证。
+
+### 2026-12-08 · 含扫码通知的候选 SBOM
+
+生成器现将 APK 或 AAB base 模块的 `assets/third-party-notices/` 文件路径与 SHA-256 写入 CycloneDX 容器元数据。遇到重复 ZIP 条目时拒绝生成，以免同一份证据有多个实际内容。此属性记录容器内的原始通知，不为依赖赋予许可证表达式。
+
+对 `ea48766` 构建且后续完成 4 KiB 分包安装的普通候选重新导出 Gradle 图，并生成 APK/AAB 清单。Gradle 图含 95 个组件和 347 条运行边，除 APK 绑定哈希外与上一版图一致。APK 清单为 483 个组件及 294 条依赖记录，AAB 为 385 个组件及 198 条依赖记录，两者均复用经 libnode 哈希核对的 39 条静态链接边。APK 图仍独立绑定 APK。两份通知的路径和摘要均与 AAR 证据、分包对照一致。29 项 Python 定向测试、两份清单的 CycloneDX 1.6 格式与引用检查均通过，组成仍为 `incomplete`。
+
+证据位于 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23/`。SHA-256 分别为 `product-apk.cdx.json` 的 `45cc8924f5007129b0036eb04ee0ae002523bade979e507be49abea796e153be`、`product-aab.cdx.json` 的 `ed1dd269df492d067020c41d7a43184fd028ae1169387ed5281c814f74d27bfb`、`gradle-runtime.json` 的 `af55da054d2188903f8d4a27af9d648752ee8409c20febe48a350ba2eff66583`。本轮无新构建或设备操作。
