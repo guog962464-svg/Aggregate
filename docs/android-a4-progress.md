@@ -957,3 +957,7 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从目标包读取实际加载器资产，前置一个固定的封存 CommonJS 样本，通过独立 Worker 的私有 Binder 执行。PID 31563、独立 UID 99081，与应用 UID 11414 不同；返回异常前 stdout、退出 1 及 `Uncaught CLI exception: release CLI diagnostic fixture`，没有执行预定后续输出。Instrumentation 退出成功。崩溃缓冲区比对未见新增目标包记录，系统事件记录该 PID 在解绑后因 `isolated not needed` 清理。卸载时命令会话另有一条未带时间/PID 的 FORTIFY 输出，未在同期设备过滤日志找到对应记录，无法归属，也不据此宣称整个清理过程无崩溃。测试包均已卸载，手机回到桌面。
 
 证据目录 `/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/`。分包对照报告 SHA-256 `b7281074de1d201914c451a6b49de9adf301e76df4ddbaa393b7935c58f3f8f6`；`probe/probe.log` SHA-256 `46178b621a1ce34aa114206e6e384226faceb23f2fa395c734748ef26f4094cb`。本轮覆盖普通候选包内加载器和私有 Binder；该普通候选的产品 UI 诊断、正式签名、16 KiB 真机与历史崩溃根因仍待验收。
+
+同一 `fc29fa2` 普通 Release 测试签名四片，通过产品设置从 npm registry 实际安装 `json5@2.2.3` 并保存 `json5` 命令。宿主单独核对 registry 归档 50,318 字节、SHA-512 SRI `sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==`。未修改已装包或注入脚本。向命令传入预先确认不存在的固定文件，实际运行失败，结果区向下滚动后显示退出码 1 和该文件的 `Uncaught CLI exception: ENOENT` stderr。首次只查首屏读到「运行失败」，复跑滚动后补齐文本断言。确认运行后的 crash buffer 窗口内无新增精确包名匹配记录，脚本退出 0，卸载测试包并恢复桌面。
+
+`/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/` 保留 `json5-diagnostic.log`、`diagnostic-result.xml` 与 screenshot `diagnostic-result.png`。该轮补足当前 4 KiB 普通候选的产品 UI 证据，未覆盖正式签名或历史 12 月 4 日崩溃根因。
