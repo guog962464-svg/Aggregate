@@ -847,3 +847,11 @@ LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装
 LGE-AN10 现场页大小 4096，user 0 预检无 Aggregate 包。两轮安装均回读到预期四片哈希。首轮 Activity 已报告冷启动，脚本因只识别完整 Activity 类名而未通过前台断言。修正短类名匹配后复验退出 0，MainActivity 冷启动 1295 ms，PID 10645 存活且页面 resumed。两轮均卸载本次测试包并验证桌面恢复。日志分别为 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23/device-cold-start.log` 和同目录的 `device-cold-start-retry.log`。本次仅覆盖同测试证书分包的全新安装及冷启动，未运行扫码业务或专门的标记窗口崩溃审计。正式签名与 16 KiB 真机仍开放。
 
 冷启动 runner 现在以 `am start -W` 的 `LaunchState: COLD` 和主用户的精确前台 Activity 为通过条件。前台断言按 Android 组件语义解析完整类名和相对类名，并拒绝相似包名、相似 Activity 和其他 Android 用户。58 项 runner 自动化通过，含 warm launch 拒绝、短类名与错误组件回归。LGE-AN10 上既有隔离 Release 四片回读匹配，4 KiB 冷启动 1715 ms，PID 12112 存活，标记窗口未见目标包崩溃，runner 退出 0。测试后 user 0 没有 Aggregate 包，桌面恢复。日志 `/private/tmp/aggregate-a8-cold-status.TFATzU/cold-start.log`。本轮仅验隔离分包，不替代 16 KiB 和正式签名。
+
+### 2026-12-08 · 普通 Node Release 候选重建与 4 KiB 冷启动
+
+在 `86b3bde` 以固定 Node 26 输入、普通包名候选和严格隔离开关重建 arm64 Release APK/AAB，纳入 CLI 的 60 秒预算及 MCP 日志修正。APK SHA-256 `f76b0173fd8409480443a2cca7b36f2190e83bf0188cf88dd4ff9759c3f05bd4`、AAB `0c24691862b6fc084364a5ffac772ca998ec41bb09a6f550dca863b22d4706b8`，两件均为未签名构建产物。Bundletool 1.18.3 校验通过且声明 `PAGE_ALIGNMENT_16K`。用既有 LGE-AN10 规格生成测试签名 APKS，SHA-256 `6d4d66f546adf44f02ee81af374cce16cb8fda8d49c754aba247b59b410b8dcb`；四片验签与 16 KiB ZIP、10 库 ELF 对齐通过。APK、AAB 和四片的 1788 个载荷条目一致。与上一候选相比，比较范围内仅 DEX、Flutter AOT 及两个 baseline profile 条目改变，扫码通知和其余原生库一致。
+
+新产物目录为 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz`。APK/AAB SBOM 分别含 483/385 个组件，通过 CycloneDX 1.6 格式及引用检查，组成仍 `incomplete`。`product-apk.cdx.json` SHA-256 `3cbe9760e0c63754db48bc3c0f0cf60a67e7a9db8c62c030359d7789fea83e66`，`product-aab.cdx.json` 为 `666124f1313a1d81b152773fc1f5d4336864cf269e059171894beaff00f8088d`。`split-parity.json` 为 `ed6e86f87bc20d22af5807198afd27da536bec06dd79e25c038b59b41b20d233`。
+
+LGE-AN10 现场 4096 bytes/page，确认普通与隔离包均不存在后以普通包名安装测试签名的四片，回读哈希均匹配。冷启动耗时 1835 ms，PID 11231 存活且 MainActivity 恢复。仅卸载本次安装包并确认桌面恢复，留存 `device-cold-start.log`。本轮没有在该候选上执行 npm 命令、超时或专项崩溃审计；正式签名、完整许可和 16 KiB 真机仍开放。
