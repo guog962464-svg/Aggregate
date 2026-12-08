@@ -919,3 +919,13 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 补验 60 秒上限。在同一封存包中启动一个有 95 秒备用退出时间的已安装命令，等就绪后只观察 Binder，不调用取消。4 KiB 真机在 60,373 ms 收到 PID 7529 的 Binder 死亡通知；测试应用 PID 6030 仍运行时，设备进程表已无 7529。原调用报告 `outcomeUnknown`，随后同一连接成功再执行，既有主动取消和正常长命令回归也通过。测试观察时限仅可在隔离 Debug 入口调整。
 
 受保护的 `--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口崩溃审计通过。APK SHA-256 `8bd28a705e67f37e6ad7ca47b99af7013faace5e48ba00a65d52c0db9db08d81`。证据目录 `/private/tmp/aggregate-a4-cli-deadline.zNzmUC`，包括 `runner.log` 与 `deadline-pid-observation.log`。61 项 Python runner 测试、Dart 定向分析通过。测试包已清理，HONOR Launcher 在前台。
+
+### 2026-12-08 · 普通包名 Release 候选的已安装 npm CLI 实测
+
+用 `86b3bde` 产出的普通包名 AAB 测试签名四片（APKS SHA-256 `6d4d66f546adf44f02ee81af374cce16cb8fda8d49c754aba247b59b410b8dcb`），在 LGE-AN10、4 KiB 页上通过真实设置界面从 registry 安装无运行依赖的 `sleep-ms@2.0.1`，保存 `sleepms` 连接。宿主核对固定 tarball 的 SHA-512 SRI `sha512-XLTZv4jCHkBIltkAHHjVjBYZyM8s0AMOthD9OWjItArkiAupsXrUXpiYMRMWbiYLu/JHvU+ga+ZzDRjMGps2VA==`。未改包文件或注入执行脚本。
+
+- 参数 `["11000"]` 在产品界面显示退出 0、耗时 11262 ms。首次自动读取时系统键盘遮挡结果区，收起键盘后读取成功。
+- 参数 `["95000"]` 时没有发取消。复验通过进程表观察到独立 Worker PID 20240，在提交后约 63,017 ms（含宿主交互、启动及轮询开销）已消失，界面显示结果待确认。
+- 后续参数 `["50"]` 先出现“确认重新执行”；按实际“仍然执行”按钮后，新命令退出 0、耗时 272 ms。首次尝试脚本寻找初次授权按钮而停止并清理，复验按二次确认流程通过。
+
+两轮均先检查 user 0 无 Aggregate 包，安装回读四片哈希与留存一致，完成后移除测试包并恢复 HONOR Launcher。复验的 crash buffer 时间范围内，按候选包名及观察到的应用/超时 Worker PID 筛查未见匹配致命记录；该筛查不替代标记窗口全量审计。证据目录 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz`，包括 `npm-full-deadline-recheck.log`、`ui-delay-11s-result.xml`、`release-retry-95-result.xml` 与 `release-retry-50-result.xml`。验证范围为测试签名普通候选、4 KiB 系统及此 npm 包，正式签名、16 KiB 和历史 SIGABRT 根因仍开放。
