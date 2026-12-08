@@ -756,3 +756,9 @@ LGE-AN10 4 KiB 真机 `--run-device --scenario isolated-cli` 退出 0。固定�
 `AndroidRuntimePort.open()` 现在在使用 `A4_ISOLATED_NPM_CLI=true` 构建、隔离 Debug Android 通道确认可用、且已登记的包版本和入口为 `semver@7.8.6 / semver` 时选择独立 UID Worker。运行记录记住选中的执行路径，取消沿同一路径和 RunId 发送。包内容核验失败或派发后丢失回执时不会重新交给应用 UID Worker。构建开关默认关闭，其他版本与入口继续沿用既有执行路径；本次只改变一次性 CLI，交互终端和 MCP 保持现有接线。
 
 4 KiB LGE-AN10 上的 `--run-device --scenario isolated-cli` 使用正常 RuntimePort 构造，不再注入测试客户端。真机通过实际 npm 安装、保存连接、有效/无效 argv 及篡改后拒绝，以及固定脚本的 RunId 取消回归。runner 退出 0，标记窗口未检出崩溃。APK SHA-256 `ee9e524868e33e2d57dc4e7f78a3e6e48c7f2b2a6e574c96dfae9fbf29914306`，日志 `/private/tmp/aggregate-default-runtime-isolated.08MQRt`。隔离包已卸载、桌面在前台。Dart 定向 41/41 覆盖默认关闭、包版本/入口不匹配及没有原生能力时的选择，静态分析通过，Python runner 52/52。正式签名 Release、通用 npm 模块、正在执行的 npm CLI 取消和 16 KiB 实体设备仍需验收。
+
+### 2026-12-08：独立 CLI 扩展到安装时封存的 CommonJS 包
+
+显式启用独立 CLI 的隔离 Debug 包现在按已安装 package ID/bin 查询资格。npm 晋升前，对 lockfile 只有根项目和目标包、锁定到官方 HTTPS registry 且具备 SHA-512 SRI 的依赖空树封存本地模块摘要。封存限制为 CommonJS 入口、最多 128 个文件和 256 KiB 原始内容，拒绝符号链接、嵌套依赖目录和原生库。派发前重新核对注册表、树摘要和已验证的 `package.json` 入口，再由独立 Worker 读取只读快照。旧 semver 7.8.6 仍按固定归档摘要核对。封存绑定的是安装时内容，记录与包本身仍由应用 UID 管理；未达到资格的包保留原运行时路由，已选独立路由的内容核验失败会拒绝派发。
+
+LGE-AN10 4 KiB 以 `--run-device --scenario isolated-cli` 验证真实 registry 安装的 `semver@7.8.6` 和 `json5@2.2.3`。正常 RuntimePort 验证有效和无效 semver、JSON5 `--version` 返回 `2.2.3` / 退出 0，以及两包入口修改后派发前拒绝。固定脚本取消也通过，runner 退出 0，标记窗口无崩溃记录。APK SHA-256 `8e5465ec525a2a3f0518d1c7cec72dc639c8474995963e23ddf14dfea285a9cb`，日志 `/private/tmp/aggregate-commonjs-isolation.W3hzOJ`。隔离包已卸载，Launcher 前台。Dart 定向 41/41，分析通过；安装器 JS 13/13，runner 52/52，standalone semver loader 宿主输出 `1.2.3`。依赖图、完整 Node 文件系统/ESM 语义、MCP/PTY 的独立 UID 路由、正式 Release 与 16 KiB 真机仍开放。

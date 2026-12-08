@@ -84,10 +84,10 @@ def main() -> None:
         modules = verified_installed_modules(args.installed_package, modules)
     files = {name: data.decode("utf-8") for name, data in modules.items()}
     loader = (Path(__file__).resolve().parents[4] /
-              "app/android/nodebridge/src/main/assets/a4-isolated-semver-loader.js").read_text()
+              "app/android/nodebridge/src/main/assets/a4-isolated-cli-loader.js").read_text()
     args.output.write_text(
         f"const fixtureFiles = {json.dumps(files, sort_keys=True)};\n"
-        f"process.argv[2] = '1.2.3';\n{loader}"
+        f"const entryPath = 'bin/semver.js';\nprocess.argv[2] = '1.2.3';\n{loader}"
     )
 
 

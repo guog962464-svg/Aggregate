@@ -1747,7 +1747,7 @@ final class AndroidRuntimePort
         }
         entry.terminalAvailable = await _stdio.available();
         entry.npmCliIsolated = await _nodeProbeClient.supportsIsolatedCli(
-          installed.spec,
+          installed.id,
           reference.bin,
         );
         if (_disposing || entry.retired) return;

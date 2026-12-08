@@ -556,6 +556,77 @@ function installRequestedPackage() {
   return {name, version};
 }
 
+// The first general isolated route handles a dependency-free CommonJS
+// package whose exact installed bytes can fit in one bounded snapshot.
+function isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binFiles) {
+  const maxFiles = 128;
+  const maxBytes = 256 * 1024;
+  const segments = /^[a-zA-Z0-9._~-]+$/;
+  try {
+    const lockFile = path.join(installRoot, 'package-lock.json');
+    const lockStat = fs.lstatSync(lockFile);
+    if (!lockStat.isFile() || lockStat.size > MAX_PACKAGE_METADATA_BYTES) return null;
+    const lock = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+    const packageKey = 'node_modules/' + name;
+    const locked = lock.packages?.[packageKey];
+    if (lock.lockfileVersion !== 3 || Object.keys(lock.packages).length !== 2 ||
+        lock.packages['']?.dependencies?.[name] !== version || locked?.version !== version ||
+        !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(locked.integrity ?? '') ||
+        new URL(locked.resolved).origin !== 'https://registry.npmjs.org' ||
+        (manifest.type !== undefined && manifest.type !== 'commonjs')) return null;
+    const bins = Object.entries(binFiles).filter(([, entry]) => /\.(?:cjs|js)$/.test(entry));
+    if (bins.length === 0) return null;
+
+    let bytes = 0;
+    const rows = [];
+    function visit(directory, relative, depth) {
+      if (depth > 8) throw new Error('package depth limit');
+      for (const item of fs.readdirSync(directory, {withFileTypes: true})) {
+        if (!segments.test(item.name) || item.name === 'node_modules') throw new Error('unsupported package path');
+        const file = path.join(directory, item.name);
+        const nameInTree = relative + item.name;
+        if (item.isDirectory()) {
+          visit(file, nameInTree + '/', depth + 1);
+          continue;
+        }
+        if (!item.isFile() || rows.length >= maxFiles || /\.(?:node|so)$/.test(item.name)) {
+          throw new Error('unsupported package file');
+        }
+        const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+        try {
+          const stat = fs.fstatSync(fd);
+          if (!stat.isFile() || stat.size > maxBytes - bytes) throw new Error('package size limit');
+          const content = Buffer.alloc(stat.size + 1);
+          let offset = 0;
+          while (offset < content.length) {
+            const count = fs.readSync(fd, content, offset, content.length - offset, offset);
+            if (count === 0) break;
+            offset += count;
+          }
+          if (offset !== stat.size) throw new Error('installed module changed');
+          bytes += offset;
+          const digest = crypto.createHash('sha256').update(content.subarray(0, offset)).digest('hex');
+          rows.push([nameInTree, digest]);
+        } finally {
+          fs.closeSync(fd);
+        }
+      }
+    }
+    visit(packageRoot, '', 1);
+    rows.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const index = rows.map(([file, digest]) => `${digest}  ${file}\n`).join('');
+    return {
+      schemaVersion: 1,
+      sha256: crypto.createHash('sha256').update(index).digest('hex'),
+      files: rows.length,
+      bytes,
+      bins: Object.fromEntries(bins),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function promoteInstalledPackage(npmExitCode) {
   if (npmExitCode !== 0) {
     if (stagePath) fs.rmSync(stagePath, {recursive: true, force: true});
@@ -585,6 +656,7 @@ function promoteInstalledPackage(npmExitCode) {
     packageVersion: version,
     packageCliBins,
     binFiles,
+    isolatedCliSeal: isolatedCliSeal(installRoot, packageRoot, name, version, manifest, binFiles),
   });
   if (Buffer.byteLength(packageMetadata, 'utf8') > MAX_PACKAGE_METADATA_BYTES) {
     throw new Error('installed package metadata exceeds the size limit');

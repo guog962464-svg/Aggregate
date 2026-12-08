@@ -1,8 +1,8 @@
-// This fixture resolves only the fixed in-memory semver tree.
+// This fixture resolves a sealed in-memory CommonJS package tree.
 // Built-ins are resolved by Node. No app-private directories are passed in.
 const fixtureRoot = 'file:///aggregate-semver-fixture/';
 const {createRequire, isBuiltin, registerHooks} = require('node:module');
-const entry = new URL('bin/semver.js', fixtureRoot);
+const entry = new URL(entryPath, fixtureRoot);
 registerHooks({
   resolve(specifier, context, next) {
     if (isBuiltin(specifier) || !context.parentURL?.startsWith(fixtureRoot)) {
@@ -35,4 +35,4 @@ registerHooks({
   },
 });
 process.argv = [process.execPath, entry.pathname, ...process.argv.slice(2)];
-createRequire(fixtureRoot + 'loader.cjs')('./bin/semver.js');
+createRequire(fixtureRoot + 'loader.cjs')('./' + entryPath);

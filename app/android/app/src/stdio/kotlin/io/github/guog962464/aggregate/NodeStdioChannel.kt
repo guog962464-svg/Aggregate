@@ -52,7 +52,16 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
-        if (call.method == "isolatedCliAvailable") return result.success(canTestIsolatedCli)
+        if (call.method == "isolatedCliAvailable") {
+            val id = call.argument<String>("packageId")
+            val bin = call.argument<String>("bin")
+            if (!canTestIsolatedCli || id == null || bin == null) return result.success(false)
+            Thread({
+                val available = runCatching { InstalledCliSnapshot.supports(app, id, bin) }.getOrDefault(false)
+                main.post { result.success(available) }
+            }, "isolated-cli-capability").start()
+            return
+        }
         if (call.method == "cancelInstalledIsolatedCli" || call.method == "testIsolatedCliReady") {
             if (!canTestIsolatedCli) return result.notImplemented()
             val active = isolatedCli

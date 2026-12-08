@@ -83,12 +83,12 @@ internal object IsolatedCliDeviceProbe {
         return execute(app, program, arrayOf("中文", "😀", "--help"), "input", execution)
     }
 
-    class InvalidInstalledPackage : IllegalArgumentException("Installed CLI did not match the fixed sample")
+    class InvalidInstalledPackage : IllegalArgumentException("Installed CLI did not match its snapshot")
 
     fun runInstalled(app: Context, packageId: String, bin: String, args: Array<String>,
             execution: Execution): Map<String, Any?> {
         val program = try {
-            InstalledSemverSnapshot.read(app, packageId, bin)
+            InstalledCliSnapshot.read(app, packageId, bin)
         } catch (_: Exception) {
             throw InvalidInstalledPackage()
         }

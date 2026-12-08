@@ -71,7 +71,7 @@ void main() {
   );
 
   test(
-    'isolated CLI is advertised only for the verified version and bin',
+    'isolated CLI queries native eligibility by package ID and bin',
     () async {
       const isolated = MethodChannel('aggregate/node_stdio');
       var available = true;
@@ -83,7 +83,7 @@ void main() {
       const client = AndroidNodeProbeClient(
         integrationIsolatedCliChannel: isolated,
       );
-      const sample = NpmPackageSpec(name: 'semver', version: '7.8.6');
+      const sample = NpmPackageId('1796356075794-c2c22843');
       expect(
         await const AndroidNodeProbeClient.forRuntime().supportsIsolatedCli(
           sample,
@@ -91,17 +91,13 @@ void main() {
         ),
         isFalse,
       );
-      expect(await client.supportsIsolatedCli(sample, 'other-bin'), isFalse);
-      expect(
-        await client.supportsIsolatedCli(
-          const NpmPackageSpec(name: 'semver', version: '7.8.5'),
-          'semver',
-        ),
-        isFalse,
-      );
       expect(calls, isEmpty);
       expect(await client.supportsIsolatedCli(sample, 'semver'), isTrue);
       expect(calls.single.method, 'isolatedCliAvailable');
+      expect(calls.single.arguments, {
+        'packageId': sample.value,
+        'bin': 'semver',
+      });
       available = false;
       expect(await client.supportsIsolatedCli(sample, 'semver'), isFalse);
     },

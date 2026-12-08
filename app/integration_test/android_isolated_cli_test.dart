@@ -133,8 +133,8 @@ void main() {
             const SearchQuery('semver'),
           )).single;
 
-          Future<RunEvent> invoke(String value) async {
-            final handle = await runtime.invoke(capability.id, {
+          Future<RunEvent> invoke(String value, {CapabilityId? id}) async {
+            final handle = await runtime.invoke(id ?? capability.id, {
               'argv': [value],
             }, permissionGranted: true);
             return runtime
@@ -179,6 +179,57 @@ void main() {
             expect(rejected.blocks, isEmpty);
           } finally {
             await entry.writeAsBytes(original, flush: true);
+          }
+          final json5Operation = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'json5', version: '2.2.3'),
+          );
+          final json5Result =
+              (await runtime
+                      .watchNpmPackageOperation(json5Operation)
+                      .toList()
+                      .timeout(const Duration(minutes: 3)))
+                  .last;
+          expect(
+            json5Result.state,
+            NpmPackageOperationState.succeeded,
+            reason: json5Result.failure?.message,
+          );
+          final json5Id = json5Result.installedPackage!.id;
+          expect(
+            await isolatedClient.supportsIsolatedCli(json5Id, 'json5'),
+            isTrue,
+          );
+          await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated json5',
+              npmCli: NpmCliReference(packageId: json5Id, bin: 'json5'),
+            ),
+          );
+          final json5 = (await runtime.searchCapabilities(
+            const SearchQuery('json5'),
+          )).single;
+          final json5Version = await invoke('--version', id: json5.id);
+          expect(
+            json5Version.state,
+            RunState.succeeded,
+            reason: json5Version.failure?.message,
+          );
+          expect(json5Version.blocks.first.value, '2.2.3\n');
+          expect((json5Version.blocks.last.value as Map)['exitCode'], 0);
+          final json5Entry = File(
+            '${support.path}/a4-user-packages/versions/${json5Id.value}/install/node_modules/json5/lib/cli.js',
+          );
+          final json5Bytes = await json5Entry.readAsBytes();
+          try {
+            await json5Entry.writeAsString(
+              '\n// changed fixture\n',
+              mode: FileMode.append,
+            );
+            final rejected = await invoke('--version', id: json5.id);
+            expect(rejected.failure?.code, RuntimeErrorCode.invalidArguments);
+          } finally {
+            await json5Entry.writeAsBytes(json5Bytes, flush: true);
           }
         } finally {
           await runtime.dispose();

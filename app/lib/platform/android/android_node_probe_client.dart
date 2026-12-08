@@ -223,16 +223,15 @@ final class AndroidNodeProbeClient {
     });
   }
 
-  Future<bool> supportsIsolatedCli(NpmPackageSpec spec, String bin) async {
+  Future<bool> supportsIsolatedCli(NpmPackageId packageId, String bin) async {
     final isolated = integrationIsolatedCliChannel;
-    if (isolated == null ||
-        spec.name != 'semver' ||
-        spec.version != '7.8.6' ||
-        bin != 'semver') {
-      return false;
-    }
+    if (isolated == null) return false;
     try {
-      return await isolated.invokeMethod<bool>('isolatedCliAvailable') == true;
+      return await isolated.invokeMethod<bool>('isolatedCliAvailable', {
+            'packageId': packageId.value,
+            'bin': bin,
+          }) ==
+          true;
     } on MissingPluginException {
       return false;
     }
