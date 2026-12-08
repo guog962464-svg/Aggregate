@@ -212,3 +212,5 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 ### 2026-12-08 当前隔离 Release 的系统库候选
 
 对已验 APK（SHA-256 `5e81bcca9a988a75390e866c2d14283d006d5cea63fd6ba1050d388a99ae6e8c`）的 10 个 arm64 ELF 读取 `DT_NEEDED`。42 条直接依赖中有 2 条指向 APK 内的库，其余 40 条对应 8 个不同的系统库名。LGE-AN10 现场页大小为 4096 字节，在检查的系统、系统扩展、厂商、产品和 APEX 库目录中，这 8 个名称均找到一项 `/system/lib64` 候选。只读获取候选 ELF，逐项核对设备和宿主 SHA-256，并记录 Build ID 与各自直接依赖。报告 `/private/tmp/aggregate-current-aab.iQETpy/platform-native-candidates.json` SHA-256 `0bbdc949a304f43a38a83e4b9380d33c5a7986a9696306b134508f47e942cdfd`。这是特定设备镜像的系统文件证据；进程链接器实际选址、间接和动态加载依赖及系统库发行授权仍开放。
+
+继续在相同设备指纹上只读遍历这 8 个名称。从 system、system_ext、product、vendor、odm 与 APEX 的 arm64 库目录收集同名路径；仅在路径唯一时读取 ELF 并向下追踪，读到多路径或缺失则停止该支。共检查 307 个库名，294 个有唯一路径并记录了 2974 条直接依赖，10 个存在多路径且 realpath 去重后仍不同，3 个未找到（`libicu.so`、`libandroidicu.so`、`libnativehelper.so`）。递归搜索发现 `libc.so` 有两个候选，补足上一轮浅层搜索的范围。报告 `/private/tmp/aggregate-current-aab.iQETpy/platform-native-static-traversal.json` SHA-256 `b5acd6333321328eafc67e08d40f41ccb7b89fcd7fb9966dceb3594151ea6948`。未解析链接器命名空间或运行时加载，不能用于确定进程实际加载集合。
