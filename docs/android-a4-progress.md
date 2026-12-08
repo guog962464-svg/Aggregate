@@ -798,3 +798,9 @@ LGE-AN10（4 KiB）受保护 runner `--run-device --scenario isolated-cli` 通�
 同一改动的原应用 UID stdio 路线回归通过 2/2，标记窗口崩溃审计通过，APK SHA-256 为 `2950a94c7d55dd37da58f40d0d2a1c576a85d07f8aba3aef3695bfd29a48b016`，日志在 `/private/tmp/aggregate-standard-mcp-regression.bD5Shj`。该 APK 在加入仅影响独立路线的关闭保护之前构建。Flutter 定向测试 11/11、Python runner 测试 52/52，定向 analyze 与 diff 检查通过。
 
 本轮 MCP 样本为预置包。当前产品路线下 registry 实装的 MCP SDK 包、独立 UID PTY、普通 Release 接线、16 KiB 实体设备及历史 SIGABRT 根因仍待验证。
+
+### 2026-12-08 · registry MCP 包的独立 UID 准入核查
+
+在 `0d93e57` 上，将未改动的 `a4-user-package-probe.js`、仓库 npm manifest 与生成的 npm CLI 资产复制到新建私有临时目录，写入 `action=install`、`packageSpec=@modelcontextprotocol/server-everything@2.4.1` 的请求，运行 `node "$root/a4-user-package-probe.js" "$root/result.json" 0 "$root/events.jsonl" 0 "$root/request.json"`。宿主 Node v24.14.1 与 npm 12.2.2 有版本警告。进程和 npm 均退出 0，回执为 `promoted=true`，列出 `mcp-server-everything`，但晋升元数据没有 `isolatedCliSeal`。未操作设备，未运行服务入口。
+
+本次解析的安装锁列有 82 个包，安装树包含 2,358 个常规文件、共 21,616,132 字节，超出当前 16 包、128 文件、256 KiB 快照上限。依赖树也含 peer declarations，当前封存器拒绝该输入。锁 SHA-256 `dc4d479ca331a16a5efa59ba389e39cf4c95a4a86c12d46621fbfa2e80c2b7d5`，安装元数据 SHA-256 `e6ae2c2caff4e0ea39c1a5ea53d110d7ae1194225869c8d21bb91cbe4e5dcef5`，宿主证据目录 `/private/tmp/aggregate-real-mcp-probe.wwtLzu`。这组输入不满足独立 Worker 路由资格；此前同 UID 实装证据和独立 UID 预置 Echo 仍各自有效。后续需要验证较大闭包的有界加载与锁定 peer 依赖解析，随后以原始发布 bin 验证握手、工具发现和调用。
