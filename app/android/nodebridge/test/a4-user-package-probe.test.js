@@ -419,6 +419,46 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(invalidActivePackage.result.bin, 'fixture-cli');
 });
 
+test('explicit cleanup refuses registered and unsafe targets and removes only an unregistered version', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const installed = runProbe(fixture, {action:'install', packageSpec:'@fixture/esm-cli@2.0.0', cliArgs:[]});
+  assert.equal(installed.status, 0, JSON.stringify(installed.result));
+  const id = installed.result.packageId;
+  const versions = path.join(fixture.packageStore, 'versions');
+  const root = path.join(versions, id);
+  const cleanup = (packageId) => runProbe(fixture, {action:'cleanup-removed', packageId, cliArgs:[]});
+  assert.notEqual(cleanup(id).status, 0);
+  assert.equal(fs.existsSync(root), true);
+  assert.notEqual(cleanup('../outside').status, 0);
+  const orphan = '1234567890123-abcdef12';
+  const orphanRoot = path.join(versions, orphan);
+  fs.cpSync(root, orphanRoot, {recursive:true});
+  const other = '1234567890124-abcdef12';
+  const otherRoot = path.join(versions, other);
+  fs.cpSync(root, otherRoot, {recursive:true});
+  const removed = cleanup(orphan);
+  assert.equal(removed.status, 0, JSON.stringify(removed.result));
+  assert.equal(removed.result.cleaned, true);
+  assert.equal(fs.existsSync(orphanRoot), false);
+  assert.equal(fs.existsSync(root), true);
+  assert.equal(fs.existsSync(otherRoot), true);
+  const registryPath = path.join(fixture.packageStore, 'packages.json');
+  const registry = fs.readFileSync(registryPath);
+  fs.unlinkSync(registryPath);
+  assert.notEqual(cleanup(other).status, 0);
+  assert.equal(fs.existsSync(otherRoot), true);
+  fs.writeFileSync(registryPath, registry);
+  assert.equal(cleanup(orphan).result.cleaned, true);
+  const sentinel = path.join(fixture.root, 'outside');
+  fs.mkdirSync(sentinel);
+  fs.writeFileSync(path.join(sentinel, 'keep'), 'safe');
+  const alias = '1234567890125-abcdef12';
+  fs.symlinkSync(sentinel, path.join(versions, alias));
+  assert.notEqual(cleanup(alias).status, 0);
+  assert.equal(fs.readFileSync(path.join(sentinel, 'keep'), 'utf8'), 'safe');
+});
+
 test('a stale removal cannot remove a reinstallation of the same version', (t) => {
   const fixture = createFixture();
   t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));

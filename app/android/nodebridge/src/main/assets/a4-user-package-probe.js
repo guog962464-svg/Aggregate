@@ -354,6 +354,28 @@ function removeInstalledPackage() {
   return {packageId, packageSpec: metadata.packageSpec, removed: true, cleanupPending};
 }
 
+// The caller must first establish that a completed removal left this exact ID
+// pending. Never infer cleanup candidates by scanning the versions directory.
+function cleanupRemovedPackage() {
+  const packageId = request.packageId;
+  if (!isValidPackageId(packageId)) throw new Error('package ID is invalid');
+  const roots = packageStoreRoots();
+  if (!fs.existsSync(packageRegistryPath)) throw new Error('package registry is missing');
+  if (readPackageRegistry().includes(packageId)) throw new Error('package is still registered');
+  const target = path.join(roots.versions, packageId);
+  let stat;
+  try { stat = fs.lstatSync(target); }
+  catch (error) {
+    if (error.code === 'ENOENT') return {packageId, cleaned: true};
+    throw error;
+  }
+  if (!stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync(target) !== target) {
+    throw new Error('package cleanup target is not a canonical directory');
+  }
+  fs.rmSync(target, {recursive: true, force: false});
+  return {packageId, cleaned: true};
+}
+
 function installedPackageForResult(versionId, metadata) {
   return {
     packageId: versionId,
@@ -639,14 +661,16 @@ function finalize() {
       outputTruncated};
     fs.writeFileSync(outputPath, JSON.stringify(result));
     emit('packageInstallResult', {promoted: result.promoted, npmExitCode});
-  } else if (request.action === 'remove') {
+  } else if (request.action === 'remove' || request.action === 'cleanup-removed') {
     let result;
     try {
-      result = removeInstalledPackage();
+      result = request.action === 'remove' ? removeInstalledPackage() : cleanupRemovedPackage();
       process.exitCode = 0;
     } catch (error) {
       recordError(error);
-      result = {packageId: request.packageId, removed: false, error: errorSummary(error)};
+      result = request.action === 'remove'
+        ? {packageId: request.packageId, removed: false, error: errorSummary(error)}
+        : {packageId: request.packageId, cleaned: false, error: errorSummary(error)};
     }
     result = {...result, action: request.action, requestId: request.requestId,
       generation: request.generation, exitCode: process.exitCode ?? 1,
@@ -654,7 +678,11 @@ function finalize() {
       error: commandError ? errorSummary(commandError) : result.error || null,
       outputTruncated};
     fs.writeFileSync(outputPath, JSON.stringify(result));
-    emit('packageRemoveResult', {removed: result.removed, packageId: result.packageId});
+    if (request.action === 'remove') {
+      emit('packageRemoveResult', {removed: result.removed, packageId: result.packageId});
+    } else {
+      emit('packageCleanupResult', {cleaned: result.cleaned, packageId: result.packageId});
+    }
   } else {
     const exitCode = process.exitCode ?? explicitExitCode ?? (commandError ? 1 : 0);
     const result = {...cliResult, exitCode, stdout: stdout.join(''), stderr: stderr.join(''),
@@ -692,7 +720,7 @@ if (stdioWorker) {
   try {
     if (request.action === 'install') installRequestedPackage();
     else if (request.action === 'run-cli') runInstalledCli();
-    else if (request.action === 'remove') {
+    else if (request.action === 'remove' || request.action === 'cleanup-removed') {
       // Defer the registry mutation to the bounded beforeExit finalizer.
     }
     else throw new Error('unsupported package action');
