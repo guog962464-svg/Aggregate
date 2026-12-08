@@ -50,6 +50,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
     private val canTestIsolatedCli get() =
         app.packageName == "io.github.guog962464.aggregate.integration" &&
             app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+    private val canRunIsolatedCli get() = canTestIsolatedCli ||
+        (BuildConfig.A4_ISOLATED_NODE_RELEASE &&
+            app.packageName == "io.github.guog962464.aggregate.integration")
 
     init { channel.setMethodCallHandler(::handle) }
 
@@ -58,7 +61,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         if (call.method == "isolatedCliAvailable" || call.method == "isolatedMcpAvailable") {
             val id = call.argument<String>("packageId")
             val bin = call.argument<String>("bin")
-            if (!canTestIsolatedCli || id == null || bin == null ||
+            if (!canRunIsolatedCli || id == null || bin == null ||
                 (call.method == "isolatedMcpAvailable" && Build.VERSION.SDK_INT < 29)
             ) return result.success(false)
             Thread({
@@ -68,7 +71,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             return
         }
         if (call.method == "cancelInstalledIsolatedCli" || call.method == "testIsolatedCliReady") {
-            if (!canTestIsolatedCli) return result.notImplemented()
+            if (!canRunIsolatedCli || (call.method == "testIsolatedCliReady" && !canTestIsolatedCli)) {
+                return result.notImplemented()
+            }
             val active = isolatedCli
             val id = call.argument<String>("runId")
             if (id == null || active == null || active.runId != id) {
@@ -79,7 +84,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             return result.success(null)
         }
         if (call.method == "testIsolatedCli" || call.method == "runInstalledIsolatedCli") {
-            if (!canTestIsolatedCli) return result.notImplemented()
+            if (!canRunIsolatedCli || (call.method == "testIsolatedCli" && !canTestIsolatedCli)) {
+                return result.notImplemented()
+            }
             if (isolatedCli != null) return result.error("busy", "Isolated CLI probe is active", null)
             val mode = call.argument<String>("mode") ?: "normal"
             val runId = call.argument<String>("runId")
@@ -126,7 +133,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             }
             val terminal = call.argument<Boolean>("terminal") ?: false
             val isolated = call.argument<Boolean>("isolated") ?: false
-            if (isolated && (terminal || !canTestIsolatedCli || Build.VERSION.SDK_INT < 29)) {
+            if (isolated && (terminal || !canRunIsolatedCli || Build.VERSION.SDK_INT < 29)) {
                 return result.error("unavailable", "Isolated MCP worker is unavailable", null)
             }
             val session = UUID.randomUUID().toString()

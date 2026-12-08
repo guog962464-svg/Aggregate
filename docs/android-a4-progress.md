@@ -838,3 +838,13 @@ LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated
 LGE-AN10 / 4 KiB / SELinux Enforcing。应用 UID/GID 11357 对自己的从端 `stat_errno=0 owner=11357 group=11357 mode=600 open_errno=0`；独立 Worker UID/GID 99867 对自己的从端 `stat_errno=0 owner=99867 group=99867 mode=600 open_errno=13`。同一构建和调用序列下，独立 Worker 能查到从端且其 UID/GID 与所有者、组一致，常规所有者读写位不能解释拒绝。可读 logcat 中未找到匹配 AVC，证据不足以定位具体 Android 安全规则。该探针未调用 Node、未附着控制终端，也未更改权限或系统策略。测试包安装前不存在，运行后已卸载并确认 Launcher 前台。
 
 这个结果把独立 PTY 阻点收敛到从端的读写打开。现有应用 UID 的 PTY 路线和独立 UID 的管道路线仍适用各自已验范围；普通产品独立终端仍待受支持的分配方式或平台证据。
+
+### 2026-12-08 · 内部隔离 Release 独立 Worker 门控
+
+在既有四个隔离 Release 构建条件下，应用通道与 Worker 服务都使用各自变体的 `A4_ISOLATED_NODE_RELEASE` 编译字段。已安装包的能力查询、运行、取消及 MCP stdio 可走独立 Worker；原测试脚本及测试就绪入口仍要求 debuggable 隔离包。Worker 仍为 non-exported、`isolatedProcess=true`，校验来源为宿主 UID 且自己的 UID 不同。普通 Release 的依赖配置及工作进程保持原样，Dart 两个开关默认关闭。
+
+以 `d31fb5f` 加此变更为输入，由现有 `gradle_environment()` 验证 Node 26 输入，设置 `ORG_GRADLE_PROJECT_a4IsolatedNodeRelease=true`；`flutter build apk` 和 `flutter build appbundle` 均使用 `--release --no-pub --target-platform android-arm64 --dart-define=A4_ISOLATED_NPM_CLI=true --dart-define=A4_ISOLATED_NPM_MCP=true`，退出 0。APK SHA-256 `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`，AAB SHA-256 `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`。隔离包名、APK 测试签名、非 debuggable、私有 Worker 声明、APK ZIP 对齐和两包各 10 个库 ELF 静态对齐通过，Bundletool 1.18.3 验证成功且配置为 `PAGE_ALIGNMENT_16K`。workspace 锁未变。
+
+LGE-AN10（4 KiB）安装上述 Release APK 和同证书的临时仅测试 APK，以 `am instrument -w -r` 从目标应用进程直接驱动真实私有 Binder 接口。断言目标非 debuggable，Worker UID 99869 区别于应用 UID 11361，工作进程 PID 26908，从固定只读脚本获得 Node v26.14.0、退出码 23 和 instrumentation code -1。首次未使用 raw 输出，外层脚本未见预期状态行，虽有成功 marker 仍重新执行。复跑完成，crash buffer 未见新增匹配记录，两个测试包均已卸载，普通包安装状态一致且 Launcher 前台。源码证据、命令和日志在 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L/test` 及 `device-worker-check-raw.log`。
+
+该证据覆盖非 debuggable 内部 Release 的服务门控和真实 UID 边界。通过 Release Flutter 界面或 RuntimePort 实装 registry 包并执行 CLI/MCP、AAB 分包实机、普通 Release、正式签名、独立 UID PTY 和 16 KiB 实体运行仍开放。

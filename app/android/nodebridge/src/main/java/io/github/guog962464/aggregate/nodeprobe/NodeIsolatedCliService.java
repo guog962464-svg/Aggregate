@@ -8,6 +8,8 @@ import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 
+import io.github.guog962464.aggregate.nodebridge.BuildConfig;
+
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -22,7 +24,7 @@ public final class NodeIsolatedCliService extends Service {
         int applicationUid = getApplicationInfo().uid;
         if (Binder.getCallingUid() != applicationUid || Process.myUid() == applicationUid ||
                 !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
-                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+                ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0 && !BuildConfig.A4_ISOLATED_NODE_RELEASE)) {
             throw new SecurityException("Isolated CLI worker unavailable");
         }
     }
