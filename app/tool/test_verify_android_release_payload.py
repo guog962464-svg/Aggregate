@@ -98,6 +98,34 @@ class ReleasePayloadTest(unittest.TestCase):
                     verify(self.apk, self.aab, [self.parts], bundletool=Path("bundletool.jar"), report=report)
                 self.assertFalse(report.exists())
 
+    @patch("verify_android_release_payload.verify_split_manifests")
+    @patch("verify_android_release_payload.verify_bundle_config", return_value="PAGE_ALIGNMENT_16K")
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_bundle_identity_must_match_apk_before_report(self, run, _config, split_manifests):
+        identity = {"packageName": "fixture.aggregate", "versionCode": "8"}
+        split_manifests.return_value = dict.fromkeys(
+            [self.apk, self.parts / "base.apk", self.parts / "arm64.apk"], identity,
+        )
+        report = self.root / "report.json"
+        for package, version in (("fixture.other", "8"), ("fixture.aggregate", "9")):
+            with self.subTest(package=package, version=version):
+                run.return_value = SimpleNamespace(stdout=(
+                    '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+                    f'package="{package}" android:versionCode="{version}" />'
+                ))
+                with self.assertRaisesRegex(ValueError, "base manifest package name or versionCode differs"):
+                    verify(self.apk, self.aab, [self.parts], bundletool=Path("bundletool.jar"),
+                           aapt=Path("aapt"), report=report)
+                self.assertFalse(report.exists())
+
+        run.return_value = SimpleNamespace(stdout=(
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+            'package="fixture.aggregate" android:versionCode="8" />'
+        ))
+        verify(self.apk, self.aab, [self.parts], bundletool=Path("bundletool.jar"),
+               aapt=Path("aapt"), report=report)
+        self.assertEqual(json.loads(report.read_text())["aab"]["manifestIdentity"], identity)
+
     def test_rejects_missing_extra_or_modified_payload(self):
         for label, items in [("missing", {}), ("extra", {**self.libs, "assets/probe.js": b"bad"}),
                              ("changed", {**self.libs, "lib/arm64-v8a/libapp.so": b"wrong"})]:

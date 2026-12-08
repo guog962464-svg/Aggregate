@@ -1007,3 +1007,5 @@ python3 app/tool/verify_android_release_payload.py "$apk" "$aab" "$splits" \
 ```
 
 Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告。此失败路径已加入离线回归。
+
+同时传入 `--bundletool` 和 `--aapt` 时，工具还读取 AAB 基础模块清单，要求包名和 `versionCode` 与普通 APK 一致。报告将两项值记录在 AAB 摘要旁。25 项离线测试通过，包含包名和版本错配拒绝。留存候选的 AAB、APK 和四分包均为 `io.github.guog962464.aggregate`、`versionCode=8`，复核报告 SHA-256 为 `5317eb3f73aa35fc61f7fb1295fccfd20e628cb7aeffd72409e772dc97ac2bf0`。本次未重建或安装。

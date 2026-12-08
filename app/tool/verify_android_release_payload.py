@@ -15,6 +15,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from verify_android_native_alignment import verify_native_alignment
@@ -157,6 +158,27 @@ def verify_split_manifests(aapt, apk, directories, selections):
     return manifests
 
 
+def verify_bundle_manifest(bundletool, aab, standalone):
+    result = subprocess.run(
+        ["java", "-jar", str(bundletool), "dump", "manifest", f"--bundle={aab}", "--module=base"],
+        check=True, capture_output=True, text=True, timeout=60,
+    )
+    try:
+        manifest = ElementTree.fromstring(result.stdout)
+    except ElementTree.ParseError as error:
+        raise ValueError(f"{aab}: invalid base manifest XML") from error
+    android = "{http://schemas.android.com/apk/res/android}"
+    identity = {
+        "packageName": manifest.get("package"),
+        "versionCode": manifest.get(android + "versionCode"),
+    }
+    if manifest.tag != "manifest" or manifest.get("split") or any(
+        value != standalone[key] for key, value in identity.items()
+    ):
+        raise ValueError(f"{aab}: base manifest package name or versionCode differs from the standalone APK")
+    return identity
+
+
 def archive_identity(path):
     with path.open("rb") as stream:
         return {"name": path.name, "sha256": stream_digest(stream).hex()}
@@ -200,6 +222,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
                 raise ValueError(f"{split}: signing certificate does not match expected split signer")
     if aapt is not None:
         manifests = verify_split_manifests(aapt, apk, directories, selections)
+        if bundletool is not None:
+            bundle_manifest = verify_bundle_manifest(bundletool, aab, manifests[apk])
     if report is not None:
         if any(archive_identity(path) != identities[path] for path in containers):
             raise ValueError("an input archive changed during payload verification")
@@ -218,6 +242,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
             evidence["verifiedSplitSignerSha256"] = split_signer_sha256
         if aapt is not None:
             evidence["apk"]["manifestIdentity"] = manifests[apk]
+            if bundletool is not None:
+                evidence["aab"]["manifestIdentity"] = bundle_manifest
             for selection, splits in zip(evidence["splitSelections"], selections):
                 for identity, split in zip(selection, splits):
                     identity["manifestIdentity"] = manifests[split]
@@ -252,5 +278,7 @@ if __name__ == "__main__":
         print("All delivered splits match the expected signing certificate")
     if args.aapt is not None:
         print("APK manifest identities and unique split names verified")
+        if args.bundletool is not None:
+            print("AAB base manifest package name and versionCode match the standalone APK")
     if args.bundletool is not None:
         print("AAB passed bundletool validation and declares PAGE_ALIGNMENT_16K")
