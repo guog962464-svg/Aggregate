@@ -756,3 +756,11 @@ APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `
 从 c8ecdcc 以 flutter build apk --release --no-pub --target-platform android-arm64 --android-project-arg=aggregateIsolatedIntegration=true 构建隔离 APK。SHA-256 b765fe486f74b0eea9be0a0bd9008315232a3049d0118c88bc32ee7463a24b30；测试证书 SHA-256 55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832。Build Tools 36.0.0 签名和 ZIP 对齐检查通过，7 个 arm64 库 ELF 对齐通过。Android 工具相关宿主测试 60/60。
 
 LGE-AN10 在线且页面大小 4096 字节，但唤醒后仍显示锁屏。运行器在安装前拒绝继续，隔离包未安装。此轮冷启动尚未执行，待设备解锁并留在桌面。
+
+### 2026-12-08 当前普通 Release 的交付分包对齐
+
+将分包交付检查接到 app/tool/verify_android_release_payload.py 的 --zipalign 参数。先对比普通 APK、AAB 和每组已选分包的载荷，再检验 ELF 与每个实际可安装 APK 的 ZIP 对齐，避免仅检查 AAB 的对齐配置。
+
+对 394d98e 当前分支重建普通 Release APK，SHA-256 仍为 9c1681774318186435c13152e38a8c0d8bb30339311d62645b0b272e06435d79。使用同一产品源码的既有 AAB（SHA-256 435819ac5783b86d7449b28a9a24f35ff584912bf015ebf19378e9dfd2d409ff），由固定 Bundletool 1.18.3 和临时测试证书生成 APKS。API 24 / 160 dpi / 中文，API 35 / 476 dpi / 中英文，以及 API 36 / 640 dpi / 英文分别选出 4、5、4 个 APK。三组各自与普通 APK 和 AAB 的 23 个载荷文件字节一致，原生 ELF 和每个 APK 的 16 KiB ZIP 对齐通过，13 个已选 APK 的签名均验证通过，为同一临时证书。APKS SHA-256 f90dfa5d24b4dbf672b96f5ff40cf19a6e38f852bd1b9f1cdb99b9912c8594d6。
+
+Android 工具回归 61/61 通过，其中新增测试验证任何已选分包对齐失败都会使验收失败。本轮未安装分包，正式签名、当前隔离包的 4 KB 冷启动和 16 KB 实体机仍待验收。

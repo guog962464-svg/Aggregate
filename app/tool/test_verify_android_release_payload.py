@@ -1,6 +1,8 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from verify_android_release_payload import inventory, verify
@@ -34,6 +36,24 @@ class ReleasePayloadTest(unittest.TestCase):
 
     def test_bundle_paths_and_split_union(self):
         self.assertEqual(verify(self.apk, self.aab, [self.parts]), 5)
+
+    @patch("verify_android_release_payload.verify_native_alignment")
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_each_delivered_split_must_pass_zip_alignment(self, run, elf):
+        zipalign = Path("/sdk/zipalign")
+        ok = SimpleNamespace(returncode=0, stdout="", stderr="")
+        bad = SimpleNamespace(returncode=1, stdout="", stderr="unaligned")
+        run.side_effect = [ok, bad]
+        with self.assertRaisesRegex(ValueError, r"arm64\.apk: 16 KiB ZIP alignment failed"):
+            verify(self.apk, self.aab, [self.parts], zipalign=zipalign)
+        elf.assert_called_once_with(self.apk)
+        self.assertEqual(
+            [call.args[0] for call in run.call_args_list],
+            [
+                [str(zipalign), "-c", "-P", "16", "4", str(self.apk)],
+                [str(zipalign), "-c", "-P", "16", "4", str(self.parts / "arm64.apk")],
+            ],
+        )
 
     def test_rejects_missing_extra_or_modified_payload(self):
         for label, items in [("missing", {}), ("extra", {**self.libs, "assets/probe.js": b"bad"}),
