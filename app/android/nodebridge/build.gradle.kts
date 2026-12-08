@@ -1,3 +1,10 @@
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+import javax.inject.Inject
+
 plugins {
     id("com.android.library")
 }
@@ -75,7 +82,12 @@ android {
         require(File(node26Assets, "a4-node26-notices/Node-v26.14.0-LICENSE.txt").isFile) {
             "Prepare the Node 26 inputs with their matching LICENSE and NOTICE assets"
         }
-        sourceSets.getByName("main").assets.srcDir(node26Assets)
+        val assets = sourceSets.getByName("main").assets
+        if (productNodeCandidate) {
+            assets.setSrcDirs(emptyList<String>())
+        } else {
+            assets.srcDir(node26Assets)
+        }
     } else if (allProbeAbis) {
         sourceSets.getByName("main").jniLibs.srcDir("src/allAbis/jniLibs")
     }
@@ -127,6 +139,47 @@ android {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
+        }
+    }
+}
+
+if (providers.gradleProperty("a4NodeProductCandidate").orNull == "true") {
+    val inputRoot = file(providers.gradleProperty("a4Node26InputRoot").get())
+    val productAssets = tasks.register<StageNodeProductAssets>("stageNodeProductAssets") {
+        runtimeAssets.set(layout.projectDirectory.dir("src/main/assets"))
+        noticeAssets.set(File(inputRoot, "assets"))
+        outputDirectory.set(layout.buildDirectory.dir("generated/nodeProductAssets"))
+    }
+    androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(productAssets, StageNodeProductAssets::outputDirectory)
+    }
+}
+
+abstract class StageNodeProductAssets @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
+    @get:InputDirectory
+    abstract val runtimeAssets: DirectoryProperty
+
+    @get:InputDirectory
+    abstract val noticeAssets: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun stage() {
+        files.sync {
+            from(runtimeAssets) {
+                include(
+                    "a4-isolated-cli-loader.js",
+                    "a4-user-package-probe.js",
+                    "a4-npm-manifest.json",
+                    "a4-npm-cli/**",
+                    "a4-npm-generated/**",
+                    "nodejs-mobile-static-licenses/**",
+                )
+            }
+            from(noticeAssets) { include("a4-node26-notices/**") }
+            into(outputDirectory)
         }
     }
 }

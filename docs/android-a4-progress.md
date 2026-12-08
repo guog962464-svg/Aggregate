@@ -879,3 +879,7 @@ ADR 0004 的设备本地目标现在有一个普通包名的显式构建候选�
 候选 APK SHA-256 `d2a8e90539aa84fcb290dbff9bb8ca1e94bea7f8a5ea0f98c1b04c142d4b34f6`，AAB SHA-256 `a58a12d723a5ec50486bb212e3e7fe71a5e71462fa82e8d5e11794e60c895c7a`。包名和非 debuggable、未签名、私有 `isolatedProcess` 服务声明、APK ZIP、两包 10 个 arm64 ELF 静态对齐、Bundletool validate 和配置 PAGE_ALIGNMENT_16K 均已核对。两包 ZIP CRC、10 库及 1,686 项 A3/A4 资产的字节一致，Node 26 固定资产检查通过。产物与日志在 `/private/tmp/aggregate-node-product-candidate.fXzMpk`。
 
 未安装普通包名候选，也未使用生产签名。本候选仍包含部分实验资产，需在分发前审查裁减；普通包名 runtime 验收、发布许可与完整来源、发行策略、生产签名、独立 PTY 和 16 KiB 实机仍开放。
+
+普通包名 Node 候选的 Release assets 现在由 Android Variant API 接入白名单生成目录，保留 npm 管理脚本、独立模块加载器、固定 npm CLI/生成资源，以及已有 Node/NDK 和 nodejs-mobile 许可／NOTICE。与 `de1a7f8` 产物比较，APK 与 AAB 都移除 8 个实验 JavaScript 入口，保留的 1,683 项 Node 资产与 10 个原生库逐项字节一致。没有依据本次裁减推定旧许可文件可以删除。
+
+使用上一节同一普通包名候选构建条件重建 APK/AAB，均退出 0。APK SHA-256 `2d929a3031bb619ba2bef9a66cd8d8ae1cdbca1eeaf3dc8435cb0cc0aaee72e9`，AAB SHA-256 `703cff9d8a589a5543109a6beecb80ddb4c3ae26302cc0e49da71472faa0b3c3`，固定 Node 输入、ZIP CRC、APK zipalign、10 库 ELF 静态 16 KiB 对齐及 Bundletool validate 通过。隔离 Debug 的 `--scenario isolated-cli` build-only 对照也通过，APK SHA-256 `838c517b4d0d813f6713b7366f433f9389300667ca35c8c75f40bd4474005082`，实验脚本仍在 Debug 产物中。日志、APK/AAB 和移除清单位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。本轮未安装、启动或访问设备，普通包名正式签名和实机运行、发行来源及 16 KiB 实体运行仍开放。
