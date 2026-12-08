@@ -320,3 +320,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 为 `fc29fa2` 的普通候选重新导出离线 Gradle 图及 APK/AAB SBOM。与 `e4aadbc` 候选相比，Gradle 图仅改变绑定的 APK SHA-256，95 个节点、347 条运行依赖和 96 条约束均相同。APK/AAB/分包对照的 1788 项中，唯一内容变化是包内 `assets/a4-isolated-cli-loader.js`，两份扫码通知逐项摘要保持一致。比较范围限分包对照工具所列的 base 内容，不外推到 APK 清单、Android 资源与签名元数据。
 
 `/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/` 中 `gradle-runtime.json` SHA-256 `0113402c6069775eff6ea1f3e8e1f9abd11607a5b0ec3aa3a54b18b0baf9bafb`；`product-apk.cdx.json` 483 个组件、294 条依赖记录，SHA-256 `0320d94a9019d552a496ec13b82909ed549dc043080836c589409e7b5d39e365`；`product-aab.cdx.json` 385 个组件、198 条依赖记录，SHA-256 `9467e50d40ca21b2658e197fa743cc691afcb550b5fc5758e0a79d68388fab5a`。本地 CycloneDX 1.6 schema、两份容器哈希、依赖引用和通知摘要校验通过，组成仍为 `incomplete`，APK 专属 Gradle 图仅进入 APK 清单。真机运行后安装的 `json5@2.2.3` 不属 APK/AAB 容器载荷；此次无设备操作。
+
+### 2026-12-09 · Host 认证提示修复候选 SBOM
+
+为 c5f4b71 普通未签名 Release 候选重新导出 Gradle 图及 APK/AAB 清单。Gradle 图相对 fc29fa2 仅改变 APK SHA-256，95 个节点、347 条运行边和 96 条约束相同。原静态链接证据通过 libnode.so 完全同哈希复用，APK 专属 Gradle 图只用于 APK；两份扫码通知与前一候选字节一致。
+
+证据 /private/tmp/aggregate-release-host-auth.BAIG9S/。APK SBOM 为 483 个组件、294 条依赖记录，SHA-256 863e1da58c8c42c7e85f014ba9f38ec8fea1bc17bb7ac1b94155b261ee6d7e06；AAB SBOM 为 385 个组件、198 条依赖记录，SHA-256 e73a7b56cab215445c0f68e6e8d22f43324de455462d77d7bb5a3606f6da14fd。CycloneDX 1.6 schema、本轮容器哈希、依赖引用和通知字节核对通过，组成仍为 incomplete，平台库完整来源和法律复核继续开放。

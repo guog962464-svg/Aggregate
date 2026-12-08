@@ -865,3 +865,11 @@ LGE-AN10 现场 4096 bytes/page，确认普通与隔离包均不存在后以普�
 补充对比度诊断：当前的 4.002652104649418 与 12 月 3 日 `2cd5a58` 的数值及采样条件一致；因此该失败早于当前 Android 候选的近期改动。以同一测试为对照，临时强制按钮走矢量绘制回退仍得到 4.002652104649418；在每个采样点额外推进一帧，失败提前至 daylight 0.551，约 3.99。像素探针还在标签水平范围内记录到与右侧间距接近的灰度。现有证据不足以确定合成层的根因，不能把问题单独归因于运行时 shader、单帧延迟或某一个边缘像素。诊断改动均已撤回，原断言和控件未改。日志位于 `/private/tmp/aggregate-contrast-diagnostic.IRVJvl/`。
 
 后续通过失败帧确认采样误差。800×600、DPR 1 的复现图中，普通按钮已在设置滚动视口上缘之外，旧用例把其布局矩形仍在窗口范围内当成可见，读取了页面背景。测试现将每个样本滚到视口中部，并在采样前断言按钮可命中。阈值仍为 4.5，保留原 6 种尺寸与像素比例组合、明暗起始主题及 20 个过渡采样点。本次仅修改测试，定向 Dart 分析与全量 Flutter 500 项均通过。`/private/tmp/aggregate-contrast-frame.7p9zaz/` 保存失败帧、诊断及全量测试日志。本次没有新增设备验收。
+
+### 2026-12-09 · Host 认证提示修复后的普通包名 Release 候选
+
+在 c5f4b71 重新校验 Node 26.14.0 的固定库、源码归档、头文件和 NOTICE，使用普通包名候选的 a3Probe、a4Node26Probe、a4NodeProductCandidate、a4RequireIsolatedNpm 构建属性和 A4_REQUIRE_ISOLATED_NPM=true Dart 定义，分别执行 `flutter build apk --release --no-pub --target-platform android-arm64` 与同参数的 `flutter build appbundle`。未签名 APK SHA-256 02e400d204aeafd72224950b33a2edd2910239de64d62276be5a0c6c8c96e239，未签名 AAB SHA-256 386b641b8510e22e193c4fea3fde928c612f4f4b2b48cb5f04c90d497a9fb06f。
+
+Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备规格生成四个本地测试签名分包，逐片验签通过。APK、AAB 和分包集的 1788 项载荷匹配，各 10 个 arm64 库通过 ELF 静态检查，APK ZIP 16 KiB 检查通过。相对 fc29fa2 制品，APK 只改变 libapp.so，AAB 另改变其调试符号。证据目录 /private/tmp/aggregate-release-host-auth.BAIG9S/，内容对照报告 SHA-256 ce173bf05ce5afe57d1aabda589b886f07f9ac16a298794d894fe4c2f087d9bf。本轮分包以留存设备规格生成，未安装新制品；正式签名、4 KiB 新制品运行及 16 KiB 真机仍待验证。
+
+同一源码工作树的全量 Flutter 自动回归 501/501（flutter-full.log），10 项打包与对齐检查器测试、30 项 SBOM 生成器测试通过。全量 Flutter 结果包含 macOS Widget 回归，不能扩大为新 Release 真机结论。
