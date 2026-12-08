@@ -670,3 +670,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 LGE-AN10 4 KiB 真机上，isolatedProcess 服务加载 JNI，Node 通过 Binder 传来的只读描述符读取脚本，`vm.Script` 执行固定 fixture。脚本只有在 Node 版本为 v26.14.0 时才设置退出码 23，宿主日志实测 `distinct=true direct=-1 nodeExit=23`。这里的 direct=-1 表示按路径读取失败。测试包已卸载。日志 `/private/tmp/aggregate-uid-node.Y6hrlZ/result.log`。下一层仍需验证该独立 UID 下的标准流、带包根的模块加载及产品安装和执行服务接线。
 
 同一独立 UID 探针经 Binder 传三条独立管道，JNI 复用产品 `connect_stdio`。LGE-AN10 4 KiB 上，宿主向 stdin 写入 `I`，Node 从标准流读取后向 stdout 写入 `J`、向 stderr 写入 `E`，宿主分别读回 74 与 69，Node 仍返回预期退出码 23。探针 APK SHA-256 `2e8e5b2aa95252c7046427fb63073add4f52fc44eccae54e5f142b4953b02404`，日志 `/private/tmp/aggregate-uid-stdio.n8LOzd/result.log`，测试包已卸载。这是固定脚本单次标准流验证；长会话、PTY、包模块解析与生产接线仍待验。
+
+独立 UID 的 PTY 真机尝试尚未通过。临时变体由宿主打开 raw PTY，经 Binder 传从端给 worker，预期 Node 三流为 TTY 并在主端读回 `JE`。初始同步读取版和改成 Node 就绪字节后发送输入的有界版本均未出现通过标记。用带分阶段日志的同一 APK（SHA-256 `fd19ffe0ff407b32e26a0f2bd07b7f43bc0fd7a30473bdb01f613781973d9331`）分别冷启动普通管道与 PTY 模式并各观察 12 秒，均无应用阶段日志；系统日志能确认该包 Activity 和隔离 Worker 进程已启动，但没有证据定位到 Binder 回调、PTY ioctl 或 Node。故未将问题归因于 PTY，并保留此前已验的仓库管道 fixture。诊断源码及两个模式的日志在 `/private/tmp/aggregate-uid-pty.fatVJW/`，临时包已卸载。后续先恢复可观测的绑定回调，再验控制终端、输入回显和退出。
