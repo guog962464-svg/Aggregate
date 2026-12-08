@@ -1,6 +1,13 @@
 # Android A8 发布前检查与文档验收
 
-> 当前候选基线为 `ba6f047`。普通包名候选需显式启用严格隔离 Node 构建选项，测试签名和 4 KiB 实机结果见本文末尾及 [Android 总表](android-adaptation-plan.md)。下方较早的 Debug-only 记录描述当时的构建。正式签名、16 KiB 实机与完整发行许可仍开放。
+最新留存普通候选为 `24425ac`。两批同时采用显式严格隔离 Node 构建设置，各自的四分包均为测试签名，并通过身份、签名、1788 项载荷及静态 16 KiB 对齐检查。两批留存普通 APK 的 1788 项载荷中，仅 `libapp.so` 字节不同。
+
+| 基线 | APK / AAB SHA-256 | 4 KiB 实际场景 |
+| --- | --- | --- |
+| `24425ac` | APK `600dc3ed9ca016a2a57ee9a66fc36423f46cbb2b89483b9a4ad14518e3c6d9f5`、AAB `cdd07152f8bef376ce8fec294619060f585592a47d2a5ff05ab81e8524f1565b` | 两次安装回读，分别验证本机回环 HTTP MCP 调用 401／403 直接恢复指引和标记窗口崩溃审计。[A7 记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-09--http-调用结果页直接显示认证与权限指引) |
+| `ba6f047` | APK `292e19da264cdfe4b1e4d8e9f23817d20e47682862c8b41abb6981444e726a24`、AAB `bc926aa0bd41d64339c0b74322b515d08a4fd57a7c5dfefca4cbcf415a1a1e12` | 回环 HTTP MCP 工具成功和工具失败，以及本机 npm 包引用保护、json5 成功／失败、stdio MCP 冷启动恢复、Echo 和文本资源读取。[A7 记录](android-a5-a7-targeted-acceptance-2026-12-03.md) · [A4 记录](android-a4-progress.md) |
+
+独立使用 `.integration` 测试包的 A8 冷启动另记。正式签名、16 KiB 真机与完整发行许可仍开放。
 
 > 检查日期：2026-11-26（安全复扫与 WSS 分片边界复验；最近 Release 复验见下文 9b7c310）。Android 与 Mac Host 现共用 WSS 帧前置检查器：每条消息必须是未压缩、未分片、至多 1 MiB 的单数据帧；在交给 Dart `WebSocket` 解码器前检查，避免其分片累积绕过单帧上限。针对 Android 客户端和 Mac Host 服务端均有原始帧回归测试；完整 Dart 分析、定向测试与 Android Debug 构建通过。Android 仍未达到分发验收：缺少正式签名身份、16 KB 页真机及生产 Host/音乐闭环。Android 仍是实验目标，仓库当前产品发布目标为 macOS。
 
