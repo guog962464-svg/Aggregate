@@ -841,6 +841,127 @@ void main() {
     },
   );
 
+  for (final (exitCode, rejectCancel) in [
+    (0, false),
+    (7, false),
+    (null, false),
+    (0, true),
+  ]) {
+    test(
+      'local CLI cancel keeps receipt exit=$exitCode rejected=$rejectCancel',
+      () async {
+        const package = InstalledNpmPackage(
+          id: NpmPackageId('1796356075794-c2c22843'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        );
+        final directory = await Directory.systemTemp.createTemp('cli-cancel-');
+        addTearDown(() => directory.delete(recursive: true));
+        await AndroidRuntimeStore(directory).saveConnections([
+          (
+            id: 'cli',
+            spec: const ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'semver',
+              npmCli: NpmCliReference(
+                packageId: NpmPackageId('1796356075794-c2c22843'),
+                bin: 'semver',
+              ),
+            ),
+          ),
+        ]);
+        final dispatched = Completer<void>();
+        final finish = Completer<void>();
+        final owners = <Object?>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+          if (call.method == 'capabilities') {
+            return {
+              'packaged': true,
+              'probeActions': [
+                'npmInstallPackage',
+                'npmRemovePackage',
+                'runInstalledCli',
+              ],
+              'installedPackages': [package.toJson()],
+            };
+          }
+          owners.add((call.arguments as Map?)?['runId']);
+          if (call.method == 'cancel') {
+            if (rejectCancel) throw PlatformException(code: 'unavailable');
+            return null;
+          }
+          expect(call.method, 'runAllowlistedAction');
+          dispatched.complete();
+          await finish.future;
+          if (exitCode == null) throw PlatformException(code: 'outcomeUnknown');
+          return {
+            'kind': 3,
+            'exitCode': exitCode,
+            'detail': jsonEncode({
+              'action': 'run-cli',
+              'packageId': package.id.value,
+              'bin': 'semver',
+              'exitCode': exitCode,
+              'stdout': 'final output',
+              'stderr': '',
+              'outputTruncated': false,
+            }),
+          };
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+        );
+        final runtime = await AndroidRuntimePort.open(
+          dataDirectory: directory,
+          credentialStore: _MemoryCredentialStore(),
+        );
+        addTearDown(runtime.dispose);
+        final capability = (await runtime.searchCapabilities(
+          const SearchQuery(''),
+        )).single;
+        final handle = await runtime.invoke(
+          capability.id,
+          const {},
+          permissionGranted: true,
+        );
+        await dispatched.future;
+        if (rejectCancel) {
+          await expectLater(
+            runtime.cancel(handle.id),
+            throwsA(isA<PlatformException>()),
+          );
+        } else {
+          await runtime.cancel(handle.id);
+        }
+        finish.complete();
+        final terminal = await runtime
+            .watchRun(handle.id)
+            .firstWhere(
+              (event) => [
+                RunState.succeeded,
+                RunState.failed,
+                RunState.outcomeUnknown,
+              ].contains(event.state),
+            )
+            .timeout(const Duration(seconds: 3));
+        expect(
+          terminal.state,
+          exitCode == null
+              ? RunState.outcomeUnknown
+              : exitCode == 0
+              ? RunState.succeeded
+              : RunState.failed,
+        );
+        if (exitCode != null) {
+          expect(terminal.blocks.first.value, 'final output');
+        }
+        expect(owners, [handle.id.value, handle.id.value]);
+      },
+    );
+  }
+
   test('local CLI reports validation and native refusals separately from lost receipts', () async {
     final directory = await Directory.systemTemp.createTemp(
       'aggregate-cli-arguments-',

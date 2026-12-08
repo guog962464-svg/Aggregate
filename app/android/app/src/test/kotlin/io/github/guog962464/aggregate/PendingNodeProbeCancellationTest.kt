@@ -59,4 +59,30 @@ class PendingNodeProbeCancellationTest {
         assertFalse(accepted)
         assertTrue(sent.isEmpty())
     }
+
+    @Test
+    fun onlyCurrentOwnerCanCancelAndDuplicateRequestsAreNotSent() {
+        val gate = PendingNodeProbeCancellation()
+        var sends = 0
+        fun cancel(owner: String?, connected: Boolean = true) =
+            gate.requestCancel(owner, connected, bindingPending = true, recovering = false) { sends++ }
+
+        gate.begin("run-1")
+        assertFalse(cancel(null))
+        assertFalse(cancel("run-2", connected = false))
+        gate.afterRunDispatched { sends++ }
+        assertEquals(0, sends)
+        assertTrue(cancel("run-1", connected = false))
+        gate.afterRunDispatched { sends++ }
+        assertTrue(cancel("run-1"))
+        assertEquals(1, sends)
+        gate.begin("run-2")
+        assertFalse(cancel("run-1"))
+        assertTrue(cancel("run-2"))
+        assertEquals(2, sends)
+        gate.begin(null)
+        assertFalse(cancel("run-2"))
+        assertTrue(cancel(null))
+        assertEquals(3, sends)
+    }
 }

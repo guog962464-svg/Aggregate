@@ -341,3 +341,11 @@ NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保�
 运行 `cd app/tool && python3 -m unittest -v test_run_android_a4_user_package_test`，41/41 通过；包含输入流乱序、两个进程输出交错、相似包名、时间窗以及通过宿主替身发送 END 后到达的同毫秒帧。此测试复现的是日志判定问题。现存两份宿主 semver 日志均没有历史故障的栈帧，不能确认哪一个 mutex 被销毁，也未据此修改 Node 退出流程。
 
 本次只构建默认 npm 场景。Node 26.14.0 隔离 Debug APK SHA-256 为 `4c067c772d79cedde39be92dac2f0472eb977117af2049bbc13867b01d040234`。从包内 arm64 ELF 读得桥接库 Build ID `834e7a3a60645b936aad50b31265b7360a2906bc`，libc++ Build ID `48896bc02543d915439f872cc76d2a751e62fd98`。该 libnode 没有可读的 GNU Build ID，需按运行器校验的库 SHA-256 对应精确产物。这些标识只适用于此次构建。未访问手机，旧 4 KB SIGABRT 仍为未通过记录。
+
+### 2026-12-08 本机 CLI 取消与退出回执
+
+从连接运行已安装的 npm bin 时，运行和取消携带同一个 RunId。Android 通道只对匹配的活动请求转发取消，在绑定期保留请求，并合并重复取消。点击取消后，运行页保持订阅，直到命令返回退出码、输出或执行结果未知。控制请求未获确认时可以重试取消，原命令仍只执行一次。
+
+以 `a9ac9f3` 为基线，四个新增的 RuntimePort 用例先失败，再验证了取消后返回退出码 0、非零、无回执，以及取消请求被拒后收到成功回执。运行页另有两个 Widget 用例验证等待提示和迟到的输出。三个文件 `android_runtime_port_test.dart`、`android_node_probe_client_test.dart`、`capability_run_page_test.dart` 合计 47/47 通过，`flutter analyze --no-pub` 通过。通过 `:app:testDebugUnitTest --tests '*PendingNodeProbeCancellationTest'` 运行的 4 个 JVM 用例均通过，覆盖不同运行编号、延迟绑定和重复取消。
+
+受保护的 npm 场景仅构建 Node 26 隔离 Debug APK，SHA-256 为 `f053edc2e9f5b59fc29942530a7b955bd5b00e81aa9ead7b8553fbea99c11b22`。本轮未执行 ADB 或真机测试。取消请求与记录终态的时序已有宿主验证，Android 实际进程停止、历史 SIGABRT 和正式发布条件仍待验收。

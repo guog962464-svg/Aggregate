@@ -191,6 +191,7 @@ final class AndroidNodeProbeClient {
     required NpmPackageId packageId,
     required String bin,
     required List<String> arguments,
+    RunId? runId,
   }) {
     packageId.validate();
     if (!RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(bin)) {
@@ -198,6 +199,7 @@ final class AndroidNodeProbeClient {
     }
     return _run(AndroidNodeProbeAction.runInstalledCli, {
       'action': AndroidNodeProbeAction.runInstalledCli.identifier,
+      if (runId != null) 'runId': runId.value,
       'packageId': packageId.value,
       'bin': bin,
       'arguments': checkedCliArguments(arguments),
@@ -239,8 +241,11 @@ final class AndroidNodeProbeClient {
     }
   }
 
-  Future<void> cancel() async {
-    await channel.invokeMethod<void>('cancel');
+  Future<void> cancel({RunId? runId}) async {
+    await channel.invokeMethod<void>(
+      'cancel',
+      runId == null ? null : {'runId': runId.value},
+    );
   }
 
   static bool isPinnedPackageSpec(String value) =>

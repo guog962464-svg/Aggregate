@@ -412,6 +412,58 @@ void main() {
     expect(runtime.invocations, 0);
   });
 
+  for (final rejected in [false, true]) {
+    testWidgets(
+      'cancel control leaves the run observable, rejected=$rejected',
+      (tester) async {
+        _usePhoneSize(tester);
+        final runtime = _RunRuntime()
+          ..onCancel = () async {
+            if (rejected) throw StateError('control unavailable');
+          };
+        addTearDown(runtime.dispose);
+        const id = RunId('run-1');
+        runtime.recentRuns = [
+          RunSummary(
+            id,
+            _capability.id,
+            RunEvent(
+              runId: id,
+              sequence: 1,
+              state: RunState.running,
+              occurredAt: DateTime.utc(2026, 11, 14),
+            ),
+          ),
+        ];
+        await _showRunPage(tester, runtime);
+        await tester.tap(find.text('取消'));
+        await tester.pump();
+        if (rejected) {
+          expect(find.text('取消请求未确认，正在等待运行结果。'), findsOneWidget);
+          expect(find.text('取消'), findsOneWidget);
+        } else {
+          expect(find.text('等待停止结果…'), findsOneWidget);
+          await tester.tap(find.text('等待停止结果…'));
+          expect(runtime.cancelCalls, 1);
+        }
+        expect(find.text('正在运行…'), findsOneWidget);
+        runtime.events.add(
+          RunEvent(
+            runId: id,
+            sequence: 2,
+            state: RunState.succeeded,
+            occurredAt: DateTime.utc(2026, 11, 14),
+            blocks: const [ResultBlock(ResultKind.text, 'late receipt')],
+          ),
+        );
+        await tester.pump();
+        expect(find.text('late receipt'), findsWidgets);
+        expect(find.text('等待停止结果…'), findsNothing);
+        expect(runtime.invocations, 0);
+      },
+    );
+  }
+
   testWidgets(
     'Android run page handles long bilingual schemas, large text, themes, and window sizes',
     (tester) async {
@@ -631,6 +683,7 @@ final class _RunRuntime implements RuntimePort {
   int invocations = 0;
   int activityChecks = 0;
   int cancelCalls = 0;
+  Future<void> Function()? onCancel;
 
   @override
   bool get isPreview => false;
@@ -659,6 +712,7 @@ final class _RunRuntime implements RuntimePort {
   @override
   Future<void> cancel(RunId id) async {
     cancelCalls++;
+    if (onCancel case final action?) return action();
     events.add(
       RunEvent(
         runId: id,

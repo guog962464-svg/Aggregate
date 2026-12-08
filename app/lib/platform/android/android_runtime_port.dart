@@ -1851,6 +1851,7 @@ final class AndroidRuntimePort
   ) async {
     try {
       final result = await _nodeProbeClient.runInstalledCli(
+        runId: run.id,
         packageId: reference.packageId,
         bin: reference.bin,
         arguments: arguments,
@@ -2373,19 +2374,9 @@ final class AndroidRuntimePort
       return;
     }
     if (run.localNpmCli) {
-      try {
-        await _nodeProbeClient.cancel();
-      } finally {
-        _emit(
-          run,
-          RunState.outcomeUnknown,
-          failure: const RuntimeFailure(
-            RuntimeErrorCode.outcomeUnknown,
-            '已请求停止本机 CLI；命令是否已完成尚不确定。',
-            phase: 'cancel',
-          ),
-        );
-      }
+      // Sending CANCEL does not establish how the command ended. Its original
+      // request can still deliver an exit receipt, including after Binder death.
+      await _nodeProbeClient.cancel(runId: id);
       return;
     }
     _emit(

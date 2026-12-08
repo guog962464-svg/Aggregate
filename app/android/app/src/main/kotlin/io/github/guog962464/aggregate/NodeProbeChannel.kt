@@ -91,6 +91,7 @@ internal class NodeProbeChannel(
             val service = remote
             try {
                 val accepted = cancellation.requestCancel(
+                    owner = call.argument<String>("runId"),
                     connected = service != null,
                     bindingPending = bound,
                     recovering = recovering,
@@ -209,6 +210,7 @@ internal class NodeProbeChannel(
                 expectedGeneration = call.argument<String>("expectedGeneration")
             }
         }
+        cancellation.begin(if (npmAction == "run-cli") call.argument<String>("runId") else null)
         pending = result
         terminal = null
         recovering = false

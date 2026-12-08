@@ -195,6 +195,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
   String executionLabel = '执行端待确认';
   JsonMap? submittedArguments;
   bool checkingActivity = false;
+  String? cancellingRunId;
 
   Future<void> playSong(MusicSearchItem song) async {
     final session = widget.musicSession;
@@ -322,6 +323,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
       blocks = [];
       failure = null;
       handle = null;
+      cancellingRunId = null;
       submittedArguments = _redactArguments(
         arguments,
         widget.capability.inputSchema,
@@ -601,11 +603,19 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
 
   Future<void> cancel() async {
     final current = handle;
-    if (current == null) return;
+    if (current == null || cancellingRunId == current.id.value) return;
+    setState(() => cancellingRunId = current.id.value);
     try {
       await widget.runtime.cancel(current.id);
-    } catch (cause) {
-      _markOutcomeUnknown(cause);
+    } catch (_) {
+      if (!mounted ||
+          handle?.id.value != current.id.value ||
+          !_isActiveRunState(state)) {
+        return;
+      }
+      setState(() => cancellingRunId = null);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('取消请求未确认，正在等待运行结果。')));
     }
   }
 
@@ -799,9 +809,9 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
         if (_isActiveRunState(state) && handle != null)
           AggregateActionButton(
             style: AggregateActionStyle.secondary,
-            onPressed: cancel,
+            onPressed: cancellingRunId == handle!.id.value ? null : cancel,
             icon: Icons.stop_circle_outlined,
-            label: '取消',
+            label: cancellingRunId == handle!.id.value ? '等待停止结果…' : '取消',
           ),
       ],
     );
