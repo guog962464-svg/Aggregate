@@ -121,9 +121,17 @@ process.once('SIGINT', () => {
   process.exit(0);
 });
 console.log(`TTY:${Boolean(process.stdin.isTTY)},${Boolean(process.stdout.isTTY)},${Boolean(process.stderr.isTTY)}`);
-if (process.stdin.isTTY) process.stdin.setRawMode(true);
-process.stdin.once('data', data => {
-  const [columns, rows] = new (require('node:tty').WriteStream)(1).getWindowSize();
-  console.log(`INPUT:${data.toString('utf8')} SIZE:${columns}x${rows}`);
-});
+if (process.argv.includes('--cooked')) {
+  process.stdout.on('resize', () => {
+    console.log(`WINDOW:${process.stdout.columns}x${process.stdout.rows}`);
+  });
+  process.stdin.resume();
+  console.log('COOKED:READY');
+} else {
+  if (process.stdin.isTTY) process.stdin.setRawMode(true);
+  process.stdin.once('data', data => {
+    const [columns, rows] = new (require('node:tty').WriteStream)(1).getWindowSize();
+    console.log(`INPUT:${data.toString('utf8')} SIZE:${columns}x${rows}`);
+  });
+}
 ''';

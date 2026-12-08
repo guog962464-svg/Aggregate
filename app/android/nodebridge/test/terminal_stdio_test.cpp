@@ -29,6 +29,8 @@ int main() {
     assert(!aggregate_node::connect_terminal(read_only));
     assert(aggregate_node::connect_terminal(slave));
     assert(isatty(0) && isatty(1) && isatty(2));
+    assert(getsid(0) == getpid());
+    assert(tcgetpgrp(0) == getpgrp());
     close(master); close(slave); close(read_only); close(null_fd);
     char c;
     assert(read(0, &c, 1) == 1 && c == 'I');

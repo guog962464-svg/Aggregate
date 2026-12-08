@@ -8,9 +8,7 @@ import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.os.RemoteException;
-import android.system.ErrnoException;
 import android.system.Os;
-import android.system.OsConstants;
 import android.util.Log;
 
 import java.io.File;
@@ -24,8 +22,10 @@ import java.util.concurrent.atomic.AtomicReference;
 public class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
     private static volatile IBinder terminalOwner;
+    private static volatile boolean terminalConnected;
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
     private static native boolean nativeConnectTerminal(int slave);
+    private static native boolean nativeInterruptTerminal();
     private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);
 
     private void requireClient() {
@@ -95,13 +95,11 @@ public class NodeStdioService extends Service {
 
         @Override public void interruptTerminal(IBinder token) {
             requireClient();
-            if (token == null || !token.equals(terminalOwner) || !token.equals(owner.get())) {
+            if (token == null || !terminalConnected || !token.equals(terminalOwner) || !token.equals(owner.get())) {
                 throw new IllegalStateException("Terminal worker is not owned by this caller");
             }
-            try {
-                Os.kill(Process.myPid(), OsConstants.SIGINT);
-            } catch (ErrnoException failure) {
-                throw new IllegalStateException("Could not interrupt terminal worker", failure);
+            if (!nativeInterruptTerminal()) {
+                throw new IllegalStateException("Could not interrupt the terminal foreground group");
             }
         }
 
@@ -151,6 +149,7 @@ public class NodeStdioService extends Service {
             boolean connected = terminal ? nativeConnectTerminal(input.getFd()) :
                     nativeConnectStdio(input.getFd(), output.getFd(), diagnostic.getFd());
             if (!connected) throw new IOException("Invalid worker descriptors");
+            if (terminal) terminalConnected = true;
             close(input);
             close(output);
             close(diagnostic);

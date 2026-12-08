@@ -1,7 +1,9 @@
 #pragma once
 #include <fcntl.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -44,9 +46,21 @@ inline bool connect_terminal(int slave) {
 #else
   if (strncmp(path, "/dev/pts/", 9) != 0) return false;
 #endif
+  // Only the dedicated worker enters a new session. Never take a terminal
+  // away from another session; TIOCSCTTY with argument zero refuses that.
+  if (setsid() == -1 || ioctl(slave, TIOCSCTTY, 0) != 0 ||
+      tcgetpgrp(slave) != getpgrp()) {
+    return false;
+  }
   return dup2(slave, STDIN_FILENO) >= 0 &&
          dup2(slave, STDOUT_FILENO) >= 0 &&
          dup2(slave, STDERR_FILENO) >= 0;
+}
+
+inline bool interrupt_terminal() {
+  if (getsid(0) != getpid()) return false;
+  const pid_t foreground = tcgetpgrp(STDIN_FILENO);
+  return foreground > 1 && kill(-foreground, SIGINT) == 0;
 }
 
 }  // namespace aggregate_node

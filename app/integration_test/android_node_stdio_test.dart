@@ -228,6 +228,7 @@ void main() {
         await first.closeTerminal(session);
         await terminalOutput.cancel();
         await _verifyTerminalPage(tester, first, cliAction);
+        await _verifyForegroundSignals(first, cli.id);
         final removedSession = await first.openTerminal(
           CliCommand(cli.id, const []),
         );
@@ -376,6 +377,34 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_STDIO_BINDER_TEST'),
   );
+}
+
+Future<void> _verifyForegroundSignals(
+  AndroidRuntimePort runtime,
+  ConnectionId connection,
+) async {
+  final session = await runtime.openTerminal(
+    CliCommand(connection, const ['--cooked']),
+  );
+  final output = StreamIterator(runtime.watchTerminal(session));
+  Future<void> expectOutput(String marker) async {
+    final buffer = StringBuffer();
+    while (!buffer.toString().contains(marker)) {
+      if (!await output.moveNext()) fail('Terminal closed before $marker');
+      buffer.write(output.current);
+    }
+  }
+
+  try {
+    await expectOutput('COOKED:READY').timeout(const Duration(seconds: 15));
+    await runtime.resizeTerminal(session, 91, 23);
+    await expectOutput('WINDOW:91x23').timeout(const Duration(seconds: 5));
+    await runtime.writeTerminal(session, '\x03');
+    await expectOutput('RECEIVED:SIGINT').timeout(const Duration(seconds: 5));
+  } finally {
+    await runtime.closeTerminal(session);
+    await output.cancel();
+  }
 }
 
 Future<void> _verifyTerminalPage(

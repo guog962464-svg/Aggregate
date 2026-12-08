@@ -101,6 +101,12 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectTerm
   return aggregate_node::connect_terminal(slave);
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeInterruptTerminal(
+    JNIEnv*, jclass) {
+  return aggregate_node::interrupt_terminal();
+}
+
 // Called only in the dedicated, one-shot :mcp_node service process.
 extern "C" JNIEXPORT jboolean JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectStdio(
