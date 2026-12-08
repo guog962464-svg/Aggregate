@@ -118,7 +118,20 @@ void main() {
         final restored = await open();
         try {
           expect((await restored.listConnections()).single.id.value, id.value);
-          expect(await verifyTool(restored), isNot(firstInstance));
+          final restoredInstance = await verifyTool(restored);
+          expect(restoredInstance, isNot(firstInstance));
+          final refreshed = await Future.wait([
+            restored.refreshConnection(id),
+            restored.refreshConnection(id),
+          ]);
+          for (final connection in refreshed) {
+            expect(
+              connection.status,
+              ConnectionStatus.ready,
+              reason: connection.diagnostic,
+            );
+          }
+          expect(await verifyTool(restored), isNot(restoredInstance));
           await restored.removeConnection(id);
           expect(await restored.listConnections(), isEmpty);
           expect(

@@ -9,13 +9,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('managed stdio setup, save, call, restore and remove use the registered bin', () async {
+  const argv = ['--mode', 'two words', '', '中文 🧪'];
+  const pkg = '12345678-c2c22843';
+  const reference = NpmCliReference(packageId: NpmPackageId(pkg), bin: 'echo');
+  late Directory dir;
+  late int opens, closes, largestWrite;
+  late Completer<void> openStarted, resumeOpen;
+  late bool pauseOpen;
+  Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
+    dataDirectory: dir,
+    credentialStore: _Credentials(),
+  );
+
+  setUp(() async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const probe = MethodChannel('aggregate/node_probe');
     const stdio = MethodChannel('aggregate/node_stdio');
-    const argv = ['--mode', 'two words', '', '中文 🧪'];
-    const pkg = '12345678-c2c22843';
     messenger.setMockMethodCallHandler(probe, (call) async {
       expect(call.method, 'capabilities');
       return {
@@ -39,7 +49,11 @@ void main() {
         ],
       };
     });
-    int opens = 0, closes = 0, largestWrite = 0;
+    opens = closes = largestWrite = 0;
+    openStarted = Completer<void>();
+    resumeOpen = Completer<void>();
+    pauseOpen = false;
+    var starting = false;
     Process? worker;
     StreamIterator<List<int>>? output;
     messenger.setMockMethodCallHandler(stdio, (call) async {
@@ -47,7 +61,12 @@ void main() {
         case 'available':
           return true;
         case 'open':
-          expect(worker, isNull);
+          if (starting || worker != null) throw PlatformException(code: 'busy');
+          starting = true;
+          if (pauseOpen) {
+            openStarted.complete();
+            await resumeOpen.future;
+          }
           expect(call.arguments, {
             'packageId': pkg,
             'bin': 'echo',
@@ -58,6 +77,7 @@ void main() {
             ...(call.arguments['arguments'] as List).cast<String>(),
           ]);
           worker = process;
+          starting = false;
           unawaited(process.stderr.drain<void>());
           output = StreamIterator(
             process.stdout.expand((data) sync* {
@@ -97,12 +117,11 @@ void main() {
       messenger.setMockMethodCallHandler(probe, null);
       messenger.setMockMethodCallHandler(stdio, null);
     });
-    final dir = await Directory.systemTemp.createTemp('aggregate-local-stdio-');
+    dir = await Directory.systemTemp.createTemp('aggregate-local-stdio-');
     addTearDown(() => dir.delete(recursive: true));
-    Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
-      dataDirectory: dir,
-      credentialStore: _Credentials(),
-    );
+  });
+
+  test('managed stdio setup, save, call, restore and remove use the registered bin', () async {
     var runtime = await open();
     final setup = await runtime.setupForTarget(ExecutionTarget.device);
     expect(setup.connectionAdapters.map((x) => x.id), contains('npm-stdio'));
@@ -111,7 +130,7 @@ void main() {
       kind: ConnectionKind.mcpStdio,
       label: 'Echo',
       arguments: input,
-      npmCli: NpmCliReference(packageId: NpmPackageId(pkg), bin: 'echo'),
+      npmCli: reference,
     );
     for (final invalid in [
       List.filled(33, 'x'),
@@ -179,6 +198,79 @@ void main() {
     expect(closes, 3);
     await runtime.dispose();
   });
+  const spec = ConnectionSpec(
+    kind: ConnectionKind.mcpStdio,
+    label: 'Local',
+    arguments: argv,
+    npmCli: reference,
+  );
+
+  test('concurrent refreshes share one replacement worker', () async {
+    final runtime = await open();
+    addTearDown(runtime.dispose);
+    final saved = await runtime.addConnection(spec);
+    pauseOpen = true;
+    final first = runtime.refreshConnection(saved.id);
+    await openStarted.future;
+    final second = runtime.refreshConnection(saved.id);
+    // Let the second request reach the in-progress worker startup.
+    await Future<void>.delayed(Duration.zero);
+    resumeOpen.complete();
+    for (final refreshed in await Future.wait([first, second])) {
+      expect(
+        refreshed.status,
+        ConnectionStatus.ready,
+        reason: refreshed.diagnostic,
+      );
+    }
+    expect(opens, 3);
+    expect(closes, 2);
+  });
+
+  for (final remove in [true, false]) {
+    test(
+      '${remove ? "removing" : "disposing"} during refresh releases the late worker',
+      () async {
+        final runtime = await open();
+        final saved = await runtime.addConnection(spec);
+        pauseOpen = true;
+        final refresh = runtime.refreshConnection(saved.id);
+        await openStarted.future;
+        final closed = remove
+            ? runtime.removeConnection(saved.id)
+            : runtime.dispose();
+        if (remove) {
+          // The delete is persisted before the runtime forgets this connection.
+          while ((await runtime.listConnections()).isNotEmpty) {
+            await Future<void>.delayed(const Duration(milliseconds: 1));
+          }
+        } else {
+          await Future<void>.delayed(Duration.zero);
+        }
+        final gone = expectLater(refresh, throwsStateError);
+        resumeOpen.complete();
+        await closed;
+        await gone;
+        expect(
+          closes,
+          opens,
+          reason: 'no process from the deleted connection survives',
+        );
+        if (remove) {
+          expect(
+            await runtime.searchCapabilities(const SearchQuery('echo')),
+            isEmpty,
+          );
+          pauseOpen = false;
+          expect(
+            (await runtime.addConnection(spec)).status,
+            ConnectionStatus.ready,
+          );
+          await runtime.dispose();
+        }
+      },
+    );
+  }
 }
 
 final class _Credentials implements AndroidCredentialStore {

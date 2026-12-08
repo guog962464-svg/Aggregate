@@ -109,6 +109,7 @@ final class AndroidRuntimePort
   final _notices = <String>[];
   UserPreferences _preferences = const UserPreferences();
   int _serial = 0;
+  bool _disposing = false;
   String? _activeNpmOperationId;
   String? _activeNpmCliRunId;
   Future<bool>? _npmPackageAvailability;
@@ -128,6 +129,7 @@ final class AndroidRuntimePort
   }
 
   Future<void> dispose() async {
+    _disposing = true;
     WidgetsBinding.instance.removeObserver(this);
     _clearDrafts();
     await _mutationTail;
@@ -138,9 +140,7 @@ final class AndroidRuntimePort
       await _closeRemoteTerminal(terminal);
     }
     _remoteTerminals.clear();
-    for (final entry in _entries.values) {
-      await entry.session?.close();
-    }
+    await Future.wait(_entries.values.map(_retireEntry));
     await _hostStatusSubscription.cancel();
     await hostManager.dispose();
     await _store.flush();
@@ -1152,9 +1152,7 @@ final class AndroidRuntimePort
         rethrow;
       }
       _entries.remove(id.value);
-      final session = entry.session;
-      entry.session = null;
-      await session?.close();
+      await _retireEntry(entry);
     });
   }
 
@@ -1188,6 +1186,7 @@ final class AndroidRuntimePort
 
   @override
   Future<Connection> refreshConnection(ConnectionId id) async {
+    if (_disposing) throw StateError('运行时正在关闭');
     final remote = _remoteConnections[id.value];
     if (remote != null) {
       final host = hostManager.hosts
@@ -1206,6 +1205,7 @@ final class AndroidRuntimePort
     final entry = _entries[id.value];
     if (entry == null) throw ArgumentError('连接不存在');
     await _refresh(entry);
+    if (entry.retired || _disposing) throw StateError('连接已移除或运行时已关闭');
     return entry.toConnection();
   }
 
@@ -1467,9 +1467,7 @@ final class AndroidRuntimePort
             _entries.remove(id);
             await _persistConnections();
           }
-          final session = entry?.session;
-          if (entry != null) entry.session = null;
-          await session?.close();
+          if (entry != null) await _retireEntry(entry);
           if (tokenWritten) await _credentials.delete(id);
           rethrow;
         }
@@ -1498,10 +1496,29 @@ final class AndroidRuntimePort
           if (entry.id != excluding) (id: entry.id, spec: entry.spec),
       ]);
 
-  Future<void> _refresh(_AndroidEntry entry) async {
+  Future<void> _retireEntry(_AndroidEntry entry) async {
+    entry.retired = true;
+    try {
+      await entry.refreshing;
+    } finally {
+      final session = entry.session;
+      entry.session = null;
+      await session?.close();
+    }
+  }
+
+  Future<void> _refresh(_AndroidEntry entry) {
+    if (_disposing || entry.retired) return Future.value();
+    return entry.refreshing ??= _refreshOnce(entry).whenComplete(() {
+      entry.refreshing = null;
+    });
+  }
+
+  Future<void> _refreshOnce(_AndroidEntry entry) async {
     final previous = entry.session;
     entry.session = null;
     await previous?.close();
+    if (_disposing || entry.retired) return;
     entry.capabilities = const [];
     entry.status = ConnectionStatus.connecting;
     if (entry.spec.npmCli case final reference?) {
@@ -1520,6 +1537,7 @@ final class AndroidRuntimePort
           entry.diagnostic = '已安装的 npm CLI 不存在，请重新安装包或删除此连接。';
           return;
         }
+        if (_disposing || entry.retired) return;
         if (entry.spec.kind == ConnectionKind.mcpStdio) {
           _attachSession(
             entry,
@@ -1549,6 +1567,7 @@ final class AndroidRuntimePort
       if (entry.spec.hasCredential && (token == null || token.isEmpty)) {
         throw StateError('连接凭证缺失');
       }
+      if (_disposing || entry.retired) return;
       final session = await AndroidMcpSession.connect(
         entry.id,
         Uri.parse(entry.spec.url!),
@@ -1563,6 +1582,9 @@ final class AndroidRuntimePort
 
   void _attachSession(_AndroidEntry entry, AndroidMcpSession session) {
     entry.session = session;
+    // A late handshake still belongs to this entry. Retirement waits for the
+    // refresh and closes it without publishing its tools.
+    if (_disposing || entry.retired) return;
     session.client.onclose = () {
       if (!identical(entry.session, session)) return;
       entry.session = null;
@@ -2865,6 +2887,8 @@ final class _AndroidEntry {
   final String id;
   final ConnectionSpec spec;
   AndroidMcpSession? session;
+  Future<void>? refreshing;
+  bool retired = false;
   List<Capability> capabilities = const [];
   ConnectionStatus status = ConnectionStatus.unavailable;
   String? version;
