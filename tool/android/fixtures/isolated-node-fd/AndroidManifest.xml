@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.guog962464.aggregate.uidprobe">
+ <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+ <application android:label="Aggregate UID probe">
+  <activity android:name=".Probe" android:exported="true"/>
+  <service android:name=".Worker" android:exported="false" android:isolatedProcess="true"/>
+ </application>
+</manifest>

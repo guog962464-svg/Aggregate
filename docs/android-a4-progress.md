@@ -662,3 +662,9 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 用 SDK 36 的 javac、d8 和 Build Tools 36.0.0 生成单独测试签名 APK，包名 `io.github.guog962464.aggregate.uidprobe`，SHA-256 `65e5f7404094ea392f1ea20264bb967e60ef22630ff52c8b0684b5c02bafc2ed`。LGE-AN10 4 KiB 上，非导出的 `isolatedProcess=true` 服务与绑定应用 UID 不同，按路径打开应用私有哨兵文件失败，通过 Binder 传入的只读 ParcelFileDescriptor 读取同一文件成功（字节 65）。临时包安装前不存在，验证后已卸载。源码及日志位于 `/private/tmp/aggregate-uid-probe.FCMGWd/`。该验证未启动 Node。
 
 后续接入边界：应用侧保留 registry、包目录及回执提交，worker 接收当前操作所需的只读输入和专用输出通道。先验证固定单文件 JS 经描述符启动并返回 stdin/stdout/stderr，再验证多文件模块解析和 npm 下载/安装由有明确权限的宿主管理。执行 worker 不应接收应用私有目录句柄、凭证或通用文件代理；两端需重新绑定调用身份及会话所有权。普通 Release 接线、Node 模块加载、网络和数据权限及安全验收仍开放。
+
+### 2026-12-08 独立 UID 加载 Node 并执行描述符中的脚本
+
+独立测试 APK 的最小源码保留在 `tool/android/fixtures/isolated-node-fd/`。用固定 Node v26.14.0 输入的库及头文件、NDK r30 arm64/API 29、SDK 36 编译 JNI 和 Java，经 d8/aapt 打包，16 KiB ZIP 对齐，使用本机测试签名。APK SHA-256 `513781d406ec53c4efeb438dd844a4176efa7a3e21d999b5f36f72dc8f7a3883`。
+
+LGE-AN10 4 KiB 真机上，isolatedProcess 服务加载 JNI，Node 通过 Binder 传来的只读描述符读取脚本，`vm.Script` 执行固定 fixture。脚本只有在 Node 版本为 v26.14.0 时才设置退出码 23，宿主日志实测 `distinct=true direct=-1 nodeExit=23`。这里的 direct=-1 表示按路径读取失败。测试包已卸载。日志 `/private/tmp/aggregate-uid-node.Y6hrlZ/result.log`。下一层仍需验证该独立 UID 下的标准流、带包根的模块加载及产品安装和执行服务接线。
