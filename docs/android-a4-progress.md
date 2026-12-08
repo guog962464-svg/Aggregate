@@ -692,3 +692,9 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 独立 UID 探针以 `--ez cancel true` 验证最后一个绑定释放后的工作进程退出。Node 输出 ready 后原定继续运行 20 秒；宿主读到 ready 才解除绑定，系统随后记录杀掉隔离 Worker（`isolated not needed`），从启动 Binder 事务到收到 DeadObjectException 约 529 ms，未收到正常回执。该机未发出独立 death recipient 回调，因此现场结论使用系统终止日志与事务结果，而非依赖该回调。APK SHA-256 `7098218670c08c4553353d0649d2212e778f094a1e0b57c674e55bd300cd81a6`，日志 `/private/tmp/aggregate-uid-unbind.v23AHm/live.log`，测试包已卸载。该结果覆盖单绑定夹具，不证明生产 RuntimePort 取消、多客户端或意外崩溃的处理。
 
 产品 RuntimePort 的单次 CLI 与 stdio/PTY 现在共用 Dart 参数校验，拒绝未配对 UTF-16 surrogate，保留合法中文和非 BMP 字符。Kotlin 与 Java 在进入 npm 执行前也拒绝不可编码参数，Java 拒绝非字符串 JSON 元素。Flutter probe client / RuntimePort 39 项与 stdio runtime 8 项通过，定向 Dart analyze 通过；隔离 arm64 Debug APK 构建、固定 Node 输入与对齐预检通过（SHA-256 `361f7663c4342dfad7f96b54f5d622fc149cf2cc87558eb87aaff6c711119436`）。本轮未安装，独立 Worker 的 RuntimePort 接线仍开放。
+
+### 2026-12-08：本机 CLI Unicode 参数真机回归
+
+在 `ba4abe8` 基线上，经 `run_android_a4_user_package_test.py --run-device --scenario stdio` 运行隔离 Debug 包。LGE-AN10 使用 4096 字节页，Node 版本为 v26.14.0，APK SHA-256 为 `c979abcd715d36226ef2f128bf0b3259dbf1facfb075dd29129c3e6622a2d0b5`。两项集成测试通过。经公开 RuntimePort 派发的中文、emoji 和音乐符号由 Node 原样回显。单独的代理码元在 RuntimePort 返回 `invalidArguments`，运行记录没有进入 running，未在原生层直接注入非法字符串。
+
+首次运行因测试等待长期开放的事件流结束而中止，runner 因缺少完成标记拒绝通过。改为在失败事件处停止读取后复跑退出 0。复跑的标记日志窗口未见隔离包崩溃，结束后确认隔离包已卸载且桌面在前台。12 月 4 日历史 SIGABRT 根因、独立 UID 产品执行链和 16 KiB 真机验证仍开放。

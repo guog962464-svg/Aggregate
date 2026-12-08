@@ -515,6 +515,27 @@ Future<void> _verifyCliCancellation(
         (event) => event.failure != null || event.state == RunState.succeeded,
       )
       .timeout(const Duration(seconds: 10));
+  final invalid = await invoke(String.fromCharCode(0xd800));
+  final invalidEvents = await runtime
+      .watchRun(invalid.id)
+      .takeWhile((event) => event.failure == null)
+      .toList()
+      .timeout(const Duration(seconds: 10));
+  final rejected = await terminal(invalid.id);
+  expect(rejected.failure?.code, RuntimeErrorCode.invalidArguments);
+  expect(
+    invalidEvents.map((event) => event.state),
+    isNot(contains(RunState.running)),
+  );
+
+  const unicode = ['中文', '😀', '𝄞'];
+  final echo = await runtime.invoke(cap.id, {
+    'argv': ['argv', ...unicode],
+  }, permissionGranted: true);
+  final echoed = await terminal(echo.id);
+  expect(echoed.state, RunState.succeeded, reason: echoed.failure?.message);
+  expect(jsonDecode(echoed.blocks.first.value! as String), unicode);
+
   final marker = File('${files.path}/$a4WorkerPidFile');
   expect(await marker.exists(), isFalse);
   final waiting = await invoke('wait');

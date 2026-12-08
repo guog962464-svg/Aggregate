@@ -107,6 +107,8 @@ if (process.argv[2] === 'wait') {
   fs.renameSync('$a4WorkerPidFile.tmp', '$a4WorkerPidFile');
   // A missed cancel must fail the test, even if this fallback eventually exits.
   setTimeout(() => process.exit(73), 30000);
+} else if (process.argv[2] === 'argv') {
+  console.log(JSON.stringify(process.argv.slice(3)));
 } else if (process.argv[2] === 'pid') {
   console.log(process.pid);
 } else {
