@@ -7,9 +7,10 @@ and declared npm dependencies/peer dependencies are recorded. A Gradle runtime
 manifest embedded in the archive or supplied separately records resolved Maven
 artifacts and their dependency edges. An optional candidate-specific static-link inventory
 can add linker archive components and direct link edges after matching the
-inventory to the exact APK/AAB and packaged libnode.so. Platform library
-versions and legal approval remain outside this generator; the output keeps
-its composition marked incomplete.
+inventory to the exact APK/AAB and packaged libnode.so. For Node 26 APKs,
+explicit opt-in supports reuse scoped to a byte-identical libnode.so. Platform
+library versions and legal approval remain outside this generator; the output
+keeps its composition marked incomplete.
 """
 
 from __future__ import annotations
@@ -1447,6 +1448,32 @@ def archive_member_by_suffix(names: list[str], suffix: str) -> str:
     return matches[0]
 
 
+def validate_node26_apk_binding(
+    archive: zipfile.ZipFile,
+    candidate: dict[str, object],
+    archive_hash: str,
+    *,
+    allow_repackaged: bool,
+) -> str:
+    expected_apk_hash = validate_inventory_digest(candidate.get("apkSha256"), "Node 26 APK sha256")
+    same_apk = expected_apk_hash == archive_hash
+    if not same_apk and not allow_repackaged:
+        raise ValueError("APK SHA-256 does not match the Node 26 static-link inventory")
+    abi = candidate.get("androidAbi")
+    if not isinstance(abi, str) or not abi:
+        raise ValueError("Node 26 static-link inventory candidate ABI is missing")
+    expected_path = f"lib/{abi}/libnode.so"
+    paths = [name for name in archive.namelist() if PurePosixPath(name).name == "libnode.so"]
+    if paths != [expected_path]:
+        raise ValueError(f"expected exactly one Node 26 library at {expected_path}; found {paths}")
+    expected_library = validate_inventory_digest(
+        candidate.get("packagedLibnodeSha256"), "Node 26 packaged libnode sha256"
+    )
+    if sha256(archive.read(expected_path)) != expected_library:
+        raise ValueError("packaged Node 26 libnode.so SHA-256 does not match the inventory")
+    return "exact-apk" if same_apk else "exact-libnode-only"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="NodeProbe APK or AAB to inventory")
@@ -1473,6 +1500,11 @@ def main() -> int:
         help="candidate-specific JSON with Node source and linker archive evidence",
     )
     parser.add_argument(
+        "--reuse-node26-static-link-by-library-hash",
+        action="store_true",
+        help="reuse Node 26 link evidence for an APK with the exact same libnode.so",
+    )
+    parser.add_argument(
         "--binary-license-inventory",
         type=Path,
         help=(
@@ -1490,6 +1522,9 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.reuse_node26_static_link_by_library_hash and args.static_link_inventory is None:
+        parser.error("Node 26 library-hash reuse requires --static-link-inventory")
+
     archive_hash = sha256_file(args.archive)
     artifact_kind = args.archive.suffix.lower().lstrip(".")
     if artifact_kind not in {"apk", "aab"}:
@@ -1502,6 +1537,7 @@ def main() -> int:
     static_additional_link_refs: list[str] = []
     static_inventory_stats: dict[str, int] = {}
     static_inventory_hash: str | None = None
+    node26_binding: str | None = None
     binary_license_inventory: dict[str, object] | None = None
     binary_license_inventory_hash: str | None = None
     binary_license_inventory_stats: dict[str, object] = {}
@@ -1532,6 +1568,8 @@ def main() -> int:
                 static_inventory_stats,
             ) = node26_static_link_components(static_inventory, args.static_link_inventory)
         else:
+            if args.reuse_node26_static_link_by_library_hash:
+                parser.error("library-hash reuse is only supported for Node 26 static-link evidence")
             release_artifacts = candidate["releaseArtifacts"]
             assert isinstance(release_artifacts, dict)
             artifact_record = release_artifacts.get(artifact_kind)
@@ -1780,26 +1818,10 @@ def main() -> int:
         ):
             candidate = static_inventory["candidate"]
             assert isinstance(candidate, dict)
-            expected_apk_hash = validate_inventory_digest(candidate.get("apkSha256"), "Node 26 APK sha256")
-            if expected_apk_hash != archive_hash:
-                raise ValueError("APK SHA-256 does not match the Node 26 static-link inventory")
-            abi = candidate.get("androidAbi")
-            if not isinstance(abi, str) or not abi:
-                raise ValueError("Node 26 static-link inventory candidate ABI is missing")
-            packaged_node_paths = [
-                path for path in names if PurePosixPath(path).name == "libnode.so"
-            ]
-            if len(packaged_node_paths) != 1:
-                raise ValueError(
-                    f"expected one packaged libnode.so for Node 26 candidate; found {len(packaged_node_paths)}"
-                )
-            node_path = archive_member_by_suffix(names, f"{abi}/libnode.so")
-            if packaged_node_paths[0] != node_path:
-                raise ValueError("packaged Node 26 libnode.so ABI does not match the inventory")
-            if sha256(archive.read(node_path)) != validate_inventory_digest(
-                candidate.get("packagedLibnodeSha256"), "Node 26 packaged libnode sha256"
-            ):
-                raise ValueError("packaged Node 26 libnode.so SHA-256 does not match the inventory")
+            node26_binding = validate_node26_apk_binding(
+                archive, candidate, archive_hash,
+                allow_repackaged=args.reuse_node26_static_link_by_library_hash,
+            )
 
         if binary_license_inventory is not None:
             external_binary_mappings = validate_binary_license_inventory(
@@ -1830,7 +1852,14 @@ def main() -> int:
             data = archive.read(path)
             basename = PurePosixPath(path).name
 
-            if basename.lower().startswith(("license", "licence", "notice", "copying", "copyright")):
+            if (
+                basename.lower().startswith(("license", "licence", "notice", "copying", "copyright"))
+                or path in {
+                    "assets/a4-node26-notices/Node-v26.14.0-LICENSE.txt",
+                    "assets/a4-node26-notices/NDK-r30-NOTICE.txt",
+                    "assets/a4-node26-notices/NDK-r30-LLVM-NOTICE.txt",
+                }
+            ):
                 components.append(file_component(path, data, "license-or-notice"))
 
             if path.endswith(".so") and path.startswith(lib_prefixes):
@@ -2053,6 +2082,11 @@ def main() -> int:
         scope_limit = (
             "candidate-specific static archives and direct linker edges are included; source and license evidence is not legal approval; platform-provided dynamic libraries are named but not versioned; npm version-range satisfaction is not verified by this generator"
         )
+    if node26_binding == "exact-libnode-only":
+        scope_limit += (
+            "; Node 26 static-link evidence is reused only for byte-identical libnode.so; "
+            "other libraries and APK contents do not inherit candidate license or provenance"
+        )
     if binary_license_inventory is not None:
         if binary_license_inventory_stats["coverage"] == "all-packaged-native-libraries":
             scope_limit += (
@@ -2104,6 +2138,8 @@ def main() -> int:
                 [
                     property_item("aggregate:static-link-inventory-format", static_inventory["format"]),
                     property_item("aggregate:static-link-inventory-sha256", static_inventory_hash or "unknown"),
+                    property_item("aggregate:static-link-binding", node26_binding or "unknown"),
+                    property_item("aggregate:static-link-source-apk-sha256", candidate.get("apkSha256", "unknown")),
                     property_item("aggregate:static-link-object-entries-sha256", sidecar.get("sha256", "unknown")),
                     property_item("aggregate:static-link-source-archive-sha256", candidate.get("sourceArchiveSha256", "unknown")),
                     property_item("aggregate:static-link-unstripped-libnode-sha256", candidate.get("unstrippedLibnodeSha256", "unknown")),

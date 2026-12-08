@@ -122,3 +122,13 @@ Node 基准 commit 中的 V8 version macros 为 `13.6.233.17`；候选 inventory
 当前 `app/android/nodebridge/src/main/cpp/node_probe.cpp` SHA-256 为 `986ef089614486768f59b39d37c21dc0c19ddf77f266e1541d3645d2927796f3`，没有源码许可声明；`CMakeLists.txt` SHA-256 为 `750631470b5fd32785238285041e4f37bcb9394de19b9406d03c76b73d7fe388`，将 `aggregate_node_probe` 定义为由 `node_probe.cpp` 构建的 shared library，并将 Node 作为导入的 shared library 链接。候选 APK 内 `lib/arm64-v8a/libaggregate_node_probe.so` SHA-256 `98a9351dfc6020299f10c6e80027ae0bfeceaa4e41fcce531ca7d9a43e2e6654`；该二进制与 `libnode.so` 分列，Node 与依赖 notice 不构成 bridge 源码许可证据。当前 checkout 的 tracked license-file 搜索只找到 V8 相关 notice 资产与 `packages/mcp_dart/LICENSE`，未找到仓库根、`app/` 或 `app/android/nodebridge/` 的通用产品许可文件。源码路径不能确认作者、权利人、私人协议或权利人意图；上述查询也不覆盖 checkout 外的协议。保持 JNI bridge **unresolved**，不从依赖许可、CMake 链接关系或文件所在目录推断其许可。
 
 **范围与处置：**本次只验证了 Node 官方基准 commit 下的 V8 版本/license 文件哈希、当前 bridge 源码与构建文件哈希，以及候选包中的 bridge/runtime 二进制哈希；未能公开确认 mobile source commit，未取得原始 linker map，也未作权属或法律判断。两行仍无可写入 BOM 的许可表达式；候选 BOM、inventory、依赖与产品代码均未修改。
+
+### 2026-12-08 A4 真机包的 Node 26 链接证据关联
+
+针对已在 LGE-AN10 运行的 npm 场景隔离 APK（SHA-256 c56075a277b44e506a5016823bc40d958445724594d3300b5cf14d1e65f4df29）生成 CycloneDX 清单。旧 A3 候选 APK 为 2395fa325a06dc390f1b75deef45f1a7d0698e041f7ecf895bf58afccefe7bb7。两包的 arm64 libnode.so 字节相同，SHA-256 c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5。
+
+显式加 --reuse-node26-static-link-by-library-hash 才能将旧清单的链接证据关联到这个 APK 内唯一的 lib/arm64-v8a/libnode.so，输出记录 exact-libnode-only 和证据来源 APK 哈希。默认仍拒绝 APK 哈希不一致。其他 APK 内容及单独分发的 libc++_shared.so 不继承旧候选的许可或来源判断。
+
+命令为 python3 tool/android/generate_nodeprobe_sbom.py APK OUTPUT --artifact-version a4-node26-current-android-4k --static-link-inventory docs/android-a3-node26.14.0-static-link-inventory.json --reuse-node26-static-link-by-library-hash。本次临时输出 /private/tmp/aggregate-a4-node26-current-repack.cdx.json，SHA-256 132c1cf05f3002a354ea00b9841933341bec028becac799039fe2d50c6e8bbab。共 389 个组件、358 条已解析 npm 依赖边、28 个静态来源组件及 39 条 libnode 链接归档边。三份新打包许可原文均作为文件组件列出且哈希匹配实际 APK。生成器测试 22/22；实际 APK 的默认严格模式拒绝旧候选哈希。
+
+清单继续标为 incomplete。它未提供此 APK 的完整 Gradle 运行时图、其他编译部件的完整发行许可，或正式构建证明。

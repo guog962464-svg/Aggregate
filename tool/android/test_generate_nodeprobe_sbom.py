@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -231,6 +232,50 @@ class BinaryLicenseInventoryTest(unittest.TestCase):
         inventory["binaries"][0]["provenance"].pop("status")
         with self.assertRaisesRegex(ValueError, "provenance status"):
             self.validate(inventory)
+
+
+class Node26ApkBindingTest(unittest.TestCase):
+    def test_repacked_apk_requires_opt_in_and_exact_library(self):
+        library = b"candidate library bytes"
+        candidate = {
+            "apkSha256": "a" * 64,
+            "androidAbi": "arm64-v8a",
+            "packagedLibnodeSha256": hashlib.sha256(library).hexdigest(),
+        }
+        path = "lib/arm64-v8a/libnode.so"
+        with tempfile.TemporaryDirectory() as tmp:
+            apk = Path(tmp) / "fixture.apk"
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr(path, library)
+            with zipfile.ZipFile(apk) as archive:
+                self.assertEqual(
+                    GENERATOR.validate_node26_apk_binding(
+                        archive, candidate, "a" * 64, allow_repackaged=False,
+                    ),
+                    "exact-apk",
+                )
+                with self.assertRaisesRegex(ValueError, "APK SHA-256"):
+                    GENERATOR.validate_node26_apk_binding(
+                        archive, candidate, "b" * 64, allow_repackaged=False,
+                    )
+                self.assertEqual(
+                    GENERATOR.validate_node26_apk_binding(
+                        archive, candidate, "b" * 64, allow_repackaged=True,
+                    ),
+                    "exact-libnode-only",
+                )
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr(path, b"other library bytes")
+            with zipfile.ZipFile(apk) as archive, self.assertRaisesRegex(ValueError, "libnode.so SHA-256"):
+                GENERATOR.validate_node26_apk_binding(
+                    archive, candidate, "b" * 64, allow_repackaged=True,
+                )
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("assets/arm64-v8a/libnode.so", library)
+            with zipfile.ZipFile(apk) as archive, self.assertRaisesRegex(ValueError, "exactly one"):
+                GENERATOR.validate_node26_apk_binding(
+                    archive, candidate, "b" * 64, allow_repackaged=True,
+                )
 
 
 class Node26StaticLinkInventoryTest(unittest.TestCase):
