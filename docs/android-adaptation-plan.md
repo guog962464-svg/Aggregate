@@ -97,6 +97,19 @@ A3/A4 是手机本地 Node 路线，A5/A6 是通用 CLI 的 Host 路线；A5 可
 
 每阶段结束都记录实际设备、Android/API/ABI、依赖版本、通过与失败的样本，以及仍未知的项目。每个阶段的改动要单独验证并按仓库约定提交；不把探针成功写成完整产品能力。
 
+### 当前普通包名候选与发布门槛（2026-12-09）
+
+候选以 `c5f4b71` 构建，显式开启 Node 26 和独立 npm Worker。到 `a5e525e` 为止，`app/lib`、Android Gradle/工程、共享 packages、Flutter manifests 和提交锁文件的差异为空，相关变更限于测试夹具、测试运行器及文档。当前验收仍绑定该批 APK/AAB 和四个测试签名分包。
+
+| 门槛 | 已有证据 | 仍需验收 |
+| --- | --- | --- |
+| A3.6 / A8 静态与来源 | 当前分支重跑 APK、AAB 和四分包比对，1788 项字节一致；16 KiB ELF/ZIP 均通过，留存 AAB 声明 `PAGE_ALIGNMENT_16K`。 | 整体构建来源、SBOM 缺项与发行许可/NOTICE；独立复核正式签名产物及 16 KiB 实体运行。 |
+| A4 手机本地 npm/CLI | 当前候选在 4 KiB 真机实际安装 json5，验证成功与 ENOENT；实际安装 registry stdio MCP，验证冷启动后的独立 Worker、Echo 和资源读取。 | 扩大包与负载覆盖；历史 event-reader SIGABRT 尚无根因；独立 UID 交互式 PTY 仍待验证。 |
+| A5.4 / A5.5 配对和业务 | 当前候选的普通包名产品 UI 经直连 Wi-Fi WSS 配对测试 Mac Host，运行远程 CLI，完成两种传输的 MCP 工具、资源与带参提示。撤销和 NSD 另有隔离夹具证据。 | 当前源码生产 Host 与日常身份的配对、轮换、撤销及业务调用，和真实音乐账号及播放。 |
+| A7.6 / A8 手机体验、错误与交付 | 短窗滚动、回顶与测试 Host 错误路径已有独立证据。当前候选四片通过 4 KiB 冷启动、业务 UI 及所测窗口的目标包崩溃审计。 | 生产 WSS 错误矩阵和真机截图，正式签名/升级，16 KiB 实体机的加载和业务。 |
+
+复跑使用 `app/tool/verify_android_release_payload.py` 的 `--zipalign` 与 `--report`，输出与原始报告逐字节相同，SHA-256 `ce173bf05ce5afe57d1aabda589b886f07f9ac16a298794d894fe4c2f087d9bf`。相关工具测试 10/10。四个分包均通过验签，证书 SHA-256 `55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832`；原始 APK 未签名。制品、命令和产品结果见 [A8 普通包名候选](android-a8-acceptance.md#2026-12-09--host-认证提示修复后的普通包名-release-候选)；测试 Host 证据见 [A5/A7 定向验收](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-09--无窗口-wi-fi-直连-wss)。
+
 ### A0：确定范围、样本和技术基线
 
 **前置：**现有 macOS 工程与两份历史方案。
