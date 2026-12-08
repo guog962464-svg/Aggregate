@@ -1,5 +1,7 @@
 # Android A8 发布前检查与文档验收
 
+> 当前候选基线为 `ba6f047`。普通包名候选需显式启用严格隔离 Node 构建选项，测试签名和 4 KiB 实机结果见本文末尾及 [Android 总表](android-adaptation-plan.md)。下方较早的 Debug-only 记录描述当时的构建。正式签名、16 KiB 实机与完整发行许可仍开放。
+
 > 检查日期：2026-11-26（安全复扫与 WSS 分片边界复验；最近 Release 复验见下文 9b7c310）。Android 与 Mac Host 现共用 WSS 帧前置检查器：每条消息必须是未压缩、未分片、至多 1 MiB 的单数据帧；在交给 Dart `WebSocket` 解码器前检查，避免其分片累积绕过单帧上限。针对 Android 客户端和 Mac Host 服务端均有原始帧回归测试；完整 Dart 分析、定向测试与 Android Debug 构建通过。Android 仍未达到分发验收：缺少正式签名身份、16 KB 页真机及生产 Host/音乐闭环。Android 仍是实验目标，仓库当前产品发布目标为 macOS。
 
 ## A8.4 安全、依赖与分发检查

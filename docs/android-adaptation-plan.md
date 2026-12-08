@@ -1,5 +1,20 @@
 # Aggregate Android 适配规划
 
+## 当前验收状态（2026-12-09）
+
+普通包名 arm64 Release 候选基线为 `ba6f047`，须显式启用严格隔离 Node 构建选项；默认 Release 及发行范围以当前产品说明为准。该候选四分包使用测试证书，以下状态按验收环境区分。
+
+| 阶段 | 已核实 | 仍开放 |
+| --- | --- | --- |
+| A0–A2 | 范围、共享契约与 Android 宿主已建立；本机 HTTP MCP 已在新版 4 KiB 候选跑通工具发现、Echo 和明确工具失败提示。 | 对应新版的 [真机证据](android-a5-a7-targeted-acceptance-2026-12-03.md) 限已测回环场景。 |
+| A3 | Node 26.14.0 候选可构建，APK/AAB 有各自绑定哈希的 SBOM；候选 ELF 与 ZIP 通过 16 KiB 静态对齐。 | 完整来源、NOTICE 与发行许可；两份 [SBOM](android-a3-bom-license-research.md) 均保持 incomplete。 |
+| A4 | 新版 4 KiB 候选通过 json5 成功／失败退出、npm 引用保护和移除、独立 UID MCP 冷启动恢复、Echo 及 Markdown 文本读取。 | 严格隔离本机 PTY、历史 SIGABRT 根因及更广泛的 npm 兼容性。细节见 [A4 验收记录](android-a4-progress.md)。 |
+| A5–A6 | 测试 Host 已有 4 KiB 配对、权限、业务调用、重连和远程终端证据。 | 当前生产 Host 的配对／撤销与业务、真实音乐账号与播放；生产凭据和操作需在可用窗口验证。 |
+| A7 | 短窗滚动与回顶已有实体证据；本机与配对 Mac 的恢复提示有 Widget 覆盖，当前候选回环 HTTP 工具失败提示已复验。 | 短窗真实系统 IME、生产 WSS 错误矩阵。首次派发回执丢失恢复未取得真机结果。 |
+| A8 | 506 项 Flutter 和 156 项工具离线回归通过；新版 APK/AAB 与目标四分包 1788 项载荷一致；带 AAB 预检的隔离分包在 4 KiB 真机通过冷启动。 | 正式签名、16 KiB 实体设备和最终分发验收。参见 [A8 检查记录](android-a8-acceptance.md)。 |
+
+下方保留各阶段的历史证据与当时的构建口径。首次派发回执专项记录为自动安全审核中断，现有回环 HTTP 和冷启动证据不覆盖这个场景。
+
 > 2026-12-02 下午 A5 生产直连/NSD 补验：普通 Android 产品包（`0.3.7`/versionCode 8）先经邀请携带的 WSS endpoint 完成只读配对；之后把手机保存记录中的 endpoint 临时改为未监听端口 `47323`，重启 App 并从已保存 Host 执行“连接”。Android NSD 发现 Host 后，认证成功，UI 显示在线，保存 endpoint 自动回到实际 `192.168.8.4:47321`；若仅走缓存回退端口则不可能成功，因此证明本次 Android NSD 返回并使用了匹配的 Host 地址。配对时 Mac UI 确认码匹配且批准了一个 read-only grant；首次打开连接页还自动发出只读 `capability.search`，不能描述为只调用 `connection.list`。Mac 运行的 Release executable 是 2026-11-23 旧构建（SHA-256 `77256f65cf6036cc003627cd910c7ebedfcb03954a31e9100eabce23318e1b4e`），不是当前 HEAD 构建。无 Keychain 提示/密码输入；Host 已停止、端口关闭，grant 和正确手机记录保留，Mac 与手机原前台均已恢复。A5.4/A5.5 仍未完成，详见 [A5 真机记录](android-a5-android-client.md)。
 
 > 2026-12-02 11:35 A5 Release Host 状态更新：Release Aggregate PID 11391 的 Host 已启动，UI 显示“运行中”；本机 `192.168.8.4:47321` 正在监听，`47322/47323` 无 listener。`dns-sd -B _aggregate-host._tcp local.` 于 11:32 发现 `Aggregate-93cc2b18`。没有可见钥匙串弹窗，也没有检查/修改 identity ACL。设备侧未操作，未生成新 grant、邀请、配对或 RPC；A5.4/A5.5 仍开放，Host 当前保持运行，等待继续只读配对验收。
