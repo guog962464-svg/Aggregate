@@ -77,8 +77,8 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
     await plainCliExecutable.writeAsString(r'''#!/bin/sh
 case "$2" in
-  idempotency-original|idempotency-conflicting)
-    printf '%s\n' "$2" >> "$0.idempotency-executions" || exit 1 ;;
+  idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission)
+    printf '%s\n' "$2" >> "$0.checked-cli-executions" || exit 1 ;;
 esac
 if [ "$2" = hold-until-revoked ]; then
   printf '%s\n' "$$" > "$0.revoked-run-pid"
@@ -357,10 +357,10 @@ exec /usr/bin/printf "$@"
       final androidResult = await _waitForAndroidResult(androidResultFile);
       expect(androidResult, 'passed', reason: 'Android setup flow failed');
       expect(approvalError, isNull);
-      final idempotencyExecutions = File(
-        '${plainCliExecutable.path}.idempotency-executions',
+      final checkedCliExecutions = File(
+        '${plainCliExecutable.path}.checked-cli-executions',
       );
-      expect(await idempotencyExecutions.readAsLines(), [
+      expect(await checkedCliExecutions.readAsLines(), [
         'idempotency-original',
       ]);
 

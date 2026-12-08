@@ -236,3 +236,9 @@ Android 用真实 Keystore 签名的同一 WSS 会话发送两个 operationId �
 以 b950833 加本次改动运行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计和隔离清理通过。APK SHA-256 e335027594a829723a4e66cd4584f476c892bb9063b8ff6d5aade86bba6cf6d1。日志 /private/tmp/aggregate-a5-idempotency.zCOVGk/runner.log，SHA-256 0f8767f5e26bd89b53ab8acb0aedcbbb4f41f7390bf2c754bde81290a1887863。Host RPC 定向测试 35/35 和 Dart 定向分析通过。首轮比较了两个反序列化 RunId 对象的身份，失败记录在 /private/tmp/aggregate-a5-idempotency.sqmr5J/runner.log；复验改为比较其值。生产 WSS 仍待验。
 
 同一验证进一步覆盖突然断开后的重连。Android 先在原 WSS 会话调用并重发，然后由回环代理切断活跃连接。Android 确认离线并自动重连，再使用原 operationId 和载荷重发；三次响应的运行编号相同，改参数仍得到 -32003，Mac 执行日志仍只有一条。以 956cc02 加本次测试改动运行同一命令，4 KiB 真机、标记窗口审计与隔离清理通过，Dart 定向分析通过。APK SHA-256 7f15fe84bd3da1adfcbf27796871346926943a983c4fa7b765e6579853f1c841。日志 /private/tmp/aggregate-a5-idempotency-reconnect.2ynam2/runner.log，SHA-256 7b5d6e58d81f7f4ffc54926fa475f955d1f2c0bef876278cd39dc70f911f487b。此轮复用同一 Host 进程中的已完成结果，首个回执在断开前已收到；首回执丢失、Host 重启、并发重发和生产网络仍待独立验收。
+
+### 2026-12-09 · Mac Host 拒绝越权 CLI 请求
+
+4 KiB Android 真机通过 Keystore 签名发送 run.invoke，使用有效、可见的 CLI 功能 ID，但把外部写入声明成 read。Mac 回环 Host 返回 -32002；同一功能用正确权限仍能调用。Mac 进程级执行日志检查同时确认三条禁止路径没有执行：Android 未确认、Host 对连接未授予写入权，以及客户端声明权限不匹配。实际执行日志仍只有允许的原始幂等操作一条。
+
+以 a53064a 加本次测试改动运行上述无窗口真机命令，退出 0，标记窗口崩溃审计及隔离清理通过。APK SHA-256 c0a62d19130b13557fd02548d2de6352b82d283394d3c91d8df30bb1f76f5cc5。日志 /private/tmp/aggregate-a5-host-permission.zcmnCM/runner.log，SHA-256 d76f90ef60c86502ca34577fe2a9738344a51b1b238535109abd2182fcecb0ee。两份 Dart 集成测试定向分析通过。范围限测试身份与回环 Host。

@@ -525,6 +525,21 @@ void main() {
         'permissionLevel': hostCli.permission.name,
         'arguments': const {'value': 'idempotency-original'},
       };
+      await expectLater(
+        manager.call(pairedMcpHost.hostId, 'run.invoke', {
+          ...operation,
+          'operationId': 'a5-fixture-cli-false-permission',
+          'permissionLevel': PermissionLevel.read.name,
+          'arguments': const {'value': 'false-read-permission'},
+        }, sideEffect: true),
+        throwsA(
+          isA<AndroidHostRpcException>().having(
+            (error) => error.code,
+            'code',
+            -32002,
+          ),
+        ),
+      );
       final first = await manager.call(
         pairedMcpHost.hostId,
         'run.invoke',
