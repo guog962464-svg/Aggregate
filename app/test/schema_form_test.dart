@@ -3,6 +3,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Android prompt edit fields expose accessible names', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SchemaForm(
+              schema: {
+                'properties': {
+                  'city': {'type': 'string', 'title': 'City'},
+                  'state': {'type': 'string', 'title': 'Region'},
+                },
+                'required': ['city'],
+              },
+            ),
+          ),
+        ),
+      );
+
+      for (final (id, title) in [('city', 'City'), ('state', 'Region')]) {
+        final data = tester
+            .getSemantics(find.byKey(Key('field-$id')))
+            .getSemanticsData();
+        expect(data.flagsCollection.isTextField, isTrue);
+        expect([data.label, data.hint].join(' '), contains(title));
+      }
+    } finally {
+      semantics.dispose();
+    }
+  }, variant: TargetPlatformVariant({TargetPlatform.android}));
+
   testWidgets(
     'large schema form lazily builds fields but validates offscreen required fields',
     (tester) async {

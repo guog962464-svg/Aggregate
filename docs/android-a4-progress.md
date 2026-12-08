@@ -1001,3 +1001,5 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 使用 c35d75b 的普通包名严格隔离四分包在 LGE-AN10 4 KiB 真机验收。产品 UI 实装 Everything Server 2.4.1，通过 stdio 握手，观察到独立 Worker PID 23348，App PID 21383。预览 Arguments Prompt 时，填写必填城市 Hangzhou 和可选州 Zhejiang，结果页显示「运行成功」及包含两值的预期提示文本。四分包设备回读一致，目标包标记窗口崩溃审计通过，测试包卸载后桌面前台。
 
 首次定位匹配到搜索框与提示条目，脚本退出并清理；第二次打开正确表单，但因空输入框的 UIAutomator 转储没有输出字段标签而未通过脚本等待。按两项 EditText 及预览操作定位后复验通过，退出 0。这些转储不足以判断 TalkBack 行为。首两次日志分别位于 `/private/tmp/aggregate-a4-local-prompt.L6T9J8/check.log` 和 `/private/tmp/aggregate-a4-local-prompt-recheck.bmw17Q/check.log`；通过日志 `/private/tmp/aggregate-a4-local-prompt-fields.0HljFF/check.log` SHA-256 `cc07c4dff1c6cedfa469ff029c568b85debf1c7c4d5bfd8b426d0561abc83255`。同目录保存表单、结果和截图。验证范围限指定包的本机参数化提示。
+
+针对前述 UIAutomator 转储缺少字段名的观察，新增 Android Widget 回归，确认 SchemaForm 的两个输入节点均有编辑语义，且字段名称存在于 Flutter 语义标签或提示中。产品代码未变。SchemaForm 与运行页共 19 项通过，定向分析通过，日志 `/private/tmp/aggregate-a7-prompt-semantics.log`。未测实体设备上的 TalkBack 播报。
