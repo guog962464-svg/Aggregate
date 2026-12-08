@@ -44,10 +44,14 @@ final class AndroidNodeStdioClient {
     List<String> arguments = const [],
   }) async {
     reference.validate();
+    final isolated =
+        const bool.fromEnvironment('A4_ISOLATED_NPM_MCP') &&
+        await _canIsolate(reference);
     final session = await _channel.invokeMethod<String>('open', {
       'packageId': reference.packageId.value,
       'bin': reference.bin,
       'arguments': validateArguments(arguments),
+      if (isolated) 'isolated': true,
     });
     if (session == null || session.isEmpty) throw StateError('本机 MCP 未启动');
     final pipe = _Pipe(session);
@@ -57,6 +61,18 @@ final class AndroidNodeStdioClient {
       stdin: pipe,
       closeWorker: pipe.close,
     );
+  }
+
+  Future<bool> _canIsolate(NpmCliReference reference) async {
+    try {
+      return await _channel.invokeMethod<bool>('isolatedMcpAvailable', {
+            'packageId': reference.packageId.value,
+            'bin': reference.bin,
+          }) ==
+          true;
+    } on MissingPluginException {
+      return false;
+    }
   }
 }
 

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 const a4StdioPackageId = '1700000000000-ec401234';
 const a4StdioArguments = ['--mode', 'two words', '', '中文 🧪', r'$HOME'];
 const a4StdioBin = 'aggregate-echo';
@@ -11,7 +13,11 @@ const a4StdioAppId = 'io.github.guog962464.aggregate.integration';
 
 /// Test data in the same format as a promoted npm package. This does not test
 /// downloading or installing a package. Never replace an existing registry.
-Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
+Future<void> stageA4StdioFixture(
+  Directory files,
+  String applicationId, {
+  bool sealEcho = false,
+}) async {
   if (applicationId != a4StdioAppId) throw StateError('Expected isolated app');
   final root = Directory('${files.path}/a4-user-packages');
   if (await FileSystemEntity.type(root.path, followLinks: false) !=
@@ -25,20 +31,30 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
       '${version.path}/install/node_modules/aggregate-echo',
     );
     await pkg.create(recursive: true);
-    await File('${pkg.path}/package.json').writeAsString(
-      jsonEncode({
+    const bins = {
+      a4StdioBin: 'echo.cjs',
+      a4WaitBin: 'wait.cjs',
+      a4TerminalBin: 'terminal.cjs',
+    };
+    final contents = {
+      'package.json': jsonEncode({
         'name': 'aggregate-echo',
         'version': '1.0.0',
-        'bin': {
-          a4StdioBin: 'echo.cjs',
-          a4WaitBin: 'wait.cjs',
-          a4TerminalBin: 'terminal.cjs',
-        },
+        'bin': bins,
       }),
-    );
-    await File('${pkg.path}/wait.cjs').writeAsString(_waitSource);
-    await File('${pkg.path}/terminal.cjs').writeAsString(_terminalSource);
-    await File('${pkg.path}/echo.cjs').writeAsString(_echoSource);
+      'wait.cjs': _waitSource,
+      'terminal.cjs': _terminalSource,
+      'echo.cjs': _echoSource,
+    };
+    for (final file in contents.entries) {
+      await File('${pkg.path}/${file.key}').writeAsString(file.value);
+    }
+    final paths = contents.keys.toList()..sort();
+    final sealedIndex = paths
+        .map(
+          (name) => '${sha256.convert(utf8.encode(contents[name]!))}  $name\n',
+        )
+        .join();
     await File('${version.path}/aggregate-cli.json').writeAsString(
       jsonEncode({
         'schemaVersion': 1,
@@ -46,11 +62,18 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
         'packageVersion': '1.0.0',
         'packageSpec': 'aggregate-echo@1.0.0',
         'packageCliBins': [a4StdioBin, a4WaitBin, a4TerminalBin],
-        'binFiles': {
-          a4StdioBin: 'echo.cjs',
-          a4WaitBin: 'wait.cjs',
-          a4TerminalBin: 'terminal.cjs',
-        },
+        'binFiles': bins,
+        if (sealEcho)
+          'isolatedCliSeal': {
+            'schemaVersion': 1,
+            'files': contents.length,
+            'bytes': contents.values.fold(
+              0,
+              (total, text) => total + utf8.encode(text).length,
+            ),
+            'sha256': sha256.convert(utf8.encode(sealedIndex)).toString(),
+            'bins': {a4StdioBin: bins[a4StdioBin]},
+          },
       }),
     );
     await File('${stage.path}/packages.json').writeAsString(
@@ -86,7 +109,9 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
       if (params.name !== 'echo') throw Error('unexpected tool');
       if (params.arguments.text === '__fixture_exit_before_response__') process.exit(0);
       process.stderr.write('diagnostic\n'.repeat(8192));
-      result = {content:[{type:'text',text:JSON.stringify({text:params.arguments.text,
+      const sentinel = process.argv[2] === '--test-private-sentinel' ? process.argv[3] : null;
+      const seesPrivateFile = sentinel === null ? null : require('node:fs').existsSync(sentinel);
+      result = {content:[{type:'text',text:JSON.stringify({text:params.arguments.text, seesPrivateFile,
         argv:process.argv.slice(2),node:process.version,pid:process.pid,instance,calls:++calls})}]};
       break;
     default:

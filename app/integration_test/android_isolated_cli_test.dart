@@ -12,6 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'support/a4_stdio_fixture.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
@@ -106,6 +108,16 @@ void main() {
           credentialStore: const _NoCredentials(),
         );
         try {
+          final files = await androidApplicationSupportDirectory();
+          final appInfo = await const MethodChannel('aggregate/node_probe')
+              .invokeMapMethod<String, dynamic>('capabilities');
+          final info = jsonDecode(appInfo!['detail'] as String) as Map;
+          await stageA4StdioFixture(
+            files,
+            info['applicationId'] as String,
+            sealEcho: true,
+          );
+          await verifyIsolatedMcp(runtime, files);
           final installation = await runtime.installNpmPackage(
             const NpmPackageSpec(name: 'semver', version: '7.8.6'),
           );
@@ -435,6 +447,69 @@ void main() {
     },
     skip: !const bool.fromEnvironment('A4_ISOLATED_CLI_TEST'),
   );
+}
+
+Future<void> verifyIsolatedMcp(
+  AndroidRuntimePort runtime,
+  Directory files,
+) async {
+  expect(const bool.fromEnvironment('A4_ISOLATED_NPM_MCP'), isTrue);
+  final sentinel = await File('${files.path}/a4-mcp-private-sentinel')
+      .writeAsString('isolated MCP test');
+  final spec = ConnectionSpec(
+    kind: ConnectionKind.mcpStdio,
+    label: 'Isolated MCP fixture',
+    npmCli: const NpmCliReference(
+      packageId: NpmPackageId(a4StdioPackageId),
+      bin: a4StdioBin,
+    ),
+    arguments: ['--test-private-sentinel', sentinel.path],
+  );
+  Future<RunEvent> call(ConnectionId id, String text) async {
+    final capability = (await runtime.searchCapabilities(
+      const SearchQuery('echo'),
+    )).singleWhere((candidate) => candidate.id.connection.value == id.value);
+    final run = await runtime.invoke(capability.id, {
+      'text': text,
+    }, permissionGranted: true);
+    return runtime
+        .watchRun(run.id)
+        .firstWhere(
+          (event) => event.state == RunState.succeeded || event.failure != null,
+        )
+        .timeout(const Duration(seconds: 15));
+  }
+
+  Map<String, dynamic> result(RunEvent event) {
+    expect(event.state, RunState.succeeded, reason: event.failure?.message);
+    return jsonDecode(event.blocks.single.value! as String)
+        as Map<String, dynamic>;
+  }
+
+  final first = await runtime
+      .addConnection(spec)
+      .timeout(const Duration(seconds: 20));
+  final one = result(await call(first.id, 'one'));
+  final two = result(await call(first.id, 'two'));
+  expect(one['text'], 'one');
+  expect(two['text'], 'two');
+  expect(one['seesPrivateFile'], isFalse);
+  expect(two['seesPrivateFile'], isFalse);
+  expect(two['pid'], one['pid']);
+  expect(two['calls'], 2);
+  await runtime.removeConnection(first.id).timeout(const Duration(seconds: 10));
+
+  final second = await runtime
+      .addConnection(spec)
+      .timeout(const Duration(seconds: 20));
+  final next = result(await call(second.id, 'next'));
+  expect(next['pid'], isNot(one['pid']));
+  expect(next['seesPrivateFile'], isFalse);
+  final lost = await call(second.id, '__fixture_exit_before_response__');
+  expect(lost.state, RunState.outcomeUnknown);
+  await runtime
+      .removeConnection(second.id)
+      .timeout(const Duration(seconds: 10));
 }
 
 // The host installer test exercises promotion. This independent fixture

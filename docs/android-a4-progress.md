@@ -788,3 +788,13 @@ LGE-AN10 4 KiB 上，RuntimePort 从 registry 安装 `uuid@8.3.2` 并经独立 U
 隔离快照现在保存 `.mjs`，并按最近包声明为 `.js` 选择格式。ESM 入口通过 Node 主加载器异步导入；相对导入要求目标文件精确存在，裸包导入沿封存的依赖图查找并匹配精确的 `import` 条件。入口 Promise 拒绝返回 1，入口未完成且事件循环已空时返回 13。现有 CommonJS 调用仍使用原加载方式，CommonJS 的 `require(ESM)`、导出通配/数组、包 imports 与原生附件仍未接入。[Node 同步加载钩子](https://nodejs.org/api/module.html#synchronous-customization-hooks)
 
 4 KiB LGE-AN10 上，RuntimePort 从官方 registry 安装 `nanoid@5.1.6` 并经独立 UID Worker 生成 12 字符 ID，退出 0；非法长度返回 1。宿主测试覆盖顶层 await、导出 import 条件、入口 Promise 拒绝和未完成等待；首轮宿主夹具省略了模拟入口参数，修正后 15/15 通过。既有 CommonJS、嵌套图、篡改拒绝和取消回归在同一真机场景通过。APK SHA-256 `8b7bef4e69fdbbad2eaa965f21f363c0aaaf32b760d8621b813f5b6f40e2bf06`，日志 `/private/tmp/aggregate-isolated-esm.Te4DfT`，runner 退出 0，标记窗口无崩溃，隔离包已卸载并回到 Launcher。Python 52/52、Dart 定向分析通过。独立 UID 的 MCP/PTY、正式 Release 与 16 KiB 实机仍待验收。
+
+### 2026-12-08 · 独立 UID MCP 流式会话
+
+隔离 Debug 测试包用 `A4_ISOLATED_NPM_MCP` 显式选择独立 UID Worker，默认关闭。RuntimePort 经现有 stdio transport 建连，Worker 接收已校验的包快照和独立的 stdin、stdout、stderr 管道。开始派发后不会回退到应用 UID。关闭先发送 EOF，必要时解除绑定，未确认退出时保留未确认状态。
+
+LGE-AN10（4 KiB）受保护 runner `--run-device --scenario isolated-cli` 通过 2/2，完成 marker 和标记窗口崩溃审计均通过。最终 APK SHA-256 为 `6d6b03b0d2aad9388776a145ae8ee72a1012c4a5a16487954d6be4024ddc6f6d`，日志在 `/private/tmp/aggregate-isolated-mcp-stream.EQykkI`。预置并封存的 Echo 包经过 RuntimePort 设置、握手、发现和调用，在 stdin 保持打开时由同一 PID 返回两次响应；大量 stderr 不污染 MCP，应用私有哨兵文件不可读。删除并重建连接后由新进程响应。调用派发后对端提前退出且无回执时仍记为 `outcomeUnknown`。
+
+同一改动的原应用 UID stdio 路线回归通过 2/2，标记窗口崩溃审计通过，APK SHA-256 为 `2950a94c7d55dd37da58f40d0d2a1c576a85d07f8aba3aef3695bfd29a48b016`，日志在 `/private/tmp/aggregate-standard-mcp-regression.bD5Shj`。该 APK 在加入仅影响独立路线的关闭保护之前构建。Flutter 定向测试 11/11、Python runner 测试 52/52，定向 analyze 与 diff 检查通过。
+
+本轮 MCP 样本为预置包。当前产品路线下 registry 实装的 MCP SDK 包、独立 UID PTY、普通 Release 接线、16 KiB 实体设备及历史 SIGABRT 根因仍待验证。

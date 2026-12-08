@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
 import android.os.Binder
 import android.os.DeadObjectException
 import android.os.Handler
@@ -21,9 +22,12 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.github.guog962464.aggregate.nodeprobe.INodeStdioWorker
+import io.github.guog962464.aggregate.nodeprobe.INodeIsolatedCliWorker
+import io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService
 import io.github.guog962464.aggregate.nodeprobe.NodeStdioService
 import io.github.guog962464.aggregate.nodeprobe.SecondNodeStdioService
 import java.io.Closeable
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -52,10 +56,12 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         if (call.method == "available") return result.success(true)
-        if (call.method == "isolatedCliAvailable") {
+        if (call.method == "isolatedCliAvailable" || call.method == "isolatedMcpAvailable") {
             val id = call.argument<String>("packageId")
             val bin = call.argument<String>("bin")
-            if (!canTestIsolatedCli || id == null || bin == null) return result.success(false)
+            if (!canTestIsolatedCli || id == null || bin == null ||
+                (call.method == "isolatedMcpAvailable" && Build.VERSION.SDK_INT < 29)
+            ) return result.success(false)
             Thread({
                 val available = runCatching { InstalledCliSnapshot.supports(app, id, bin) }.getOrDefault(false)
                 main.post { result.success(available) }
@@ -120,10 +126,14 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 return result.error("invalidArgument", "Invalid startup arguments", null)
             }
             val terminal = call.argument<Boolean>("terminal") ?: false
+            val isolated = call.argument<Boolean>("isolated") ?: false
+            if (isolated && (terminal || !canTestIsolatedCli || Build.VERSION.SDK_INT < 29)) {
+                return result.error("unavailable", "Isolated MCP worker is unavailable", null)
+            }
             val session = UUID.randomUUID().toString()
             val service = slots.acquire(session)
                 ?: return result.error("stdioCapacity", "All local MCP workers are in use", null)
-            val next = Worker(session, service, id, bin, args.map { it as String }.toTypedArray(), terminal, result)
+            val next = Worker(session, service, id, bin, args.map { it as String }.toTypedArray(), terminal, isolated, result)
             workers[session] = next
             next.bind()
             return
@@ -168,7 +178,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         workers.values.toList().forEach { it.release(null) }
     }
 
-    private inner class Worker(val id: String, val service: Class<out NodeStdioService>, val pkg: String, val bin: String, val args: Array<String>, val terminal: Boolean, var opening: MethodChannel.Result?) : ServiceConnection {
+    private inner class Worker(val id: String, val service: Class<out NodeStdioService>, val pkg: String, val bin: String, val args: Array<String>, val terminal: Boolean, val isolated: Boolean, var opening: MethodChannel.Result?) : ServiceConnection {
         private val owner = Binder()
         private val control = Executors.newSingleThreadExecutor()
         private val reader = Executors.newSingleThreadExecutor()
@@ -179,6 +189,10 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private var reading = false
         private var writing = false
         private var remote: INodeStdioWorker? = null
+        private var isolatedStarted = false
+        @Volatile private var isolatedClosing = false
+        private var isolatedDone: Boolean? = null
+        private var isolatedClose: ((Boolean) -> Unit)? = null
         private var terminalMaster: Fd? = null
         private var stdin: Fd.AutoCloseOutputStream? = null
         private var stdout: Fd.AutoCloseInputStream? = null
@@ -186,19 +200,58 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private val deadline = Runnable { if (opening != null) release(null) }
 
         fun bind() {
-            bound = try { app.bindService(Intent(app, service), this, Context.BIND_AUTO_CREATE) }
-                    catch (_: RuntimeException) { false }
+            bound = try {
+                if (isolated && Build.VERSION.SDK_INT >= 29) {
+                    app.bindIsolatedService(Intent(app, NodeIsolatedCliService::class.java), Context.BIND_AUTO_CREATE,
+                        id.replace("-", ""), app.mainExecutor, this)
+                } else {
+                    app.bindService(Intent(app, service), this, Context.BIND_AUTO_CREATE)
+                }
+            } catch (_: RuntimeException) { false }
             if (!bound) release(null) else main.postDelayed(deadline, 5000)
         }
 
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-            if (disposed || remote != null) return
+            if (disposed || remote != null || isolatedStarted) return
+            if (isolated) {
+                isolatedStarted = true
+                val api = INodeIsolatedCliWorker.Stub.asInterface(binder)
+                openStdio { input, output, diagnostic, ready ->
+                    val uid = api.workerIdentity()[0]
+                    check(uid != app.applicationInfo.uid) { "MCP worker is not isolated" }
+                    val snapshot = InstalledCliSnapshot.read(app, pkg, bin)
+                    val source = File.createTempFile("a4-mcp-", ".js", app.cacheDir)
+                    try {
+                        source.writeText(snapshot)
+                        Fd.open(source, Fd.MODE_READ_ONLY).use { script ->
+                            check(!isolatedClosing) { "MCP worker was unbound" }
+                            ready()
+                            try {
+                                api.run(script, args, input, output, diagnostic) >= 0
+                            } catch (_: DeadObjectException) {
+                                !binder.isBinderAlive
+                            }
+                        }
+                    } finally {
+                        source.delete()
+                    }
+                }
+                return
+            }
             val api = INodeStdioWorker.Stub.asInterface(binder)
             remote = api
             if (terminal) {
                 openTerminal(api)
-                return
+            } else {
+                openStdio { input, output, diagnostic, ready ->
+                    api.start(owner, pkg, bin, args, input, output, diagnostic)
+                    ready()
+                    true
+                }
             }
+        }
+
+        private fun openStdio(start: (Fd, Fd, Fd, () -> Unit) -> Boolean) {
             val owned = mutableListOf<Fd>()
             fun pipe() = Fd.createPipe().also { owned.addAll(it) }
             try {
@@ -210,25 +263,36 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 val errors = Fd.AutoCloseInputStream(diagnostic[0])
                 stderr = errors
                 control.execute {
+                    var readySent = false
+                    var exitObserved = false
                     try {
-                        api.start(owner, pkg, bin, args, input[0], output[1], diagnostic[1])
-                        main.post {
-                            if (!disposed) {
-                                Thread({
-                                    try {
-                                        val bytes = ByteArray(8192)
-                                        while (errors.read(bytes) >= 0) { /* Never send stderr into MCP. */ }
-                                    } catch (_: java.io.IOException) { }
-                                }, "mcp-stderr").start()
-                                main.removeCallbacks(deadline)
-                                opening?.success(id)
-                                opening = null
+                        exitObserved = start(input[0], output[1], diagnostic[1]) {
+                            readySent = true
+                            main.post {
+                                if (!disposed) {
+                                    Thread({
+                                        try {
+                                            val bytes = ByteArray(8192)
+                                            while (errors.read(bytes) >= 0) { /* Keep stderr out of MCP. */ }
+                                        } catch (_: java.io.IOException) { }
+                                    }, "mcp-stderr").start()
+                                    main.removeCallbacks(deadline)
+                                    opening?.success(id)
+                                    opening = null
+                                }
                             }
                         }
                     } catch (_: Exception) {
-                        main.post { release(null) }
+                        // The caller observes startup failure or stdout EOF.
                     } finally {
                         listOf(input[0], output[1], diagnostic[1]).forEach { it.closeQuietly() }
+                        if (isolated || !readySent) main.post {
+                            if (isolated) {
+                                isolatedDone = isolatedDone == true || exitObserved
+                                isolatedClose?.invoke(isolatedDone == true)
+                            }
+                            if (!readySent && opening != null) release(null)
+                        }
                     }
                 }
             } catch (_: Exception) {
@@ -277,6 +341,10 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         override fun onServiceDisconnected(name: ComponentName) {
             // Preserve buffered stdout after peer exit. Do not auto-bind a new PID.
             unbind()
+            if (isolated) {
+                isolatedDone = true
+                isolatedClose?.invoke(true)
+            }
             if (opening != null) release(null)
         }
         override fun onNullBinding(name: ComponentName) = release(null)
@@ -356,6 +424,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private fun unbind() {
             if (bound) {
                 bound = false
+                if (isolated) isolatedClosing = true
                 app.unbindService(this)
             }
         }
@@ -368,6 +437,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 }
             }
             if (!closing.request(reply)) return
+            if (isolated) isolatedClosing = true
             main.removeCallbacks(deadline)
             opening?.error("unavailable", "Worker could not start", null)
             opening = null
@@ -385,6 +455,26 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 control.shutdown()
                 workers.remove(id)
                 slots.release(id)
+            }
+            if (isolated) {
+                if (!isolatedStarted || isolatedDone != null) {
+                    finish(isolatedDone == false)
+                    return
+                }
+                // The control executor is waiting for the stream's Binder receipt.
+                // Close stdin first, then unbind independently of that executor.
+                val watchdog = Runnable {
+                    isolatedClose = null
+                    finish(true)
+                }
+                isolatedClose = { observed ->
+                    main.removeCallbacks(watchdog)
+                    isolatedClose = null
+                    finish(!observed)
+                }
+                main.postDelayed(watchdog, 3000)
+                main.postDelayed({ unbind() }, 200)
+                return
             }
             val watchdog = Runnable { finish(true) }
             main.postDelayed(watchdog, 3000)
