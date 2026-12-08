@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:aggregate/platform/android/android_credential_store.dart';
+import 'package:aggregate/platform/android/android_runtime_port.dart';
+import 'package:aggregate_contracts/aggregate_contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -230,23 +234,50 @@ void main() {
           'io.github.guog962464.aggregate.integration',
         );
 
-        final install = await channel.invokeMethod<Map<Object?, Object?>>(
-          'runAllowlistedAction',
-          {'action': 'npmInstallPackage', 'packageSpec': 'semver@7.8.6'},
+        final directory = await Directory.systemTemp.createTemp('a4-runtime-');
+        addTearDown(() => directory.delete(recursive: true));
+        Future<AndroidRuntimePort> openRuntime() => AndroidRuntimePort.open(
+          dataDirectory: directory,
+          credentialStore: const _NoTestCredentials(),
         );
-        expect(install?['kind'], 3, reason: install?['detail'] as String?);
-        expect(install?['exitCode'], 0, reason: install?['detail'] as String?);
-        final installDetail =
-            jsonDecode(install?['detail'] as String) as Map<String, dynamic>;
-        expect(installDetail['promoted'], isTrue);
-        expect(installDetail['packageSpec'], 'semver@7.8.6');
-        expect(installDetail['packageVersion'], '7.8.6');
-        expect(installDetail['packageCliBins'], contains('semver'));
+
+        final runtime = await openRuntime();
+        late final NpmPackageOperationId installId;
+        late final InstalledNpmPackage installed;
+        late final ConnectionId connectionId;
+        try {
+          installId = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          );
+          final installedEvent =
+              (await runtime.watchNpmPackageOperation(installId).toList()).last;
+          expect(
+            installedEvent.state,
+            NpmPackageOperationState.succeeded,
+            reason: installedEvent.failure?.message,
+          );
+          installed = installedEvent.installedPackage!;
+          expect(installed.spec.name, 'semver');
+          expect(installed.spec.version, '7.8.6');
+          expect(installed.bins, contains('semver'));
+
+          final connection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'A4 semver fixture',
+              npmCli: NpmCliReference(packageId: installed.id, bin: 'semver'),
+            ),
+          );
+          connectionId = connection.id;
+        } finally {
+          await runtime.dispose();
+        }
 
         final validCli = await channel.invokeMethod<Map<Object?, Object?>>(
           'runAllowlistedAction',
           {
             'action': 'runInstalledCli',
+            'packageId': installed.id.value,
             'bin': 'semver',
             'arguments': ['7.8.6'],
           },
@@ -268,6 +299,7 @@ void main() {
           'runAllowlistedAction',
           {
             'action': 'runInstalledCli',
+            'packageId': installed.id.value,
             'bin': 'semver',
             'arguments': ['not-a-semver'],
           },
@@ -288,6 +320,58 @@ void main() {
         expect(invalidCliDetail['packageSpec'], 'semver@7.8.6');
         expect(invalidCliDetail['bin'], 'semver');
         expect(invalidCliDetail['exitCode'], 1);
+
+        final reopened = await openRuntime();
+        late final NpmPackageOperationId removeId;
+        try {
+          final installHistory = await reopened
+              .watchNpmPackageOperation(installId)
+              .toList();
+          expect(
+            installHistory.last.installedPackage?.id.value,
+            installed.id.value,
+          );
+          final references = await reopened.listNpmPackageConnections(
+            installed.id,
+          );
+          expect(references.map((item) => item.connectionId.value), [
+            connectionId.value,
+          ]);
+          await expectLater(
+            reopened.removeNpmPackage(installed.id),
+            throwsStateError,
+          );
+          await reopened.removeConnection(connectionId);
+
+          removeId = await reopened.removeNpmPackage(installed.id);
+          final removal =
+              (await reopened.watchNpmPackageOperation(removeId).toList()).last;
+          expect(
+            removal.state,
+            NpmPackageOperationState.succeeded,
+            reason: removal.failure?.message,
+          );
+          final remaining = await reopened.listInstalledNpmPackages();
+          expect(
+            remaining.map((item) => item.id.value),
+            isNot(contains(installed.id.value)),
+          );
+        } finally {
+          await reopened.dispose();
+        }
+
+        final finalRuntime = await openRuntime();
+        try {
+          final removalHistory = await finalRuntime
+              .watchNpmPackageOperation(removeId)
+              .toList();
+          expect(removalHistory.map((event) => event.state), [
+            NpmPackageOperationState.running,
+            NpmPackageOperationState.succeeded,
+          ]);
+        } finally {
+          await finalRuntime.dispose();
+        }
       });
     },
     skip: !enabled || !localNodeLabEnabled || !liveNpmTestEnabled,
@@ -501,4 +585,21 @@ void main() {
       expect(jsonDecode(result?['detail'] as String)['version'], 'v24.22.1');
     });
   }, skip: !runGeneralProbeTests || !activeBackgroundTest);
+}
+
+final class _NoTestCredentials implements AndroidCredentialStore {
+  const _NoTestCredentials();
+
+  @override
+  Future<void> removeOrphans(Set<String> activeIds) async {}
+
+  @override
+  Future<String?> read(String connectionId) async => null;
+
+  @override
+  Future<void> delete(String connectionId) async {}
+
+  @override
+  Future<void> write(String connectionId, String token) async =>
+      throw UnsupportedError('The local npm fixture does not use credentials');
 }

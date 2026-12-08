@@ -239,3 +239,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - AndroidRuntimePort 在派发安装或移除前写入应用私有操作记录。开始记录写入失败时拒绝派发。最多保留 32 项，已确认的终态可按原 operation ID 回读。
 - 重启后发现只有开始记录的操作时，补写“结果未知”，并在工作台提示查看已安装包清单。没有自动重试，也没有根据包清单推断旧操作是否成功。实时收到终态但保存失败时，当前会话仍显示该终态。下一次启动以已保存记录为准。
 - RuntimePort 与连接设置两个测试文件通过 37/37。覆盖已确认安装和移除的重启回读、缺失终态的恢复且没有再次派发、开始记录写入失败时阻止安装。测试使用临时目录、内存凭证和 MethodChannel 夹具。Dart 格式和定向静态分析通过。真实 Android 进程强杀、Node Service 跨进程恢复和普通 Release 仍待验收。
+
+## 2026-12-08 A4 连接引用与操作记录的隔离 APK
+
+- 受保护的集成用例改用 RuntimePort 安装 `semver@7.8.6`，并将安装返回的 package ID 传给有效与无效参数的 CLI 调用。用例还会检查保存连接后的引用保护、解除引用后的实际移除，以及重新打开 RuntimePort 后对安装和移除终态的回读。此用例使用独立临时目录及空凭证实现。
+- 基线 `3d10ed9` 加本次集成用例构建出 `io.github.guog962464.aggregate.integration` arm64 Debug APK，SHA-256 `98066b6986d2298ac311597acd7323de07d392362d1d04e741223ec99c36f751`。使用前一轮的 Node 24 探针资产和 NDK r28.2。在线 Maven 元数据请求遇到证书链错误，使用 Gradle 现有缓存离线构建成功。定向 Flutter analyze、APK v2 签名、`zipalign -c -P 16 4` 和 11 个 arm64 库的全部 35 个 `PT_LOAD` 静态对齐检查通过。Node 输入和合并产物哈希均为 `fd0212ffe75fe0e4843642644deffc2658174a5a2bf3803fecab4e8fafec651b`，经 Gradle 符号剥离后与包内哈希 `821406f3a709f18e631604ca99a2d0cc2fd7b8e208d179b0e201f03b2037d867` 一致。
+- 只读设备前置检查在 4 KB LGE-AN10 上发现新闻 App task 47635 位于前台，拒绝启动。此次没有安装 APK，也没有执行集成用例。真实 npm/CLI、进程强杀恢复、普通 Release 和 16 KB 真机仍待验收。
