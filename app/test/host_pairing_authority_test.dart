@@ -96,6 +96,16 @@ void main() {
       expect(pending.confirmationCode, matches(RegExp(r'^\d{6}$')));
       expect((await authority.pendingRequests()), hasLength(1));
       await expectLater(
+        authority.issueChallenge(deviceId),
+        throwsA(
+          isA<HostPairingException>().having(
+            (error) => error.error,
+            'error',
+            HostPairingError.approvalRequired,
+          ),
+        ),
+      );
+      await expectLater(
         authority.submitPairingRequest(request),
         throwsA(
           isA<HostPairingException>().having(

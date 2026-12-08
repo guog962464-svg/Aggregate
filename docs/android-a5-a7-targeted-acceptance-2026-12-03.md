@@ -204,3 +204,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 隔离 Mac 夹具使用临时可执行文件转发正常 CLI 调用。Android 先验证正常输出，断线重连后调用夹具专用参数移除该文件，再通过同一在线 WSS 调用同一功能，断言真实 MacRuntime 的失败返回 `executableMissing`、`spawn` 和“无法启动程序”文案，且 Host 连接仍在线。这里缺失的是测试 CLI 入口，覆盖的是 RuntimePort 事件，生产 Node 缺失和渲染截图仍待验。
 
 以 `d7926ba` 加本次测试改动运行上述 `--headless` 命令。首轮在身份轮换后的配对阶段报 `pairingRejected`（尚未执行新增断言），退出 1，标记窗口审计通过，日志 `/private/tmp/aggregate-a7-host-spawn.9KGWZB/runner.log`。相同源码重跑退出 0，4 KiB、完成标记、审计和清理均通过，APK SHA-256 `1cc6ad4d5dc4f2cbb637c23f78d881dd19bd9b737d248ad071b164a257c6391b`。日志 `/private/tmp/aggregate-a7-host-spawn.PPlePp/runner.log` SHA-256 `12dd7d3940874b4e701506196ceb5b837bd86019b085ed4b96021b3d438fb1ee`。两份 Dart 测试文件定向分析通过。首轮失败原因未确认。
+
+### 2026-12-09 · 配对批准前的认证轮询
+
+宿主回归稳定重现了首轮拒绝的一条可达路径。设备已提交有效签名请求，Mac 尚未批准时，公开挑战接口此前返回 `notPaired`，WSS 映射为 Android 的 `pairingRejected`，使只重试 `approvalRequired` 的配对流程提前终止。修复后在有效待批准记录存在时返回 `approvalRequired`；批准前不发挑战。原始真机日志未保留 RPC 数字码，无法确认历史失败必由此触发。
+
+修复前定向用例按预期失败，修复后 pairing authority、Host WSS transport 和 Android WSS 三份测试 26/26，定向分析通过。以 `e186801` 加本次修改运行同一无窗口隔离命令，4 KiB 真机配对、轮换后配对和业务流程通过，标记窗口崩溃审计及清理通过。APK SHA-256 `c3a070518dce689a14f8384e387f4a1b02a2022f1b2b6fda59037085f743be79`。日志 `/private/tmp/aggregate-a5-pending.0t0bC2/runner.log` SHA-256 `ff5503850a2bf6ac2925f539ec390faaa456ef05769678d8b730edbd056ec786`。待批准分支由宿主定向测试直接覆盖，真机日志未记录是否命中该时间窗，生产身份和生产 Host 验收仍开放。

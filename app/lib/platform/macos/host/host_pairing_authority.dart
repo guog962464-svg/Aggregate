@@ -642,8 +642,15 @@ final class HostPairingAuthority implements HostRpcAuthorizationPort {
   ) => _serialize(() async {
     await _ensureLoaded();
     _sweepExpired();
-    if (!_grants.containsKey(deviceId) || _revokedDevices.contains(deviceId)) {
+    if (_revokedDevices.contains(deviceId)) {
       throw const HostPairingException(HostPairingError.notPaired);
+    }
+    if (!_grants.containsKey(deviceId)) {
+      throw HostPairingException(
+        _pending.containsKey(deviceId)
+            ? HostPairingError.approvalRequired
+            : HostPairingError.notPaired,
+      );
     }
     if (_challenges.length >= _maxPendingPairings) {
       throw const HostPairingException(HostPairingError.resourceLimitExceeded);
