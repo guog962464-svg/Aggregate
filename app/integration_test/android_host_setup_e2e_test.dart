@@ -596,6 +596,50 @@ void main() {
         ),
         isTrue,
       );
+      final capabilitySnapshot = await manager.call(
+        pairedMcpHost.hostId,
+        'capability.search',
+        const {'query': 'Fixture CLI echo'},
+      );
+      final hostCli = (capabilitySnapshot['capabilities']! as List)
+          .map(Capability.fromJson)
+          .singleWhere((capability) => capability.title == 'Fixture CLI echo');
+      final operation = <String, Object?>{
+        'operationId': 'a5-fixture-cli-idempotency',
+        'capability': hostCli.id.toJson(),
+        'permissionLevel': hostCli.permission.name,
+        'arguments': const {'value': 'idempotency-original'},
+      };
+      final first = await manager.call(
+        pairedMcpHost.hostId,
+        'run.invoke',
+        operation,
+        sideEffect: true,
+      );
+      final repeated = await manager.call(
+        pairedMcpHost.hostId,
+        'run.invoke',
+        operation,
+        sideEffect: true,
+      );
+      expect(
+        RunHandle.fromJson(repeated['run']).id.value,
+        RunHandle.fromJson(first['run']).id.value,
+      );
+      await expectLater(
+        manager.call(pairedMcpHost.hostId, 'run.invoke', {
+          ...operation,
+          'arguments': const {'value': 'idempotency-conflicting'},
+        }, sideEffect: true),
+        throwsA(
+          isA<AndroidHostRpcException>().having(
+            (error) => error.code,
+            'code',
+            -32003,
+          ),
+        ),
+      );
+
       final heldRun = await runtime.invoke(plainCliTool.id, const {
         'value': 'hold-until-revoked',
       }, permissionGranted: true);

@@ -228,3 +228,9 @@ Android 通过产品 RuntimePort 经 WSS 打开 Mac PTY，等待终端输出就�
 Android 经真实 RuntimePort/WSS 启动一个长时 run.invoke CLI 和一个独立远程 PTY。Mac 夹具在撤销前确认两个不同的 PID 均存活，通过真实 Host 入口撤销该设备后，在响应前等待两个 PID 都退出。Android 端没有请求取消或关闭，并断言 CLI 终态为已确认取消或结果未知，错误码与终态一致。日志仅保留整轮通过，未单独打印具体命中的终态。该夹具使用固定无副作用的 CLI 作业，未验证任意子进程树或外部副作用回滚。
 
 在 5ac3739 加本次测试改动运行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计、隔离包及 reverse 清理通过。APK SHA-256 d426106ab0a4e81fc2f847227d4f998be3644e7cff42bb734cf7fab4675bc13c。日志 /private/tmp/aggregate-a5-revoke-run.ftdWZM/runner.log，SHA-256 9e4b0aecc9f0fccd54d716d1837656ecf56c723d99f4cc1262169000ee57d619。两份 Dart 集成测试定向分析通过。生产 Host 与正式签名仍需独立验收。
+
+### 2026-12-09 · 真机重复 CLI 请求
+
+Android 用真实 Keystore 签名的同一 WSS 会话发送两个 operationId 与载荷相同的 run.invoke，两次返回同一运行编号；用该 operationId 改变参数再发，Host 返回 -32003。Mac 夹具通过 CLI 写入的文件独立核对，只有原始操作的一条执行记录。该轮按顺序发送，未验证会话重连、Host 重启或并发重发。
+
+以 b950833 加本次改动运行上述无窗口真机命令，LGE-AN10 4 KiB 通过，标记窗口审计和隔离清理通过。APK SHA-256 e335027594a829723a4e66cd4584f476c892bb9063b8ff6d5aade86bba6cf6d1。日志 /private/tmp/aggregate-a5-idempotency.zCOVGk/runner.log，SHA-256 0f8767f5e26bd89b53ab8acb0aedcbbb4f41f7390bf2c754bde81290a1887863。Host RPC 定向测试 35/35 和 Dart 定向分析通过。首轮比较了两个反序列化 RunId 对象的身份，失败记录在 /private/tmp/aggregate-a5-idempotency.sqmr5J/runner.log；复验改为比较其值。生产 WSS 仍待验。
