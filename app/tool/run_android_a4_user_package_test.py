@@ -21,6 +21,8 @@ import uuid
 import zipfile
 from typing import BinaryIO, TextIO
 
+from verify_android_native_alignment import verify_native_alignment
+
 
 APP_DIR = Path(__file__).resolve().parents[1]
 EXPECTED_SERIAL = "AEMN022427001360"
@@ -422,6 +424,11 @@ def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) ->
          cwd=APP_DIR, env=env, timeout=60)
     _run([str(build_tools / "zipalign"), "-c", "-P", "16", "4", str(APK_PATH)],
          cwd=APP_DIR, env=env, timeout=60)
+    try:
+        native_count = verify_native_alignment(APK_PATH)
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        raise PreflightError(f"APK ELF alignment validation failed: {error}") from error
+    print(f"Verified 16 KiB ZIP alignment and ELF headers for {native_count} arm64 libraries.", flush=True)
     if env.get("A4_NODE26_PROBE") == "1":
         validate_node26_apk(APK_PATH)
         print("Verified pinned Node 26 libraries and npm assets in APK.", flush=True)

@@ -736,3 +736,15 @@ APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `
 | 临时签名的完整 APKS | 91,036,917 | `7661885d6c79754f8f3b9167395ab6469cbd5a94927b170a6861c5f73bb635ba` |
 
 临时私钥已清理。这里验证的是离线分包选择及交付内容；没有执行安装、系统启动或线上分发。正式签名和 16 KB 实体设备运行仍待验收。
+
+### 2026-12-08 arm64 原生库静态对齐复验
+
+新增 app/tool/verify_android_native_alignment.py，用于逐库验证 APK/AAB 的 arm64 PT_LOAD 对齐、offset/vaddr 余数，以及 GNU_RELRO 页尾是否与后续可写数据共用一页。A4 隔离 runner 在 ZIP 对齐检查之后、允许安装之前调用同一检查。范围参见 [Android 16 KB 页面指南](https://developer.android.com/guide/practices/page-sizes)。
+
+基于 a8383a5 源码和提交版 workspace lock，使用 flutter build apk 与 flutter build appbundle，均带 --release --no-pub --target-platform android-arm64，完成普通 Release 构建。APK 和 AAB 的 7 个 arm64 库字节一致，全部通过 ELF 检查。Build Tools 36.0.0 的 zipalign -c -P 16 4 通过，Bundletool 1.18.3 validate 通过并从 AAB 读到 PAGE_ALIGNMENT_16K。普通包 ID 为 io.github.guog962464.aggregate，仍未签名，包中没有 NodeBridge 原生及 npm 负载。
+
+- 普通 APK SHA-256 9c1681774318186435c13152e38a8c0d8bb30339311d62645b0b272e06435d79
+- 普通 AAB SHA-256 435819ac5783b86d7449b28a9a24f35ff584912bf015ebf19378e9dfd2d409ff
+- A4 Node 26 stdio 隔离 APK build-only 通过，10 个 arm64 库和 APK ZIP 对齐通过，SHA-256 d8abebe77ccf21a2c18d977ea70c55c35e5efd5e60e2d7433d0173cb2da99713
+
+新增检查器回归 4/4，A4 runner 单测 41/41。此轮只构建和检查工件。正式签名、普通 Release 接入本机 Node 以及实体 16 KB 运行仍待验收。
