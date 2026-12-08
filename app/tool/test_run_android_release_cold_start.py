@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from run_android_release_cold_start import ACTIVITY, PACKAGE, PreflightError, main, validate_release_apk, validate_split_selection
+from run_android_release_cold_start import ACTIVITY, PACKAGE, PreflightError, activity_is_resumed, main, validate_release_apk, validate_split_selection
 
 
 class ReleaseArtifactTests(unittest.TestCase):
@@ -68,6 +68,29 @@ class ReleaseArtifactTests(unittest.TestCase):
                     verify.assert_not_called()
 
 
+class ResumedActivityTests(unittest.TestCase):
+    def test_android_accepts_full_and_relative_component_names_for_primary_user(self):
+        package = ACTIVITY.rsplit(".", 1)[0]
+        for class_name in (ACTIVITY, ".MainActivity"):
+            self.assertTrue(activity_is_resumed(
+                f"topResumedActivity=ActivityRecord{{id u0 {package}/{class_name} t1}}",
+                package, ACTIVITY,
+            ))
+
+    def test_rejects_other_user_package_and_activity(self):
+        for component in (
+            f"u10 {PACKAGE}/{ACTIVITY}",
+            f"u0 {PACKAGE}.other/{ACTIVITY}",
+            f"u0 {PACKAGE}/{ACTIVITY}Alias",
+            f"u0 {PACKAGE}/.MainActivity",
+        ):
+            with self.subTest(component=component):
+                self.assertFalse(activity_is_resumed(
+                    f"mResumedActivity: ActivityRecord{{id {component} t1}}",
+                    PACKAGE, ACTIVITY,
+                ))
+
+
 class ReleaseCrashAuditTests(unittest.TestCase):
     @patch("run_android_release_cold_start.time.sleep")
     @patch("run_android_release_cold_start.require_home_foreground")
@@ -78,17 +101,25 @@ class ReleaseCrashAuditTests(unittest.TestCase):
     def test_resumed_activity_passes_only_with_clean_audit(
         self, adb, finish, start, _validate, _home, _sleep
     ):
-        for errors in ([], ["isolated app native crash"], ["device crash status is unknown"]):
-            with self.subTest(errors=errors):
+        for launch_state, errors in (
+            ("COLD", []),
+            ("COLD", ["isolated app native crash"]),
+            ("COLD", ["device crash status is unknown"]),
+            ("WARM", []),
+        ):
+            with self.subTest(launch_state=launch_state, errors=errors):
                 start.reset_mock()
                 finish.reset_mock()
                 finish.return_value = errors
                 adb.reset_mock()
+                observations = [] if launch_state == "WARM" else [
+                    "123", f"topResumedActivity=ActivityRecord{{test u0 {PACKAGE}/{ACTIVITY} t1}}",
+                ]
                 adb.side_effect = [
                     SimpleNamespace(returncode=0, stdout=output)
                     for output in (
-                        "4096", "", "Success", "", "Status: ok", "123",
-                        f"topResumedActivity {PACKAGE}/{ACTIVITY}",
+                        "0", "4096", "", "Success", "", f"Status: ok\nLaunchState: {launch_state}",
+                        *observations,
                         "", "Success", "",
                     )
                 ]
@@ -99,7 +130,11 @@ class ReleaseCrashAuditTests(unittest.TestCase):
                     redirect_stderr(StringIO()) as diagnostic,
                 ):
                     run.return_value = SimpleNamespace(stdout="physical device model:phone\n")
-                    if errors:
+                    if launch_state == "WARM":
+                        with self.assertRaisesRegex(RuntimeError, "successful cold Activity launch"):
+                            main()
+                        self.assertNotIn("PASS:", output.getvalue())
+                    elif errors:
                         with self.assertRaisesRegex(RuntimeError, "cold-start check failed"):
                             main()
                         self.assertIn(errors[0], diagnostic.getvalue())

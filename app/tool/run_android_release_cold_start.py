@@ -33,6 +33,18 @@ def adb(device: str, *args: str, check: bool = True) -> subprocess.CompletedProc
     )
 
 
+def activity_is_resumed(activity_dump: str, package: str, activity: str) -> bool:
+    for line in activity_dump.splitlines():
+        if not re.match(r"\s*(?:mResumedActivity|topResumedActivity)\s*[:=]", line):
+            continue
+        match = re.search(r"\bu0\s+([^\s/]+)/([^\s}]+)", line)
+        if match and match[1] == package:
+            reported = package + match[2] if match[2].startswith(".") else match[2]
+            if reported == activity:
+                return True
+    return False
+
+
 def validate_release_apk(apk: Path) -> int:
     aapt = resolve_aapt()
     badging = subprocess.run(
@@ -146,6 +158,8 @@ def main() -> int:
         parser.error("this acceptance check requires physical Android hardware")
 
     require_home_foreground(args.device)
+    if adb(args.device, "shell", "am", "get-current-user").stdout.strip() != "0":
+        raise PreflightError("cold start requires the primary Android user")
 
     page_size = adb(args.device, "shell", "getconf", "PAGE_SIZE").stdout.strip()
     if page_size != str(args.page_size):
@@ -178,18 +192,16 @@ def main() -> int:
             check=False,
         )
         print(started.stdout.strip())
-        if started.returncode != 0 or "Status: ok" not in started.stdout:
-            raise RuntimeError("Android did not report a successful Activity launch")
+        launch_fields = set(started.stdout.splitlines())
+        if started.returncode != 0 or not {"Status: ok", "LaunchState: COLD"} <= launch_fields:
+            raise RuntimeError("Android did not report a successful cold Activity launch")
 
         time.sleep(3)
         pid = adb(args.device, "shell", "pidof", PACKAGE, check=False).stdout.strip()
         activity_state = adb(
             args.device, "shell", "dumpsys", "activity", "activities", check=False
         ).stdout
-        resumed = re.search(
-            rf"(?:mResumedActivity|topResumedActivity).*{re.escape(PACKAGE)}/{re.escape(ACTIVITY)}",
-            activity_state,
-        )
+        resumed = activity_is_resumed(activity_state, PACKAGE, ACTIVITY)
         audit = capture
         capture = None
         crash_errors = _finish_crash_audit(audit)
