@@ -409,3 +409,9 @@ flowchart LR
 使用同一四片 Release 候选补验带凭证连接。宿主回环服务只接受本轮随机合成的 Bearer Token；首次保存并调用通过，真机冷启动后无需重新输入即可重新握手、发现及调用工具，服务仅接受了凭证匹配的请求。删除连接并再次冷启动后无旧连接请求；以相同名称和 URL 新建且不填 Token，服务返回 401，界面提示认证失败且保存仍禁用。保留的界面 XML 和结果文本检查未发现合成值。记录 `/private/tmp/aggregate-a7-release-http-credentials.svBA2G/`，完成标记 `A7_RELEASE_HTTP_CREDENTIAL_RECOVERY_PASS`，测试包、转发和设备 UI XML 已清理。此结果证明 4 KiB 测试签名候选的凭证功能恢复以及删除后新连接未继承旧凭证；未直接读取或核验 Keystore 底层条目，生产 WSS 仍待验收。
 
 冷启动验收的连接页显示过「远程 MCP」，同一连接的运行页却正确标为「此设备」。连接列表和详情现在明确分开显示适配器与执行位置，例如「HTTP MCP · 本机」与「HTTP MCP · Mac Host」。Android 窄屏 Widget 回归使用相同 URL、不同执行目标，分别验证列表和详情取配置的执行目标。连接管理、导航及连接向导共 33 项通过，定向分析无问题。本次标签变更尚未重新构建或安装到设备；上文真机截图仍对应原候选。
+
+### 2026-12-09 · 新版执行位置标签的真机复验
+
+用 `e4aadbc` 和经固定哈希校验的 Node 26.14.0 输入重建普通包名 Release APK/AAB。使用 `flutter build apk/appbundle --release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`（分别调用），启用 `a3Probe`、`a4Node26Probe`、`a4NodeProductCandidate`、`a4RequireIsolatedNpm`。未签名 APK SHA-256 `8d6aa78c8167106dcdef3a6d60eb5389151d9146662263248fb8255cadd1476a`，未签名 AAB SHA-256 `c236bc34c9e9b038dda48a7b0e458616bc7dbe0ad1ad9774d4768473fcacb656`。Bundletool 1.18.3 验证通过，AAB 为 `PAGE_ALIGNMENT_16K`；经测试证书生成的四个安装分包与 APK/AAB 对照 1788 项 payload 一致，16 KiB ELF 和 ZIP 对齐检查均通过。
+
+在 LGE-AN10 4 KiB 真机安装四片并按哈希回读，产品界面保存回环 HTTP MCP 后，连接列表显示「HTTP MCP · 本机」，详情显示「HTTP MCP · 本机 · 就绪」。完成标记 `A7_RELEASE_HTTP_EXECUTION_LABEL_PASS`，测试包、转发及临时 UI XML 已清理，手机恢复桌面。证据位于 `/private/tmp/aggregate-release-label-refresh.fSdhDu/`，分包对照 JSON SHA-256 `fe1544504978bfc5a046bf16dd6c82d3e8adff899adb8672ba849e3bd7782860`。Mac Host 标签的验收仍为 Widget 级别，生产 WSS、正式签名和 16 KiB 实机仍开放。
