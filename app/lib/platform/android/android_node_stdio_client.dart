@@ -30,7 +30,7 @@ final class AndroidNodeStdioClient {
     List<String> arguments = const [],
   }) async {
     if (requireIsolation) {
-      throw UnsupportedError('当前构建要求独立运行，不能打开本机交互终端。');
+      throw UnsupportedError('当前构建要求独立运行，不能打开本机交互终端。请在运行页选择单次运行。');
     }
     reference.validate();
     final session = await _channel.invokeMethod<String>('open', {

@@ -16,9 +16,10 @@ void main() {
   const pkg = '12345678-c2c22843';
   const reference = NpmCliReference(packageId: NpmPackageId(pkg), bin: 'echo');
   late Directory dir;
-  late int opens, closes, largestWrite;
+  late int opens, closes, largestWrite, terminalOpens;
   late Completer<void> openStarted, resumeOpen;
   late bool pauseOpen;
+  late bool isolatedCliAvailable;
   late bool failFirstTerminalClose;
   late List<String> closedTerminals;
   Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(
@@ -54,10 +55,11 @@ void main() {
         ],
       };
     });
-    opens = closes = largestWrite = 0;
+    opens = closes = largestWrite = terminalOpens = 0;
     openStarted = Completer<void>();
     resumeOpen = Completer<void>();
     pauseOpen = false;
+    isolatedCliAvailable = false;
     failFirstTerminalClose = false;
     closedTerminals = [];
     var starting = 0;
@@ -68,8 +70,11 @@ void main() {
       switch (call.method) {
         case 'available':
           return true;
+        case 'isolatedCliAvailable':
+          return isolatedCliAvailable;
         case 'open':
           if ((call.arguments as Map)['terminal'] == true) {
+            terminalOpens++;
             final session = 'terminal-${terminals.length + 1}';
             terminals.add(session);
             return session;
@@ -207,6 +212,48 @@ void main() {
             .openTerminal(reference),
         throwsUnsupportedError,
       );
+    },
+  );
+
+  test(
+    'ready isolated CLI refuses a terminal before opening a worker',
+    () async {
+      isolatedCliAvailable = true;
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: dir,
+        credentialStore: _Credentials(),
+        nodeProbeClient: const AndroidNodeProbeClient(
+          integrationIsolatedCliChannel: MethodChannel('aggregate/node_stdio'),
+          requireIsolatedExecution: true,
+        ),
+      );
+      addTearDown(runtime.dispose);
+      final connection = await runtime.addConnection(
+        const ConnectionSpec(
+          kind: ConnectionKind.cli,
+          label: 'Isolated CLI',
+          npmCli: reference,
+        ),
+      );
+      final capability = (await runtime.searchCapabilities(
+        const SearchQuery('echo'),
+      )).single;
+      expect(
+        (await runtime.listConnections()).single.status,
+        ConnectionStatus.ready,
+      );
+      expect(runtime.canOpenTerminal(capability.id), isFalse);
+      await expectLater(
+        runtime.openTerminal(CliCommand(connection.id, const [])),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('单次运行'),
+          ),
+        ),
+      );
+      expect(terminalOpens, 0);
     },
   );
 

@@ -985,3 +985,7 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 离线复核历史脱敏报告，crash 和 all 两份记录的过滤后回溯均为空，仍无法识别 destroyed mutex 的所有者。用 NDK r30 的 `llvm-readelf -n` 检查留存的当前普通候选 APK/AAB 和既有隔离 Release APK。三份容器各有 10 个 arm64 ELF，均有 8 个 GNU Build ID；普通 APK 与 AAB 的逐库摘要和 Build ID 一致。三个包内 `libnode.so` 的 SHA-256 均为 `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5`，与固定构建输入逐字节一致，输入和包内库都未声明 GNU Build ID。另一未声明 Build ID 的库为 `libflutter_pty2.so`。
 
 当前候选的 `libaggregate_node_probe.so` 有 Build ID `bfa8d3af04a56206729667cc5adae20e256126f1`。将来若该候选发生崩溃，应按准确容器及库 SHA-256 留存 `libnode.so` 和对应符号输入，同时记录报告中的模块、相对 PC、PID/TID、请求及代次。当前制品的摘要不能反推历史崩溃二进制，历史 SIGABRT 仍开放。清单 `/private/tmp/aggregate-native-build-id.Cewf2u/build-id-inventory.json` SHA-256 `2308136f1a42efc63d2f0006d7e66afcc547b42a49caa1c7324341c0e529a52f`。本轮未操作设备。
+
+### 2026-12-09 · 严格隔离本机终端拒绝路径
+
+使用 RuntimePort 公开接口构造已就绪、能走独立 UID 单次执行的本机 npm CLI。断言能力不显示交互入口，直接请求打开终端也不会调用 Worker。旧拒绝提示未告知可单次运行；新提示指向运行页。stdio 与运行页两个测试文件共 24 项通过，定向 analyze 通过。日志 `/private/tmp/aggregate-a4-pty-policy-green.log`。此改动不增加 PTY 支持，本轮无构建或设备操作。
