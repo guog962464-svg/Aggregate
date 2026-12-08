@@ -686,15 +686,15 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
     if (current == null || checkingActivity) return;
     setState(() => checkingActivity = true);
     try {
-      final summaries = await widget.runtime.listRecentRuns();
-      if (!mounted) return;
-      RunSummary? matching;
-      for (final summary in summaries) {
-        if (summary.id.value == current.id.value) {
-          matching = summary;
-          break;
-        }
-      }
+      final runtime = widget.runtime;
+      final matching = runtime is RunActivityLookupPort
+          ? await (runtime as RunActivityLookupPort).lookupRunActivity(
+              current.id,
+            )
+          : (await runtime.listRecentRuns())
+                .where((summary) => summary.id.value == current.id.value)
+                .firstOrNull;
+      if (!mounted || handle != current) return;
       if (matching == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('活动记录尚未提供终态；未重新执行，请稍后再检查执行端。')),

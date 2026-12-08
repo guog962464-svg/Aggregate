@@ -286,3 +286,11 @@ MacRuntime 在独立内存凭证存储中保存合成 Bearer Token，经真实 H
 复用 4423f35 普通包名测试签名四片，LGE-AN10 现场 4 KiB，安装后回读匹配。产品界面经过直连 Wi-Fi WSS 配对测试 Mac Host，先执行普通 CLI 基线，再打开固定的等待命令。确认 Mac 已启动该命令（PID 50312 当时存活），随后从 Mac 回环控制端点仅中断夹具自身的活动 WSS 隧道。手机结果页保留「配对 Mac」，显示「结果待确认」与「检查活动状态」。继续观察 20 秒后，Mac 夹具确认等待命令只启动一次。标记窗口无目标包崩溃，测试包已卸载，桌面恢复。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-terminal-denied.AdQykr/product-dispatched-drop.py，退出 0。Mac 夹具及定向 analyze 通过。同目录日志 `product-dispatched-drop.log` SHA-256 `bc7c786ccd7a27b13609ebd36509c22cf76fae75d28a20e8b6cbea61a1d22e4d`，结果页截图 `product-dispatched-cli-result.png` SHA-256 `a3be5c31373be66d29c316a7108259ee6f63a011c8387ba63dbc009f001b7517`。测试证明命令实际派发后失去后续响应的 UI 和观察窗口内无重跑，未证实首个派发回执丢失、Host 重启后幂等或生产环境。
+
+### 2026-12-09 · 检查活动恢复同一次远程运行的终态
+
+Android 运行页的「检查活动状态」在已收到 Mac 运行编号时，通过执行端及远程运行编号找到对应活动。Host 返回同一能力的明确终态才替换本次查询中的「结果待确认」；仍在运行的条目、同能力其他运行和没有回执的调用均保持待确认。查询不发送新的运行请求，本轮恢复结果未改写离线历史缓存。Android RuntimePort、运行页及回环 WSS 61 项定向测试和 analyze 通过。
+
+以 2a1d648 加本次产品修改重建测试候选。原始 APK SHA-256 `3f91046abef55299efad62137d306fe4ff3e738eb3fabc90403c69afbb1e9dad`，AAB `c5c059e57f9fe3443fcfd89ba1b7b893838792edc853599086f1f9b1e5724630`；四片身份、测试签名、1788 项载荷、16 KiB 静态与 AAB 对齐配置通过。对照报告 `dd8d5c96a1266c941fbc0f45f9e0f4ce96fe1ae4e7c53a782bb492aa83c1a301`。
+
+LGE-AN10 现场 4 KiB，四个候选分包回读匹配。经 Wi-Fi WSS 配对测试 Mac Host，收到 CLI 已启动（PID 53107）后切断本次测试隧道，手机显示「结果待确认」。Host 的 30 秒命令期限结束后，在原结果页点击「检查活动状态」，显示「已超时」和「配对 Mac」，Mac 只记录一次启动。标记窗口审计与清理通过。从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 -u /private/tmp/aggregate-remote-activity-recovery.L83KxQ/product-remote-activity.py，退出 0。日志 `product-remote-activity.log` SHA-256 `8ed28df6543bdf11152634efb91714ad54888de6e3985d6d27eca8cc59fdb3bd`，截图 `product-recovered-cli-result.png` SHA-256 `c2df70536d7a899c88e26f191e9cf6b4bead663fbb726dcd9f4ba6dbe0123b6e`。首次回执丢失、生产 Host 和 16 KiB 实体仍待验收。

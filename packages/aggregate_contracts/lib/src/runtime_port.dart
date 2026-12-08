@@ -41,6 +41,11 @@ abstract interface class RuntimePort {
   Future<void> closeTerminal(TerminalSession session);
 }
 
+/// Resolves a live run handle to its activity record without starting a run.
+abstract interface class RunActivityLookupPort {
+  Future<RunSummary?> lookupRunActivity(RunId id);
+}
+
 /// Lets a runtime declare which actions can open an interactive terminal
 /// without changing their persistent capability IDs.
 abstract interface class TerminalCapabilityPort {

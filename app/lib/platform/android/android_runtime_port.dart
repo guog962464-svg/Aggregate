@@ -25,6 +25,7 @@ final class AndroidRuntimePort
     with WidgetsBindingObserver
     implements
         RuntimePort,
+        RunActivityLookupPort,
         ConnectionAccountPort,
         ConnectionSetupPort,
         ConnectionSetupTargetPort,
@@ -1252,23 +1253,40 @@ final class AndroidRuntimePort
                 ?.capability;
             if (capability == null) continue;
             final runId = RunId(_remoteRunKey(host.hostId, summary.id.value));
-            if (summaries.any((item) => item.id.value == runId.value) ||
-                _matchesCachedRemoteActivity(summaries, capability, summary)) {
-              continue;
-            }
-            summaries.add(
-              RunSummary(
-                runId,
-                capability.id,
-                RunEvent(
-                  runId: runId,
-                  sequence: summary.latest.sequence,
-                  state: summary.latest.state,
-                  occurredAt: summary.latest.occurredAt,
-                  failure: summary.latest.failure,
-                ),
+            final existing = summaries.indexWhere(
+              (item) => item.id.value == runId.value,
+            );
+            final remoteSummary = RunSummary(
+              runId,
+              capability.id,
+              RunEvent(
+                runId: runId,
+                sequence: summary.latest.sequence,
+                state: summary.latest.state,
+                occurredAt: summary.latest.occurredAt,
+                failure: summary.latest.failure,
               ),
             );
+            if (existing >= 0) {
+              final cached = summaries[existing];
+              if (cached.capability.key == capability.id.key &&
+                  cached.latest.state == RunState.outcomeUnknown &&
+                  switch (summary.latest.state) {
+                    RunState.succeeded ||
+                    RunState.failed ||
+                    RunState.cancelled ||
+                    RunState.timedOut => true,
+                    _ => false,
+                  }) {
+                summaries[existing] = remoteSummary;
+              }
+            } else if (!_matchesCachedRemoteActivity(
+              summaries,
+              capability,
+              summary,
+            )) {
+              summaries.add(remoteSummary);
+            }
           }
         } on Object {
           // A Host may deny activity access or disconnect while another
@@ -1280,6 +1298,15 @@ final class AndroidRuntimePort
       (a, b) => b.latest.occurredAt.compareTo(a.latest.occurredAt),
     );
     return List.unmodifiable(summaries.take(100));
+  }
+
+  @override
+  Future<RunSummary?> lookupRunActivity(RunId id) async {
+    final run = _runs[id.value];
+    final activityId = run == null ? id : _activityRunId(run);
+    return (await listRecentRuns())
+        .where((summary) => summary.id.value == activityId.value)
+        .firstOrNull;
   }
 
   String _remoteRunKey(String hostId, String remoteRunId) =>

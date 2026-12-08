@@ -1925,6 +1925,69 @@ void main() {
   });
 
   test(
+    'checks remote activity by acknowledged run ID without replaying',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-remote-activity-recovery-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final manager = _FakeRemoteHostManager()
+        ..rpcFailureMethod = 'run.subscribe'
+        ..rpcFailureCode = -32013;
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        hostManager: manager,
+      );
+      addTearDown(runtime.dispose);
+      final capability = (await runtime.searchCapabilities(
+        const SearchQuery('search'),
+      )).single;
+      final handle = await runtime.invoke(capability.id, const {});
+      await runtime
+          .watchRun(handle.id)
+          .firstWhere((event) => event.state == RunState.outcomeUnknown);
+      manager.rpcFailureMethod = null;
+
+      RunSummary summary(String handle, RunState state) {
+        final id = RunId(handle);
+        return RunSummary(
+          id,
+          manager.hostCapability.id,
+          RunEvent(
+            runId: id,
+            sequence: 4,
+            state: state,
+            occurredAt: DateTime.now().toUtc(),
+          ),
+        );
+      }
+
+      manager.recentRuns = [
+        summary('different-run', RunState.succeeded),
+        summary('mac-run-1', RunState.running),
+      ];
+      expect(
+        (await runtime.lookupRunActivity(handle.id))?.latest.state,
+        RunState.outcomeUnknown,
+      );
+      manager.recentRuns = [summary('mac-run-1', RunState.succeeded)];
+      final resolved = await runtime.lookupRunActivity(handle.id);
+      expect(resolved?.id.value, 'remote-run:$_hostId:mac-run-1');
+      expect(resolved?.latest.state, RunState.succeeded);
+      expect(
+        (await runtime.listRecentRuns()).where(
+          (run) => run.id.value == resolved?.id.value,
+        ),
+        hasLength(1),
+      );
+      expect(
+        manager.methods.where((method) => method == 'run.invoke'),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
     'revoked Host authorization never reroutes a connection to Android',
     () async {
       final directory = await Directory.systemTemp.createTemp(
