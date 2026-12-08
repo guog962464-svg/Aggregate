@@ -350,3 +350,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 为 `ba6f047` 构建的普通包名候选重新导出 arm64 `releaseRuntimeClasspath`，包含 95 个组件、347 条运行依赖及 96 条约束，其 APK 摘要与 98904b9 的制品记录一致。仅 APK 清单使用此图。APK 和 AAB 各自读取包内依赖与通知；39 条静态链接边的复用仅绑定字节相同的 `libnode.so`，未移绑旧候选的动态加载观测。
 
 证据目录为 `/private/tmp/aggregate-a7-recovery-release.mNtQey`。Gradle 图 SHA-256 `d1e32e22a860517589a1f9585800ea7800fbef9c800425cf196010cbc9c0341c`。APK 清单为 483 个组件、294 条依赖记录，SHA-256 `96a96ea37d3bd4bb858ddeca6ecf224702f9da49f9a24a10c0d625f4d211cc5b`；AAB 为 385 个组件、198 条依赖记录，SHA-256 `7a9a9ba9bd3ccea01c20e6dc8bf42fb2196521a8e46701ac31a6edda64ff1ffd`。两份清单通过本地 CycloneDX 1.6 schema、引用、容器哈希和包内通知摘要核对，组成仍标记 `incomplete`。平台来源与发行许可仍开放。
+
+### 2026-12-09 · 认证与权限提示候选 SBOM
+
+d65f00c 归档的 24425ac 产物，与 98904b9 的 ba6f047 产物逐项比较 1788 个载荷路径，只变更 `lib/arm64-v8a/libapp.so`。在与实际构建一致的 arm64、固定 Node 26、严格隔离配置下重新导出绑定新 APK 的 Gradle 图，95 个组件、347 条运行时边、96 条约束，图 SHA-256 `df7c92d464c48b637772dd20f6c3526182f086e61ca0c7c22a7de266b533cad9`。
+
+证据目录 `/private/tmp/aggregate-a7-inline-recovery-release.e0eTKE`。APK 清单 483 组件／294 条依赖记录，SHA-256 `61d83604fdd9f15f30e4387e4dc695fe77bd61751b4b460d7f542235526396f5`；AAB 清单 385 组件／198 条依赖记录，SHA-256 `933c6dabd6527d1905f292544f60c375f26841a4e3fd53a554dabcd2538f9381`。两份均通过 CycloneDX 1.6 schema、依赖引用、制品哈希及包内 9 种通知摘要核对。39 条 Node 静态链接边按完全相同的库字节复用，Gradle 图只绑定 APK，旧 Loader 观察不移绑。状态保持 `incomplete`，完整平台来源及发行许可仍待闭合。本轮未重建或操作设备。
