@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -180,6 +181,48 @@ void main() {
           (await first.listInstalledNpmPackages()).single.id.value,
           a4StdioPackageId,
         );
+        final cli = await first.addConnection(
+          const ConnectionSpec(
+            kind: ConnectionKind.cli,
+            label: 'Terminal fixture',
+            npmCli: NpmCliReference(
+              packageId: NpmPackageId(a4StdioPackageId),
+              bin: a4TerminalBin,
+            ),
+          ),
+        );
+        final session = await first.openTerminal(CliCommand(cli.id, const []));
+        final terminalOutput = StreamIterator(first.watchTerminal(session));
+        expect(
+          await terminalOutput.moveNext().timeout(const Duration(seconds: 15)),
+          isTrue,
+        );
+        expect(terminalOutput.current, contains('TTY:true,true,true'));
+        await first.writeTerminal(session, 'x');
+        expect(
+          await terminalOutput.moveNext().timeout(const Duration(seconds: 15)),
+          isTrue,
+        );
+        expect(terminalOutput.current, contains('INPUT:x'));
+        await first.closeTerminal(session);
+        await terminalOutput.cancel();
+        final removedSession = await first.openTerminal(
+          CliCommand(cli.id, const []),
+        );
+        final removedOutput = StreamIterator(
+          first.watchTerminal(removedSession),
+        );
+        expect(
+          await removedOutput.moveNext().timeout(const Duration(seconds: 15)),
+          isTrue,
+        );
+        await first.removeConnection(cli.id);
+        await expectLater(
+          first.writeTerminal(removedSession, 'x'),
+          throwsA(isA<ArgumentError>()),
+        );
+        await removedOutput.cancel();
+
         late ConnectionId id;
         late ConnectionId otherId;
         late String firstInstance;

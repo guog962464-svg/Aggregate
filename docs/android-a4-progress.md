@@ -514,3 +514,11 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 先在 LGE-AN10 / Android 15 / 4 KB 上用隔离 JS bin 验证新模式，旧实现报告 `TTY:false,false,false`，测试失败且标记窗口无隔离应用崩溃。接入后同一真机用例报告三个流均为 TTY、启用 raw 模式并从主端收到输入 `x` 后回显；同一用例的双 MCP 会话、退出恢复及 CLI 取消等既有断言通过，标记窗口 crash audit 未发现隔离应用崩溃。隔离 APK SHA-256 `dc3c6f32796870524c3554ebb5815e6907fb3c5537b5f785f0f57f7e118a6e6f`。三个 Flutter 宿主测试文件 13/13、两个 POSIX 测试和 integration 文件定向 analyze 通过；测试包清理、Launcher 前台。
 
 这只是 Debug 通道与 Node 进程的基础纵切：尚未接入 RuntimePort 的终端会话或 Flutter 终端界面，未实现终端尺寸调整、控制终端/信号语义或真实 TUI 验收；TTY 将 stdout/stderr 合流。主应用进程为创建 PTY 加载 NodeProbe native library；该行为及资源占用需后续审查。历史 SIGABRT 根因、正式 Release 与 16 KB 实机仍开放。
+
+### 2026-12-08 本机 CLI 的 RuntimePort 终端会话
+
+在 Debug NodeBridge 可用时，`AndroidRuntimePort` 可为已保存且就绪的本机 npm CLI 连接打开 PTY、读取输出、写入和关闭；删除连接或释放 runtime 时关闭其本机会话。入口仍使用受管理的 package ID/bin 和参数校验。Mac Host 终端及 MCP 管道保持原有路径。
+
+LGE-AN10 / Android 15 / 4 KB 隔离包回归覆盖 RuntimePort 打开会话、三个标准流为 TTY、输入及回显、调用关闭、删除连接后会话不可写；同一 stdio 集成文件 2/2 通过，标记窗口无隔离包崩溃。APK SHA-256 `d939f12053a6acd4a46da9bf709e2f78438adaf8133a8c314d54c932edd42ab2`。三个相关 Flutter 宿主测试文件 46/46 通过，修改文件定向分析无问题。旧版本机终端入口在该实机回归中先以 UnsupportedError 失败。
+
+此阶段尚未接入终端界面、尺寸调整、控制终端与中断信号，不代表通用 TUI 已可用；PTY 合并 stdout/stderr。普通 Release 仍不包含 NodeBridge。12 月 4 日历史 SIGABRT 根因、正式签名和 16 KB 真机验收仍开放，本轮无新增崩溃不消除历史记录。

@@ -28,6 +28,21 @@ final class AndroidNodeStdioClient {
     return args;
   }
 
+  Future<AndroidNodeTerminal> openTerminal(
+    NpmCliReference reference, {
+    List<String> arguments = const [],
+  }) async {
+    reference.validate();
+    final session = await _channel.invokeMethod<String>('open', {
+      'packageId': reference.packageId.value,
+      'bin': reference.bin,
+      'arguments': validateArguments(arguments),
+      'terminal': true,
+    });
+    if (session == null || session.isEmpty) throw StateError('本机终端未启动');
+    return AndroidNodeTerminal._(_Pipe(session));
+  }
+
   Future<AndroidMcpSession> connect(
     String id,
     NpmCliReference reference, {
@@ -48,6 +63,36 @@ final class AndroidNodeStdioClient {
       closeWorker: pipe.close,
     );
   }
+}
+
+final class AndroidNodeTerminal {
+  AndroidNodeTerminal._(this._pipe);
+  final _Pipe _pipe;
+
+  Stream<String> get output async* {
+    try {
+      yield* utf8.decoder.bind(_pipe.output.stream);
+    } finally {
+      await close();
+    }
+  }
+
+  Future<void> write(String text) async {
+    if (_pipe._closing != null) throw StateError('本机终端已关闭');
+    final bytes = Uint8List.fromList(utf8.encode(text));
+    for (var i = 0; i < bytes.length; i += _chunkBytes) {
+      await _channel.invokeMethod<void>('write', {
+        'session': _pipe.session,
+        'bytes': Uint8List.sublistView(
+          bytes,
+          i,
+          math.min(i + _chunkBytes, bytes.length),
+        ),
+      });
+    }
+  }
+
+  Future<void> close() => _pipe.close();
 }
 
 const _channel = MethodChannel('aggregate/node_stdio');

@@ -103,6 +103,7 @@ final class AndroidRuntimePort
       <String, Map<String, _AndroidRemoteConnection>>{};
   final _remoteCapabilities = <String, _AndroidRemoteCapability>{};
   final _remoteTerminals = <String, _AndroidRemoteTerminal>{};
+  final _localTerminals = <String, _AndroidLocalTerminal>{};
   final _npmOperations = <String, _AndroidNpmPackageOperation>{};
   String? _activeNpmCleanupId;
   NpmPackageOperationId? _activeNpmCleanupOwner;
@@ -141,6 +142,10 @@ final class AndroidRuntimePort
     for (final run in _runs.values) {
       await run.remoteNotifications?.cancel();
     }
+    for (final terminal in _localTerminals.values.toList()) {
+      await terminal.worker.close();
+    }
+    _localTerminals.clear();
     for (final terminal in _remoteTerminals.values.toList()) {
       await _closeRemoteTerminal(terminal);
     }
@@ -1337,6 +1342,13 @@ final class AndroidRuntimePort
         rethrow;
       }
       _entries.remove(id.value);
+      final terminals = _localTerminals.entries
+          .where((item) => item.value.connectionId == id.value)
+          .toList();
+      for (final terminal in terminals) {
+        _localTerminals.remove(terminal.key);
+        await terminal.value.worker.close();
+      }
       await _retireEntry(entry);
     });
   }
@@ -2805,7 +2817,32 @@ final class AndroidRuntimePort
   Future<TerminalSession> openTerminal(CliCommand command) async {
     final remote = _remoteConnectionFor(command.connection);
     if (remote == null) {
-      throw UnsupportedError('终端仅支持配对 Mac Host 上的 CLI 连接');
+      return _mutate(() async {
+        final entry = _entries[command.connection.value];
+        final reference = entry?.spec.npmCli;
+        if (_disposing ||
+            entry == null ||
+            entry.retired ||
+            entry.spec.kind != ConnectionKind.cli ||
+            reference == null) {
+          throw UnsupportedError('终端仅支持本机 npm CLI 或配对 Mac Host 的 CLI 连接');
+        }
+        if (entry.status != ConnectionStatus.ready ||
+            _removingNpmPackageIds.contains(reference.packageId.value)) {
+          throw StateError('本机 CLI 连接不可用');
+        }
+        final worker = await _stdio.openTerminal(
+          reference,
+          arguments: command.arguments,
+        );
+        if (_disposing || entry.retired) {
+          await worker.close();
+          throw StateError('连接已关闭');
+        }
+        final id = _newId('local-terminal');
+        _localTerminals[id] = _AndroidLocalTerminal(entry.id, worker);
+        return TerminalSession(id);
+      });
     }
     if (remote.connection.kind != ConnectionKind.cli) {
       throw ArgumentError('只有 CLI 连接可以打开终端');
@@ -2826,6 +2863,8 @@ final class AndroidRuntimePort
 
   @override
   Stream<String> watchTerminal(TerminalSession session) {
+    final local = _localTerminals[session.id];
+    if (local != null) return local.worker.output;
     final remote = _remoteTerminals[session.id];
     if (remote == null) return Stream.error(ArgumentError('终端会话不存在'));
     if (!remote.closed) {
@@ -2836,10 +2875,12 @@ final class AndroidRuntimePort
 
   @override
   Future<void> writeTerminal(TerminalSession session, String text) async {
-    final remote = _activeRemoteTerminal(session);
     if (text.length > 1024 * 1024 || text.contains('\u0000')) {
       throw const FormatException('终端输入无效');
     }
+    final local = _localTerminals[session.id];
+    if (local != null) return local.worker.write(text);
+    final remote = _activeRemoteTerminal(session);
     await hostManager.call(remote.hostId, 'terminal.write', {
       'operationId': _newHostOperationId(),
       'terminalId': remote.terminalId,
@@ -2853,6 +2894,9 @@ final class AndroidRuntimePort
     int columns,
     int rows,
   ) async {
+    if (_localTerminals.containsKey(session.id)) {
+      throw UnsupportedError('本机终端尺寸调整尚未实现');
+    }
     final remote = _activeRemoteTerminal(session);
     if (columns < 1 || columns > 400 || rows < 1 || rows > 200) {
       throw const FormatException('终端尺寸无效');
@@ -2867,6 +2911,9 @@ final class AndroidRuntimePort
 
   @override
   Future<void> interruptTerminal(TerminalSession session) async {
+    if (_localTerminals.containsKey(session.id)) {
+      throw UnsupportedError('本机终端中断尚未实现');
+    }
     final remote = _activeRemoteTerminal(session);
     await hostManager.call(remote.hostId, 'terminal.interrupt', {
       'operationId': _newHostOperationId(),
@@ -2876,6 +2923,8 @@ final class AndroidRuntimePort
 
   @override
   Future<void> closeTerminal(TerminalSession session) async {
+    final local = _localTerminals.remove(session.id);
+    if (local != null) return local.worker.close();
     final remote = _remoteTerminals[session.id];
     if (remote == null || remote.closeRequested) return;
     remote.closeRequested = true;
@@ -3274,6 +3323,12 @@ final class _AndroidDeviceConnectionSetupPort
   @override
   Future<void> cancelNpmPackageOperation(NpmPackageOperationId id) =>
       runtime.cancelNpmPackageOperation(id);
+}
+
+final class _AndroidLocalTerminal {
+  _AndroidLocalTerminal(this.connectionId, this.worker);
+  final String connectionId;
+  final AndroidNodeTerminal worker;
 }
 
 final class _AndroidRemoteTerminal {
