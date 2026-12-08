@@ -1,5 +1,7 @@
 #pragma once
 #include <fcntl.h>
+#include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -24,6 +26,27 @@ inline bool connect_stdio(int input, int output, int diagnostic) {
          !same_pipe(i, e) && !same_pipe(o, e) &&
          dup2(input, STDIN_FILENO) >= 0 && dup2(output, STDOUT_FILENO) >= 0 &&
          dup2(diagnostic, STDERR_FILENO) >= 0;
+}
+
+// Attach a PTY slave in a dedicated worker process. The caller owns the
+// descriptor; process-wide stdio is changed only after validation succeeds.
+// A failed dup2 requires the one-shot worker to exit.
+inline bool connect_terminal(int slave) {
+  const int flags = fcntl(slave, F_GETFL);
+  char path[128];
+  if (slave <= STDERR_FILENO || flags == -1 || (flags & O_ACCMODE) != O_RDWR ||
+      !isatty(slave) || ptsname_r(slave, path, sizeof(path)) == 0 ||
+      ttyname_r(slave, path, sizeof(path)) != 0) {
+    return false;
+  }
+#if defined(__APPLE__)
+  if (strncmp(path, "/dev/ttys", 9) != 0) return false;
+#else
+  if (strncmp(path, "/dev/pts/", 9) != 0) return false;
+#endif
+  return dup2(slave, STDIN_FILENO) >= 0 &&
+         dup2(slave, STDOUT_FILENO) >= 0 &&
+         dup2(slave, STDERR_FILENO) >= 0;
 }
 
 }  // namespace aggregate_node

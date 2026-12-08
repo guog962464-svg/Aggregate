@@ -498,3 +498,11 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 基于 `8ba964c`，在仅由隔离 stdio integration 用例引用的 Dart FFI 夹具中调用 Android libc：`posix_openpt`、`grantpt`、`unlockpt`、打开 slave 并检查 `isatty`，设置 raw 模式及 80×24 窗口，通过主从两端分别传输一个字节，再关闭描述符。该探针在 LGE-AN10 / Android 15 / API 35 / arm64 / 4 KB 的隔离应用 UID 下通过；同一 stdio integration 目标及标记窗口 crash audit 通过。隔离测试 APK SHA-256 `cde71126a84e8ccdbf1ba6ff36bfbd5c4e5368fe80145e63af717f6e96111f6a`，定向 Flutter analyze 无问题。结束后隔离包和普通包均未安装，Launcher 前台。
 
 这证明该设备上应用进程可使用基本 PTY API，不启动 Node 或子进程，也没有实现 terminal session、控制终端、resize 事件传递、输入输出流或实际 TUI。其结果不能外推到其他 Android 设备、16 KB 设备或正式 Release，也不解决历史 SIGABRT；交互式本机 CLI 与 A4 产品目标仍开放。
+
+### 2026-12-08 本机终端 PTY 从端接入底层切片
+
+在用户确认独立伪终端描述符测试边界后，新增 `connect_terminal` 原生接缝，要求可读写的 PTY 从端并在校验后映射到专用进程的 stdin/stdout/stderr；拒绝普通文件、PTY 主端和只读从端。MCP `connect_stdio` 仍保留独立管道及 stderr 分离约束。失败的 dup2 需要一次性工作进程退出，不能继续运行。
+
+新增 POSIX 子进程测试先因接口缺失编译失败，随后在 macOS 通过，核对三个标准流的 isatty、从主端输入及 stdout/stderr 返回；既有 MCP 管道测试也通过。NDK r30 arm64/API 29 编译同一测试，在 LGE-AN10 Android 15 / 4 KB 的 shell 进程执行退出 0，二进制 SHA-256 `d549badd0b58da6e4ca83523535fba11d6c11e2f6174387613e338dfd2c81625`，设备临时二进制已删除。Node 26 隔离 stdio Debug APK 仅构建及静态校验通过，SHA-256 `94b7bb65f55915d2d03f87efab4853329616a67b703c005abe1721d1bb65be47`。
+
+该接缝尚无 JNI、Binder、Node 启动、终端输入/resize/中断或 Flutter 产品接口接入；真机 shell 不是应用 UID，不能替代应用内终端运行。本机交互 CLI、正式 Release、历史 SIGABRT 和 16 KB 真机仍开放。
