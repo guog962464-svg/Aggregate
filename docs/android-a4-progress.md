@@ -622,3 +622,11 @@ npm 工作进程被强制终止时，进程内的清理回调不能执行。下�
 LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包内构造残留，再调用公开 RuntimePort 安装 `semver@7.8.6`，断言残留被清除。既有 CLI、npm stdio MCP 及运行时重开回读用例继续通过。Node v26.14.0，2 项通过、11 项按场景跳过，标记窗口内无隔离包崩溃。该轮模拟的是残留状态，未在手机上强杀正在安装的工作进程。隔离包已卸载、普通包仍未安装、Launcher 前台。Debug 测试 APK SHA-256 `30a2f9db23d665ecc93178b7dfdd7fe2cfbbf682add93aac5a1efb7e9c27fff0`，日志 `/private/tmp/aggregate-a4-staging-recovery.W98IOy`。
 
 非 debuggable 的 Node 26 隔离 Release 也重新构建并校验，APK SHA-256 `db9300c0040f8d81771340b455de976186576da2746414565b3ec4d535b1074d`。该包包含相同的脚本字节，包身份、测试签名及十个 arm64 库的 ELF 和 APK ZIP 对齐均通过。本轮新增 Release 未安装。历史 SIGABRT、正式签名、发行许可和实体 16 KiB 验收仍开放。
+
+### 2026-12-08 npm 晋升中断恢复
+
+为覆盖安装目录已从 `.staging` 移到 `versions`、但 `packages.json` 尚未发布的窗口，安装晋升前会在 `.staging` 写入与目标 package ID 绑定的 `promotion-<id>.json` 标记。下次受支持的安装先读取已登记包，再回收暂存与标记：已登记 ID 只清标记；未登记 ID 仅在目标是 `versions` 下真实、规范的直接目录时删除该目录；目标缺失时只清标记。损坏/不匹配标记、符号链接及没有匹配标记的目录保留。注册表仍是判断包是否已发布的权威来源；恢复不会推断上次操作结果或重放包安装。
+
+宿主测试先在两处原子文件移动后执行实际 `SIGKILL`，旧逻辑下 2 项均失败；加入恢复标记后 `node --test app/android/nodebridge/test/a4-user-package-probe.test.js` 在 Node v24.14.1 下 13/13 通过。回归分别断言移动后、注册表发布前会回收未登记目录且保留既有包和无标记目录；注册表发布后即使同包重试被拒绝，也保留已登记包并清除残留标记。`node --check` 与 `git diff --check` 通过。
+
+以 Node v26.14.0 固定输入构建 arm64 Debug APK 和测试签名、非 debuggable 的隔离 Release APK；两份 APK 内 `a4-user-package-probe.js` 都与源码逐字节相同，脚本 SHA-256 `a84076ecab9f161dabbee3c227ef19ef0db93ea907877c754799a8e51a990192`。Debug APK SHA-256 `a45bf785565aaa0343320c84aeb4a0c865b8d3b16634fe8c818a74f7fd8dcc8e`；隔离 Release APK SHA-256 `ce08caa85d4ba5389d25264e2b12f3ad349cce672e5189cfae91c991b9954129`。隔离 Release 的签名、包身份、非 debuggable、10 个 arm64 ELF 的 16 KiB 对齐与 APK ZIP 对齐校验通过。此次只做离线宿主 SIGKILL 与 APK build-only；没有在 Android 上强杀实际 npm worker，也没有验证突然断电/fsync 耐久性。12 月 4 日 NodeProbe `a3-event-reader` 历史 SIGABRT 根因、正式签名、发行许可和实体 16 KiB 运行仍开放。

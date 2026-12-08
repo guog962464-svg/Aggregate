@@ -36,6 +36,7 @@ let explicitExitCode;
 let commandError;
 let stagePath;
 let promotedPath;
+let promotionMarkerPath;
 let promotionCommitted = false;
 let cliResult;
 let finalized = false;
@@ -432,7 +433,54 @@ function configureNpmEnvironment(installRoot, stagePath) {
   process.env.npm_config_update_notifier = 'false';
 }
 
-function reclaimInstallStaging() {
+function lstatOrNull(candidate) {
+  try {
+    return fs.lstatSync(candidate);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function reclaimInterruptedPromotions(registeredPackageIds) {
+  const registered = new Set(registeredPackageIds);
+  const entries = fs.opendirSync(stagingRoot);
+  try {
+    for (let entry = entries.readSync(); entry !== null; entry = entries.readSync()) {
+      const match = /^promotion-(\d+-[a-f0-9]{8})\.json$/.exec(entry.name);
+      if (!match || !entry.isFile()) continue;
+
+      const markerPath = path.join(stagingRoot, entry.name);
+      if (fs.realpathSync(markerPath) !== markerPath) continue;
+      const markerStat = fs.lstatSync(markerPath);
+      if (!markerStat.isFile() || markerStat.size > 1024) continue;
+      let marker;
+      try {
+        marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
+      } catch {
+        continue;
+      }
+      const packageId = match[1];
+      if (marker.schemaVersion !== 1 || marker.packageId !== packageId) continue;
+
+      // The registry is authoritative: never remove a package already published there.
+      // Only an exact recovery marker authorizes rollback of an unregistered version.
+      if (!registered.has(packageId)) {
+        const versionPath = path.join(versionsRoot, packageId);
+        const versionStat = lstatOrNull(versionPath);
+        if (versionStat) {
+          if (!versionStat.isDirectory() || fs.realpathSync(versionPath) !== versionPath) continue;
+          fs.rmSync(versionPath, {recursive: true, force: true});
+        }
+      }
+      fs.rmSync(markerPath, {force: true});
+    }
+  } finally {
+    entries.closeSync();
+  }
+}
+
+function reclaimInstallStaging(registeredPackageIds) {
   fs.mkdirSync(stagingRoot, {recursive: true});
   if (fs.realpathSync(stagingRoot) !== stagingRoot) {
     throw new Error('package staging root is not canonical');
@@ -450,11 +498,13 @@ function reclaimInstallStaging() {
   } finally {
     entries.closeSync();
   }
+  reclaimInterruptedPromotions(registeredPackageIds);
 }
 
 function installRequestedPackage() {
   const {name, version} = parsePinnedSpec(request.packageSpec);
   const existingPackages = readInstalledPackages();
+  reclaimInstallStaging(existingPackages.map((item) => item.id));
   if (existingPackages.some((item) => item.packageSpec === request.packageSpec)) {
     throw new Error('exact npm package version is already installed');
   }
@@ -465,7 +515,6 @@ function installRequestedPackage() {
   if (existingPackages.length >= MAX_INSTALLED_PACKAGES) {
     throw new Error('installed npm package limit reached');
   }
-  reclaimInstallStaging();
   const stageId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   const nextStage = path.join(stagingRoot, stageId);
   fs.mkdirSync(nextStage);
@@ -543,20 +592,28 @@ function promoteInstalledPackage(npmExitCode) {
   const metadata = JSON.parse(packageMetadata);
 
   const versionId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  promotedPath = path.join(versionsRoot, versionId);
+  const nextPromotedPath = path.join(versionsRoot, versionId);
+  if (lstatOrNull(nextPromotedPath)) throw new Error('generated package ID already exists');
+  const nextPromotionMarkerPath = path.join(stagingRoot, `promotion-${versionId}.json`);
+  fs.writeFileSync(nextPromotionMarkerPath,
+    JSON.stringify({schemaVersion: 1, packageId: versionId}) + '\n', {flag: 'wx', mode: 0o600});
+  promotionMarkerPath = nextPromotionMarkerPath;
   fs.mkdirSync(versionsRoot, {recursive: true});
-  fs.renameSync(stagePath, promotedPath);
+  fs.renameSync(stagePath, nextPromotedPath);
   stagePath = null;
+  promotedPath = nextPromotedPath;
   writePackageMetadata(promotedPath, metadata);
+  const nextPackageIds = [...readPackageRegistry(), versionId];
+  if (installedPackageCapabilityBytes(nextPackageIds) > MAX_PACKAGE_CAPABILITY_BYTES) {
+    throw new Error('installed package inventory exceeds the capability size limit');
+  }
+  writePackageRegistry(nextPackageIds);
+  promotionCommitted = true;
   try {
-    const nextPackageIds = [...readPackageRegistry(), versionId];
-    if (installedPackageCapabilityBytes(nextPackageIds) > MAX_PACKAGE_CAPABILITY_BYTES) {
-      throw new Error('installed package inventory exceeds the capability size limit');
-    }
-    writePackageRegistry(nextPackageIds);
-    promotionCommitted = true;
-  } catch (error) {
-    throw error;
+    fs.rmSync(promotionMarkerPath, {force: true});
+    promotionMarkerPath = undefined;
+  } catch {
+    // The registry is authoritative; a later install removes this committed marker.
   }
   return {promoted: true, ...installedPackageForResult(versionId, metadata)};
 }
@@ -671,7 +728,14 @@ function finalize() {
     } catch (error) {
       recordError(error);
       if (stagePath) fs.rmSync(stagePath, {recursive: true, force: true});
-      if (promotedPath && !promotionCommitted) fs.rmSync(promotedPath, {recursive: true, force: true});
+      if (promotedPath && !promotionCommitted) {
+        fs.rmSync(promotedPath, {recursive: true, force: true});
+        promotedPath = undefined;
+      }
+      if (promotionMarkerPath && !promotionCommitted && !promotedPath) {
+        fs.rmSync(promotionMarkerPath, {force: true});
+        promotionMarkerPath = undefined;
+      }
       result = {promoted: false, packageSpec: request.packageSpec,
         npmExitCode, error: errorSummary(error)};
     }

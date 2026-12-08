@@ -56,6 +56,16 @@ function createFixture() {
     const at = spec.lastIndexOf('@');
     const name = spec.slice(0, at);
     const version = spec.slice(at + 1);
+    if (name === '@fixture/before-registry' || name === '@fixture/after-registry') {
+      const rename = fs.renameSync;
+      fs.renameSync = (from, to) => {
+        rename(from, to);
+        if ((name === '@fixture/before-registry' && path.basename(path.dirname(to)) === 'versions') ||
+            (name === '@fixture/after-registry' && path.basename(to) === 'packages.json')) {
+          process.kill(process.pid, 'SIGKILL');
+        }
+      };
+    }
     const packageRoot = path.join(prefix, 'node_modules', name);
     if (name === '@fixture/link') {
       const outsideRoot = path.join(__dirname, 'linked-package-outside-install');
@@ -467,6 +477,55 @@ test('install rejects a redirected staging root without writing into it', (t) =>
   assert.equal(install.result.promoted, false);
   assert.match(install.result.error, /staging root is not canonical/);
   assert.deepEqual(fs.readdirSync(destination), []);
+});
+
+test('the next install rolls back a move interrupted before registry publication', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const original = runProbe(fixture, {action: 'install', packageSpec: 'fixture-cli@1.0.0'}).result;
+  const versions = path.join(fixture.packageStore, 'versions');
+  const untracked = '1000-aabbccdd';
+  fs.mkdirSync(path.join(versions, untracked));
+  const before = new Set(fs.readdirSync(versions));
+  const interrupted = runProbe(fixture, {action: 'install', packageSpec: '@fixture/before-registry@1.0.0'});
+  assert.equal(interrupted.signal, 'SIGKILL');
+  assert.equal(interrupted.result, null);
+  const abandoned = fs.readdirSync(versions).filter((id) => !before.has(id));
+  assert.equal(abandoned.length, 1);
+  const marker = path.join(fixture.packageStore, '.staging', `promotion-${abandoned[0]}.json`);
+  assert.ok(fs.existsSync(marker));
+  const retry = runProbe(fixture, {action: 'install', packageSpec: 'fixture-cli@2.0.0'}).result;
+  assert.equal(retry.promoted, true);
+  assert.equal(fs.existsSync(path.join(versions, abandoned[0])), false);
+  assert.equal(fs.existsSync(marker), false);
+  assert.deepEqual(fs.readdirSync(versions).sort(), [original.packageId, retry.packageId, untracked].sort());
+});
+
+test('the next install preserves a package published before the worker was killed', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const interrupted = runProbe(fixture, {action: 'install', packageSpec: '@fixture/after-registry@1.0.0'});
+  assert.equal(interrupted.signal, 'SIGKILL');
+  assert.equal(interrupted.result, null);
+  const registry = path.join(fixture.packageStore, 'packages.json');
+  const [published] = JSON.parse(fs.readFileSync(registry, 'utf8')).packageIds;
+  assert.ok(published);
+  const staging = path.join(fixture.packageStore, '.staging');
+  const marker = path.join(staging, `promotion-${published}.json`);
+  assert.ok(fs.existsSync(marker));
+  assert.ok(fs.statSync(path.join(fixture.packageStore, 'versions', published)).isDirectory());
+  const duplicate = runProbe(fixture, {action: 'install', packageSpec: '@fixture/after-registry@1.0.0'});
+  assert.equal(duplicate.result.promoted, false);
+  assert.match(duplicate.result.error, /already installed/);
+  assert.equal(fs.existsSync(marker), false);
+  const next = runProbe(fixture, {action: 'install', packageSpec: 'fixture-cli@2.0.0'}).result;
+  assert.equal(next.promoted, true);
+  assert.equal(fs.existsSync(marker), false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(registry, 'utf8')).packageIds, [published, next.packageId]);
+  const original = runProbe(fixture, {
+    action: 'run-cli', packageId: published, packageCliBin: 'fixture-cli', cliArgs: [],
+  });
+  assert.equal(original.result.exitCode, 4);
 });
 
 test('explicit cleanup refuses registered and unsafe targets and removes only an unregistered version', (t) => {
