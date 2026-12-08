@@ -37,14 +37,24 @@ mcp.McpServer createAndroidHostMcpFixture({
   server.registerPrompt(
     'fixture_prompt',
     description: 'Returns a fixture marker',
-    callback: (_, _) async => mcp.GetPromptResult(
-      messages: [
-        mcp.PromptMessage(
-          role: mcp.PromptMessageRole.user,
-          content: mcp.TextContent(text: 'prompt-fixture:$resourceText'),
-        ),
-      ],
-    ),
+    argsSchema: const {
+      'value': mcp.PromptArgumentDefinition(description: 'Fixture marker'),
+    },
+    callback: (arguments, _) async {
+      final value = arguments?['value'];
+      return mcp.GetPromptResult(
+        messages: [
+          mcp.PromptMessage(
+            role: mcp.PromptMessageRole.user,
+            content: mcp.TextContent(
+              text: value == null
+                  ? 'prompt-fixture:$resourceText'
+                  : 'prompt-fixture:$resourceText:$value',
+            ),
+          ),
+        ],
+      );
+    },
   );
   return server;
 }
