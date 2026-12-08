@@ -124,6 +124,71 @@ void main() {
             sealEcho: true,
           );
           await verifyIsolatedMcp(runtime, files);
+          final cancellableConnection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated cancellable fixture',
+              npmCli: NpmCliReference(
+                packageId: NpmPackageId(a4StdioPackageId),
+                bin: a4StdioBin,
+              ),
+            ),
+          );
+          final cancellable =
+              (await runtime.searchCapabilities(
+                const SearchQuery(a4StdioBin),
+              )).singleWhere(
+                (item) =>
+                    item.id.connection.value == cancellableConnection.id.value,
+              );
+          final activeRun = await runtime.invoke(cancellable.id, const {
+            'argv': ['--hold-for-cancel'],
+          }, permissionGranted: true);
+          final readiness = Stopwatch()..start();
+          var ready = false;
+          while (!ready && readiness.elapsed < const Duration(seconds: 8)) {
+            try {
+              ready =
+                  await isolatedChannel.invokeMethod<bool>(
+                    'testIsolatedCliReady',
+                    {'runId': activeRun.id.value},
+                  ) ??
+                  false;
+            } on PlatformException catch (error) {
+              if (error.code != 'unavailable') rethrow;
+            }
+            if (!ready) {
+              await Future<void>.delayed(const Duration(milliseconds: 30));
+            }
+          }
+          expect(ready, isTrue, reason: 'Installed CLI never produced output');
+          await runtime.cancel(activeRun.id);
+          final cancelled = await runtime
+              .watchRun(activeRun.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 8));
+          expect(cancelled.state, RunState.outcomeUnknown);
+          expect(cancelled.failure?.code, RuntimeErrorCode.outcomeUnknown);
+          final recovery = await runtime.invoke(cancellable.id, const {
+            'argv': ['--verify-after-cancel'],
+          }, permissionGranted: true);
+          final recovered = await runtime
+              .watchRun(recovery.id)
+              .firstWhere(
+                (event) =>
+                    event.failure != null || event.state == RunState.succeeded,
+              )
+              .timeout(const Duration(seconds: 8));
+          expect(
+            recovered.state,
+            RunState.succeeded,
+            reason: recovered.failure?.message,
+          );
+          expect(recovered.blocks.first.value, 'installed cli recovered\n');
+          await runtime.removeConnection(cancellableConnection.id);
           await verifyRegistryMcp(runtime);
           final installation = await runtime.installNpmPackage(
             const NpmPackageSpec(name: 'semver', version: '7.8.6'),

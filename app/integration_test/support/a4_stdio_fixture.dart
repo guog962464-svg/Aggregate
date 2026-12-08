@@ -90,6 +90,15 @@ Future<void> stageA4StdioFixture(
 
 const _echoSource = r'''
 'use strict';
+if (process.argv[2] === '--hold-for-cancel') {
+  console.log('installed cli ready');
+  setTimeout(() => process.exit(73), 30000);
+  return;
+}
+if (process.argv[2] === '--verify-after-cancel') {
+  console.log('installed cli recovered');
+  return;
+}
 const instance = require('node:crypto').randomUUID();
 let calls = 0;
 require('node:readline').createInterface({input:process.stdin}).on('line', line => {

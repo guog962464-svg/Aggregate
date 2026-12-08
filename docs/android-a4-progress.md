@@ -893,3 +893,9 @@ LGE-AN10 / 4 KiB 预检 Launcher 前台且普通及隔离包均未安装。安�
 从 registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，通过原始 bin 的 stdio 握手及功能发现，工作台显示 36 项。Echo 返回 `Echo: product-candidate-4k`，资源页显示 `architecture.md` 的 URI、Markdown MIME 及正文标题。应用 PID 21407 / `u0_a1371`，独立 Worker PID 24510 / `u0_i9901`。仅停止并重启本次安装的候选后，工作台恢复 36 项，新应用 PID 25777、新独立 Worker PID 25884；未复跑重启后的工具调用。
 
 安装前到恢复检查后的 crash buffer 无新增该包匹配行。卸载本次候选并核对包不存在、Launcher 前台。候选和 UI XML、PID、签名与崩溃日志位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。此项覆盖普通包名候选整包在本地测试证书下的运行。生产签名、更新已有正式安装、普通包名的 AAB 分包运行、发行许可与渠道、独立 PTY 和 16 KiB 实体设备仍未验收。
+
+### 2026-12-08 · 独立 UID 已安装 CLI 经 RuntimePort 取消
+
+将已有封存包夹具作为 Android 本机 CLI 保存连接，从 RuntimePort 启动等待命令。独立 Worker 写出就绪标记后，通过同一个公开运行编号发出取消。原调用在 8 秒内收到 `RunState.outcomeUnknown` 和对应错误码，保留缺失有效退出回执时的产品语义。随后同一已保存连接成功运行第二条命令并得到固定输出，测试移除临时连接。这个子项使用预置封存脚本，不将另有真实 registry 安装覆盖的包计作取消目标，也未单独读取被取消 Worker 的 PID。
+
+LGE-AN10 现场 4096 bytes/page，运行受保护的 Node 26 Debug `--run-device --scenario isolated-cli` 退出 0，完成标记和标记窗口崩溃审计通过。APK SHA-256 `631a6c1fe60aba33ff9942ed1cabef604494899776a4d6e53a2355a10a47def1`，日志 `/private/tmp/aggregate-a4-installed-cli-cancel.MZ6078/runner.log`。定向 Dart 分析通过，临时包清理后 user 0 无 Aggregate 包，HONOR Launcher 在前台。普通正式签名包、16 KiB 设备及历史 SIGABRT 根因仍开放。
