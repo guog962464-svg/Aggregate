@@ -28,6 +28,11 @@ EXPECTED_LIBRARIES = {
     "lib/arm64-v8a/libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
     "lib/arm64-v8a/libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
 }
+EXPECTED_NOTICES = {
+    "Node-v26.14.0-LICENSE.txt": "8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c",
+    "NDK-r30-NOTICE.txt": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58",
+    "NDK-r30-LLVM-NOTICE.txt": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+}
 SOURCE_ROOT = "node-v26.14.0"
 SOURCE_PREFIXES = (
     f"{SOURCE_ROOT}/src/",
@@ -91,7 +96,36 @@ def extract_node_headers(archive: Path, destination: Path) -> dict[str, str]:
     return extracted
 
 
-def prepare(apk: Path, source_archive: Path, output: Path) -> dict[str, object]:
+def stage_notices(source_archive: Path, ndk: Path, assets: Path) -> None:
+    destination = assets / "a4-node26-notices"
+    destination.mkdir(parents=True)
+    with tarfile.open(source_archive, "r:xz") as archive:
+        member = archive.getmember(f"{SOURCE_ROOT}/LICENSE")
+        if not member.isfile():
+            raise ValueError("Node LICENSE archive member is not a regular file")
+        license_file = archive.extractfile(member)
+        if license_file is None:
+            raise ValueError("could not read the Node LICENSE archive member")
+        with license_file:
+            license_text = license_file.read()
+    node_license = "Node-v26.14.0-LICENSE.txt"
+    if sha256_bytes(license_text) != EXPECTED_NOTICES[node_license]:
+        raise ValueError("Node LICENSE SHA-256 mismatch")
+    (destination / node_license).write_bytes(license_text)
+    llvm_notices = sorted(ndk.glob("toolchains/llvm/prebuilt/*/NOTICE"))
+    if len(llvm_notices) != 1:
+        raise ValueError("provide the installed NDK r30 root with one LLVM prebuilt NOTICE")
+    for name, source in (
+        ("NDK-r30-NOTICE.txt", ndk / "NOTICE"),
+        ("NDK-r30-LLVM-NOTICE.txt", llvm_notices[0]),
+    ):
+        data = source.read_bytes()
+        if sha256_bytes(data) != EXPECTED_NOTICES[name]:
+            raise ValueError(f"{name} SHA-256 mismatch")
+        (destination / name).write_bytes(data)
+
+
+def prepare(apk: Path, source_archive: Path, output: Path, ndk: Path) -> dict[str, object]:
     apk = checked_input(apk, EXPECTED_APK_SHA256, "Node 26 candidate APK")
     source_archive = checked_input(
         source_archive, EXPECTED_SOURCE_SHA256, "Node v26.14.0 source archive"
@@ -140,6 +174,7 @@ def prepare(apk: Path, source_archive: Path, output: Path) -> dict[str, object]:
         if missing:
             raise ValueError(f"Node 26 include inputs are incomplete: {missing!r}")
 
+        stage_notices(source_archive, ndk, stage / "assets")
         manifest: dict[str, object] = {
             "schemaVersion": 1,
             "candidateApk": str(apk),
@@ -149,6 +184,7 @@ def prepare(apk: Path, source_archive: Path, output: Path) -> dict[str, object]:
             "nodeVersion": "v26.14.0",
             "abi": "arm64-v8a",
             "libraries": library_hashes,
+            "noticeSha256": EXPECTED_NOTICES,
             "headerFilesExtracted": len(extracted_headers),
             "headerFileSha256": extracted_headers,
             "requiredHeaderSha256": {
@@ -171,9 +207,11 @@ def main() -> int:
     parser.add_argument("--apk", type=Path, default=DEFAULT_APK)
     parser.add_argument("--source-archive", type=Path, default=DEFAULT_SOURCE_ARCHIVE)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--ndk", type=Path,
+                        default=Path.home() / "Library/Android/sdk/ndk/30.0.16248370")
     args = parser.parse_args()
     try:
-        manifest = prepare(args.apk, args.source_archive, args.output)
+        manifest = prepare(args.apk, args.source_archive, args.output, args.ndk.expanduser())
     except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as error:
         parser.error(str(error))
     print(
@@ -185,6 +223,7 @@ def main() -> int:
                     "candidateApkSha256",
                     "headerFilesExtracted",
                     "libraries",
+                    "noticeSha256",
                     "nodeVersion",
                     "sourceArchiveSha256",
                 )

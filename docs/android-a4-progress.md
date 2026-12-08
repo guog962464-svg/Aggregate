@@ -580,3 +580,11 @@ Dart 订阅暂停时，终端和本机 stdio MCP 的共享读取端停止发出�
 从 SHA-256 已固定的 Node v26.14.0 tar.xz 独立枚举 src、V8 include 和 libuv include 三个前缀下的 617 个构建输入文件。逐个比对准备目录与归档完全一致。将按路径排序、无多余空白的 JSON 路径到 SHA-256 映射摘要固定为 5001ee90f45bbfe14205a3521e759eeb9a71bf3f5e8eaa36ef4bf584af9a8275。
 
 A4 runner 在启动构建前同时核对固定映射及实际文件。修改本地头后同时改写清单、缺失或额外输入、符号链接均被拒绝。Android 工具测试 69/69，Node 26 stdio APK build-only 通过，10 个 arm64 库 ELF 与 ZIP 对齐通过。APK SHA-256 仍为 2b1fdde5284abeb880a5ecc92bf7df32b1760eb3fe54266a788f67e607319870。该门禁核对实际编译输入，正式构建签名证明、最终 NOTICE 与发行法律审查仍待完成。
+
+### 2026-12-08 Node 26 隔离 APK 的许可原文
+
+Node 26 的隔离 Debug APK 新增 assets/a4-node26-notices 内三份已校验原文：固定 Node v26.14.0 源码归档的 LICENSE，以及当前 r30 NDK 的根 NOTICE 和 LLVM NOTICE。prepare_a4_node26_probe.py 在外部输入目录生成这些资产，A4 runner 分别验证输入目录与最终 APK 的文件哈希及唯一性。旧准备目录需用更新后的脚本重建；可通过 --ndk 指定安装的 NDK r30 根。
+
+本轮重新准备的输入见 /private/tmp/aggregate-node26-notices.GRJ8uD/inputs。Node LICENSE、NDK 根和 LLVM NOTICE 的 SHA-256 分别为 8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c、a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58 和 f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1。
+
+Android 工具 70 项及独立准备器 2 项测试均通过。隔离 stdio APK build-only 通过 10 个 arm64 库的 ELF/ZIP 对齐、签名、身份、许可文本与原生库哈希校验。APK SHA-256 3f82cb47e3469e841134a2a200afffd3da3d502aa5953a1a1b64385f59645c98。随包原文只证明上述文件已交付，完整组件表达式、额外 NOTICE 义务、正式来源证明和法律发行审批仍开放。

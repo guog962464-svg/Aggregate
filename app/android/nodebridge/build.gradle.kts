@@ -55,6 +55,11 @@ android {
         sourceSets.getByName("main").jniLibs.setSrcDirs(
             listOf(File(node26Root, "jniLibs")),
         )
+        val node26Assets = File(node26Root, "assets")
+        require(File(node26Assets, "a4-node26-notices/Node-v26.14.0-LICENSE.txt").isFile) {
+            "Prepare the Node 26 inputs with their matching LICENSE and NOTICE assets"
+        }
+        sourceSets.getByName("main").assets.srcDir(node26Assets)
     } else if (allProbeAbis) {
         sourceSets.getByName("main").jniLibs.srcDir("src/allAbis/jniLibs")
     }

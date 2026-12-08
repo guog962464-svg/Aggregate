@@ -248,6 +248,18 @@ class Node26ApkTests(unittest.TestCase):
             for name in ("libnode.so", "libc++_shared.so")
         }
         self.enterContext(patch("run_android_a4_user_package_test.NODE26_LIBRARIES", hashes))
+        self.notice = "assets/a4-node26-notices/Node-v26.14.0-LICENSE.txt"
+        self.entries[self.notice] = b"node license"
+        self.enterContext(patch("run_android_a4_user_package_test.NODE26_NOTICES", {
+            "Node-v26.14.0-LICENSE.txt": hashlib.sha256(self.entries[self.notice]).hexdigest(),
+        }))
+
+    def test_rejects_replaced_notice(self):
+        self.entries[self.notice] = b"old license"
+        self.write_apk()
+        with self.assertRaisesRegex(PreflightError, "notice hash mismatch"):
+            validate_node26_apk(self.apk)
+
 
     def write_apk(self):
         with zipfile.ZipFile(self.apk, "w") as archive:

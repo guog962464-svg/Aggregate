@@ -59,6 +59,11 @@ NODE26_LIBRARIES = {
 # SHA-256 of the sorted, compact JSON path-to-SHA map independently read
 # from the pinned Node source archive, using the preparer's source prefixes.
 NODE26_HEADER_INVENTORY_SHA256 = "5001ee90f45bbfe14205a3521e759eeb9a71bf3f5e8eaa36ef4bf584af9a8275"
+NODE26_NOTICES = {
+    "Node-v26.14.0-LICENSE.txt": "8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c",
+    "NDK-r30-NOTICE.txt": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58",
+    "NDK-r30-LLVM-NOTICE.txt": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+}
 CRASH_AUDIT_TAG = "A4UserPackageRunner"
 CRASH_INDICATOR = re.compile(
     r"(?:pthread_mutex_lock called on a destroyed mutex|fatal signal|SIGABRT|"
@@ -251,6 +256,12 @@ def gradle_environment() -> dict[str, str]:
             manifest.get("headerFileSha256"),
             manifest.get("headerFilesExtracted"),
         )
+        if manifest.get("noticeSha256") != NODE26_NOTICES:
+            raise PreflightError("prepare the Node 26 inputs again with the pinned NOTICE assets")
+        for name, expected in NODE26_NOTICES.items():
+            notice = input_root / "assets" / "a4-node26-notices" / name
+            if not notice.is_file() or _sha256_file(notice) != expected:
+                raise PreflightError(f"Node 26 input notice hash mismatch: {name}")
         env["ORG_GRADLE_PROJECT_a4Node26Probe"] = "true"
         env["ORG_GRADLE_PROJECT_a4Node26InputRoot"] = str(input_root.resolve())
     return env
@@ -372,6 +383,7 @@ def validate_node26_apk(apk: Path) -> None:
         "assets/a4-npm-generated/envelope.js",
         "assets/a4-npm-manifest.json",
         *(prefix + name for name in NODE26_LIBRARIES),
+        *("assets/a4-node26-notices/" + name for name in NODE26_NOTICES),
     }
     try:
         with zipfile.ZipFile(apk) as archive:
@@ -389,6 +401,11 @@ def validate_node26_apk(apk: Path) -> None:
                     actual = _sha256_stream(entry)
                 if actual != expected:
                     raise PreflightError(f"Node 26 APK library hash mismatch: {name}")
+            for name, expected in NODE26_NOTICES.items():
+                with archive.open("assets/a4-node26-notices/" + name) as entry:
+                    actual = _sha256_stream(entry)
+                if actual != expected:
+                    raise PreflightError(f"Node 26 APK notice hash mismatch: {name}")
     except zipfile.BadZipFile as error:
         raise PreflightError(f"Node 26 APK ZIP could not be read: {error}") from error
 
