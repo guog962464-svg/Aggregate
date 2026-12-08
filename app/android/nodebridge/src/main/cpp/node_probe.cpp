@@ -51,6 +51,45 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeProbeService_nativeStart(
   return start_node(arguments);
 }
 
+// PTY endpoints belong to the debug-only caller and its one-shot worker.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_io_github_guog962464_aggregate_NodeStdioChannel_nativeOpenTerminal(
+    JNIEnv* env, jobject) {
+  int master = posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC);
+  if (master < 0) return nullptr;
+  char path[128];
+  if (grantpt(master) != 0 || unlockpt(master) != 0 ||
+      ptsname_r(master, path, sizeof(path)) != 0) {
+    close(master);
+    return nullptr;
+  }
+  int slave = open(path, O_RDWR | O_NOCTTY | O_CLOEXEC);
+  if (slave < 0) {
+    close(master);
+    return nullptr;
+  }
+  jintArray result = env->NewIntArray(2);
+  if (!result) {
+    close(master);
+    close(slave);
+    return nullptr;
+  }
+  jint fds[] = {master, slave};
+  env->SetIntArrayRegion(result, 0, 2, fds);
+  if (env->ExceptionCheck()) {
+    close(master);
+    close(slave);
+    return nullptr;
+  }
+  return result;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectTerminal(
+    JNIEnv*, jclass, jint slave) {
+  return aggregate_node::connect_terminal(slave);
+}
+
 // Called only in the dedicated, one-shot :mcp_node service process.
 extern "C" JNIEXPORT jboolean JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeConnectStdio(

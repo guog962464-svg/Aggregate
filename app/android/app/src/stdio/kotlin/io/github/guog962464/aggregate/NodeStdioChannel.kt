@@ -21,6 +21,8 @@ import java.util.concurrent.Executors
 
 /** One process per session. Pull stdout with backpressure and drain stderr separately. */
 internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
+    private external fun nativeOpenTerminal(): IntArray?
+
     private val app = context.applicationContext
     private val channel = MethodChannel(messenger, "aggregate/node_stdio")
     private val main = Handler(Looper.getMainLooper())
@@ -44,10 +46,11 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             if (args !is List<*> || args.size > 32 || args.any { it !is String }) {
                 return result.error("invalidArgument", "Invalid startup arguments", null)
             }
+            val terminal = call.argument<Boolean>("terminal") ?: false
             val session = UUID.randomUUID().toString()
             val service = slots.acquire(session)
                 ?: return result.error("stdioCapacity", "All local MCP workers are in use", null)
-            val next = Worker(session, service, id, bin, args.map { it as String }.toTypedArray(), result)
+            val next = Worker(session, service, id, bin, args.map { it as String }.toTypedArray(), terminal, result)
             workers[session] = next
             next.bind()
             return
@@ -70,7 +73,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         workers.values.toList().forEach { it.release(null) }
     }
 
-    private inner class Worker(val id: String, val service: Class<out NodeStdioService>, val pkg: String, val bin: String, val args: Array<String>, var opening: MethodChannel.Result?) : ServiceConnection {
+    private inner class Worker(val id: String, val service: Class<out NodeStdioService>, val pkg: String, val bin: String, val args: Array<String>, val terminal: Boolean, var opening: MethodChannel.Result?) : ServiceConnection {
         private val owner = Binder()
         private val control = Executors.newSingleThreadExecutor()
         private val reader = Executors.newSingleThreadExecutor()
@@ -95,6 +98,10 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             if (disposed || remote != null) return
             val api = INodeStdioWorker.Stub.asInterface(binder)
             remote = api
+            if (terminal) {
+                openTerminal(api)
+                return
+            }
             val owned = mutableListOf<Fd>()
             fun pipe() = Fd.createPipe().also { owned.addAll(it) }
             try {
@@ -128,6 +135,42 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                     }
                 }
             } catch (_: Exception) {
+                owned.forEach { it.closeQuietly() }
+                release(null)
+            }
+        }
+
+        private fun openTerminal(api: INodeStdioWorker) {
+            val owned = mutableListOf<Fd>()
+            try {
+                System.loadLibrary("aggregate_node_probe")
+                val endpoints = nativeOpenTerminal()
+                    ?: throw IllegalStateException("PTY unavailable")
+                val master = Fd.adoptFd(endpoints[0]).also { owned.add(it) }
+                val slave = Fd.adoptFd(endpoints[1]).also { owned.add(it) }
+                val readEnd = Fd.dup(master.fileDescriptor).also { owned.add(it) }
+                stdin = Fd.AutoCloseOutputStream(master)
+                stdout = Fd.AutoCloseInputStream(readEnd)
+                control.execute {
+                    try {
+                        api.startTerminal(owner, pkg, bin, args, slave)
+                        main.post {
+                            if (!disposed) {
+                                main.removeCallbacks(deadline)
+                                opening?.success(id)
+                                opening = null
+                            }
+                        }
+                    } catch (_: Exception) {
+                        main.post { release(null) }
+                    } finally {
+                        slave.closeQuietly()
+                    }
+                }
+            } catch (_: Exception) {
+                owned.forEach { it.closeQuietly() }
+                release(null)
+            } catch (_: LinkageError) {
                 owned.forEach { it.closeQuietly() }
                 release(null)
             }

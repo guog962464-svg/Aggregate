@@ -7,5 +7,7 @@ import android.os.ParcelFileDescriptor;
 interface INodeStdioWorker {
     void start(IBinder owner, String packageId, String bin, in String[] arguments, in ParcelFileDescriptor input,
             in ParcelFileDescriptor output, in ParcelFileDescriptor diagnostic);
+    void startTerminal(IBinder owner, String packageId, String bin, in String[] arguments,
+            in ParcelFileDescriptor slave);
     void terminate(IBinder owner);
 }

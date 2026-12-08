@@ -32,6 +32,40 @@ void main() {
         await verifyAndroidPty();
         final files = await androidApplicationSupportDirectory();
         await stageA4StdioFixture(files, info['applicationId'] as String);
+        const terminalChannel = MethodChannel('aggregate/node_stdio');
+        final ptySession = await terminalChannel.invokeMethod<String>('open', {
+          'packageId': a4StdioPackageId,
+          'bin': a4TerminalBin,
+          'terminal': true,
+        });
+        expect(ptySession, isNotNull);
+        Future<String> readTerminalLine() async {
+          final output = <int>[];
+          while (!output.contains(10)) {
+            final chunk = await terminalChannel
+                .invokeMethod<Uint8List>('read', {'session': ptySession})
+                .timeout(const Duration(seconds: 15));
+            if (chunk == null) {
+              throw StateError('Terminal closed before output');
+            }
+            output.addAll(chunk);
+          }
+          return utf8.decode(output);
+        }
+
+        try {
+          expect(await readTerminalLine(), contains('TTY:true,true,true'));
+          await terminalChannel.invokeMethod<void>('write', {
+            'session': ptySession,
+            'bytes': Uint8List.fromList(utf8.encode('x')),
+          });
+          expect(await readTerminalLine(), contains('INPUT:x'));
+        } finally {
+          await terminalChannel.invokeMethod<void>('close', {
+            'session': ptySession,
+          });
+        }
+
         final dir = await Directory.systemTemp.createTemp('a4-stdio-runtime-');
         addTearDown(() => dir.delete(recursive: true));
         Future<AndroidRuntimePort> open() => AndroidRuntimePort.open(

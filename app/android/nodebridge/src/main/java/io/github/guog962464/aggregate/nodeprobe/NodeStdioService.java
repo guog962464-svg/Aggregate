@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
+    private static native boolean nativeConnectTerminal(int slave);
     private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);
 
     private void requireClient() {
@@ -47,7 +48,7 @@ public class NodeStdioService extends Service {
                 IBinder.DeathRecipient death = () -> stopOwnedWorker(token);
                 try {
                     token.linkToDeath(death, 0);
-                    new Thread(() -> runWorker(id, bin, argv, input, output, diagnostic), "mcp-node").start();
+                    new Thread(() -> runWorker(id, bin, argv, input, output, diagnostic, false), "mcp-node").start();
                 } catch (RemoteException | RuntimeException | Error failure) {
                     owner.compareAndSet(token, null);
                     throw failure;
@@ -59,6 +60,31 @@ public class NodeStdioService extends Service {
                     close(output);
                     close(diagnostic);
                 }
+            }
+        }
+
+        @Override public void startTerminal(IBinder token, String id, String bin,
+                String[] arguments, ParcelFileDescriptor slave) throws RemoteException {
+            boolean handedOff = false;
+            try {
+                requireClient();
+                if (token == null || id == null || id.length() > 128 || !id.matches("[0-9]+-[a-f0-9]{8}") ||
+                        bin == null || !bin.matches("[a-z0-9][a-z0-9._-]{0,127}") || slave == null) {
+                    throw new IllegalArgumentException("Invalid terminal worker request");
+                }
+                final byte[][] argv = encodeArguments(arguments);
+                if (!owner.compareAndSet(null, token)) throw new IllegalStateException("Worker busy");
+                IBinder.DeathRecipient death = () -> stopOwnedWorker(token);
+                try {
+                    token.linkToDeath(death, 0);
+                    new Thread(() -> runWorker(id, bin, argv, slave, null, null, true), "terminal-node").start();
+                } catch (RemoteException | RuntimeException | Error failure) {
+                    owner.compareAndSet(token, null);
+                    throw failure;
+                }
+                handedOff = true;
+            } finally {
+                if (!handedOff) close(slave);
             }
         }
 
@@ -88,7 +114,7 @@ public class NodeStdioService extends Service {
     }
 
     private void runWorker(String id, String bin, byte[][] arguments, ParcelFileDescriptor input,
-            ParcelFileDescriptor output, ParcelFileDescriptor diagnostic) {
+            ParcelFileDescriptor output, ParcelFileDescriptor diagnostic, boolean terminal) {
         try {
             File dir = getFilesDir().getCanonicalFile();
             File entry = new File(dir, "aggregate-stdio-worker.cjs");
@@ -105,9 +131,9 @@ public class NodeStdioService extends Service {
                 temporary.delete();
             }
             System.loadLibrary("aggregate_node_probe");
-            if (!nativeConnectStdio(input.getFd(), output.getFd(), diagnostic.getFd())) {
-                throw new IOException("Invalid worker pipes");
-            }
+            boolean connected = terminal ? nativeConnectTerminal(input.getFd()) :
+                    nativeConnectStdio(input.getFd(), output.getFd(), diagnostic.getFd());
+            if (!connected) throw new IOException("Invalid worker descriptors");
             close(input);
             close(output);
             close(diagnostic);

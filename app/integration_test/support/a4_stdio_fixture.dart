@@ -5,6 +5,7 @@ const a4StdioPackageId = '1700000000000-ec401234';
 const a4StdioArguments = ['--mode', 'two words', '', '中文 🧪', r'$HOME'];
 const a4StdioBin = 'aggregate-echo';
 const a4WaitBin = 'aggregate-wait';
+const a4TerminalBin = 'aggregate-terminal';
 const a4WorkerPidFile = 'a4-wait-worker.pid';
 const a4StdioAppId = 'io.github.guog962464.aggregate.integration';
 
@@ -28,10 +29,15 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
       jsonEncode({
         'name': 'aggregate-echo',
         'version': '1.0.0',
-        'bin': {a4StdioBin: 'echo.cjs', a4WaitBin: 'wait.cjs'},
+        'bin': {
+          a4StdioBin: 'echo.cjs',
+          a4WaitBin: 'wait.cjs',
+          a4TerminalBin: 'terminal.cjs',
+        },
       }),
     );
     await File('${pkg.path}/wait.cjs').writeAsString(_waitSource);
+    await File('${pkg.path}/terminal.cjs').writeAsString(_terminalSource);
     await File('${pkg.path}/echo.cjs').writeAsString(_echoSource);
     await File('${version.path}/aggregate-cli.json').writeAsString(
       jsonEncode({
@@ -39,8 +45,12 @@ Future<void> stageA4StdioFixture(Directory files, String applicationId) async {
         'packageName': 'aggregate-echo',
         'packageVersion': '1.0.0',
         'packageSpec': 'aggregate-echo@1.0.0',
-        'packageCliBins': [a4StdioBin, a4WaitBin],
-        'binFiles': {a4StdioBin: 'echo.cjs', a4WaitBin: 'wait.cjs'},
+        'packageCliBins': [a4StdioBin, a4WaitBin, a4TerminalBin],
+        'binFiles': {
+          a4StdioBin: 'echo.cjs',
+          a4WaitBin: 'wait.cjs',
+          a4TerminalBin: 'terminal.cjs',
+        },
       }),
     );
     await File('${stage.path}/packages.json').writeAsString(
@@ -102,4 +112,14 @@ if (process.argv[2] === 'wait') {
 } else {
   process.exitCode = 64;
 }
+''';
+
+const _terminalSource = r'''
+'use strict';
+console.log(`TTY:${Boolean(process.stdin.isTTY)},${Boolean(process.stdout.isTTY)},${Boolean(process.stderr.isTTY)}`);
+if (process.stdin.isTTY) process.stdin.setRawMode(true);
+process.stdin.once('data', data => {
+  console.log(`INPUT:${data.toString('utf8')}`);
+  process.exit(0);
+});
 ''';
