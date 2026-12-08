@@ -182,3 +182,11 @@ POM 读取只接受 Maven `project` 根及标准或空命名空间，忽略其�
 | `release-base-payload.json` | `9ff9ed6c8db3eab90aefcce5fbedf5aa8f96efe7a5ed58e5a2693a11bb6c4d54` |
 
 该记录将 License/NOTICE 文件是否随交付可验证地绑定到本次产物。完整法律义务、构建证明、正式签名、16 KiB 实体运行仍未验收。
+
+### 2026-12-08 当前隔离 Release 组件证据
+
+以 A4 已通过 LGE-AN10 分包验收的产物为目标，重新导出 `releaseRuntimeClasspath`，并绑定独立 APK SHA-256 `5e81bcca9a988a75390e866c2d14283d006d5cea63fd6ba1050d388a99ae6e8c`。除 APK 哈希外，95 个 Gradle 节点、347 条运行边、96 条约束边及制品/POM 证据与上一份在线导出一致。导出使用同一隔离构建属性、arm64 和 `:app:exportAggregateRuntimeGraph`。
+
+生成器通过 `--reuse-node26-static-link-by-library-hash` 复用同哈希 libnode 的链接证据，输出 483 个组件和 294 条依赖记录，引用全部可解析，composition 仍为 incomplete。AAB 与分包的载荷证据见 A4 `67eec35` 与 `8555962`。此处 SBOM 绑定独立 APK，法律、平台依赖闭包和正式构建来源仍待核。
+
+产物位于 `/private/tmp/aggregate-current-aab.iQETpy/`。Gradle 图 `gradle-online.json` SHA-256 `9c5353688153a445b000230fd333208abfe8376fd906afa8e3c9a264dd03da7e`。CycloneDX `current-release.cdx.json` SHA-256 `cf773711dbd0804abaa4828f96aeb6214738afb846eb344b5c863753a973e793`。
