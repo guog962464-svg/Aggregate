@@ -2910,9 +2910,8 @@ final class AndroidRuntimePort
 
   @override
   Future<void> interruptTerminal(TerminalSession session) async {
-    if (_localTerminals.containsKey(session.id)) {
-      throw UnsupportedError('本机终端中断尚未实现');
-    }
+    final local = _localTerminals[session.id];
+    if (local != null) return local.worker.interrupt();
     final remote = _activeRemoteTerminal(session);
     await hostManager.call(remote.hostId, 'terminal.interrupt', {
       'operationId': _newHostOperationId(),

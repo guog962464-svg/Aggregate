@@ -209,6 +209,14 @@ void main() {
           isTrue,
         );
         expect(terminalOutput.current, contains('INPUT:x SIZE:93x27'));
+        await first
+            .interruptTerminal(session)
+            .timeout(const Duration(seconds: 5));
+        expect(
+          await terminalOutput.moveNext().timeout(const Duration(seconds: 15)),
+          isTrue,
+        );
+        expect(terminalOutput.current, contains('RECEIVED:SIGINT'));
         await first.closeTerminal(session);
         await terminalOutput.cancel();
         final removedSession = await first.openTerminal(

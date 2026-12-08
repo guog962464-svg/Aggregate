@@ -65,6 +65,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             "read" -> worker.read(result)
             "write" -> worker.write(call.argument<ByteArray>("bytes"), result)
             "resize" -> worker.resize(call.argument<Any>("columns"), call.argument<Any>("rows"), result)
+            "interrupt" -> worker.interrupt(result)
             "close" -> worker.release(result)
             else -> result.notImplemented()
         }
@@ -231,6 +232,21 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 return result.error("resizeFailed", "Could not resize terminal", null)
             }
             result.success(null)
+        }
+
+        fun interrupt(result: MethodChannel.Result) {
+            val api = remote
+            if (!terminal || disposed || api == null || opening != null || !bound) {
+                return result.error("closed", "No active terminal", null)
+            }
+            control.execute {
+                try {
+                    api.interruptTerminal(owner)
+                    main.post { result.success(null) }
+                } catch (_: Exception) {
+                    main.post { result.error("interruptFailed", "Could not interrupt terminal", null) }
+                }
+            }
         }
 
         private fun unbind() {

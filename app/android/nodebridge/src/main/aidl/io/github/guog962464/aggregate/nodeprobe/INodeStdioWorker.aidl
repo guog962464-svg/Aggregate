@@ -10,4 +10,5 @@ interface INodeStdioWorker {
     void startTerminal(IBinder owner, String packageId, String bin, in String[] arguments,
             in ParcelFileDescriptor slave);
     void terminate(IBinder owner);
+    void interruptTerminal(IBinder owner);
 }

@@ -8,7 +8,9 @@ import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.os.RemoteException;
+import android.system.ErrnoException;
 import android.system.Os;
+import android.system.OsConstants;
 import android.util.Log;
 
 import java.io.File;
@@ -21,6 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Embedded Node worker. Its descriptors and process lifetime belong to one MCP session. */
 public class NodeStdioService extends Service {
     private static final AtomicReference<IBinder> owner = new AtomicReference<>();
+    private static volatile IBinder terminalOwner;
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
     private static native boolean nativeConnectTerminal(int slave);
     private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);
@@ -77,14 +80,28 @@ public class NodeStdioService extends Service {
                 IBinder.DeathRecipient death = () -> stopOwnedWorker(token);
                 try {
                     token.linkToDeath(death, 0);
+                    terminalOwner = token;
                     new Thread(() -> runWorker(id, bin, argv, slave, null, null, true), "terminal-node").start();
                 } catch (RemoteException | RuntimeException | Error failure) {
+                    terminalOwner = null;
                     owner.compareAndSet(token, null);
                     throw failure;
                 }
                 handedOff = true;
             } finally {
                 if (!handedOff) close(slave);
+            }
+        }
+
+        @Override public void interruptTerminal(IBinder token) {
+            requireClient();
+            if (token == null || !token.equals(terminalOwner) || !token.equals(owner.get())) {
+                throw new IllegalStateException("Terminal worker is not owned by this caller");
+            }
+            try {
+                Os.kill(Process.myPid(), OsConstants.SIGINT);
+            } catch (ErrnoException failure) {
+                throw new IllegalStateException("Could not interrupt terminal worker", failure);
             }
         }
 

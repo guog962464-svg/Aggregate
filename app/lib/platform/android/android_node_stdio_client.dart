@@ -97,6 +97,9 @@ final class AndroidNodeTerminal {
     {'session': _pipe.session, 'columns': columns, 'rows': rows},
   );
 
+  Future<void> interrupt() =>
+      _channel.invokeMethod<void>('interrupt', {'session': _pipe.session});
+
   Future<void> close() => _pipe.close();
 }
 

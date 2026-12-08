@@ -526,3 +526,9 @@ LGE-AN10 / Android 15 / 4 KB 隔离包回归覆盖 RuntimePort 打开会话、�
 ### 2026-12-08 本机终端尺寸调整
 
 Debug NodeBridge 的本机终端通过 RuntimePort 按列和行设置 PTY 窗口尺寸，使用与 Mac Host 终端相同的参数范围。LGE-AN10 / Android 15 / 4 KB 隔离包验证了拒绝 0 列、设置 93 列 × 27 行后由 Node 读回实际尺寸，以及既有终端输入、关闭和 MCP 用例。集成测试 2/2，标记日志窗口未发现隔离包崩溃，相关宿主测试 37/37，定向分析通过。APK SHA-256 `8c8b4aa9186c4795ac967ccdec19a3c2cb3bd853613d4ca966dc9e2ca5a37d79`。终端界面、控制终端及中断信号仍待实现。
+
+### 2026-12-08 本机 CLI 终端中断
+
+Debug NodeBridge 支持通过 RuntimePort 向当前本机终端的专用 Node 进程发送 SIGINT。Binder 服务验证调用 UID 和终端 owner，MCP 会话继续使用原有管道。该接口以专用进程为信号目标。控制终端、前台进程组和键盘 Ctrl+C 的信号语义仍待实现。
+
+LGE-AN10 / Android 15 / 4 KB 上，隔离 CLI 收到 RuntimePort 中断后报告 SIGINT 并退出。隔离 stdio 测试 2/2，标记日志窗口未发现隔离包崩溃，测试包已清理。APK SHA-256 `c5da371aae68a3aa0b9c6b54a658ad7ea727a7731a3ba02a0f6b079b13673f1e`。相关 Flutter 宿主测试 37/37，定向 analyze 通过。终端界面和 Release 可用性仍待接入，历史 SIGABRT 根因仍未确认。
