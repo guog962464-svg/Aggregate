@@ -937,3 +937,9 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 保留连接时，连接设置页显示使用该 npm 包的具体连接，XML 中“移除已安装包”的 `enabled=false`。删除测试连接后，连接列表显示为空。再次打开已安装 npm CLI 设置，包显示无引用，确认移除后包列表为空，手动刷新仍为空。随后卸载本次测试应用并确认 HONOR Launcher 恢复。此步骤验收 UI 防误删及刷新后的 RuntimePort 包清单，没有直接检查应用私有目录释放的字节数。
 
 日志 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz/npm-user-cancel.log` 及同目录的 `release-cancel-result.xml`、`release-package-referenced.xml`、`release-deleted-connection.xml`、`release-package-remove-confirm.xml` 与 `release-package-removed-refreshed.xml` 保留本轮证据。正式发布证书、16 KiB 设备与历史崩溃根因仍开放。
+
+### 2026-12-09 · 普通 Release 独立 Worker 的未捕获异常
+
+对照设备保留的旧事件与 `/private/tmp/aggregate-worker-vm-entry.3F0fvb`，确认 12 月 8 日 19:09:11 的 PID 14695/TID 14712 属于已记录的旧 Worker 探针：`TriggerUncaughtException → node::Exit → libc exit → ART Mutex::~Mutex`。该事件与 12 月 4 日的 `a3-event-reader` SIGABRT 分开。
+
+在 `e4aadbc` 普通包名 Release 的测试签名四片上，用同证书 instrumentation 经私有 Binder 注入固定脚本。4 KiB 真机逐片回读匹配，应用 UID 11410、Worker UID 99044，Worker PID 21844、Node 26.14.0。脚本输出标记后异步抛出未捕获异常，Binder 返回退出码 1，预定后续输出未执行。Instrumentation 成功；前后 crash buffer 未有新增匹配目标包记录，两临时包已卸载，桌面恢复。日志 `/private/tmp/aggregate-release-worker-uncaught.ZYJXwz/probe.log`，SHA-256 `5b9229231ca05ad8eae49a3574a591c7d0a27bbda536dd6ffe8e928f689eaa5e`；探针 APK SHA-256 `7c9f0c66b92d65fd490420f47ed79c89bbb585d7e1f862ba43c493972fce3d02`。这补足普通 Release 固定脚本的回执证据，未验证 npm 包的异常 stderr、12 月 4 日历史根因或正式签名。
