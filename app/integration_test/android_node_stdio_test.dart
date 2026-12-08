@@ -192,6 +192,43 @@ void main() {
             (await verifyTool(first, id, calls: 2)).instance,
             firstInstance,
           );
+          final tool = (await first.searchCapabilities(
+            const SearchQuery('echo'),
+          )).singleWhere((cap) => cap.id.connection.value == id.value);
+          final interrupted = await first.invoke(tool.id, const {
+            'text': '__fixture_exit_before_response__',
+          }, permissionGranted: true);
+          final lost = await first
+              .watchRun(interrupted.id)
+              .firstWhere((event) => event.state == RunState.outcomeUnknown)
+              .timeout(const Duration(seconds: 15));
+          expect(lost.failure?.code, RuntimeErrorCode.outcomeUnknown);
+          final deadline = DateTime.now().add(const Duration(seconds: 10));
+          while ((await first.listConnections())
+                      .singleWhere(
+                        (connection) => connection.id.value == id.value,
+                      )
+                      .status ==
+                  ConnectionStatus.ready &&
+              DateTime.now().isBefore(deadline)) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+          }
+          expect(
+            (await first.listConnections())
+                .singleWhere((connection) => connection.id.value == id.value)
+                .status,
+            ConnectionStatus.unavailable,
+          );
+          expect(await verifyTool(first, otherId, calls: 2), pair.last);
+          final recovered = await first.refreshConnection(id);
+          expect(
+            recovered.status,
+            ConnectionStatus.ready,
+            reason: recovered.diagnostic,
+          );
+          final replacement = await verifyTool(first, id);
+          expect(replacement.pid, isNot(pair.first.pid));
+          firstInstance = replacement.instance;
         } finally {
           await first.dispose();
         }

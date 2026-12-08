@@ -74,6 +74,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
       break;
     case 'tools/call':
       if (params.name !== 'echo') throw Error('unexpected tool');
+      if (params.arguments.text === '__fixture_exit_before_response__') process.exit(0);
       process.stderr.write('diagnostic\n'.repeat(8192));
       result = {content:[{type:'text',text:JSON.stringify({text:params.arguments.text,
         argv:process.argv.slice(2),node:process.version,pid:process.pid,instance,calls:++calls})}]};

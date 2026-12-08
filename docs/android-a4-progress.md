@@ -460,3 +460,9 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 2026-12-08 又在 `500c2c0` 的隔离 Node 26 真机用例中补验产品 RuntimePort 的非零退出路径：固定 `semver@7.8.6` 接收无效参数时，实际 `watchRun` 终态为 failed，结果块退出码为 1 并带非负耗时；此前只通过原生通道验证退出码。LGE-AN10 / Android 15 / 4 KB 上完整目标用例通过，标记窗口 crash audit 未发现隔离应用崩溃；APK SHA-256 `8c1b53c2f84468b26df743d42e14d56825e9b456e9e7d6e1c9765fa0a6d0b8a4`。结束后测试包和普通包均未安装，Launcher 前台。该用例不验证运行页错误文案、历史 SIGABRT 根因或其他包兼容性。
 
 2026-12-08 进一步将 `e373497` 真实设备运行所得的非零退出事件交给 Flutter `ResultPanel`：LGE-AN10 / Android 15 / 4 KB 隔离 Node 26 测试在组件中断言“运行失败”和退出码/耗时可见，展开“查看错误详情”后显示 `CLI 以退出码 1 结束。`；固定 npm 安装及调用的目标用例通过，同一标记窗口 crash audit 未发现隔离应用崩溃。测试 APK SHA-256 `0fdf1625681794213ee6da062b248dac290a19990d0db5d936b8a603bee15878`，结束后测试包和普通包均未安装，Launcher 前台。此项是测试应用中的真实回执加结果组件验证，并非完整产品运行页面的手动操作或历史 SIGABRT 根因验证。
+
+### 2026-12-08 本机 stdio 进程退出与恢复真机验证
+
+以 `f9c2ed2` 为基线扩展隔离 MCP 夹具：仅测试专用输入使一个进程在工具调用回执前主动 `exit(0)`，不模拟原生崩溃。在 LGE-AN10 / Android 15 / 4 KB、Node 26 Debug 隔离包中，通过 RuntimePort 验证该调用终态为 outcomeUnknown、连接变为 unavailable，另一条 MCP 会话仍由原实例响应；手动刷新后新进程可再次完成调用。原有双会话、容量限制、CLI 取消及清理断言也通过；标记窗口 crash audit 未发现隔离应用崩溃。测试 APK SHA-256 `bc884f36d288cad3bc805948c442922b577de09d2c95c8245b7c69a044b86e24`。目标测试后隔离包和普通包均未安装，Launcher 前台。
+
+宿主夹具 3/3 通过、相关 integration/fixture 文件定向 analyze 通过；首次在仓库根目录运行宿主测试时相对路径错误，随后从 `app/` 重跑通过。主动正常退出不能代表 SIGKILL、崩溃或系统强杀后的行为，也不能关闭历史 SIGABRT、正式 Release、其他第三方包及 16 KB 真机门槛。
