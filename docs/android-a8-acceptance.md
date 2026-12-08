@@ -4,7 +4,7 @@
 
 | 基线 | APK / AAB SHA-256 | 4 KiB 实际场景 |
 | --- | --- | --- |
-| `24425ac` | APK `600dc3ed9ca016a2a57ee9a66fc36423f46cbb2b89483b9a4ad14518e3c6d9f5`、AAB `cdd07152f8bef376ce8fec294619060f585592a47d2a5ff05ab81e8524f1565b` | 两次安装回读，分别验证本机回环 HTTP MCP 调用 401／403 直接恢复指引和标记窗口崩溃审计。[A7 记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-09--http-调用结果页直接显示认证与权限指引) |
+| `24425ac` | APK `600dc3ed9ca016a2a57ee9a66fc36423f46cbb2b89483b9a4ad14518e3c6d9f5`、AAB `cdd07152f8bef376ce8fec294619060f585592a47d2a5ff05ab81e8524f1565b` | 两次安装回读，分别验证本机回环 HTTP MCP 调用 401／403 直接恢复指引和标记窗口崩溃审计。另验证指定 npm stdio MCP 的安装、冷启动恢复、Echo 和文本资源读取。[A4 复验](android-a4-progress.md#2026-12-09--24425ac-普通候选本机-npm-mcp-真机复验) · [A7 记录](android-a5-a7-targeted-acceptance-2026-12-03.md#2026-12-09--http-调用结果页直接显示认证与权限指引) |
 | `ba6f047` | APK `292e19da264cdfe4b1e4d8e9f23817d20e47682862c8b41abb6981444e726a24`、AAB `bc926aa0bd41d64339c0b74322b515d08a4fd57a7c5dfefca4cbcf415a1a1e12` | 回环 HTTP MCP 工具成功和工具失败，以及本机 npm 包引用保护、json5 成功／失败、stdio MCP 冷启动恢复、Echo 和文本资源读取。[A7 记录](android-a5-a7-targeted-acceptance-2026-12-03.md) · [A4 记录](android-a4-progress.md) |
 
 独立使用 `.integration` 测试包的 A8 冷启动另记。正式签名、16 KiB 真机与完整发行许可仍开放。

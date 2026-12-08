@@ -1027,3 +1027,11 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 若产品选择允许第二 APK，最小纵切以固定随包脚本验证 PTY，终端 APK 不申请网络、共享存储或运行时权限。绑定需签名权限并核对预期应用身份与会话所有者；不共享 UID、数据目录或凭据。固定场景须检查真实 TTY、回显、尺寸更新、退出状态和关闭回收，另验证错误签名、其他调用方与重复关闭。实际 npm 入口、数据导入范围和发行来源仍需单独设计并验收。现阶段只完成架构核对，未实现或安装第二 APK。
 
 平台依据：[Android 应用沙箱](https://source.android.com/docs/security/app-sandbox) · [Service 的 isolatedProcess 和 permission](https://developer.android.com/guide/topics/manifest/service-element) · [签名权限](https://developer.android.com/guide/topics/manifest/permission-element)。
+
+### 2026-12-09 · 24425ac 普通候选本机 npm MCP 真机复验
+
+使用 A8 页首哈希绑定的 `24425ac` 普通包名 arm64 严格隔离候选四片。安装前确认 LGE-AN10、4096 字节页、用户 0、桌面前台和同名包不存在。未使用覆盖安装。逐片测试签名及设备回读哈希匹配。产品页面实际安装 `@modelcontextprotocol/server-everything@2.4.1`，经 stdio 握手发现功能并保存。强停冷启动后无需重装即可恢复目录。应用 PID/Worker PID 从 11606/13929 变为 14078/14188，两次 Worker UID 均与应用不同。
+
+重启后产品页面显示运行成功及 `Echo: 24425ac-npm-mcp-4k`。读取资源得到 `demo://resource/static/document/architecture.md`、`text/markdown` 和 Everything Server 标题。标记窗口目标包崩溃审计通过，runner 退出 0，卸载本轮安装的包并确认 Launcher 前台。首轮脚本将页大小字符串用整数比较，安装前退出，修正类型后复跑。
+
+命令在仓库根执行 `ALLOW_DEVICE_TEST=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=app/tool python3 -u /private/tmp/aggregate-24425ac-npm-mcp.q4ivf4/product-npm-mcp.py`，ADB 在 PATH。日志 `check.log` SHA-256 `08a969bd4dbfe0dc1e9f42d623657a14323b7aa62674c863cafc29f1e1d45148`，runner SHA-256 `1aa95e2f25a12a4a6245c508706733f55fd11bdf0ba3304598cb4750b9d3824d`。同目录保留脚本、首轮日志、结果 XML 与截图。结论限该测试签名候选和指定包，通用 npm 兼容、普通 CLI 复验、生产 Host、信号诊断、正式签名和 16 KiB 实机均不由本轮覆盖。
