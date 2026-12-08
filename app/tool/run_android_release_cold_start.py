@@ -13,7 +13,8 @@ import time
 from zipfile import BadZipFile
 
 from run_android_a4_user_package_test import (
-    PreflightError, parse_aapt_package, require_home_foreground, resolve_aapt,
+    PreflightError, _finish_crash_audit, _start_crash_audit,
+    parse_aapt_package, require_home_foreground, resolve_aapt,
 )
 from verify_android_native_alignment import verify_native_alignment
 from verify_android_release_payload import verify as verify_release_payload
@@ -30,15 +31,6 @@ def adb(device: str, *args: str, check: bool = True) -> subprocess.CompletedProc
         capture_output=True,
         text=True,
     )
-
-
-def epoch_lines(output: str) -> list[tuple[float, str]]:
-    result: list[tuple[float, str]] = []
-    for line in output.splitlines():
-        match = re.match(r"\s*(\d+\.\d+)\s+(.*)", line)
-        if match:
-            result.append((float(match.group(1)), line))
-    return result
 
 
 def validate_release_apk(apk: Path) -> int:
@@ -150,9 +142,7 @@ def main() -> int:
     if installed.returncode == 0 and installed.stdout.strip().startswith("package:"):
         parser.error(f"{PACKAGE} is already installed; refusing to replace an existing test package")
 
-    before = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch")
-    previous = epoch_lines(before.stdout)
-    baseline = max((timestamp for timestamp, _ in previous), default=0.0)
+    capture = _start_crash_audit(args.device)
     installed_by_this_run = False
     try:
         if splits:
@@ -182,21 +172,16 @@ def main() -> int:
         activity_state = adb(
             args.device, "shell", "dumpsys", "activity", "activities", check=False
         ).stdout
-        current = adb(args.device, "logcat", "-b", "crash", "-d", "-v", "epoch")
-        new_lines = [line for timestamp, line in epoch_lines(current.stdout) if timestamp > baseline]
-        app_crash = [
-            line
-            for line in new_lines
-            if PACKAGE in line or "JNI is not initialized" in line
-        ]
         resumed = re.search(
             rf"(?:mResumedActivity|topResumedActivity).*{re.escape(PACKAGE)}/{re.escape(ACTIVITY)}",
             activity_state,
         )
-        if not pid or not resumed or app_crash:
-            if app_crash:
-                print("New crash-buffer lines:", file=sys.stderr)
-                print("\n".join(app_crash[-30:]), file=sys.stderr)
+        audit = capture
+        capture = None
+        crash_errors = _finish_crash_audit(audit)
+        for error in crash_errors:
+            print(error, file=sys.stderr)
+        if not pid or not resumed or crash_errors:
             if not pid:
                 print("The isolated app process exited during the cold-start window.", file=sys.stderr)
             if not resumed:
@@ -205,12 +190,17 @@ def main() -> int:
         print(f"PASS: {PACKAGE} remained alive and MainActivity resumed (pid {pid}).")
         return 0
     finally:
-        if installed_by_this_run:
-            adb(args.device, "shell", "am", "force-stop", PACKAGE, check=False)
-            removed = adb(args.device, "uninstall", PACKAGE, check=False)
-            after = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
-            if removed.returncode != 0 or removed.stdout.strip() != "Success" or "package:" in after.stdout:
-                raise RuntimeError("could not verify removal of the isolated Release package")
+        try:
+            if capture is not None:
+                for error in _finish_crash_audit(capture):
+                    print(error, file=sys.stderr)
+        finally:
+            if installed_by_this_run:
+                adb(args.device, "shell", "am", "force-stop", PACKAGE, check=False)
+                removed = adb(args.device, "uninstall", PACKAGE, check=False)
+                after = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
+                if removed.returncode != 0 or removed.stdout.strip() != "Success" or "package:" in after.stdout:
+                    raise RuntimeError("could not verify removal of the isolated Release package")
 
 
 if __name__ == "__main__":

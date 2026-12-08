@@ -829,3 +829,9 @@ LGE-AN10 现场页大小 4096，Launcher 前台、普通与隔离包均未安装
 更新前回读已安装整包哈希，确认是本轮测试副本。以 `adb install-multiple -r` 替换为四片，同 versionCode、不清除数据，设备回读四片哈希均匹配。冷启动后两个连接及全部 36 项恢复，无需重新安装 npm 包。经恢复连接发起 `semver ["2.3.4"]`，stdout `2.3.4`、退出 0；MCP 返回 `Echo: retained-after-split-update` 并可读取 `architecture.md`。应用 UID 保持 `u0_a1372`，PID 27546 变为 30492，MCP 独立 Worker PID 29926 变为 30743／UID 99905，后续 CLI 启动异 UID PID 31359／99906。
 
 崩溃缓冲区从种子包安装至分包实测结束未见新增普通包匹配行。清理前再核对四片哈希，仅卸载本轮测试包，Launcher 恢复。日志、UI XML、回读哈希和命令脚本位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。证据覆盖同测试证书、同版本号、不同候选源码的整包到分包数据保留。正式签名、正式装机升级、商店交付、发行许可、独立 PTY 和 16 KiB 物理设备仍开放。
+
+### 2026-12-08 · 隔离 Release 冷启动的崩溃判定
+
+隔离 Release 冷启动 runner 复用 A4 的标记窗口崩溃审计。采集在安装前启动，审计覆盖安装到 Activity 首次启动观察期。即使 MainActivity 已恢复且 PID 存活，只要观察到目标包崩溃、标记缺失或审计结果未知，本轮冷启动即失败，并仍尝试清理本次安装的隔离包。APK 与 AAB 分包共用这条判定路径。
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s app/tool -p 'test_run_android*.py'` 通过 55 项，包括冷启动流程对干净审计、崩溃和审计未知的回归。本轮未运行设备；既有冷启动证据仍以各次记录的设备页大小和日志窗口为准。

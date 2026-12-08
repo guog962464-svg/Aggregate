@@ -1,9 +1,11 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from run_android_release_cold_start import PACKAGE, PreflightError, validate_release_apk
+from run_android_release_cold_start import ACTIVITY, PACKAGE, PreflightError, main, validate_release_apk
 
 
 class ReleaseArtifactTests(unittest.TestCase):
@@ -35,6 +37,50 @@ class ReleaseArtifactTests(unittest.TestCase):
                 ["/sdk/zipalign", "-c", "-P", "16", "4", str(apk)],
             ],
         )
+
+
+class ReleaseCrashAuditTests(unittest.TestCase):
+    @patch("run_android_release_cold_start.time.sleep")
+    @patch("run_android_release_cold_start.require_home_foreground")
+    @patch("run_android_release_cold_start.validate_release_apk", return_value=7)
+    @patch("run_android_release_cold_start._start_crash_audit")
+    @patch("run_android_release_cold_start._finish_crash_audit")
+    @patch("run_android_release_cold_start.adb")
+    def test_resumed_activity_passes_only_with_clean_audit(
+        self, adb, finish, start, _validate, _home, _sleep
+    ):
+        for errors in ([], ["isolated app native crash"], ["device crash status is unknown"]):
+            with self.subTest(errors=errors):
+                start.reset_mock()
+                finish.reset_mock()
+                finish.return_value = errors
+                adb.reset_mock()
+                adb.side_effect = [
+                    SimpleNamespace(returncode=0, stdout=output)
+                    for output in (
+                        "4096", "", "Success", "", "Status: ok", "123",
+                        f"topResumedActivity {PACKAGE}/{ACTIVITY}",
+                        "", "Success", "",
+                    )
+                ]
+                with (
+                    patch("sys.argv", ["runner", "--apk", __file__, "--device", "physical"]),
+                    patch("run_android_release_cold_start.subprocess.run") as run,
+                    redirect_stdout(StringIO()) as output,
+                    redirect_stderr(StringIO()) as diagnostic,
+                ):
+                    run.return_value = SimpleNamespace(stdout="physical device model:phone\n")
+                    if errors:
+                        with self.assertRaisesRegex(RuntimeError, "cold-start check failed"):
+                            main()
+                        self.assertIn(errors[0], diagnostic.getvalue())
+                        self.assertNotIn("PASS:", output.getvalue())
+                    else:
+                        self.assertEqual(main(), 0)
+                        self.assertIn("PASS:", output.getvalue())
+                start.assert_called_once_with("physical")
+                finish.assert_called_once_with(start.return_value)
+                adb.assert_any_call("physical", "uninstall", PACKAGE, check=False)
 
 
 if __name__ == "__main__":
