@@ -764,3 +764,9 @@ LGE-AN10 在线且页面大小 4096 字节，但唤醒后仍显示锁屏。运�
 对 394d98e 当前分支重建普通 Release APK，SHA-256 仍为 9c1681774318186435c13152e38a8c0d8bb30339311d62645b0b272e06435d79。使用同一产品源码的既有 AAB（SHA-256 435819ac5783b86d7449b28a9a24f35ff584912bf015ebf19378e9dfd2d409ff），由固定 Bundletool 1.18.3 和临时测试证书生成 APKS。API 24 / 160 dpi / 中文，API 35 / 476 dpi / 中英文，以及 API 36 / 640 dpi / 英文分别选出 4、5、4 个 APK。三组各自与普通 APK 和 AAB 的 23 个载荷文件字节一致，原生 ELF 和每个 APK 的 16 KiB ZIP 对齐通过，13 个已选 APK 的签名均验证通过，为同一临时证书。APKS SHA-256 f90dfa5d24b4dbf672b96f5ff40cf19a6e38f852bd1b9f1cdb99b9912c8594d6。
 
 Android 工具回归 61/61 通过，其中新增测试验证任何已选分包对齐失败都会使验收失败。本轮未安装分包，正式签名、当前隔离包的 4 KB 冷启动和 16 KB 实体机仍待验收。
+
+### 2026-12-08 A4 的 16 KiB 实机入口准备
+
+A4 真机 runner 保留原 LGE-AN10 / 4096 字节的默认路径。拿到实体 16 KiB arm64 设备后，在既有 Node 26 输入和 ALLOW_DEVICE_TEST=1 前提下，可使用 `python3 app/tool/run_android_a4_user_package_test.py --scenario stdio --run-device --device SERIAL --page-size 16384`。必须显式指定设备，检查该设备实际 PAGE_SIZE、arm64 ABI、模拟器标记以及设备当前桌面，再检查隔离包未安装。结束后按实际桌面校验前台恢复。A8 的 Release 冷启动共用同一桌面前置检查。
+
+Android 工具测试 66/66 通过。LGE-AN10 实时读回 4096 字节，16 KiB 预检正确拒绝；其 4 KiB 和 Release 冷启动预检也因设备仍锁屏而退出，未安装测试包。此轮验证的是运行器前置行为，16 KiB 实体安装运行及当前隔离 Release 的 4 KiB 冷启动仍未执行。

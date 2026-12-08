@@ -11,7 +11,9 @@ import sys
 import time
 from zipfile import BadZipFile
 
-from run_android_a4_user_package_test import PreflightError, parse_aapt_package, resolve_aapt
+from run_android_a4_user_package_test import (
+    PreflightError, parse_aapt_package, require_home_foreground, resolve_aapt,
+)
 from verify_android_native_alignment import verify_native_alignment
 
 
@@ -89,15 +91,7 @@ def main() -> int:
     ):
         parser.error("this acceptance check requires physical Android hardware")
 
-    launcher = adb(
-        args.device, "shell", "cmd", "package", "resolve-activity", "--brief",
-        "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME",
-    ).stdout.splitlines()
-    activities = adb(args.device, "shell", "dumpsys", "activity", "activities").stdout
-    if not launcher or not re.search(
-        rf"topResumedActivity[^\n]*\s{re.escape(launcher[-1].strip())}\s", activities
-    ):
-        raise PreflightError("leave the unlocked physical device on its Home screen before running")
+    require_home_foreground(args.device)
 
     installed = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
     if installed.returncode == 0 and installed.stdout.strip().startswith("package:"):

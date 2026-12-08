@@ -504,9 +504,29 @@ def _ordinary_package_snapshot(serial: str) -> tuple[tuple[str, ...], tuple[str,
     return paths, stable_lines
 
 
-def preflight_device(serial: str) -> dict[str, object]:
-    if serial != EXPECTED_SERIAL:
-        raise PreflightError(f"only the known physical device {EXPECTED_SERIAL} is allowed")
+def _is_home_foreground(top_line: str, component: str) -> bool:
+    return component in top_line.split()
+
+
+def require_home_foreground(serial: str) -> tuple[str, str]:
+    home = _adb(
+        serial, "shell", "cmd", "package", "resolve-activity", "--brief",
+        "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME",
+    ).splitlines()
+    component = home[-1].strip() if home else ""
+    top_line = _top_resumed_activity(_adb(serial, "shell", "dumpsys", "activity", "activities"))
+    if not re.fullmatch(r"[\w.]+/[\w.$]+", component) or not _is_home_foreground(top_line, component):
+        raise PreflightError(f"leave the unlocked physical device on its Home screen: {top_line}")
+    return component, top_line
+
+
+def preflight_device(serial: str, expected_page_size: int = 4096) -> dict[str, object]:
+    if expected_page_size not in {4096, 16384}:
+        raise PreflightError("expected page size must be 4096 or 16384")
+    if serial != EXPECTED_SERIAL and expected_page_size != 16384:
+        raise PreflightError(f"only the known 4 KiB physical device {EXPECTED_SERIAL} is allowed")
+    if serial.startswith("emulator-"):
+        raise PreflightError("this acceptance check requires physical Android hardware")
     listing = subprocess.run(
         ["adb", "devices", "-l"], capture_output=True, text=True, timeout=20
     )
@@ -520,13 +540,17 @@ def preflight_device(serial: str) -> dict[str, object]:
     if online != [serial]:
         raise PreflightError(f"expected only {serial} online; found {online!r}")
 
+    for property_name in ("ro.kernel.qemu", "ro.boot.qemu"):
+        if _adb(serial, "shell", "getprop", property_name) not in {"", "0"}:
+            raise PreflightError("this acceptance check requires physical Android hardware")
+    if "arm64-v8a" not in _adb(
+        serial, "shell", "getprop", "ro.product.cpu.abilist64"
+    ).split(","):
+        raise PreflightError("the isolated APK requires arm64-v8a hardware")
     page_size = _adb(serial, "shell", "getconf", "PAGE_SIZE")
-    if page_size != "4096":
-        raise PreflightError(f"expected the known 4 KB device, got PAGE_SIZE={page_size!r}")
-    top = _adb(serial, "shell", "dumpsys", "activity", "activities")
-    top_line = _top_resumed_activity(top)
-    if "com.hihonor.android.launcher" not in top_line:
-        raise PreflightError(f"device is not idle on HONOR Launcher: {top_line}")
+    if page_size != str(expected_page_size):
+        raise PreflightError(f"expected PAGE_SIZE={expected_page_size}, got {page_size!r}")
+    home, top_line = require_home_foreground(serial)
 
     existing_test = _package_path(serial, EXPECTED_APPLICATION_ID)
     existing_instrumentation = _package_path(serial, TEST_APPLICATION_ID)
@@ -538,6 +562,7 @@ def preflight_device(serial: str) -> dict[str, object]:
         "serial": serial,
         "pageSize": page_size,
         "topBefore": top_line,
+        "homeComponent": home,
         "ordinaryPackage": _ordinary_package_snapshot(serial),
     }
 
@@ -804,8 +829,9 @@ def _finish_device_test(serial: str, before: dict[str, object]) -> list[str]:
     try:
         top_after = _adb(serial, "shell", "dumpsys", "activity", "activities")
         top_line = _top_resumed_activity(top_after)
-        if "com.hihonor.android.launcher" not in top_line:
-            errors.append(f"device did not return to HONOR Launcher: {top_line}")
+        home = str(before["homeComponent"])
+        if not _is_home_foreground(top_line, home):
+            errors.append(f"device did not return to its Home screen: {top_line}")
     except Exception as error:
         errors.append(f"could not verify final foreground: {error}")
     return errors
@@ -901,11 +927,16 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object], scenar
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-device", action="store_true", help="run only after static and device preflight")
-    parser.add_argument("--device", default=EXPECTED_SERIAL)
+    parser.add_argument("--device", help=f"physical device serial (default: {EXPECTED_SERIAL})")
+    parser.add_argument("--page-size", type=int, choices=(4096, 16384), default=4096,
+                        help="required PAGE_SIZE; 16384 also requires an explicit --device")
     parser.add_argument("--scenario", choices=SCENARIOS, default="npm",
                         help="npm uses the pinned registry package; stdio uses an offline saved-bin fixture")
     args = parser.parse_args()
     scenario = SCENARIOS[args.scenario]
+    if args.page_size == 16384 and (not args.run_device or not args.device):
+        parser.error("--page-size 16384 requires --run-device and an explicit --device")
+    serial = args.device or EXPECTED_SERIAL
 
     try:
         flutter = resolve_flutter()
@@ -918,7 +949,7 @@ def main() -> int:
             raise PreflightError(
                 "set ALLOW_DEVICE_TEST=1 to opt into the isolated physical-device test"
             )
-        before = preflight_device(args.device)
+        before = preflight_device(serial, args.page_size)
         print(
             f"Device preflight passed: {before['serial']} / {before['pageSize']} bytes/page; "
             "ordinary package state captured read-only.",
@@ -927,7 +958,7 @@ def main() -> int:
         print(f"Running the isolated {args.scenario} test for {artifact['applicationId']}.", flush=True)
         if _sha256_file(APK_PATH) != artifact["sha256"]:
             raise PreflightError("The verified APK changed during device preflight")
-        return run_device_test(flutter, args.device, before, scenario)
+        return run_device_test(flutter, serial, before, scenario)
     except (PreflightError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
         print(f"A4 runner failed closed or the device test failed: {error}", file=sys.stderr)
         return 2

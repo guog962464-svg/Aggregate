@@ -13,6 +13,7 @@ import zipfile
 from run_android_a4_user_package_test import (
     APK_PATH,
     EXPECTED_APPLICATION_ID,
+    EXPECTED_SERIAL,
     NPM,
     STDIO,
     validate_stdio_artifact,
@@ -30,9 +31,64 @@ from run_android_a4_user_package_test import (
     flutter_build_command,
     gradle_environment,
     run_device_test,
+    preflight_device,
     validate_apk_identity,
     validate_node26_apk,
 )
+
+
+class DevicePreflightTests(unittest.TestCase):
+    def prepare_device(self, *, serial="physical16", page_size="16384", emulated=False,
+                       top="com.example.home/.Launcher", abi="arm64-v8a"):
+        def adb(_serial, *args):
+            if args[:3] == ("shell", "getprop", "ro.product.cpu.abilist64"):
+                return abi
+            if args[:2] == ("shell", "getprop"):
+                return "1" if emulated else ""
+            if args == ("shell", "getconf", "PAGE_SIZE"):
+                return page_size
+            if args[:3] == ("shell", "cmd", "package"):
+                return "priority=0\ncom.example.home/.Launcher"
+            if args[:2] == ("shell", "dumpsys"):
+                return f"topResumedActivity=ActivityRecord{{abc u0 {top} t1}}"
+            self.fail(f"Unexpected ADB command {args}")
+
+        self.enterContext(patch(
+            "run_android_a4_user_package_test.subprocess.run",
+            return_value=SimpleNamespace(
+                returncode=0, stdout=f"List of devices attached\n{serial} device usb:1\n",
+            ),
+        ))
+        self.enterContext(patch("run_android_a4_user_package_test._adb", side_effect=adb))
+        self.enterContext(patch("run_android_a4_user_package_test._package_path", return_value=()))
+        self.enterContext(patch(
+            "run_android_a4_user_package_test._ordinary_package_snapshot", return_value=((), ()),
+        ))
+
+    def test_accepts_explicit_16k_physical_device_and_records_launcher(self):
+        self.prepare_device()
+        snapshot = preflight_device("physical16", 16384)
+        self.assertEqual(snapshot["pageSize"], "16384")
+        self.assertEqual(snapshot["homeComponent"], "com.example.home/.Launcher")
+
+    def test_rejects_4k_when_16k_was_explicit(self):
+        self.prepare_device(page_size="4096")
+        with self.assertRaisesRegex(PreflightError, "expected PAGE_SIZE=16384"):
+            preflight_device("physical16", 16384)
+
+    def test_rejects_emulator_even_if_page_size_matches(self):
+        self.prepare_device(emulated=True)
+        with self.assertRaisesRegex(PreflightError, "physical Android hardware"):
+            preflight_device("physical16", 16384)
+
+    def test_refuses_device_that_is_not_on_its_home_screen(self):
+        self.prepare_device(top="com.example.home/.LauncherOther")
+        with self.assertRaisesRegex(PreflightError, "Home screen"):
+            preflight_device("physical16", 16384)
+
+    def test_existing_4k_device_is_still_the_default(self):
+        self.prepare_device(serial=EXPECTED_SERIAL, page_size="4096")
+        self.assertEqual(preflight_device(EXPECTED_SERIAL)["pageSize"], "4096")
 
 
 class StdioCaseTests(unittest.TestCase):
