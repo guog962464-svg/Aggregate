@@ -650,3 +650,5 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 同一组隔离 Release 分包的本机 CLI 复验：LGE-AN10 产品界面安装并保存 `semver@7.8.6`。对 `["1.2.3"]` 执行得到 stdout `1.2.3`、退出码 0，对 `["bogus"]` 执行得到失败状态及退出码 1。界面证据见 `/private/tmp/a4-release-cli-current/valid-result.xml` 和 `invalid-result.xml`。隔离包已卸载。此轮覆盖单次 CLI 执行，未采集独立崩溃审计窗口。
 
 冷启动 runner 已支持将 `--aab` 与 `--split-dir` 传给原有 `--apk` 命令。它会检查隔离包身份、签名和载荷一致性，安装完整分包并回读设备上的哈希，再进入原有冷启动与清理。以相同四个分包在 LGE-AN10（4096 字节页）直接运行通过，四个哈希一致，PID 17870，冷启动 1522 ms，隔离包已卸载。原单 APK 验证单测 2/2 通过。
+
+分包冷启动工具现要求现场页大小匹配 `--page-size`（默认 4096）。在 LGE-AN10 以 `--page-size 16384` 运行，预检读到 4096 并拒绝安装，隔离包仍未安装。改用 `--page-size 4096` 后，四个安装分包哈希一致，MainActivity 冷启动成功（PID 19407，1204 ms），隔离包已清理。16 KiB 设备分支仍需实际设备验收。

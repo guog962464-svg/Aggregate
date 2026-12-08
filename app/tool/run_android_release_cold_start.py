@@ -103,6 +103,8 @@ def verify_installed_splits(device: str, expected: dict[Path, str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="ADB serial of physical hardware")
+    parser.add_argument("--page-size", type=int, choices=(4096, 16384), default=4096,
+                        help="required device PAGE_SIZE (default: 4096)")
     parser.add_argument("--apk", required=True, type=Path, help="test-signed isolated Release APK")
     parser.add_argument("--validate-only", action="store_true", help="verify the APK without using ADB")
     parser.add_argument("--aab", type=Path, help="bundle paired with --split-dir")
@@ -138,6 +140,11 @@ def main() -> int:
         parser.error("this acceptance check requires physical Android hardware")
 
     require_home_foreground(args.device)
+
+    page_size = adb(args.device, "shell", "getconf", "PAGE_SIZE").stdout.strip()
+    if page_size != str(args.page_size):
+        raise PreflightError(f"expected PAGE_SIZE={args.page_size}, got {page_size!r}")
+    print(f"Device PAGE_SIZE verified: {page_size}", flush=True)
 
     installed = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
     if installed.returncode == 0 and installed.stdout.strip().startswith("package:"):
