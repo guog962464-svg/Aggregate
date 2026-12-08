@@ -12,11 +12,17 @@ android {
     val isolatedNodeRelease =
         providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
     val requireIsolatedNpm = providers.gradleProperty("a4RequireIsolatedNpm").orNull == "true"
-    require(!requireIsolatedNpm || isolatedNodeRelease) {
-        "a4RequireIsolatedNpm requires a4IsolatedNodeRelease"
+    val productNodeCandidate = providers.gradleProperty("a4NodeProductCandidate").orNull == "true"
+    val nodeRelease = isolatedNodeRelease || productNodeCandidate
+    require(!productNodeCandidate ||
+        (a3Probe && a4Node26Probe && requireIsolatedNpm && !isolatedIntegration && !isolatedNodeRelease)) {
+        "a4NodeProductCandidate requires a3Probe, a4Node26Probe and a4RequireIsolatedNpm without integration flags"
     }
-    require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
-        "The Node 26 candidate requires the isolated A4 integration build"
+    require(!requireIsolatedNpm || nodeRelease) {
+        "a4RequireIsolatedNpm requires an isolated Release or product candidate"
+    }
+    require(!a4Node26Probe || (a3Probe && (isolatedIntegration || productNodeCandidate))) {
+        "The Node 26 candidate requires the isolated A4 integration build or an explicit product candidate"
     }
     require(!isolatedNodeRelease || (a3Probe && isolatedIntegration && a4Node26Probe)) {
         "a4IsolatedNodeRelease requires a3Probe, a4Node26Probe and aggregateIsolatedIntegration"
@@ -50,12 +56,12 @@ android {
                 val release = it.name.contains("Release", ignoreCase = true)
                 // Release ART/Startup Profile tasks are part of assembleRelease.
                 val profile = !release && it.name.contains("Profile", ignoreCase = true)
-                val permittedRelease = isolatedNodeRelease && !it.path.startsWith(":nodeprobe:")
+                val permittedRelease = nodeRelease && !it.path.startsWith(":nodeprobe:")
                 (profile || (release && !permittedRelease)) &&
                     !it.name.contains("Debug", ignoreCase = true) && it.name != "preProfileBuild"
             }
             require(disallowedTasks.isEmpty()) {
-                "The Node 26 candidate requires Debug or an explicit isolated Release; " +
+                "The Node 26 candidate requires Debug or an explicit Release candidate; " +
                     "disallowed tasks: ${disallowedTasks.joinToString { it.path }}"
             }
         }
@@ -83,6 +89,7 @@ android {
         minSdk = 24
         buildConfigField("boolean", "A4_NODE26_PROBE", a4Node26Probe.toString())
         buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
+        buildConfigField("boolean", "A4_NODE_PRODUCT_CANDIDATE", "false")
         buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", "false")
         ndk {
             abiFilters += if (allProbeAbis) {
@@ -106,6 +113,7 @@ android {
     buildTypes {
         release {
             buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
+            buildConfigField("boolean", "A4_NODE_PRODUCT_CANDIDATE", productNodeCandidate.toString())
             buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", requireIsolatedNpm.toString())
         }
     }

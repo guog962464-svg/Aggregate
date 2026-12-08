@@ -52,7 +52,9 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     private val canRunIsolatedCli get() = canTestIsolatedCli ||
         (BuildConfig.A4_ISOLATED_NODE_RELEASE &&
-            app.packageName == "io.github.guog962464.aggregate.integration")
+            app.packageName == "io.github.guog962464.aggregate.integration") ||
+        (BuildConfig.A4_NODE_PRODUCT_CANDIDATE &&
+            app.packageName == "io.github.guog962464.aggregate")
 
     init { channel.setMethodCallHandler(::handle) }
 

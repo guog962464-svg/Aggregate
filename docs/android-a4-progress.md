@@ -869,3 +869,13 @@ Flutter 定向三文件 50/50，覆盖旧连接按新策略回读、无合格 Wo
 以 `69309f0` 加此变更所建非 debuggable 内部 Release，使用固定 Node 26 输入、四项原有隔离构建条件与上述新开关。APK/AAB 均成功，SHA-256 分别为 `e6c358aab168162e6cd0ab2b1858f7893d3039840d6614d9139c4df88104fece` 与 `5b92458ea3eb602ee9c3c8888d12256ce4aba0181e73dc47d3e8e29ae726536e`。APK 测试签名、包名、ZIP 对齐、两包各 10 arm64 ELF 对齐及 Bundletool validate 均通过。两个 Gradle 拒绝路径经定向 dry-run 验证。
 
 LGE-AN10（4 KiB）用临时同签 instrumentation 直接对原生服务发请求。包 CLI 的 `run-cli` 明确被拒绝；stdio 和 PTY 启动事务在参数校验前返回权限拒绝。正向独立 Worker 仍以 UID 99894 区别于应用 UID 11368，固定脚本返回 Node v26.14.0 和退出码 23。instrumentation code -1，窗口内无新增匹配崩溃，隔离包及夹具卸载并恢复 Launcher。证据目录 `/private/tmp/aggregate-a4-native-strict.0clbSb`，日志 `device-strict-worker.log`，夹具源码位于 `test/`。本轮验证原生拒绝和同包正向 Binder，未复跑严格 Release 的 registry UI 与分包。普通产品、正式签名与 16 KiB 真机仍待验收。
+
+### 2026-12-08 · 普通包名的本机 Node Release 构建候选
+
+ADR 0004 的设备本地目标现在有一个普通包名的显式构建候选。选择 `a4NodeProductCandidate=true` 时，必须同时启用 `a3Probe=true`、固定输入的 `a4Node26Probe=true`、`a4RequireIsolatedNpm=true` 及唯一的 Dart `A4_REQUIRE_ISOLATED_NPM=true`，拒绝 `.integration` 构建属性与 Debug 产物任务，排除 standalone probe。Release APK 使用普通 ID `io.github.guog962464.aggregate` 且保持未签名。渠道与私有 Binder 服务按编译候选和精确包名开放管理及独立 Worker，继承原生同 UID CLI/stdio/PTY 拒绝逻辑；测试入口保持关闭。提取原生库是 npm 启动器的现有依赖。此候选不更改当前发行范围或默认 Android 构建。
+
+以 `e78eed0` 加本节源变更为输入，通过现有 `gradle_environment()` 验证 Node 资产后清除 `ORG_GRADLE_PROJECT_aggregateIsolatedIntegration`、设置候选和严格开关，分别执行 `flutter build apk`、`flutter build appbundle`，参数为 `--release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`，均退出 0。缺少 Dart 严格值、混用隔离属性、请求 Debug 的 dry-run 均被预期规则拒绝。本机默认无开关 APK 另行构建成功，只有 7 库且无 Node 资产，SHA-256 `3eb899f27614e7fad302212ff5e5f9b2218848fea65c87cfad00d0840f47eb3d`。
+
+候选 APK SHA-256 `d2a8e90539aa84fcb290dbff9bb8ca1e94bea7f8a5ea0f98c1b04c142d4b34f6`，AAB SHA-256 `a58a12d723a5ec50486bb212e3e7fe71a5e71462fa82e8d5e11794e60c895c7a`。包名和非 debuggable、未签名、私有 `isolatedProcess` 服务声明、APK ZIP、两包 10 个 arm64 ELF 静态对齐、Bundletool validate 和配置 PAGE_ALIGNMENT_16K 均已核对。两包 ZIP CRC、10 库及 1,686 项 A3/A4 资产的字节一致，Node 26 固定资产检查通过。产物与日志在 `/private/tmp/aggregate-node-product-candidate.fXzMpk`。
+
+未安装普通包名候选，也未使用生产签名。本候选仍包含部分实验资产，需在分发前审查裁减；普通包名 runtime 验收、发布许可与完整来源、发行策略、生产签名、独立 PTY 和 16 KiB 实机仍开放。

@@ -30,7 +30,8 @@ include(":app")
 if (providers.gradleProperty("a3Probe").orNull == "true") {
     // Flutter invokes an unqualified assembleRelease. Exclude the standalone
     // consumer entirely when building the isolated Node 26 Release application.
-    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull != "true") {
+    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull != "true" &&
+        providers.gradleProperty("a4NodeProductCandidate").orNull != "true") {
         include(":nodeprobe")
     }
     include(":nodebridge")

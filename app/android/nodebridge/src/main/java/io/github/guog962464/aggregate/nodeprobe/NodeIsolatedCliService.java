@@ -22,9 +22,13 @@ public final class NodeIsolatedCliService extends Service {
 
     private void requireClient() {
         int applicationUid = getApplicationInfo().uid;
+        boolean supportedIntegration = "io.github.guog962464.aggregate.integration".equals(getPackageName()) &&
+                ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ||
+                BuildConfig.A4_ISOLATED_NODE_RELEASE);
+        boolean supportedCandidate = BuildConfig.A4_NODE_PRODUCT_CANDIDATE &&
+                "io.github.guog962464.aggregate".equals(getPackageName());
         if (Binder.getCallingUid() != applicationUid || Process.myUid() == applicationUid ||
-                !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
-                ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0 && !BuildConfig.A4_ISOLATED_NODE_RELEASE)) {
+                !(supportedIntegration || supportedCandidate)) {
             throw new SecurityException("Isolated CLI worker unavailable");
         }
     }

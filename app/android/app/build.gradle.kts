@@ -16,8 +16,14 @@ android {
     val isolatedNodeRelease =
         providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
     val requireIsolatedNpm = providers.gradleProperty("a4RequireIsolatedNpm").orNull == "true"
-    require(!requireIsolatedNpm || isolatedNodeRelease) {
-        "a4RequireIsolatedNpm requires a4IsolatedNodeRelease"
+    val productNodeCandidate = providers.gradleProperty("a4NodeProductCandidate").orNull == "true"
+    val nodeRelease = isolatedNodeRelease || productNodeCandidate
+    require(!productNodeCandidate ||
+        (a3Probe && a4Node26Probe && requireIsolatedNpm && !isolatedIntegration && !isolatedNodeRelease)) {
+        "a4NodeProductCandidate requires a3Probe, a4Node26Probe and a4RequireIsolatedNpm without integration flags"
+    }
+    require(!requireIsolatedNpm || nodeRelease) {
+        "a4RequireIsolatedNpm requires an isolated Release or product candidate"
     }
     if (requireIsolatedNpm) {
         val isolationDefines = providers.gradleProperty("dart-defines").orNull.orEmpty().split(',')
@@ -28,17 +34,26 @@ android {
             "a4RequireIsolatedNpm requires --dart-define=A4_REQUIRE_ISOLATED_NPM=true"
         }
     }
-    require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
-        "The Node 26 candidate requires the isolated A4 integration build"
+    require(!a4Node26Probe || (a3Probe && (isolatedIntegration || productNodeCandidate))) {
+        "The Node 26 candidate requires the isolated A4 integration build or an explicit product candidate"
     }
     require(!isolatedNodeRelease || (a3Probe && isolatedIntegration && a4Node26Probe)) {
         "a4IsolatedNodeRelease requires a3Probe, a4Node26Probe and aggregateIsolatedIntegration"
     }
     ndkVersion = if (a4Node26Probe) "30.0.16248370" else "28.2.13676358"
 
+    if (productNodeCandidate) {
+        gradle.taskGraph.whenReady {
+            require(allTasks.none {
+                it.path.startsWith(":app:") &&
+                    it.name in setOf("assembleDebug", "bundleDebug", "packageDebug", "installDebug")
+            }) { "a4NodeProductCandidate supports Release builds only" }
+        }
+    }
+
     sourceSets.configureEach {
         if (name in setOf("debug", "profile", "release")) {
-            val withStdio = (name == "debug" && a3Probe) || (name == "release" && isolatedNodeRelease)
+            val withStdio = (name == "debug" && a3Probe && !productNodeCandidate) || (name == "release" && nodeRelease)
             val impl = if (withStdio) "stdio" else "noStdio"
             java.srcDir("src/$impl/kotlin")
         }
@@ -55,6 +70,7 @@ android {
 
     defaultConfig {
         buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
+        buildConfigField("boolean", "A4_NODE_PRODUCT_CANDIDATE", "false")
         buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", "false")
         applicationId = "io.github.guog962464.aggregate"
         minSdk = 24
@@ -73,9 +89,8 @@ android {
     packaging {
         jniLibs {
             excludes += setOf("**/armeabi-v7a/**", "**/x86/**", "**/x86_64/**")
-            if (providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true") {
-                // The isolated A4 integration probe launches libnode_cli.so as a
-                // private executable; standard product builds leave this property unset.
+            if (isolatedIntegration || productNodeCandidate) {
+                // The npm runtime needs the private launcher extracted as a file.
                 useLegacyPackaging = true
             }
         }
@@ -91,6 +106,7 @@ android {
         }
         release {
             buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
+            buildConfigField("boolean", "A4_NODE_PRODUCT_CANDIDATE", productNodeCandidate.toString())
             buildConfigField("boolean", "A4_REQUIRE_ISOLATED_NPM", requireIsolatedNpm.toString())
             if (providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true") {
                 // Sign only the isolated cold-start acceptance APK with the
@@ -116,10 +132,12 @@ flutter {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
-    if (providers.gradleProperty("a3Probe").orNull == "true") {
+    if (providers.gradleProperty("a3Probe").orNull == "true" &&
+        providers.gradleProperty("a4NodeProductCandidate").orNull != "true") {
         add("debugImplementation", project(":nodebridge"))
     }
-    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true") {
+    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true" ||
+        providers.gradleProperty("a4NodeProductCandidate").orNull == "true") {
         add("releaseImplementation", project(":nodebridge"))
     }
 }

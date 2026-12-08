@@ -62,9 +62,12 @@ internal class NodeProbeChannel(
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
-            if (!BuildConfig.A4_ISOLATED_NODE_RELEASE ||
-                context.packageName != "io.github.guog962464.aggregate.integration"
-            ) {
+            val supportedRelease =
+                (BuildConfig.A4_ISOLATED_NODE_RELEASE &&
+                    context.packageName == "io.github.guog962464.aggregate.integration") ||
+                (BuildConfig.A4_NODE_PRODUCT_CANDIDATE &&
+                    context.packageName == "io.github.guog962464.aggregate")
+            if (!supportedRelease) {
                 if (call.method == "capabilities") {
                     result.success(mapOf("packaged" to false, "entrypoints" to emptyList<String>()))
                 } else {

@@ -69,9 +69,11 @@ public final class NodeProbeService extends Service {
     private boolean handle(Message request) {
         boolean node26Release = BuildConfig.A4_NODE26_PROBE &&
                 (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0;
-        if (node26Release && (!BuildConfig.A4_ISOLATED_NODE_RELEASE ||
-                !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
-                request.sendingUid != android.os.Process.myUid())) {
+        boolean supportedRelease = (BuildConfig.A4_ISOLATED_NODE_RELEASE &&
+                "io.github.guog962464.aggregate.integration".equals(getPackageName())) ||
+                (BuildConfig.A4_NODE_PRODUCT_CANDIDATE &&
+                "io.github.guog962464.aggregate".equals(getPackageName()));
+        if (node26Release && (!supportedRelease || request.sendingUid != android.os.Process.myUid())) {
             return true;
         }
         if (node26Release && request.what == CRASH) return true;
