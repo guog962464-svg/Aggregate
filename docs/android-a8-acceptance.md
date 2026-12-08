@@ -1023,3 +1023,5 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 ### 2026-12-09 · 隔离分包冷启动安装前核验
 
 `run_android_release_cold_start.py` 接受 `--bundletool` 与既有 `--aab`、`--split-dir` 合用。在任何 ADB 操作前校验 AAB 基础清单身份及 `PAGE_ALIGNMENT_16K`。运行器仍只接受测试用 `.integration` 包，普通候选不适用。21 项定向工具测试通过；对 5742c19 记录的留存同组隔离制品用 Bundletool 1.18.3 和 `--validate-only` 运行，退出 0，10 个 arm64 库静态对齐与 AAB 配置通过。日志 `/private/tmp/aggregate-cold-aab-preflight.2GGzN5` SHA-256 `a39ae7c068d5d4bac28d0154e01f38f9d0184fa3616bbb4922d50ad6bc0974ed`，本轮无设备操作。
+
+随后使用 `8fdd734` runner 和同一留存制品执行真机复验，将 `--validate-only` 替换为 `--device <LGE-AN10 序列号> --page-size 4096`。预检先校验 AAB 身份和 `PAGE_ALIGNMENT_16K`，真机现场读到 4096 字节页。四片安装回读一致，MainActivity 冷启动 1243 ms，PID 19585 在观察结束时仍存活，标记窗口无隔离包崩溃记录，runner 退出 0。清理后普通包和隔离包均不存在，Launcher 前台。日志 `/private/tmp/aggregate-cold-aab-live.9LqD9o` SHA-256 `41f5574ea626c0884b190817d72908bdb66fa42096169e12d086e9d8a1d5d89f`。范围限该组隔离测试签名分包冷启动，不覆盖新版普通候选业务。
