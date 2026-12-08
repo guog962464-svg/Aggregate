@@ -42,6 +42,36 @@ class PackagedNoticeAssetTest(unittest.TestCase):
                 GENERATOR.packaged_notice_assets(archive, "apk")
 
 
+class RuntimeLoaderEvidenceTest(unittest.TestCase):
+    def test_exact_apk_and_all_three_libraries_are_required(self):
+        fixture = BytesIO()
+        libraries = ("libnode.so", "libc++_shared.so", "libaggregate_node_probe.so")
+        with zipfile.ZipFile(fixture, "w") as archive:
+            for library in libraries:
+                archive.writestr(f"lib/arm64-v8a/{library}", library.encode())
+        apk_hash = hashlib.sha256(fixture.getvalue()).hexdigest()
+        packaged = {library: hashlib.sha256(library.encode()).hexdigest() for library in libraries}
+        evidence = {"candidateApkSha256": apk_hash, "packagedObjects": packaged}
+        with zipfile.ZipFile(fixture) as archive:
+            evidence_bytes = json.dumps(evidence).encode()
+            properties = GENERATOR.runtime_loader_evidence_properties(
+                archive, "apk", apk_hash, evidence_bytes
+            )
+            self.assertEqual(len(properties), 2)
+            self.assertEqual(properties[0]["value"], hashlib.sha256(evidence_bytes).hexdigest())
+            for kind, digest in (("aab", apk_hash), ("apk", "0" * 64)):
+                with self.subTest(kind=kind, digest=digest):
+                    with self.assertRaisesRegex(ValueError, "exact candidate APK"):
+                        GENERATOR.runtime_loader_evidence_properties(
+                            archive, kind, digest, evidence_bytes
+                        )
+            packaged["libnode.so"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "member hash mismatch"):
+                GENERATOR.runtime_loader_evidence_properties(
+                    archive, "apk", apk_hash, json.dumps(evidence).encode()
+                )
+
+
 class SpdxExpressionSyntaxTest(unittest.TestCase):
     def test_accepts_grouped_composite_license_candidate(self) -> None:
         expression = (

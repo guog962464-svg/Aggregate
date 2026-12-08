@@ -75,6 +75,39 @@ def packaged_notice_assets(
     return dict(sorted(digests.items()))
 
 
+def runtime_loader_evidence_properties(
+    archive: zipfile.ZipFile, artifact_kind: str, archive_hash: str, evidence_bytes: bytes
+) -> list[dict[str, str]]:
+    evidence = json.loads(evidence_bytes)
+    if (
+        artifact_kind != "apk"
+        or not isinstance(evidence, dict)
+        or evidence.get("candidateApkSha256") != archive_hash
+    ):
+        raise ValueError("runtime loader evidence requires its exact candidate APK")
+    packaged = evidence.get("packagedObjects")
+    if not isinstance(packaged, dict) or packaged.keys() != {
+        "libnode.so", "libc++_shared.so", "libaggregate_node_probe.so",
+    }:
+        raise ValueError("runtime loader evidence must identify all three Worker libraries")
+    names = archive.namelist()
+    for name, expected_hash in packaged.items():
+        member = f"lib/arm64-v8a/{name}"
+        if names.count(member) != 1:
+            raise ValueError(f"expected exactly one runtime loader APK member: {member}")
+        with archive.open(member) as stream:
+            if sha256_stream(stream) != expected_hash:
+                raise ValueError(f"runtime loader evidence APK member hash mismatch: {member}")
+
+    return [
+        property_item("aggregate:runtime-loader-evidence-sha256", sha256(evidence_bytes)),
+        property_item(
+            "aggregate:runtime-loader-evidence-scope",
+            "single Worker startup observation; platform objects are not APK components",
+        ),
+    ]
+
+
 def is_node26_static_link_inventory(inventory: object) -> bool:
     if not isinstance(inventory, dict):
         return False
@@ -1658,6 +1691,11 @@ def main() -> int:
             "does not embed one"
         ),
     )
+    parser.add_argument(
+        "--runtime-loader-evidence",
+        type=Path,
+        help="observational report bound to the exact candidate APK and Worker library bytes",
+    )
     args = parser.parse_args()
 
     if args.reuse_node26_static_link_by_library_hash and args.static_link_inventory is None:
@@ -1755,7 +1793,12 @@ def main() -> int:
     gradle_runtime_manifest_source: str | None = None
     gradle_runtime_refs: dict[str, str] = {}
     binary_license_mappings_by_path: dict[str, dict[str, object]] = {}
+    loader_evidence_properties = []
     with zipfile.ZipFile(args.archive) as archive:
+        if args.runtime_loader_evidence is not None:
+            loader_evidence_properties = runtime_loader_evidence_properties(
+                archive, artifact_kind, archive_hash, args.runtime_loader_evidence.read_bytes()
+            )
         names = archive.namelist()
         notice_assets = packaged_notice_assets(archive, artifact_kind)
         lib_prefixes = ("lib/", "base/lib/")
@@ -2257,6 +2300,7 @@ def main() -> int:
                 "resolution constraints are retained only in the graph input"
             )
     metadata_properties = [
+        *loader_evidence_properties,
         property_item("aggregate:artifact-kind", artifact_kind),
         property_item("aggregate:artifact-sha256", archive_hash),
         property_item("aggregate:node-version", args.node_version),

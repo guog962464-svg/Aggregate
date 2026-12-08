@@ -302,3 +302,9 @@ Release 候选三个 APK 库的直接 `DT_NEEDED` 共六个名称，全部出现
 同一测试签名四片增加 Worker 自读 `/proc/self/maps` 的对照，仅输出白名单路径。4 KiB 真机上四份平台 `libc++.so` 均与 Node report 对应，另外直接观测到 `/apex/com.android.runtime/bin/linker64`。回读字节与设备 SHA-256 一致（`af7354445d28020b0d28b1b396117dcfaa0b556f2fb4a47cd304d4288a7bd139`），NDK r30 读取 ELF 的 SONAME 为 `ld-android.so`、Build ID 为 `a42657f0b647e1e113ac4e6f606a1ac3`，无 `DT_NEEDED`。设备另有同 SONAME 的 `/system/lib64/ld-android.so`，SHA-256 `5a1993124254d58d9adc0078064e4bb5a818b57d3ec224f96c39ebc8072dabb5`，未出现在该快照的过滤结果中。该证据将已映射链接器路径与 SONAME 对上，未逐重定位跟踪命名空间对每条依赖的绑定。
 
 Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23，runner 退出 0，无新增匹配目标进程的 crash-buffer 记录。两测试包已卸载，回到桌面。证据目录 `/private/tmp/aggregate-loader-maps.IQhIQP/`，探针 APK SHA-256 `0d99c4addb9abcc73c78c23952ac722e8b29f35b5f511d4ba9a9787803b9306a`，日志 SHA-256 `2295a1855363b5389edb2ad612f365286c2aff3d2732fcf7dbc52bf1cb9f9116`。
+
+### 2026-12-08 · 将 Worker 观测报告绑定到 APK SBOM
+
+生成器新增 `--runtime-loader-evidence`。校验报告指向当前 APK 的完整 SHA-256，并逐项验证三个唯一 arm64 Worker 库的内容摘要后，在 CycloneDX 容器元数据记录报告 SHA-256 和单次启动观测范围。此选项拒绝 AAB、不同 APK 或库摘要不一致的输入。平台文件仍作为外部观测证据；没有将它们加入 APK 组件、推导许可证或改变 `incomplete` 状态。
+
+对当前普通 Release APK 同时传入 Node 26.14.0 静态链接清单、APK 对应 Gradle 运行时清单及 `product-native-loader-observation.json`，生成 483 个组件和 294 条依赖记录。30 项生成器单测通过。输出 `/private/tmp/aggregate-loader-maps.IQhIQP/product-apk-loader.cdx.json`，SHA-256 `900ce950c8949f7e11beecab51418ac98aa3f8a91ef22335fa9256eab8d8fb6f`。生成过程没有重新运行设备。
