@@ -883,3 +883,13 @@ ADR 0004 的设备本地目标现在有一个普通包名的显式构建候选�
 普通包名 Node 候选的 Release assets 现在由 Android Variant API 接入白名单生成目录，保留 npm 管理脚本、独立模块加载器、固定 npm CLI/生成资源，以及已有 Node/NDK 和 nodejs-mobile 许可／NOTICE。与 `de1a7f8` 产物比较，APK 与 AAB 都移除 8 个实验 JavaScript 入口，保留的 1,683 项 Node 资产与 10 个原生库逐项字节一致。没有依据本次裁减推定旧许可文件可以删除。
 
 使用上一节同一普通包名候选构建条件重建 APK/AAB，均退出 0。APK SHA-256 `2d929a3031bb619ba2bef9a66cd8d8ae1cdbca1eeaf3dc8435cb0cc0aaee72e9`，AAB SHA-256 `703cff9d8a589a5543109a6beecb80ddb4c3ae26302cc0e49da71472faa0b3c3`，固定 Node 输入、ZIP CRC、APK zipalign、10 库 ELF 静态 16 KiB 对齐及 Bundletool validate 通过。隔离 Debug 的 `--scenario isolated-cli` build-only 对照也通过，APK SHA-256 `838c517b4d0d813f6713b7366f433f9389300667ca35c8c75f40bd4474005082`，实验脚本仍在 Debug 产物中。日志、APK/AAB 和移除清单位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。本轮未安装、启动或访问设备，普通包名正式签名和实机运行、发行来源及 16 KiB 实体运行仍开放。
+
+### 2026-12-08 · 普通包名候选的 4 KiB 真机运行
+
+将 `d0b67f1` 候选未签名 APK（SHA-256 `2d929a3031bb619ba2bef9a66cd8d8ae1cdbca1eeaf3dc8435cb0cc0aaee72e9`）另存为本地测试签名副本。Build Tools 36.0.0 校验签名和 ZIP 对齐，原始 1,992 个容器条目在签名副本中逐字节一致。实际安装副本及设备回读 SHA-256 为 `829e9ae5db029878795a48ca171e5afc7a06858b70fd14ef0841f146085e831d`，测试证书 SHA-256 `55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832`。
+
+LGE-AN10 / 4 KiB 预检 Launcher 前台且普通及隔离包均未安装。安装时使用非增量方式，普通包名 `io.github.guog962464.aggregate` 冷启动成功（单次 1695 ms）。实际 Flutter 界面从 registry 安装 `semver@7.8.6`，保存并以 `["1.2.3"]` 运行，显示 stdout `1.2.3` 和退出码 0。系统事件记录独立 Worker PID 23199 / UID 99899，界面无本机终端入口。
+
+从 registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，通过原始 bin 的 stdio 握手及功能发现，工作台显示 36 项。Echo 返回 `Echo: product-candidate-4k`，资源页显示 `architecture.md` 的 URI、Markdown MIME 及正文标题。应用 PID 21407 / `u0_a1371`，独立 Worker PID 24510 / `u0_i9901`。仅停止并重启本次安装的候选后，工作台恢复 36 项，新应用 PID 25777、新独立 Worker PID 25884；未复跑重启后的工具调用。
+
+安装前到恢复检查后的 crash buffer 无新增该包匹配行。卸载本次候选并核对包不存在、Launcher 前台。候选和 UI XML、PID、签名与崩溃日志位于 `/private/tmp/aggregate-node-product-assets.TE0my5`。此项覆盖普通包名候选整包在本地测试证书下的运行。生产签名、更新已有正式安装、普通包名的 AAB 分包运行、发行许可与渠道、独立 PTY 和 16 KiB 实体设备仍未验收。
