@@ -92,6 +92,7 @@ class ResultPanel extends StatelessWidget {
     required this.state,
     required this.blocks,
     this.failure,
+    this.executionTargetKind,
     this.runtime,
     this.onCheckActivity,
     this.activityCheckInProgress = false,
@@ -102,6 +103,7 @@ class ResultPanel extends StatelessWidget {
   final RunState? state;
   final List<ResultBlock> blocks;
   final RuntimeFailure? failure;
+  final ExecutionTargetKind? executionTargetKind;
   final RuntimePort? runtime;
   final VoidCallback? onCheckActivity;
   final bool activityCheckInProgress;
@@ -156,6 +158,7 @@ class ResultPanel extends StatelessWidget {
         const SizedBox(height: 12),
         _FailureRecovery(
           failure: failure!,
+          executionTargetKind: executionTargetKind,
           onCheckActivity: onCheckActivity,
           activityCheckInProgress: activityCheckInProgress,
         ),
@@ -245,6 +248,7 @@ class ResultPanel extends StatelessWidget {
           const SizedBox(height: 12),
           _FailureRecovery(
             failure: failure!,
+            executionTargetKind: executionTargetKind,
             onCheckActivity: onCheckActivity,
             activityCheckInProgress: activityCheckInProgress,
           ),
@@ -410,11 +414,13 @@ const _longResultThreshold = 1600;
 class _FailureRecovery extends StatelessWidget {
   const _FailureRecovery({
     required this.failure,
+    required this.executionTargetKind,
     required this.onCheckActivity,
     required this.activityCheckInProgress,
   });
 
   final RuntimeFailure failure;
+  final ExecutionTargetKind? executionTargetKind;
   final VoidCallback? onCheckActivity;
   final bool activityCheckInProgress;
 
@@ -422,15 +428,20 @@ class _FailureRecovery extends StatelessWidget {
   Widget build(BuildContext context) {
     final recovery = switch (failure.code) {
       RuntimeErrorCode.invalidArguments => '检查标出的参数格式和必填项，再由你决定是否重新运行。',
-      RuntimeErrorCode.executableMissing =>
+      RuntimeErrorCode.executableMissing
+          when executionTargetKind == ExecutionTargetKind.host =>
         '检查 Mac Host 上的 CLI 是否安装，并在连接页刷新能力列表。',
+      RuntimeErrorCode.executableMissing => '检查执行端上的 CLI 是否安装，并在连接页刷新能力列表。',
       RuntimeErrorCode.connectionFailed =>
         '检查网络和执行端在线状态；若调用可能已发出，先检查活动记录，再由你决定是否重跑。',
       RuntimeErrorCode.authenticationRequired
           when failure.phase == RuntimeFailure.hostAuthenticationPhase =>
         '到设置中的 Mac Host 重新连接或配对，再手动运行。',
       RuntimeErrorCode.authenticationRequired => '到连接页完成登录或更新凭据，再手动运行。',
-      RuntimeErrorCode.permissionDenied => '请在配对 Mac 的 Host 设置中检查此连接的授权范围。',
+      RuntimeErrorCode.permissionDenied
+          when executionTargetKind == ExecutionTargetKind.host =>
+        '请在配对 Mac 的 Host 设置中检查此连接的授权范围。',
+      RuntimeErrorCode.permissionDenied => '检查此连接的授权范围，并确认此功能所需的执行权限。',
       RuntimeErrorCode.protocolError => '刷新连接或能力列表；若操作可能已发送，先检查执行端状态。',
       RuntimeErrorCode.timedOut => '先检查执行端的活动记录；确认操作状态后再决定是否重跑。',
       RuntimeErrorCode.cancelled => '本次操作已取消，可检查活动记录确认最终状态。',

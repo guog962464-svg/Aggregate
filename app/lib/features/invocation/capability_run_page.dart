@@ -195,6 +195,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
   RuntimeFailure? failure;
   String? sourceLabel;
   String executionLabel = '执行端待确认';
+  ExecutionTargetKind? executionTargetKind;
   JsonMap? submittedArguments;
   bool checkingActivity = false;
   String? cancellingRunId;
@@ -248,6 +249,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
             if (connection.id.value == widget.capability.id.connection.value) {
               setState(() {
                 sourceLabel = connection.label;
+                executionTargetKind = connection.executionTarget.kind;
                 executionLabel = widget.runtime.isPreview
                     ? '预览运行时'
                     : connection.executionTarget.kind ==
@@ -1181,6 +1183,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                               state: state,
                               blocks: blocks,
                               failure: failure,
+                              executionTargetKind: executionTargetKind,
                               runtime: widget.runtime,
                               onCheckActivity: _checkActivityStatus,
                               activityCheckInProgress: checkingActivity,
@@ -1226,6 +1229,7 @@ class _CapabilityRunPageState extends State<CapabilityRunPage> {
                                     state: state,
                                     blocks: blocks,
                                     failure: failure,
+                                    executionTargetKind: executionTargetKind,
                                     runtime: widget.runtime,
                                     onCheckActivity: _checkActivityStatus,
                                     activityCheckInProgress: checkingActivity,

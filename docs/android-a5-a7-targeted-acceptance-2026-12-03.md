@@ -316,3 +316,7 @@ LGE-AN10 现场 4 KiB，安装四片回读一致。测试 Mac 启动命令后切
 普通包名 Release 候选以 arm64、严格 npm 隔离配置构建。APK、AAB 与目标四分包的 1788 项载荷一致；四分包通过测试证书绑定与清单身份检查。16 KiB ELF 和 APK ZIP 对齐通过，AAB 声明 PAGE_ALIGNMENT_16K。原始 APK SHA-256 为 `51a87ccaedcbe48755bdd5c88bb3ada51de61943f541939d27fde39327447c5a`，AAB 为 `7478c29da90698c1771e4f09ef2208a10a38a160243299fdbdc6ce5ef6b68aef`，对照报告为 `48ff1f4c5f19421694faf6784ac3038a9fbf9981f3af183693b2a7b15c20bada`。
 
 LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启动 1964 ms。自动安全审核在首次派发回执丢失专项进入目标场景前中断执行。未观察到首次回执丢失、原作业查回或终态恢复。仅卸载本轮候选并确认 Launcher 前台；已采集的标记窗口未见目标包崩溃。记录位于 `/private/tmp/aggregate-first-receipt-device.l0daSB/product-lost-receipt.log`。生产 Host、正式签名与 16 KiB 实机仍开放。
+
+### 2026-12-09 · 运行失败提示按执行位置显示
+
+运行页使用连接声明的实际执行目标选择 CLI 缺失和权限拒绝提示。已知执行目标为配对 Mac 时保留 Host 指引，本机或目标尚未确认时显示通用执行端和连接授权指引。14 项运行页 Widget 测试及三个文件的定向 analyze 通过，覆盖本机和配对 Mac 两类提示。此轮未构建或安装，生产 WSS 错误矩阵仍开放。

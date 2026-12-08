@@ -665,68 +665,104 @@ void main() {
     },
   );
 
-  testWidgets(
-    'invalid token, offline Host, and unavailable Node show recovery',
-    (tester) async {
-      final scenarios = [
-        (
-          code: RuntimeErrorCode.authenticationRequired,
-          message: '访问令牌已失效',
-          recovery: '到连接页完成登录或更新凭据',
-          phase: null,
-        ),
-        (
-          code: RuntimeErrorCode.authenticationRequired,
-          message: 'Mac Host 认证失效',
-          recovery: '到设置中的 Mac Host 重新连接或配对',
-          phase: RuntimeFailure.hostAuthenticationPhase,
-        ),
-        (
-          code: RuntimeErrorCode.connectionFailed,
-          message: 'Mac Host 离线',
-          recovery: '检查网络和执行端在线状态',
-          phase: null,
-        ),
-        (
-          code: RuntimeErrorCode.executableMissing,
-          message: 'node: command not found',
-          recovery: '检查 Mac Host 上的 CLI 是否安装',
-          phase: null,
-        ),
-      ];
-      for (final scenario in scenarios) {
-        _usePhoneSize(tester);
-        final runtime = _RunRuntime();
-        await _showRunPage(tester, runtime);
-        await tester.enterText(
-          find.byKey(const Key('field-apiToken')),
-          'token',
-        );
-        await tester.tap(find.text('运行'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, '确认执行'));
-        await tester.pump();
-        runtime.events.add(
-          RunEvent(
-            runId: const RunId('run-1'),
-            sequence: 1,
-            state: RunState.failed,
-            occurredAt: DateTime.utc(2026, 11, 14),
-            failure: RuntimeFailure(
-              scenario.code,
-              scenario.message,
-              phase: scenario.phase,
+  testWidgets('failure recovery uses the connection execution target', (
+    tester,
+  ) async {
+    final scenarios = [
+      (
+        code: RuntimeErrorCode.authenticationRequired,
+        message: '访问令牌已失效',
+        recovery: '到连接页完成登录或更新凭据',
+        local: false,
+        phase: null,
+      ),
+      (
+        code: RuntimeErrorCode.authenticationRequired,
+        message: 'Mac Host 认证失效',
+        recovery: '到设置中的 Mac Host 重新连接或配对',
+        local: false,
+        phase: RuntimeFailure.hostAuthenticationPhase,
+      ),
+      (
+        code: RuntimeErrorCode.connectionFailed,
+        message: 'Mac Host 离线',
+        recovery: '检查网络和执行端在线状态',
+        local: false,
+        phase: null,
+      ),
+      (
+        code: RuntimeErrorCode.executableMissing,
+        message: 'node: command not found',
+        recovery: '检查 Mac Host 上的 CLI 是否安装',
+        local: false,
+        phase: null,
+      ),
+      (
+        code: RuntimeErrorCode.permissionDenied,
+        message: 'Host 拒绝访问',
+        recovery: '配对 Mac 的 Host 设置中检查此连接的授权范围',
+        local: false,
+        phase: null,
+      ),
+      (
+        code: RuntimeErrorCode.permissionDenied,
+        message: '执行权限未确认',
+        recovery: '确认此功能所需的执行权限',
+        local: true,
+        phase: null,
+      ),
+      (
+        code: RuntimeErrorCode.executableMissing,
+        message: 'CLI 不可用',
+        recovery: '检查执行端上的 CLI 是否安装',
+        local: true,
+        phase: null,
+      ),
+    ];
+    for (final scenario in scenarios) {
+      _usePhoneSize(tester);
+      final runtime = _RunRuntime();
+      if (scenario.local) {
+        runtime.connectionLookup = Completer<List<Connection>>()
+          ..complete([
+            Connection(
+              id: ConnectionId('connection-1'),
+              kind: ConnectionKind.mcpHttp,
+              label: '本机服务',
+              location: '此设备',
             ),
-          ),
-        );
-        await tester.pump();
-        expect(find.textContaining(scenario.recovery), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await runtime.dispose();
+          ]);
       }
-    },
-  );
+      await _showRunPage(tester, runtime);
+      await tester.enterText(find.byKey(const Key('field-apiToken')), 'token');
+      await tester.tap(find.text('运行'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, '确认执行'));
+      await tester.pump();
+      runtime.events.add(
+        RunEvent(
+          runId: const RunId('run-1'),
+          sequence: 1,
+          state: RunState.failed,
+          occurredAt: DateTime.utc(2026, 11, 14),
+          failure: RuntimeFailure(
+            scenario.code,
+            scenario.message,
+            phase: scenario.phase,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.textContaining(scenario.recovery), findsOneWidget);
+      if (scenario.local) {
+        expect(find.textContaining('Mac Host 上的 CLI'), findsNothing);
+        expect(find.textContaining('配对 Mac 的 Host 设置'), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await runtime.dispose();
+    }
+  });
 }
 
 void _usePhoneSize(WidgetTester tester) {
