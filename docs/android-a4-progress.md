@@ -929,3 +929,11 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 - 后续参数 `["50"]` 先出现“确认重新执行”；按实际“仍然执行”按钮后，新命令退出 0、耗时 272 ms。首次尝试脚本寻找初次授权按钮而停止并清理，复验按二次确认流程通过。
 
 两轮均先检查 user 0 无 Aggregate 包，安装回读四片哈希与留存一致，完成后移除测试包并恢复 HONOR Launcher。复验的 crash buffer 时间范围内，按候选包名及观察到的应用/超时 Worker PID 筛查未见匹配致命记录；该筛查不替代标记窗口全量审计。证据目录 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz`，包括 `npm-full-deadline-recheck.log`、`ui-delay-11s-result.xml`、`release-retry-95-result.xml` 与 `release-retry-50-result.xml`。验证范围为测试签名普通候选、4 KiB 系统及此 npm 包，正式签名、16 KiB 和历史 SIGABRT 根因仍开放。
+
+### 2026-12-08 · 普通候选主动取消与 npm 连接生命周期
+
+同一普通包名 Release 测试签名四片，在 LGE-AN10 4 KiB 上重新全新安装，四片哈希回读一致。通过产品界面安装固定版 `sleep-ms@2.0.1` 并保存连接。提交 30 秒命令后确认独立 Worker PID 23940 存在，点击界面“取消”后约 2515 ms（含界面操作和轮询）设备进程表已无该 PID。界面显示结果待确认。后续 50 ms 命令经二次确认执行成功，退出 0、耗时 282 ms。记录的 crash buffer 时间范围内，按包名及观察到的 PID 筛查未见匹配致命记录。
+
+保留连接时，连接设置页显示使用该 npm 包的具体连接，XML 中“移除已安装包”的 `enabled=false`。删除测试连接后，连接列表显示为空。再次打开已安装 npm CLI 设置，包显示无引用，确认移除后包列表为空，手动刷新仍为空。随后卸载本次测试应用并确认 HONOR Launcher 恢复。此步骤验收 UI 防误删及刷新后的 RuntimePort 包清单，没有直接检查应用私有目录释放的字节数。
+
+日志 `/private/tmp/aggregate-product-runtime-refresh.0rcsfvhz/npm-user-cancel.log` 及同目录的 `release-cancel-result.xml`、`release-package-referenced.xml`、`release-deleted-connection.xml`、`release-package-remove-confirm.xml` 与 `release-package-removed-refreshed.xml` 保留本轮证据。正式发布证书、16 KiB 设备与历史崩溃根因仍开放。
