@@ -486,3 +486,9 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 使用 NDK r30 的 `aarch64-linux-android29-clang++ -std=c++17 -Wall -Wextra -Werror -static-libstdc++` 编译现有 `stdio_pipes_test.cpp` 的临时副本，在同一真机 shell 执行。首次仅将命名 FIFO 临时目录改为 `/data/local/tmp`，该位置 `mkfifo` 失败导致断言退出 134；没有将其记为通过。随后临时副本仅移除该命名 FIFO 片段，保留原有其余断言，Android 进程退出 0：包括 `__linux__` 同匿名 pipe 两端拒绝、dup 别名拒绝、stdout/stderr 分离以及输出关闭后 stdin EOF。二进制 SHA-256 `37816d19825ce64ba8c173e612be97fd3ee305930ab911e1c5694b9b97b09a28`；设备临时二进制和首次尝试创建的空目录已删除。命名 FIFO 在 Android 上仍未验，macOS 对应断言此前通过；此 standalone shell 测试不是应用 Binder 集成或 16 KB 设备验收。
 
 两项测试结束后隔离包和普通包均未安装，Launcher 前台；正式 Release、历史 SIGABRT 根因及 16 KB 真机门槛仍开放。
+
+### 2026-12-08 真实本机 MCP 应用进程停止与恢复
+
+以 `d5f1673` 源码构建实际应用入口的 Node 26 隔离 Debug 包，APK SHA-256 `0834f5ad859e20c97a018c6c76c720190e8c038c0c8990223653dfeb584cfda2`，包名、签名及 16 KB ZIP 静态对齐检查通过。在 LGE-AN10 / Android 15 / 4 KB 的应用界面安装官方 `@modelcontextprotocol/server-everything@2.4.1`，选择 `mcp-server-everything`、启动参数 `["stdio"]`，测试并保存连接；工作台显示 35 项能力。随后仅对本次新安装的 `.integration` 包执行 `am force-stop`，重新启动应用；应用 PID 从 2910 变为 6569，工作台再次显示 35 项能力，经页面确认运行 echo 得到 `Echo: after_restart`。截图 `/private/tmp/aggregate-mcp-restart-saved.png`、`/private/tmp/aggregate-mcp-restart-after.png`、`/private/tmp/aggregate-mcp-restart-result.png`。
+
+结束后卸载本次测试包，普通包及隔离包均未安装，Launcher 前台。这是主动 force-stop 后的单轮界面恢复，不代表系统低内存杀进程、设备重启或长期稳定；手动操作没有受保护 runner 的标记窗口 crash audit。依赖按当次 registry 解析，历史 SIGABRT、正式 Release 及 16 KB 真机仍开放。
