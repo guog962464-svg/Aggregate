@@ -1007,3 +1007,9 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 ### 2026-12-09 · npm 清理回执绑定回归
 
 通过公开 RuntimePort 接口复验重启后待清理的已移除包。原生夹具首次返回成功但安装 ID 不匹配，运行时拒绝该回执并保留待处理项与逐字节相同的 journal；重试收到正确 ID 后才清除提示。43 项 RuntimePort 与 journal 回归及定向 analyze 通过，日志 `/private/tmp/aggregate-a4-npm-cleanup-receipt.log`。现有产品逻辑已满足断言，本轮只补测试，无设备操作或真实文件删除。
+
+### 2026-12-09 · Android 15 独立进程 PTY 平台边界
+
+固定到 AOSP `android-15.0.0_r1`。应用隔离服务由 `seapp_contexts` 分入 `isolated_app`，普通第三方应用的策略通过 `create_pty(untrusted_app_all)` 为自身从端赋予专用类型和打开权限。通用策略允许域搜索 devpts 目录及操作 ptmx 主端；通用应用域对默认 devpts 字符设备的规则含 getattr/read/write/ioctl，但不含 open。核对的隔离进程策略没有对应的 `create_pty` 声明。[普通应用政策](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/untrusted_app_all.te) · [隔离应用政策](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/isolated_app.te) · [应用域规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/app.te) · [域通用规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/domain.te) · [宏与进程标签规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/public/te_macros) · [seapp_contexts](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/seapp_contexts)。
+
+这与留存 LGE-AN10 日志中主端成功、从端所有者与独立 UID 一致且 mode 0600、open 返回 EACCES 的现象一致。设备日志没有记录命中的 AVC 或完整厂商策略，不能据此定位具体生效规则。跨 Binder 传递从端失败也继续作为单独的设备观察。严格候选继续提供独立 UID 单次 CLI 与普通管道 stdio，交互终端保持未支持。本轮只读上游源码和留存日志，未访问设备或改变隔离策略。
