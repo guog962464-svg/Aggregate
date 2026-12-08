@@ -326,3 +326,9 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 在 4 KiB LGE-AN10 上使用 98904b9 归档的 `ba6f047` 普通包名候选，安装前确认桌面前台及主用户无普通包，安装后四片回读哈希与报告 `7d45910f914be27d786d8c4b862472040add0e0a760882e3ab55a4c9d83c4f72` 一致。使用 ADB reverse 的临时回环 HTTP 夹具。产品 UI 完成测试、保存、工具发现和调用，夹具收到 initialize、initialized、tools/list 与 tools/call，结果显示 `A7-RELEASE-HTTP-ECHO-OK`。目标包标记窗口崩溃审计通过，仅卸载本轮普通包并移除临时转发，复查桌面前台。
 
 运行命令为仓库根目录 `PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-a7-current-http.iPfw3h/check.py`，退出 0。日志 `check.log` SHA-256 `1479cca856e1670f237e90602d5fc7f986c31d3d8dd6fb51a70f4b70e155698a`，同目录 `http-echo-result.png` SHA-256 `e8ca00fe7123ec4467d07c9f249b5213cfa8379cfd27b8dd4747183531b710ef`。范围限回环 HTTP 成功路径，不覆盖 A7 的失败恢复文案、生产 WSS 或 16 KiB。
+
+### 2026-12-09 · 普通候选本机 HTTP MCP 明确失败
+
+在同一 4 KiB LGE-AN10 及 98904b9 普通候选四分包上，回环 HTTP 夹具正常握手并发现工具，收到一次 `tools/call` 后以 HTTP 200 返回协议层 `isError: true` 和固定诊断。产品结果页显示「运行失败」、夹具诊断和「刷新连接或能力列表」，未出现「结果待确认」。四分包安装回读一致，目标包标记窗口崩溃审计通过，测试包及临时转发清理完成，Launcher 前台。
+
+仓库根执行 `PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-a7-current-http-error.Yc3lrG/check.py`，退出 0。日志 SHA-256 `dfefbdd8ef5e42c795d4fd96363f6c9a85ebf516e99a9284c0143fa6d8bb6cec`；同目录截图 `http-tool-error-result.png` SHA-256 `aa83701ad7cc02ea227072a8be1d45303183b34b578fc37c1540200deea5d3bb`。限收到明确 MCP 工具错误结果；独立的连接断线、HTTP 鉴权失败、生产 WSS 与 16 KiB 不由本轮验收。
