@@ -399,3 +399,5 @@ flowchart LR
 在 LGE-AN10（Android 15、4 KiB）安装普通包名的测试签名四个 Release 分包，设备回读 SHA-256 全部与留存分包匹配（分包对照 JSON SHA-256 `ed6e86f87bc20d22af5807198afd27da536bec06dd79e25c038b59b41b20d233`）。从产品界面进入本机 HTTP MCP 连接向导，聚焦名称时系统报告输入法已显示；截图确认测试、保存按钮完整位于键盘上方。关闭键盘后触发测试，通过临时 ADB reverse 访问宿主回环 HTTP 服务。服务实返 401，界面显示「MCP 认证失败，请检查 Bearer Token」，保存按钮 XML 属性为 `enabled=false`。未输入凭证或保存连接。测试包已卸载，临时转发与设备 XML 已清理，手机恢复桌面。
 
 日志、界面 XML 与截图位于 `/private/tmp/aggregate-a7-release-http.FmKEoV/`。`system-ime.png` SHA-256 `08fb34ed36083e4b67b7309dcaf59e6c87b10c445cd6e540834afbc275744349`，`http-401.png` SHA-256 `109d61b75eb674a4e2721746de3006e981f8d895581547c4f59497395a9c7fda`。本轮验收范围为全屏系统键盘与回环 HTTP 设置诊断；短窗键盘组合和生产 WSS 错误矩阵仍开放。
+
+同一候选四片再次经真机回读校验，此次用同一个产品向导先后请求 403 和 500。两条响应正文均含合成的 HTTP 401 文案，验证客户端按真实状态分类。403 显示「MCP 服务拒绝访问，请检查账号权限」，500 显示「MCP 连接失败，请检查地址、协议与服务状态」。两条均未在界面显示正文标记，保存控件均禁用。完成标记 `A7_RELEASE_HTTP_403_500_PASS`，退出 0；临时包、ADB reverse 和设备 UI XML 清理并恢复桌面。留存 `/private/tmp/aggregate-a7-release-http-errors.zUix4K/` 下的 `check.log`、两个结果 XML 与截图。此处验证向导错误提示及保存限制，底层日志泄露和生产 WSS 不在本轮证据范围。
