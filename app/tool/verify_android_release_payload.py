@@ -5,6 +5,7 @@ extract-apks. Android resources, manifests and APK signing metadata are
 outside this comparison. This covers the base module, including base/root.
 With --zipalign, also check ELF and APK ZIP alignment. Use --apksigner and
 --split-signer-sha256 together to verify and pin the signer of every split.
+Use --bundletool to validate the AAB and require PAGE_ALIGNMENT_16K.
 Use --aapt to check the APK manifest identities in every split selection.
 The standalone APK and AAB may be unsigned. No device or keys are used.
 """
@@ -80,6 +81,23 @@ def check_zip_alignment(zipalign, apk):
         raise ValueError(f"{apk}: 16 KiB ZIP alignment failed: {detail}")
 
 
+def verify_bundle_config(bundletool, aab):
+    command = ["java", "-jar", str(bundletool)]
+    bundle = f"--bundle={aab}"
+    subprocess.run([*command, "validate", bundle], check=True, capture_output=True, text=True)
+    result = subprocess.run(
+        [*command, "dump", "config", bundle], check=True, capture_output=True, text=True,
+    )
+    config = json.loads(result.stdout)
+    try:
+        alignment = config["optimizations"]["uncompressNativeLibraries"]["alignment"]
+    except (KeyError, TypeError):
+        alignment = None
+    if alignment != "PAGE_ALIGNMENT_16K":
+        raise ValueError(f"{aab}: AAB configuration must declare PAGE_ALIGNMENT_16K")
+    return alignment
+
+
 def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
     output = subprocess.run(
         [str(apksigner), "verify", "--print-certs", str(apk)],
@@ -145,7 +163,7 @@ def archive_identity(path):
 
 
 def verify(apk, aab, directories, *, zipalign=None, report=None,
-           apksigner=None, split_signer_sha256=None, aapt=None):
+           apksigner=None, split_signer_sha256=None, aapt=None, bundletool=None):
     if (apksigner is None) != (split_signer_sha256 is None):
         raise ValueError("provide both --apksigner and --split-signer-sha256")
     if split_signer_sha256 is not None:
@@ -174,6 +192,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
         verify_native_alignment(apk)
         for installable in installable_apks:
             check_zip_alignment(zipalign, installable)
+    if bundletool is not None:
+        bundle_alignment = verify_bundle_config(bundletool, aab)
     if apksigner is not None:
         for split in split_apks:
             if apk_signers(apksigner, split) != {split_signer_sha256}:
@@ -192,6 +212,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
             "alignment16KiBChecked": zipalign is not None,
             "entries": {name: digest.hex() for name, digest in sorted(expected.items())},
         }
+        if bundletool is not None:
+            evidence["aab"]["verifiedPageAlignment"] = bundle_alignment
         if split_signer_sha256 is not None:
             evidence["verifiedSplitSignerSha256"] = split_signer_sha256
         if aapt is not None:
@@ -215,11 +237,12 @@ if __name__ == "__main__":
     parser.add_argument("--apksigner", type=Path, help="Android Build Tools apksigner executable")
     parser.add_argument("--split-signer-sha256", help="expected SHA-256 certificate digest for every split")
     parser.add_argument("--aapt", type=Path, help="Android Build Tools aapt executable for APK manifest checks")
+    parser.add_argument("--bundletool", type=Path, help="bundletool JAR for AAB validation and alignment")
     args = parser.parse_args()
     try:
         count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign, report=args.report,
                        apksigner=args.apksigner, split_signer_sha256=args.split_signer_sha256,
-                       aapt=args.aapt)
+                       aapt=args.aapt, bundletool=args.bundletool)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"{count} payload files match in the APK, AAB and each of {len(args.split_dirs)} split selections")
@@ -229,3 +252,5 @@ if __name__ == "__main__":
         print("All delivered splits match the expected signing certificate")
     if args.aapt is not None:
         print("APK manifest identities and unique split names verified")
+    if args.bundletool is not None:
+        print("AAB passed bundletool validation and declares PAGE_ALIGNMENT_16K")

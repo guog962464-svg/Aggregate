@@ -57,6 +57,35 @@ class ReleasePayloadTest(unittest.TestCase):
             ],
         )
 
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_bundle_alignment_is_validated_and_bound_to_aab_report(self, run):
+        jar = Path("/sdk/bundletool.jar")
+        report = self.root / "report.json"
+        config = {"optimizations": {"uncompressNativeLibraries": {"alignment": "PAGE_ALIGNMENT_16K"}}}
+        run.side_effect = [None, SimpleNamespace(stdout=json.dumps(config))]
+        verify(self.apk, self.aab, [self.parts], bundletool=jar, report=report)
+        self.assertEqual(
+            [call.args[0] for call in run.call_args_list],
+            [
+                ["java", "-jar", str(jar), "validate", f"--bundle={self.aab}"],
+                ["java", "-jar", str(jar), "dump", "config", f"--bundle={self.aab}"],
+            ],
+        )
+        aab_evidence = json.loads(report.read_text())["aab"]
+        self.assertEqual(aab_evidence["verifiedPageAlignment"], "PAGE_ALIGNMENT_16K")
+        self.assertEqual(aab_evidence["sha256"], hashlib.sha256(self.aab.read_bytes()).hexdigest())
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_missing_or_wrong_bundle_alignment_prevents_report(self, run):
+        report = self.root / "report.json"
+        for native in ({}, {"alignment": "PAGE_ALIGNMENT_4K"}):
+            with self.subTest(native=native):
+                config = {"optimizations": {"uncompressNativeLibraries": native}}
+                run.side_effect = [None, SimpleNamespace(stdout=json.dumps(config))]
+                with self.assertRaisesRegex(ValueError, "must declare PAGE_ALIGNMENT_16K"):
+                    verify(self.apk, self.aab, [self.parts], bundletool=Path("bundletool.jar"), report=report)
+                self.assertFalse(report.exists())
+
     def test_rejects_missing_extra_or_modified_payload(self):
         for label, items in [("missing", {}), ("extra", {**self.libs, "assets/probe.js": b"bad"}),
                              ("changed", {**self.libs, "lib/arm64-v8a/libapp.so": b"wrong"})]:

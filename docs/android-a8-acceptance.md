@@ -992,3 +992,7 @@ LGE-AN10 现场 4 KiB，四片回读一致。普通 UI 经 Wi-Fi 配对测试 Ma
 ### 2026-12-09 · 4423f35 全量 Flutter 与 Android 工具回归
 
 当前工作树在 `app/` 执行 `nice -n 19 flutter test --no-pub --reporter expanded`，退出 0，503/503 通过，含最后一组 macOS 玻璃对比度回归。日志 `/private/tmp/aggregate-terminal-denied.AdQykr/flutter-full.log` SHA-256 `459bdd764ea74069e18a8a3c97af9e8166a94c877be23f739c69d7f3e8614e9e`。另外，62 项 Android runner、15 项制品校验工具及 30 项 SBOM 生成器测试通过。[新 APK/AAB 清单与制品绑定](android-a3-bom-license-research.md#2026-12-09--终端授权诊断候选-sbom)另行归档。此次为全量自动化和静态制品证据，未重新运行设备。
+
+### 2026-12-09 · AAB 配置纳入分包核验
+
+运行 `verify_android_release_payload.py` 时可传 `--bundletool <jar>`，对同一 AAB 执行 validate 和 dump config，要求原生库配置为 `PAGE_ALIGNMENT_16K`，并把该值记录到报告的 AAB 摘要旁。与 `--zipalign` 合用可分别记录容器配置、APK ZIP 和 ELF 对齐。23 项定向测试通过，包含配置缺失、4 KiB 值拒绝及报告绑定。用 bundletool 1.18.3 离线复核 873ca26 记录的留存制品，四分包与 1788 项载荷再通过，报告 SHA-256 为 `d55cf24e6c630a35c9f827777204c7119327a2ce3304a65a91e9650a749fdcf6`。本轮只读取留存制品，实体 16 KiB 和正式签名继续待验。
