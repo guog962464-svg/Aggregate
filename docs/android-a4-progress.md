@@ -444,3 +444,9 @@ LGE-AN10 / Android 15 API 35 / 4 KB 页真机在补充运行时关闭同步后�
 以 `49af15d` 为源码基线，受保护 runner 构建并验证 Node 26 隔离 Debug integration APK，SHA-256 `dc61b68793f57f7c9a443739a255c272c68efe6b29008a453519592d615c2984`。在用户允许使用的 LGE-AN10（Android 15 / API 35 / arm64 / 4 KB 页）运行固定 `semver@7.8.6` 用例。用例通过 AndroidRuntimePort 安装并核对安装回执、包清单及与固定归档的文件摘要，保存 CLI 连接并重新打开运行时；有效参数调用成功，无效参数通过原生通道返回非零退出码。被保存连接引用时移除被拒，删除连接后包移除成功，重启后操作记录可回读。
 
 Flutter runner 的该目标用例通过，其他未开启的探针用例跳过。标记窗口 crash audit 未发现隔离应用崩溃。测试后普通包与两个 integration 包均未安装，Launcher 前台。此次结果限固定 JS 包与 4 KB 单次运行；不会关闭普通 Release、本机任意 npm/CLI、历史 SIGABRT 根因或 16 KB 真机门槛。用户界面手动安装流程、真实文件清理失败和生产 Host 矩阵仍需分别验收。
+
+### 2026-12-08 本机 npm CLI 界面真机验证与布局
+
+以 `a0f5365` 的源码及 Node 26 opt-in Debug 变体构建实际应用入口，使用隔离 `.integration` 包在 LGE-AN10（Android 15 / API 35 / 4 KB 页）通过界面安装 npm registry 的 `semver@7.8.6`，选择已安装包与命令入口，测试并保存连接；在功能页面输入 `["7.8.6"]` 并确认执行后，界面显示运行成功、输出 `7.8.6`、退出码 0。截图分别保存在 `/private/tmp/aggregate-a4-real-ui-installed.png` 和 `/private/tmp/aggregate-a4-real-ui-result2.png`。这是一次真实界面及固定 JS 包的验证，本次手动操作没有受保护 runner 的标记窗口 crash audit，不作为历史 SIGABRT 已解决或长期稳定的证据。
+
+实机发现安装 ID 与“命令入口”标签间距不足。为安装 ID 增加上下间距后，新增 Widget 断言先复现间距为 0，再验证间距不小于 12 逻辑像素；连接设置与 Android 短窗测试 30/30 通过，定向 Flutter analyze 无问题。修复后的隔离 Debug APK SHA-256 为 `ccaf70075e6530c48e7b703c0c1a1d52a18e2e9c56d376a1f85a992fe3a01e54`，签名和 16 KB ZIP 对齐静态检查通过；更新本次测试包后，实机截图 `/private/tmp/aggregate-a4-real-ui-fixed.png` 显示两项不再重叠，已保存连接仍可见。测试结束后卸载本次安装的隔离包，普通包及隔离包均未安装，手机回到 Launcher。该 Debug 验证不等于正式 Release、本机任意 npm 包或 16 KB 真机验收，真实文件清理失败和生产 Host 矩阵仍开放。

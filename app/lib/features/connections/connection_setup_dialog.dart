@@ -1093,7 +1093,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   _changed();
                 },
         ),
-        if (selected != null) SelectableText('安装 ID：${selected.id.value}'),
+        if (selected != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 16),
+            child: SelectableText('安装 ID：${selected.id.value}'),
+          ),
         if (selected?.bins.isNotEmpty == true)
           DropdownButtonFormField<String>(
             key: const Key('npm-cli-bin'),

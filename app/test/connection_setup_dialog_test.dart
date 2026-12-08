@@ -1343,6 +1343,27 @@ void main() {
     },
   );
 
+  testWidgets('npm installation ID leaves room for the command label', (
+    tester,
+  ) async {
+    final setup = _NpmSetupFixture()
+      ..installedPackages = const [
+        InstalledNpmPackage(
+          id: NpmPackageId('semver-package'),
+          spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+          bins: ['semver'],
+        ),
+      ];
+    await _openAndroidNpmSetupDialog(tester, setup);
+    final id = find.text('安装 ID：semver-package');
+    final bin = find.byKey(const Key('npm-cli-bin'));
+    expect(
+      tester.getTopLeft(bin).dy - tester.getBottomLeft(id).dy,
+      greaterThanOrEqualTo(12),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'selected version and installation ID can be checked before removal',
     (tester) async {
