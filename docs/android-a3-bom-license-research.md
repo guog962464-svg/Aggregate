@@ -192,3 +192,9 @@ POM 读取只接受 Maven `project` 根及标准或空命名空间，忽略其�
 产物位于 `/private/tmp/aggregate-current-aab.iQETpy/`。Gradle 图 `gradle-online.json` SHA-256 `9c5353688153a445b000230fd333208abfe8376fd906afa8e3c9a264dd03da7e`。CycloneDX `current-release.cdx.json` SHA-256 `cf773711dbd0804abaa4828f96aeb6214738afb846eb344b5c863753a973e793`。
 
 Gradle POM 查询的校验失败分类现遍历普通 cause、Gradle 多 cause 和 suppressed 异常，并用对象身份阻止循环。只要查询结果包含依赖校验失败，就保留 verification-failed 状态，不使用缓存 POM。一次性 Groovy 检查使用 Gradle 9.3.1 实际异常类和导出器中的同一分类闭包，覆盖第二个 cause、suppressed、普通失败及循环。重新在线导出当前隔离 Release，图、POM 证据和 APK 哈希与上一份逐字节一致。
+
+### 2026-12-08 隔离 Release 缺少直接声明的 Maven 坐标
+
+当前 Gradle 导出的 89 个 Maven POM 中，85 个有直接名称或 URL 声明，另 4 个已解析但无此声明。按精确坐标核对本机缓存：`auto-value-annotations:1.6.3` 的父 `auto-value-parent:1.6.3` 无直接声明（SHA-256 `e59df5732b4cb34d5727181446f9ded9ce4425131a0a1062519eea196de4d8a1`），其父 `com.google.auto:auto-parent:7` 声明 Apache 2.0（`a46426fccb5d32705ad9cbbc996f786bd048cc8cbdd21db046500169f15a4356`）。`listenablefuture:1.0` 的父 `guava-parent:26.0-android` 声明 Apache 2.0（`f8698ab46ca996ce889c1afc8ca4f25eb8ac6b034dc898d4583742360016cc04`）。这是缓存父模型的原文线索，未确认仓库来源或最终许可范围。
+
+两项 Flutter Release POM 均无父坐标；对应 JAR SHA-256 均与导出一致，按文件名检查未见 LICENSE、NOTICE 或 COPYING。arm64 JAR 中的 `libflutter.so` 与 Gradle merged native intermediate 一致（SHA-256 `44f30b3530fe8f806fb71b1bd79124ae7537d10b66e13c3af2b6250223cf9931`）。使用 NDK r28.2 和 r30 的 `llvm-strip --strip-unneeded` 分别重放，结果均与 Gradle stripped intermediate 和 APK 内 DSO 一致（`30aafee9297a7cd3547449efdc72dd0e55d177d82a54c85f473919e20f2a760b`），前后 Build ID 均为 `098e04d6daaf320c80f3f9de5e686dab7165ba8a`。此证据追踪原生库进入包的变换，Flutter 引擎源及第三方 NOTICE 范围、embedding 字节码归属仍待审。四项原始坐标和第一层父模型记录位于 `/private/tmp/aggregate-current-aab.iQETpy/maven-no-direct-license-evidence.json`。CycloneDX 仍保留 incomplete。
