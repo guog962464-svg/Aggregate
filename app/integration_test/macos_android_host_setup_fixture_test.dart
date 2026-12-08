@@ -74,6 +74,18 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     final androidResultFile = File(
       '${fixtureDirectory.path}/android-result.txt',
     );
+    final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
+    await plainCliExecutable.writeAsString(r'''#!/bin/sh
+if [ "$2" = remove-fixture ]; then
+  /bin/rm "$0" || exit 1
+fi
+exec /usr/bin/printf "$@"
+''');
+    final chmod = await Process.run('/bin/chmod', [
+      '700',
+      plainCliExecutable.path,
+    ]);
+    expect(chmod.exitCode, 0);
     final cliManifestFile = File('${fixtureDirectory.path}/cli-manifest.json');
     await cliManifestFile.writeAsString(
       jsonEncode({
@@ -81,7 +93,7 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
         'id': 'android-host-cli-fixture',
         'displayName': 'Android Host CLI fixture',
         'platforms': ['macos'],
-        'executable': '/usr/bin/printf',
+        'executable': plainCliExecutable.path,
         'actions': [
           {
             'id': 'echo',
@@ -163,7 +175,7 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
         ConnectionSpec(
           kind: ConnectionKind.cli,
           label: 'Android isolated plain CLI fixture',
-          executable: '/usr/bin/printf',
+          executable: plainCliExecutable.path,
           manifestPath: cliManifestFile.path,
         ),
       );

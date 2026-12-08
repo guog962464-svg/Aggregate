@@ -614,6 +614,29 @@ void main() {
         ),
         isTrue,
       );
+      final removeExecutable = await runtime.invoke(plainCliTool.id, const {
+        'value': 'remove-fixture',
+      }, permissionGranted: true);
+      final removal = await runtime
+          .watchRun(removeExecutable.id)
+          .firstWhere((event) => event.state == RunState.succeeded)
+          .timeout(const Duration(seconds: 15));
+      expect(
+        removal.blocks.map((block) => '${block.value}').join('\n'),
+        contains('plain-cli:remove-fixture'),
+      );
+
+      final missingExecutable = await runtime.invoke(plainCliTool.id, const {
+        'value': 'must-not-execute',
+      }, permissionGranted: true);
+      final missing = await runtime
+          .watchRun(missingExecutable.id)
+          .firstWhere((event) => event.state == RunState.failed)
+          .timeout(const Duration(seconds: 15));
+      expect(missing.failure?.code, RuntimeErrorCode.executableMissing);
+      expect(missing.failure?.phase, 'spawn');
+      expect(missing.failure?.message, contains('无法启动程序'));
+      expect(manager.isConnected(pairedMcpHost.hostId), isTrue);
     } finally {
       await runtime.dispose();
       await directory.delete(recursive: true);

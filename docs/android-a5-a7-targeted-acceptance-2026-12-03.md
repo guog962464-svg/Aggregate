@@ -198,3 +198,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 隔离 Debug APK SHA-256 `546ec1097b54dc18857cfc353d5ddf2743581c3b186afa4e35965be2a91391b0`。日志 `/private/tmp/aggregate-a5-headless.iEAFKk/runner.log`，SHA-256 `0ba77e80976cfc45df6c15c2d0da09682989cc79e441330dfb1347c44efeb032`。55 项 Python runner 测试和两份 Dart 夹具定向分析通过。无窗口入口仅支持回环，本次未验证生产 Mac 身份、原生 MethodChannel 验签、生产 WSS 错误矩阵或 16 KiB 实机。
 
 同一命令在 `f1b1dd1` 加本次 runner 输出改动后再次退出 0。成功日志现直接记录经校验的 APK、安装前页大小、标记窗口崩溃审计和包清理结果。APK SHA-256 `6476768cf64bca46b0b6957e7e5d4bf2cc5f001d633c18b67695a0376fd0e981`，与构建文件回读一致。日志 `/private/tmp/aggregate-a5-headless-evidence.jTvGN3/runner.log`，SHA-256 `6a67f33037f84e2acbeb6303e6a543af64a833f20fa4fac041129ab62f7666d0`。实测为 4096 bytes/page，标记窗口审计通过，user 0 无 Aggregate 包，ADB reverse 列表为空，HONOR Launcher 在前台。55 项 runner 测试再次通过。
+
+### 2026-12-09 · 在线 WSS 的 Mac CLI 程序缺失
+
+隔离 Mac 夹具使用临时可执行文件转发正常 CLI 调用。Android 先验证正常输出，断线重连后调用夹具专用参数移除该文件，再通过同一在线 WSS 调用同一功能，断言真实 MacRuntime 的失败返回 `executableMissing`、`spawn` 和“无法启动程序”文案，且 Host 连接仍在线。这里缺失的是测试 CLI 入口，覆盖的是 RuntimePort 事件，生产 Node 缺失和渲染截图仍待验。
+
+以 `d7926ba` 加本次测试改动运行上述 `--headless` 命令。首轮在身份轮换后的配对阶段报 `pairingRejected`（尚未执行新增断言），退出 1，标记窗口审计通过，日志 `/private/tmp/aggregate-a7-host-spawn.9KGWZB/runner.log`。相同源码重跑退出 0，4 KiB、完成标记、审计和清理均通过，APK SHA-256 `1cc6ad4d5dc4f2cbb637c23f78d881dd19bd9b737d248ad071b164a257c6391b`。日志 `/private/tmp/aggregate-a7-host-spawn.PPlePp/runner.log` SHA-256 `12dd7d3940874b4e701506196ceb5b837bd86019b085ed4b96021b3d438fb1ee`。两份 Dart 测试文件定向分析通过。首轮失败原因未确认。
