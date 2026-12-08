@@ -184,3 +184,9 @@ Mac Host fixture runner 的 Android 端改用已验证的隔离安装流程。�
 在 LGE-AN10 4 KiB 执行 `ALLOW_DEVICE_TEST=1 python3 -u app/tool/run_android_a4_user_package_test.py --run-device --scenario host-identity`，APK SHA-256 `919a5fb12e066e6747d9a5d00529b5b7d7504c2b922aa06310208b0791ab151d`，业务用例及 tearDown 通过，退出 0，完成标记和标记窗口崩溃审计均通过。隔离包已移除、桌面恢复。55 项 Python runner 测试与定向 Dart 分析通过。日志 `/private/tmp/aggregate-a5-host-identity.w2xy8J/final-runner.log`。本次没有访问 Mac Keychain 或启动 Host；签名由 Android 返回，未由生产 Mac 验签、未轮换日常包的设备身份。
 
 同一 `host-identity` 场景进一步只输出测试公钥和固定挑战的 DER 签名。4 KiB 真机 APK SHA-256 `6d107d3fdb4dc768976aec7ce4006641bff87c78b58934095dde6685c40618bc`，runner、标记窗口崩溃审计和清理均通过。宿主运行 `swift app/tool/verify_android_host_identity_fixture.swift < runner.log`，CryptoKit 通过轮换前后各自的公钥验签，并拒绝交叉公钥与篡改消息；空输入和调换签名的输入分别复验为失败。Dart 定向分析通过。日志目录 `/private/tmp/aggregate-a5-host-signature.gurNY6/`，`runner.log` SHA-256 `666148ef1dc91040277f42b67e67d35bd99d970db9a65d0c515d60c5f454c2dc`。未导出私钥，未启动生产 Host 或访问 Mac Keychain；验签经宿主 CryptoKit 独立执行，生产 MethodChannel 与配对流程仍需验收。
+
+### 2026-12-09 · 普通 Release 候选的无效配对邀请
+
+用 `bc7376f` 记录的普通包名测试签名四片，在 LGE-AN10 4 KiB 真机安装并逐片回读哈希。通过产品「设置 → Mac Host」手动输入合成无效邀请并点请求配对，页面显示「二维码内容无效或不受支持，请从 Mac Host 设置重新生成」，已保存的 Mac 列表仍为空，未进入 Mac 批准界面。完成标记 `A5_RELEASE_INVALID_INVITATION_PASS`，退出 0，测试包与临时 UI XML 清理并恢复桌面。
+
+扫码拒绝回退本轮未通过验收：临时包的 CAMERA 已报 `granted=false` 及 `USER_FIXED`，点击扫描后权限控制器仍进入前台。runner 因前台离开测试包而退出，未对权限界面发送输入并已卸载测试包。事件日志确认是权限控制器启动；没有据此推断用户实际可见的弹窗内容。保留 `/private/tmp/aggregate-a5-release-scan-fallback.uKN5ae/` 的扫码中止日志与无效邀请成功截图/XML。实际摄取二维码及生产配对仍待验收。
