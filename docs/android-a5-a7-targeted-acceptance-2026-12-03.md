@@ -304,3 +304,9 @@ LGE-AN10 现场 4 KiB，四个候选分包回读匹配。经 Wi-Fi WSS 配对测
 LGE-AN10 现场 4 KiB，安装四片回读一致。测试 Mac 启动命令后切断测试 WSS，手机先显示「结果待确认」，检查活动后得到「已超时」。Mac 夹具确认等待命令只启动一次并随后退出。保持 Host 停止，强停并冷启动手机应用（PID 7601 → 10349），活动页仍读取到「超时」的远程记录。目标包审计通过，测试包卸载、Launcher 前台。首轮已见超时行，但脚本误把筛选标签认作记录，保留首轮 XML 和日志。复验仅匹配活动行，退出 0。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 -u /private/tmp/aggregate-remote-activity-offline.PzKDo1/product-remote-activity-offline.py。日志 `product-remote-activity-offline.log` SHA-256 `f967f1dc8c124e8c64f3eba5556aac8a0a228435f1b409ed96b1f09530aa75e4`，同目录截图 `product-offline-recovered-activity.png` SHA-256 `c06de40e9456fa22215634a5eea151ecc6d6767fb0a6a19256ce2b2b75f83906`。范围限已确认运行编号和此测试 Host；首次回执缺失、生产 Host、正式签名和 16 KiB 实体仍开放。
+
+### 2026-12-09 · 用只读操作查询恢复首次运行回执
+
+发生派发超时且未收到远程运行编号时，「检查活动状态」可以使用当前手机进程中的原操作 ID 发出 `run.lookupOperation`。Host 仅在自身仍持有该操作对应运行、请求设备是原所有者且仍有相应能力授权时返回运行编号；查询不调用 `run.invoke`。手机随后按同一 Host、运行编号和能力核对已完成的活动。找不到记录、旧版 Host 不识别方法、仍未完成或身份失效时，保留原待确认结果。操作编号映射当前只在内存中，未覆盖手机冷启或 Host 重启恢复。
+
+运行 Android RuntimePort、回环 WSS、Host RPC schema/dispatcher/授权、运行页六个测试文件，107 项通过，8 个改动文件的定向 analyze 通过。新增客户端测试模拟首次回执丢失和查不到记录，随后按相同操作 ID 读取终态并确认 `run.invoke` 只发一次；Host 测试验证跨会话查回原编号、不同设备查不到、原设备失去能力授权后拒绝。此轮未重建或运行设备，未验证生产链路或真实网络中首个响应包被丢弃。

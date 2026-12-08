@@ -224,11 +224,32 @@ final class HostRuntimeRpcDispatcher implements HostRpcDispatcherPort {
           );
           _runs[handle.id.value] = _OwnedRun(
             deviceId: deviceId,
+            operationId: request.operationId!,
             capability: capability,
             permission: selected.single.permission,
           );
           return {'run': handle.toJson()};
         });
+      case 'run.lookupOperation':
+        final operationId = params['operationId']! as String;
+        final owned = _runs.entries
+            .where(
+              (entry) =>
+                  entry.value.deviceId == deviceId &&
+                  entry.value.operationId == operationId,
+            )
+            .firstOrNull;
+        if (owned == null) {
+          throw const HostRpcProtocolException(
+            HostRpcErrorCode.operationNotFound,
+          );
+        }
+        await _authorizeInvocation(
+          deviceId,
+          owned.value.capability,
+          owned.value.permission,
+        );
+        return {'run': RunHandle(RunId(owned.key)).toJson()};
       case 'run.subscribe':
         final id = RunId(params['runId']! as String);
         final owner = _runs[id.value];
@@ -1293,6 +1314,7 @@ const _runtimeMethods = {
   'connection.move',
   'capability.search',
   'run.invoke',
+  'run.lookupOperation',
   'run.subscribe',
   'run.cancel',
   'run.listRecent',
@@ -1316,11 +1338,13 @@ const _runtimeMethods = {
 final class _OwnedRun {
   const _OwnedRun({
     required this.deviceId,
+    required this.operationId,
     required this.capability,
     required this.permission,
   });
 
   final String deviceId;
+  final String operationId;
   final CapabilityId capability;
   final PermissionLevel permission;
 }

@@ -92,6 +92,7 @@ final class HostRpcMethodDefinition {
 
   bool get requiresOperationId =>
       name != 'operation.read' &&
+      name != 'run.lookupOperation' &&
       parameters.any(
         (parameter) => parameter.name == 'operationId' && parameter.required,
       );
@@ -184,6 +185,7 @@ final hostRpcMethodCatalog = Map<String, HostRpcMethodDefinition>.unmodifiable({
       HostRpcParameter('permissionLevel', _str, maxLength: 32),
       HostRpcParameter('arguments', _obj),
     ]),
+    const HostRpcMethodDefinition('run.lookupOperation', [_op]),
     const HostRpcMethodDefinition('run.subscribe', [
       HostRpcParameter('runId', _identifier, maxLength: 128),
       HostRpcParameter('afterSequence', _int, required: false),

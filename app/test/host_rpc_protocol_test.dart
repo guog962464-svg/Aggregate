@@ -79,7 +79,11 @@ void main() {
         'permissionLevel': 'read',
         'arguments': {'query': 'hello'},
       });
-      expect(hostRpcMethodCatalog.keys, hasLength(36));
+      expect(
+        hostRpcMethodCatalog['run.lookupOperation']?.requiresOperationId,
+        isFalse,
+      );
+      expect(hostRpcMethodCatalog.keys, hasLength(37));
       expect(
         hostRpcMethodCatalog.keys,
         isNot(contains('manifest.readContent')),

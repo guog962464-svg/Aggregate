@@ -1271,13 +1271,7 @@ final class AndroidRuntimePort
               final cached = summaries[existing];
               if (cached.capability.key == capability.id.key &&
                   cached.latest.state == RunState.outcomeUnknown &&
-                  switch (summary.latest.state) {
-                    RunState.succeeded ||
-                    RunState.failed ||
-                    RunState.cancelled ||
-                    RunState.timedOut => true,
-                    _ => false,
-                  }) {
+                  _isConfirmedRemoteTerminal(summary.latest.state)) {
                 summaries[existing] = remoteSummary;
               }
             } else if (!_matchesCachedRemoteActivity(
@@ -1303,18 +1297,44 @@ final class AndroidRuntimePort
   @override
   Future<RunSummary?> lookupRunActivity(RunId id) async {
     final run = _runs[id.value];
+    final hostId = run?.remoteHostId;
+    if (run != null &&
+        run.state == RunState.outcomeUnknown &&
+        run.remoteRunId == null &&
+        hostId != null) {
+      final operationId = run.remoteOperationId;
+      if (operationId != null && hostManager.isConnected(hostId)) {
+        try {
+          final response = await hostManager.call(
+            hostId,
+            'run.lookupOperation',
+            {'operationId': operationId},
+          );
+          run.remoteRunId = RunHandle.fromJson(response['run']).id.value;
+        } on Object {
+          // An older Host, expired record or disconnected session cannot
+          // confirm this run. Never retry the mutation to obtain an ID.
+        }
+      }
+    }
     final activityId = run == null ? id : _activityRunId(run);
     final cached = _activity
-        .where((summary) => summary.id.value == activityId.value)
+        .where(
+          (summary) =>
+              summary.id.value == activityId.value ||
+              summary.id.value == id.value,
+        )
         .firstOrNull;
     final observed = (await listRecentRuns())
         .where((summary) => summary.id.value == activityId.value)
         .firstOrNull;
-    if (cached == null ||
-        cached.latest.state != RunState.outcomeUnknown ||
-        observed == null ||
-        identical(observed, cached)) {
+    if (cached == null || cached.latest.state != RunState.outcomeUnknown) {
       return observed;
+    }
+    if (observed == null ||
+        observed.capability.key != cached.capability.key ||
+        !_isConfirmedRemoteTerminal(observed.latest.state)) {
+      return cached;
     }
     await _mutate(() async {
       // A query can complete after the user clears activity. Update only the
@@ -1331,6 +1351,14 @@ final class AndroidRuntimePort
     });
     return observed;
   }
+
+  bool _isConfirmedRemoteTerminal(RunState state) => switch (state) {
+    RunState.succeeded ||
+    RunState.failed ||
+    RunState.cancelled ||
+    RunState.timedOut => true,
+    _ => false,
+  };
 
   String _remoteRunKey(String hostId, String remoteRunId) =>
       'remote-run:$hostId:$remoteRunId';
@@ -2373,9 +2401,11 @@ final class AndroidRuntimePort
       return;
     }
     run.remoteHostId = remote.hostId;
+    final operationId = _newHostOperationId();
+    run.remoteOperationId = operationId;
     try {
       final response = await hostManager.call(remote.hostId, 'run.invoke', {
-        'operationId': _newHostOperationId(),
+        'operationId': operationId,
         'capability': remote.remoteId.toJson(),
         'permissionLevel': remote.capability.permission.name,
         'arguments': arguments,
@@ -3374,6 +3404,7 @@ final class _AndroidRun {
   RunState state = RunState.created;
   String? remoteHostId;
   String? remoteRunId;
+  String? remoteOperationId;
   String? remoteSubscriptionId;
   int? remoteSequence;
   StreamSubscription<Map<String, Object?>>? remoteNotifications;

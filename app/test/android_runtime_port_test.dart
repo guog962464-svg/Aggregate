@@ -2000,6 +2000,62 @@ void main() {
   );
 
   test(
+    'lost invoke receipt is recovered through read-only operation lookup',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'aggregate-android-lost-receipt-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final manager = _FakeRemoteHostManager()
+        ..rpcFailureMethod = 'run.invoke'
+        ..rpcFailureCode = -32004;
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        hostManager: manager,
+      );
+      addTearDown(runtime.dispose);
+      final capability = (await runtime.searchCapabilities(
+        const SearchQuery('search'),
+      )).single;
+      final handle = await runtime.invoke(capability.id, const {});
+      await runtime
+          .watchRun(handle.id)
+          .firstWhere((event) => event.state == RunState.outcomeUnknown);
+      manager.rpcFailureMethod = 'run.lookupOperation';
+      manager.rpcFailureCode = -32007;
+      expect(
+        (await runtime.lookupRunActivity(handle.id))?.latest.state,
+        RunState.outcomeUnknown,
+      );
+      manager.rpcFailureMethod = null;
+      const remoteId = RunId('mac-run-1');
+      manager.recentRuns = [
+        RunSummary(
+          remoteId,
+          manager.hostCapability.id,
+          RunEvent(
+            runId: remoteId,
+            sequence: 4,
+            state: RunState.succeeded,
+            occurredAt: DateTime.now().toUtc(),
+          ),
+        ),
+      ];
+      expect(
+        (await runtime.lookupRunActivity(handle.id))?.latest.state,
+        RunState.succeeded,
+      );
+      expect(
+        manager.methods.where((method) => method == 'run.invoke'),
+        hasLength(1),
+      );
+      expect(manager.sideEffectCalls, contains('run.invoke'));
+      expect(manager.sideEffectCalls, isNot(contains('run.lookupOperation')));
+      expect(manager.lookupOperationId, manager.invokeOperationId);
+    },
+  );
+
+  test(
     'revoked Host authorization never reroutes a connection to Android',
     () async {
       final directory = await Directory.systemTemp.createTemp(
@@ -2354,6 +2410,8 @@ final class _FakeRemoteHostManager implements AndroidHostManagerPort {
   var invalidAdapterOptionalField = false;
   AndroidHostStatus status = AndroidHostStatus.online;
   String? rpcFailureMethod;
+  String? invokeOperationId;
+  String? lookupOperationId;
   int? rpcFailureCode;
   AndroidHostStatus? rpcFailureStatus;
   Map<String, Object?>? lastInvocationCapability;
@@ -2402,6 +2460,12 @@ final class _FakeRemoteHostManager implements AndroidHostManagerPort {
     expect(hostId, _hostId);
     methods.add(method);
     if (sideEffect) sideEffectCalls.add(method);
+    if (method == 'run.invoke') {
+      invokeOperationId = params['operationId'] as String;
+    }
+    if (method == 'run.lookupOperation') {
+      lookupOperationId = params['operationId'] as String;
+    }
     if (rpcFailureMethod == method) {
       status = rpcFailureStatus ?? status;
       throw AndroidHostRpcException(rpcFailureCode);
@@ -2425,6 +2489,8 @@ final class _FakeRemoteHostManager implements AndroidHostManagerPort {
       case 'run.invoke':
         lastInvocationCapability = (params['capability']! as Map)
             .cast<String, Object?>();
+        return {'run': const RunHandle(RunId('mac-run-1')).toJson()};
+      case 'run.lookupOperation':
         return {'run': const RunHandle(RunId('mac-run-1')).toJson()};
       case 'run.subscribe':
         _notifications.add({

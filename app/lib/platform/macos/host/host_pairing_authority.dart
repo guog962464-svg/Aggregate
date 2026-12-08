@@ -838,7 +838,9 @@ final class HostPairingAuthority implements HostRpcAuthorizationPort {
     if (method == 'operation.read' || method.startsWith('setup.')) {
       return grant.scopes.contains(HostGrantScope.connectionSetup);
     }
-    if (method == 'capability.search' || method == 'run.listRecent') {
+    if (method == 'capability.search' ||
+        method == 'run.listRecent' ||
+        method == 'run.lookupOperation') {
       return grant.scopes.contains(HostGrantScope.readConnections);
     }
     if (method == 'runtime.connection.read') {

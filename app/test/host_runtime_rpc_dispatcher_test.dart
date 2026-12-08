@@ -46,12 +46,13 @@ void main() {
     String method,
     Map<String, Object?> params, {
     String id = 'request-1',
+    String deviceId = 'device-1',
     String? sessionId,
     void Function(JsonMap notification)? notify,
   }) async => jsonDecode(
     (await dispatcher.dispatch(
       _frame(method, params, id: id),
-      authenticatedDeviceId: 'device-1',
+      authenticatedDeviceId: deviceId,
       sessionId: sessionId,
       notify: notify,
     ))!,
@@ -187,6 +188,37 @@ void main() {
     );
     expect(runtime.savedActionManifest, isNull);
   });
+
+  test(
+    'looks up a dispatched operation only for its authorized owner',
+    () async {
+      final capability = await exposedCapability('Search');
+      final receipt = await call('run.invoke', {
+        'operationId': 'lookup-run-1',
+        'capability': capability.id.toJson(),
+        'permissionLevel': 'read',
+        'arguments': {'query': 'hello'},
+      }, sessionId: 'first-session');
+      final lookup = {'operationId': 'lookup-run-1'};
+      final found = await call(
+        'run.lookupOperation',
+        lookup,
+        sessionId: 'new-session',
+      );
+      expect(found['result'], receipt['result']);
+      authorization.allowSecondDevice = true;
+      final wrongOwner = await call(
+        'run.lookupOperation',
+        lookup,
+        deviceId: 'device-2',
+      );
+      expect((wrongOwner['error'] as Map)['code'], -32007);
+      authorization.allowInvocation = false;
+      final revoked = await call('run.lookupOperation', lookup);
+      expect((revoked['error'] as Map)['code'], -32002);
+      expect(runtime.invokeCalls, 1);
+    },
+  );
 
   test('runs an authorized capability once and streams later events', () async {
     final capability = await exposedCapability('Search');
@@ -436,6 +468,8 @@ String _frame(
 
 final class _Authorization implements HostRpcAuthorizationPort {
   bool allowConnectionRead = true;
+  bool allowSecondDevice = false;
+  bool allowInvocation = true;
 
   @override
   Future<bool> isAuthorized({
@@ -443,9 +477,12 @@ final class _Authorization implements HostRpcAuthorizationPort {
     required String method,
     required JsonMap params,
   }) async {
-    if (deviceId != 'device-1') return false;
+    if (deviceId != 'device-1' &&
+        !(allowSecondDevice && deviceId == 'device-2')) {
+      return false;
+    }
     if (method == 'runtime.connection.invoke') {
-      return params['permissionLevel'] == 'read';
+      return allowInvocation && params['permissionLevel'] == 'read';
     }
     if (method == 'runtime.connection.read') return allowConnectionRead;
     return true;

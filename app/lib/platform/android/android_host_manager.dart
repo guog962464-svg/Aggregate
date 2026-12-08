@@ -516,6 +516,10 @@ final class AndroidHostManager implements AndroidHostManagerPort {
       _markRpcSuccess(hostId);
       return result;
     } on AndroidHostRpcException catch (error) {
+      if (method == 'run.lookupOperation' &&
+          (error.code == -32007 || error.code == -32601)) {
+        rethrow;
+      }
       final status = sideEffect && {-32004, -32603}.contains(error.code)
           ? AndroidHostStatus.outcomeUnknown
           : _statusForRpc(error.code);
