@@ -25,6 +25,8 @@ function createFixture() {
     const globalConfigPath = args[args.indexOf('--globalconfig') + 1];
     if (!args.includes('--ignore-scripts') || !args.includes('--no-audit') ||
         !args.includes('--no-fund') || !args.includes('--registry=https://registry.npmjs.org/') ||
+        ['directory', 'file', 'git', 'remote'].some((source) =>
+          !args.includes('--allow-' + source + '=none')) ||
         !userConfigPath || !globalConfigPath || process.cwd() !== prefix ||
         process.env.npm_config_registry !== 'https://registry.npmjs.org/') {
       throw new Error('required npm safety flags are missing');

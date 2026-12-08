@@ -245,3 +245,9 @@ CLI runner 的手动入口为 `adb shell am start -n io.github.guog962464.aggreg
 - 受保护的集成用例改用 RuntimePort 安装 `semver@7.8.6`，并将安装返回的 package ID 传给有效与无效参数的 CLI 调用。用例还会检查保存连接后的引用保护、解除引用后的实际移除，以及重新打开 RuntimePort 后对安装和移除终态的回读。此用例使用独立临时目录及空凭证实现。
 - 基线 `3d10ed9` 加本次集成用例构建出 `io.github.guog962464.aggregate.integration` arm64 Debug APK，SHA-256 `98066b6986d2298ac311597acd7323de07d392362d1d04e741223ec99c36f751`。使用前一轮的 Node 24 探针资产和 NDK r28.2。在线 Maven 元数据请求遇到证书链错误，使用 Gradle 现有缓存离线构建成功。定向 Flutter analyze、APK v2 签名、`zipalign -c -P 16 4` 和 11 个 arm64 库的全部 35 个 `PT_LOAD` 静态对齐检查通过。Node 输入和合并产物哈希均为 `fd0212ffe75fe0e4843642644deffc2658174a5a2bf3803fecab4e8fafec651b`，经 Gradle 符号剥离后与包内哈希 `821406f3a709f18e631604ca99a2d0cc2fd7b8e208d179b0e201f03b2037d867` 一致。
 - 只读设备前置检查在 4 KB LGE-AN10 上发现新闻 App task 47635 位于前台，拒绝启动。此次没有安装 APK，也没有执行集成用例。真实 npm/CLI、进程强杀恢复、普通 Release 和 16 KB 真机仍待验收。
+
+## 2026-12-08 A4 Debug npm 依赖来源限制
+
+- 用户包安装显式设置 npm 的 `--allow-directory=none`、`--allow-file=none`、`--allow-git=none`、`--allow-remote=none`。同源 registry tarball 仍由 npm 下载与校验，安装继续禁用包脚本。此处约束 npm 安装来源，不能据此判定安装后的 JS 安全。
+- Node fixture 6/6 通过，核对实际派发的四个选项。另用宿主 Node v24.14.1 和 APK 使用的 npm 12.2.2 运行探针脚本，真实 registry 安装 `semver@7.8.6` 并晋升成功，lock 的 registry URL 和 SHA-512 SRI 与固定样本一致。用同一 npm 验证四类直接输入均未安装：目录、tarball、Git 和非同源 URL 均退出 1，后两项分别报 `EALLOWGIT` 与 `EALLOWREMOTE`。
+- Node 26 Debug 隔离 APK 重建并通过 runner 的包名、签名、ZIP 对齐、候选库哈希与 npm 资产检查，SHA-256 `53037042850ce3650a3e0d37ec473305b3846819d02cfcd3c753f54800fc56bb`。设备只读前置检查发现新闻 App 仍在前台，本轮未安装或运行。普通 Release、包信任策略、正式签名和 16 KB 真机门槛保持开放。

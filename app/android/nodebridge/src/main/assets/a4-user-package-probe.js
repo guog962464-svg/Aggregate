@@ -428,6 +428,8 @@ function installRequestedPackage() {
   const args = [
     'install', '--prefix', installRoot,
     '--ignore-scripts', '--save-exact', '--package-lock=true',
+    '--allow-directory=none', '--allow-file=none',
+    '--allow-git=none', '--allow-remote=none',
     '--no-audit', '--no-fund', '--no-progress', '--loglevel=notice',
     '--cache', path.join(packageStore, 'cache'),
     '--userconfig', path.join(stagePath, 'npm-user.npmrc'),
