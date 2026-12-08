@@ -505,6 +505,8 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 
 新增 POSIX 子进程测试先因接口缺失编译失败，随后在 macOS 通过，核对三个标准流的 isatty、从主端输入及 stdout/stderr 返回；既有 MCP 管道测试也通过。NDK r30 arm64/API 29 编译同一测试，在 LGE-AN10 Android 15 / 4 KB 的 shell 进程执行退出 0，二进制 SHA-256 `d549badd0b58da6e4ca83523535fba11d6c11e2f6174387613e338dfd2c81625`，设备临时二进制已删除。Node 26 隔离 stdio Debug APK 仅构建及静态校验通过，SHA-256 `94b7bb65f55915d2d03f87efab4853329616a67b703c005abe1721d1bb65be47`。
 
+在当前基线 `057bd7c0ded4fb311b18a39d79cf32041d8fcf10` 上重新编译并运行 `terminal_stdio_test.cpp` 与独立的 `stdio_pipes_test.cpp`：两者均使用 `clang++ -std=c++17 -Wall -Wextra -Werror`，编译和运行退出码均为 0。该次是 macOS POSIX 宿主复验，不是新的 Android 或应用 UID 设备证据；Android shell 的既有范围见上文。
+
 该接缝尚无 JNI、Binder、Node 启动、终端输入/resize/中断或 Flutter 产品接口接入；真机 shell 不是应用 UID，不能替代应用内终端运行。本机交互 CLI、正式 Release、历史 SIGABRT 和 16 KB 真机仍开放。
 
 ### 2026-12-08 隔离 Node 工作进程的 PTY 纵切
