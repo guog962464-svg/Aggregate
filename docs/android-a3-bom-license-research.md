@@ -224,3 +224,11 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 另将构建基线 `a481612a2adb81b9a317867fb12260cfba48d039`、Git tree `9613b5218189befd16f9ac0039a0937267b7c77b`、提交版 workspace lock、Node 输入清单、容器及四片分包哈希绑定到一个本地证据 JSON。对照提交读取的 npm 安装脚本与独立加载器，均与 APK、AAB 和 base split 的资产逐字节相同。随包三份 Node/NDK 许可与 NOTICE 文件同样跨三种载荷一致。
 
 产物目录 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`：Gradle 图 `release-gradle-runtime.json` SHA-256 `88a023b330fb2fbbbc7ef9feafe527d776ae706252712e9f60f1093f629d116b`，BOM `current-release.cdx.json` SHA-256 `9f90485108cc448bb24fec80e503013a8be8c80d22696624ae142ae95e59061f`，源码与容器记录 `release-source-evidence.json` SHA-256 `92139027cc2e73f3faeed5651cae051b14746fcc9f2ede0dfb8c0b57c3ecce28`。本轮无新构建或设备操作。许可证结论、完整构建来源证明、实际平台链接闭包、正式签名和 16 KiB 实机仍开放。
+
+### 2026-12-08 · 普通包名 Node Release 候选的 SBOM
+
+对 `d0b67f1` 的未签名普通包名候选 APK（SHA-256 `2d929a3031bb619ba2bef9a66cd8d8ae1cdbca1eeaf3dc8435cb0cc0aaee72e9`）重新生成 APK 专属清单。校验留存 APK 与 Flutter 构建输出逐字节相同。在 `431ba2b` 用固定 Node 26 输入、普通候选和严格隔离构建属性及对应 Dart define，运行 `:app:exportAggregateRuntimeGraph` 导出 arm64 `releaseRuntimeClasspath`。除绑定的 APK 哈希外，导出与前述隔离 Release 的 Gradle 图完全一致，包括 95 个组件、347 条运行依赖、96 条约束以及原始 POM 证据。
+
+使用 `generate_nodeprobe_sbom.py` 和 `--gradle-runtime-manifest` 读取当前 APK，并通过 `--reuse-node26-static-link-by-library-hash` 仅复用相同 `libnode.so` 的静态链接证据。CycloneDX 1.6 Draft 7 格式校验、组件引用唯一性和依赖引用检查通过。清单含 483 个组件、294 条依赖记录，包含 39 条直接 `libnode.so` 静态归档边及 40 条未随包分发的系统库依赖。
+
+证据目录 `/private/tmp/aggregate-node-product-assets.TE0my5`。Gradle 图 `product-gradle-runtime.json` SHA-256 `f8d155e4ca5aa8725ae84334c7a6e071a8b98e4fa26bfe996d08902e13b19762`。BOM `product-release.cdx.json` SHA-256 `dbf97f737784289c7e034744d60c0c6aa3ca5c24d5d55418d2d8d8681ba8d132`。组成状态仍为 `incomplete`。运行后从 registry 安装的包在此容器清单范围外。实际平台链接闭包、许可证与 NOTICE 审查、正式签名及 16 KiB 真机保持开放。本轮使用留存 APK，无新构建或设备操作。
