@@ -848,3 +848,12 @@ LGE-AN10 / 4 KiB / SELinux Enforcing。应用 UID/GID 11357 对自己的从端 `
 LGE-AN10（4 KiB）安装上述 Release APK 和同证书的临时仅测试 APK，以 `am instrument -w -r` 从目标应用进程直接驱动真实私有 Binder 接口。断言目标非 debuggable，Worker UID 99869 区别于应用 UID 11361，工作进程 PID 26908，从固定只读脚本获得 Node v26.14.0、退出码 23 和 instrumentation code -1。首次未使用 raw 输出，外层脚本未见预期状态行，虽有成功 marker 仍重新执行。复跑完成，crash buffer 未见新增匹配记录，两个测试包均已卸载，普通包安装状态一致且 Launcher 前台。源码证据、命令和日志在 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L/test` 及 `device-worker-check-raw.log`。
 
 该证据覆盖非 debuggable 内部 Release 的服务门控和真实 UID 边界。通过 Release Flutter 界面或 RuntimePort 实装 registry 包并执行 CLI/MCP、AAB 分包实机、普通 Release、正式签名、独立 UID PTY 和 16 KiB 实体运行仍开放。
+
+### 2026-12-08 · 内部隔离 Release 产品界面实装 CLI 与 MCP
+
+复用 `a481612` 产物，安装前重新核对 APK SHA-256 `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`。LGE-AN10 实测 4 KiB，Launcher 前台，普通包及隔离包均未安装。仅安装该测试签名、非 debuggable 的隔离 Release APK。操作实际 Flutter 界面，并读取该包的 accessibility 树留证。
+
+- 从 registry 安装 `semver@7.8.6`，保存其 bin，运行参数 `["1.2.3"]`。页面显示执行端为此设备、成功、stdout `1.2.3`、退出 0。点击确认前后 `am_proc_start` 差分记录私有 `NodeIsolatedCliService` PID 29546／UID 99871，应用 UID 11363。
+- 从 registry 安装 `@modelcontextprotocol/server-everything@2.4.1`，选原始 `mcp-server-everything`，以 `["stdio"]` 握手和发现成功并保存。工作台显示总计 36 项（含 semver）。Echo 返回 `Echo: isolated-release-e2e`，同一会话读取 `architecture.md` 返回对应 URI、`text/markdown` 和发布文档标题。保存后的服务进程 PID 31559 为 `u0_i9873`，应用 PID 27789 为 `u0_a1363`。
+
+日志窗口从 semver 安装前至资源读取后，crash buffer 未见新增隔离包匹配行。卸载本轮隔离包并移除临时 UI dump，普通包仍未安装，Launcher 恢复前台。证据目录 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`，包括 `ui-semver-output.xml`、`ui-mcp-handshake.xml`、`ui-mcp-echo.xml`、`ui-mcp-resource.xml`、进程差分与前后崩溃日志。依赖版本由两次实际 npm 安装解析；本轮只验证上述包与资源。带此变更的 AAB 分包、普通产品 Release、生产签名、独立 UID PTY、历史 SIGABRT 根因与 16 KiB 设备仍待验收。
