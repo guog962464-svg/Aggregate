@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:aggregate/platform/android/android_application_directory.dart';
 import 'package:aggregate/platform/android/android_credential_store.dart';
 import 'package:aggregate/platform/android/android_runtime_port.dart';
 import 'package:aggregate_contracts/aggregate_contracts.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/support/a4_semver_fixture.dart';
 import '../test/support/npm_inventory_matcher.dart';
 
 void main() {
@@ -281,6 +283,10 @@ void main() {
           expect(installed.spec.version, '7.8.6');
           expect(installed.bins, contains('semver'));
 
+          await verifyA4SemverFixture(
+            await androidApplicationSupportDirectory(),
+            installed.id,
+          );
           final inventory = await runtime.listInstalledNpmPackages();
           final registered = inventory.singleWhere(
             (item) => item.id.value == installed.id.value,
