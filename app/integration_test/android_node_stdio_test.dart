@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'support/a4_stdio_fixture.dart';
+import 'support/a4_pty_probe.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ void main() {
             jsonDecode(envelope!['detail'] as String) as Map<String, dynamic>;
         expect(info['applicationId'], a4StdioAppId);
         expect(info['headerVersion'], 'v26.14.0');
+        await verifyAndroidPty();
         final files = await androidApplicationSupportDirectory();
         await stageA4StdioFixture(files, info['applicationId'] as String);
         final dir = await Directory.systemTemp.createTemp('a4-stdio-runtime-');

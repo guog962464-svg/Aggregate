@@ -492,3 +492,9 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 以 `d5f1673` 源码构建实际应用入口的 Node 26 隔离 Debug 包，APK SHA-256 `0834f5ad859e20c97a018c6c76c720190e8c038c0c8990223653dfeb584cfda2`，包名、签名及 16 KB ZIP 静态对齐检查通过。在 LGE-AN10 / Android 15 / 4 KB 的应用界面安装官方 `@modelcontextprotocol/server-everything@2.4.1`，选择 `mcp-server-everything`、启动参数 `["stdio"]`，测试并保存连接；工作台显示 35 项能力。随后仅对本次新安装的 `.integration` 包执行 `am force-stop`，重新启动应用；应用 PID 从 2910 变为 6569，工作台再次显示 35 项能力，经页面确认运行 echo 得到 `Echo: after_restart`。截图 `/private/tmp/aggregate-mcp-restart-saved.png`、`/private/tmp/aggregate-mcp-restart-after.png`、`/private/tmp/aggregate-mcp-restart-result.png`。
 
 结束后卸载本次测试包，普通包及隔离包均未安装，Launcher 前台。这是主动 force-stop 后的单轮界面恢复，不代表系统低内存杀进程、设备重启或长期稳定；手动操作没有受保护 runner 的标记窗口 crash audit。依赖按当次 registry 解析，历史 SIGABRT、正式 Release 及 16 KB 真机仍开放。
+
+### 2026-12-08 Android 应用 UID 伪终端基础探针
+
+基于 `8ba964c`，在仅由隔离 stdio integration 用例引用的 Dart FFI 夹具中调用 Android libc：`posix_openpt`、`grantpt`、`unlockpt`、打开 slave 并检查 `isatty`，设置 raw 模式及 80×24 窗口，通过主从两端分别传输一个字节，再关闭描述符。该探针在 LGE-AN10 / Android 15 / API 35 / arm64 / 4 KB 的隔离应用 UID 下通过；同一 stdio integration 目标及标记窗口 crash audit 通过。隔离测试 APK SHA-256 `cde71126a84e8ccdbf1ba6ff36bfbd5c4e5368fe80145e63af717f6e96111f6a`，定向 Flutter analyze 无问题。结束后隔离包和普通包均未安装，Launcher 前台。
+
+这证明该设备上应用进程可使用基本 PTY API，不启动 Node 或子进程，也没有实现 terminal session、控制终端、resize 事件传递、输入输出流或实际 TUI。其结果不能外推到其他 Android 设备、16 KB 设备或正式 Release，也不解决历史 SIGABRT；交互式本机 CLI 与 A4 产品目标仍开放。
