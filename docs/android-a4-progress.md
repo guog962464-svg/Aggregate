@@ -949,3 +949,11 @@ LGE-AN10、4 KiB，`--run-device --scenario isolated-cli` 退出 0，完成标�
 给既有封存 CommonJS 测试入口增加异步抛错，走 AndroidRuntimePort 的正常运行与结果块路径。旧版本在 LGE-AN10 4 KiB 保留了异常前 stdout 并返回退出码 1，但无 stderr，新增断言先失败。独立快照加载器现在通过 Node 的 `uncaughtExceptionMonitor` 补充一条 stderr 诊断，消息截取最多 512 个 UTF-16 代码单元，去掉内嵌换行；保留已安装脚本自有异常处理器和 Node 正常退出语义。结果仍经原有输出限制与脱敏路径返回。
 
 同一 `--run-device --scenario isolated-cli` 复跑通过，结果块含预期 stderr 和退出码 1，原 stdout 保留。取消、60 秒 Worker 回收和既有 registry/MCP 场景仍通过，完成标记及标记窗口崩溃审计通过，测试包已卸载，桌面恢复。失败 APK SHA-256 `efd2bfad9c2ffc92cedcdced0d311bf37622c23eef11d8f4fca44ebb1ea4f1cf`，通过 APK SHA-256 `106417bcebd491d328faa0adfb19eda4238941df8fdad25b4791f0d2c7f5bb3c`。证据目录 `/private/tmp/aggregate-a4-cli-diagnostic.sU2KTi/`。16 项 Node 宿主测试和 Dart 定向分析通过。新的诊断验证覆盖隔离 Debug 预置封存入口，普通 Release 尚未重建，历史 SIGABRT 根因仍开放。
+
+### 2026-12-09 · 普通 Release 候选的 CLI 异常诊断复验
+
+用 `fc29fa2` 和固定 Node 输入重建普通包名 Release。未签名 APK SHA-256 `604fc0e3633ae1d3d0df621c95ecb714575380149e2c1b3a6cb7c816b4235062`，未签名 AAB SHA-256 `3d364cdb215aace015807be1b68538ff70cb45e4c34980ce0d23d2f3d31c2163`。Bundletool 验证与 `PAGE_ALIGNMENT_16K` 通过，四个测试签名分包与 APK/AAB 的 1788 项内容匹配，16 KiB 静态对齐通过。包内加载器与源码逐字节一致，SHA-256 `abf9e32897f930123f4809d9b6dd66b7c6610b7645705a2ec306f5faaa6df399`。
+
+LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从目标包读取实际加载器资产，前置一个固定的封存 CommonJS 样本，通过独立 Worker 的私有 Binder 执行。PID 31563、独立 UID 99081，与应用 UID 11414 不同；返回异常前 stdout、退出 1 及 `Uncaught CLI exception: release CLI diagnostic fixture`，没有执行预定后续输出。Instrumentation 退出成功。崩溃缓冲区比对未见新增目标包记录，系统事件记录该 PID 在解绑后因 `isolated not needed` 清理。卸载时命令会话另有一条未带时间/PID 的 FORTIFY 输出，未在同期设备过滤日志找到对应记录，无法归属，也不据此宣称整个清理过程无崩溃。测试包均已卸载，手机回到桌面。
+
+证据目录 `/private/tmp/aggregate-release-cli-diagnostic.E6Hr0K/`。分包对照报告 SHA-256 `b7281074de1d201914c451a6b49de9adf301e76df4ddbaa393b7935c58f3f8f6`；`probe/probe.log` SHA-256 `46178b621a1ce34aa114206e6e384226faceb23f2fa395c734748ef26f4094cb`。本轮覆盖普通候选包内加载器和私有 Binder；该普通候选的产品 UI 诊断、正式签名、16 KiB 真机与历史崩溃根因仍待验收。
