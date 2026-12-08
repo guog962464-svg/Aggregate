@@ -1,4 +1,7 @@
 import java.util.Base64
+import java.util.zip.ZipFile
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.attributes.Attribute
 
 plugins {
     id("com.android.application")
@@ -139,5 +142,48 @@ dependencies {
     if (providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true" ||
         providers.gradleProperty("a4NodeProductCandidate").orNull == "true") {
         add("releaseImplementation", project(":nodebridge"))
+    }
+}
+
+
+// These upstream AAR root entries are not automatically packaged as assets.
+abstract class StageMlKitNotices : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val barcodeAar: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun stage() {
+        val target = outputDirectory.dir("third-party-notices/ml-kit-barcode-scanning").get().asFile
+        target.mkdirs()
+        ZipFile(barcodeAar.singleFile).use { aar ->
+            for (name in listOf("third_party_licenses.json", "third_party_licenses.txt")) {
+                val entry = requireNotNull(aar.getEntry(name)) { "Barcode scanning AAR lacks $name" }
+                require(!entry.isDirectory && entry.size > 0) { "Invalid barcode scanning notice: $name" }
+                aar.getInputStream(entry).use { input ->
+                    target.resolve(name).outputStream().use { input.copyTo(it) }
+                }
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val barcodeAar = variant.runtimeConfiguration.incoming.artifactView {
+            attributes.attribute(Attribute.of("artifactType", String::class.java), "aar")
+            componentFilter { id ->
+                id is ModuleComponentIdentifier &&
+                    id.group == "com.google.mlkit" && id.module == "barcode-scanning"
+            }
+        }.files
+        val stageNotices = tasks.register<StageMlKitNotices>("stageReleaseMlKitNotices") {
+            this.barcodeAar.from(barcodeAar)
+            outputDirectory.set(layout.buildDirectory.dir("generated/mlKitNotices/${variant.name}"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(stageNotices, StageMlKitNotices::outputDirectory)
     }
 }

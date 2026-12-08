@@ -260,3 +260,11 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 ML Kit `com.google.mlkit:barcode-scanning:17.3.0` 的 POM 指向 ML Kit Terms of Service，AAR 另含 `third_party_licenses.json`（98 个索引名）和 `third_party_licenses.txt`。按文件内容核对，两个文件均没有以完整原样出现在 APK、AAB 或四片分包中。按索引取原文区间并去掉首尾空白，98 项中 23 项的文本可在普通 APK 解压后的 Flutter `NOTICES.Z` 中找到。该文本命中未核对归属；其余未命中也可能有其他排版或交付来源。应继续核定 ML Kit 的分发条款及完整通知交付，现有材料不支持将整个扫码库标为某个 SPDX 表达式。
 
 报告 `/private/tmp/aggregate-node-product-assets.TE0my5/product-aar-notice-evidence.json` 记录各容器哈希、原始声明、通知文件哈希及逐容器比较，SHA-256 `277d7b40c9df08b1792e38a11002e9e30f3f91e7488854e4998785dced49bed6`。本轮仅读留存制品，未改包、构建或操作设备。
+
+### 2026-12-08 · Release 随包交付 ML Kit 通知
+
+Release 变体直接从其解析到的 `com.google.mlkit:barcode-scanning` AAR 提取两份原始通知，放入 `assets/third-party-notices/ml-kit-barcode-scanning/`。Gradle 将提取任务接入 Release 资源合并，缺文件或文件为空时报错。使用同一解析依赖可避免手工副本与运行时版本脱节。
+
+使用严格隔离的普通 Node 候选配置执行 `flutter build apk` 和 `flutter build appbundle`（`--release --no-pub --target-platform android-arm64 --dart-define=A4_REQUIRE_ISOLATED_NPM=true`）。两次构建退出 0。APK 和 AAB 中两份通知均与 SHA-256 已固定的 17.3.0 AAR 内条目逐字节一致。与上一候选比较，DEX、原生库、资产和 Java 资源范围内既有 1786 个条目逐字节未变。APK 的 `zipalign -c -P 16 4` 和 10 个 arm64 ELF 静态对齐通过，AAB 通过 Bundletool 校验且声明 `PAGE_ALIGNMENT_16K`。
+
+新制品位于 `/private/tmp/aggregate-a3-mlkit-notices.1bxk5b23`，未签名 APK SHA-256 `663528d889916f0bd56f2b2cb64f3f742d1091bb99701fbc4d74769544e695ff`、AAB SHA-256 `89ebc2f3a66de3042d5e275dcfe143797b1cc588207786c1f6d13c45ae84e089`。本轮验证原始通知交付，仍需审查 [ML Kit 分发适用条款](https://developers.google.com/ml-kit/terms) 与其他依赖的许可和 NOTICE。新制品尚未做分包安装或真机验证。
