@@ -27,7 +27,6 @@ import io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService
 import io.github.guog962464.aggregate.nodeprobe.NodeStdioService
 import io.github.guog962464.aggregate.nodeprobe.SecondNodeStdioService
 import java.io.Closeable
-import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -220,20 +219,14 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                     val uid = api.workerIdentity()[0]
                     check(uid != app.applicationInfo.uid) { "MCP worker is not isolated" }
                     val snapshot = InstalledCliSnapshot.read(app, pkg, bin)
-                    val source = File.createTempFile("a4-mcp-", ".js", app.cacheDir)
-                    try {
-                        source.writeText(snapshot)
-                        Fd.open(source, Fd.MODE_READ_ONLY).use { script ->
-                            check(!isolatedClosing) { "MCP worker was unbound" }
-                            ready()
-                            try {
-                                api.run(script, args, input, output, diagnostic) >= 0
-                            } catch (_: DeadObjectException) {
-                                !binder.isBinderAlive
-                            }
+                    snapshot.withDescriptors(app) { script, modules ->
+                        check(!isolatedClosing) { "MCP worker was unbound" }
+                        ready()
+                        try {
+                            api.run(script, modules, args, input, output, diagnostic) >= 0
+                        } catch (_: DeadObjectException) {
+                            !binder.isBinderAlive
                         }
-                    } finally {
-                        source.delete()
                     }
                 }
                 return

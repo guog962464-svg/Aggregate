@@ -16,7 +16,7 @@ public final class NodeIsolatedCliService extends Service {
     private static final AtomicBoolean used = new AtomicBoolean();
 
     private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
-    private static native int nativeRun(int script, byte[][] arguments);
+    private static native int nativeRun(int script, int modules, byte[][] arguments);
 
     private void requireClient() {
         int applicationUid = getApplicationInfo().uid;
@@ -33,10 +33,10 @@ public final class NodeIsolatedCliService extends Service {
             return new int[] {Process.myUid(), Process.myPid()};
         }
 
-        @Override public int run(ParcelFileDescriptor script, String[] arguments,
+        @Override public int run(ParcelFileDescriptor script, ParcelFileDescriptor modules, String[] arguments,
                 ParcelFileDescriptor input, ParcelFileDescriptor output,
                 ParcelFileDescriptor diagnostic) {
-            try (script; input; output; diagnostic) {
+            try (script; modules; input; output; diagnostic) {
                 requireClient();
                 if (script == null || input == null || output == null || diagnostic == null) {
                     throw new IllegalArgumentException("Missing worker descriptors");
@@ -52,7 +52,7 @@ public final class NodeIsolatedCliService extends Service {
                 input.close();
                 output.close();
                 diagnostic.close();
-                return nativeRun(script.getFd(), argv);
+                return nativeRun(script.getFd(), modules == null ? -1 : modules.getFd(), argv);
             } catch (IOException failure) {
                 throw new IllegalStateException("Could not close worker descriptors", failure);
             }

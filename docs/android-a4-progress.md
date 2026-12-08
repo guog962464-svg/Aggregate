@@ -808,3 +808,7 @@ LGE-AN10（4 KiB）受保护 runner `--run-device --scenario isolated-cli` 通�
 独立快照现在接受安装清单与 npm lock 声明一致、且按运行时搜索规则可在依赖者同级或祖先找到的必需 peer。仍由 npm 负责版本范围求解；封存器验证锁定节点、晋升树和可达闭包。缺失、声明不一致或被依赖者自己的嵌套包遮蔽时，安装仍可晋升，但不会获得独立运行封存。宿主回归先红后绿，真实快照 loader 可读取合格 peer，三个负例拒绝封存；`node --test app/android/nodebridge/test/a4-user-package-probe.test.js` 16/16。包数、文件数和字节上限保持原值，server-everything 独立运行仍待后续验证。本轮未构建或操作设备。
 
 Android 快照读取按已打开描述符的 `fstat` 大小分配缓冲区，附加一个字节检测读取期间增长，并拒绝短读。此前每个文件都按整个剩余快照配额分配，直接提高配额会放大重复分配。总配额、路径检查与摘要验证保持不变。真实 registry 树中仅 JS/CJS/MJS/JSON 扩展名文件就有 1,076 个、8,193,927 字节，仍超过 512 KiB 单脚本传输上限，后续需把模块数据与启动脚本分离。Node 26 隔离 Debug runner `--scenario isolated-cli` build-only 退出 0；APK SHA-256 `b3ecef35c084de90a13f2f2c8a1c690031d9a2a59252e65839b4e79a30193e62`，通过包名、固定 Node 资产及 10 个 arm64 库的静态 16 KiB 检查。日志 `/private/tmp/aggregate-snapshot-bounds-build.log`。未运行设备回归。
+
+启动脚本与已校验模块 JSON 通过两个只读文件描述符交接。JNI 保留 512 KiB 启动脚本限制，并独立检查最多 16 MiB 的常规模块数据文件，拒绝同一文件别名。Node 按已核对大小读取，拒绝变长、短读及无效 UTF-8 后再解码 JSON。独立 CLI 和独立 MCP 共用该交接，原有脚本探针可省略模块描述符；安装侧封存配额保持不变。
+
+LGE-AN10（4 KiB）Node 26 隔离 Debug runner `--run-device --scenario isolated-cli` 退出 0，2/2 和标记窗口崩溃审计通过。新增 Binder 探针实际读取 768 KiB 固定模块数据并回报字节数，同一套件还验证既有独立 CLI 和 MCP 预置 Echo 路径。APK SHA-256 `5cd88d017f43d2ffacf3eafaec7f259762f19f8eb82be731fc5d606b4f299438`，日志 `/private/tmp/aggregate-snapshot-split-device.log`。隔离包已卸载，Launcher 前台。Python runner 52/52，集成测试 Dart analyze 无问题。真实 registry MCP 包仍需扩大安装闭包准入并验证原始 bin；本轮使用固定测试数据验证传输。

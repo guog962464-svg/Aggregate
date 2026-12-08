@@ -38,6 +38,11 @@ void main() {
         final output = jsonDecode(result['stdout'] as String) as List<dynamic>;
         expect(result['workerPid'], isA<int>());
         expect(output, [result['workerPid'], 'v26.14.0', '中文', '😀', '--help']);
+        final snapshot = await run('snapshot-data');
+        expect(snapshot['exitCode'], 0, reason: snapshot.toString());
+        expect(snapshot['stdout'], '786432\n');
+        expect(snapshot['stderr'], isEmpty);
+
         final exited = await run('exit');
         expect(exited['exitCode'], 17, reason: exited.toString());
         expect(exited['stdout'], 'before exit\n');

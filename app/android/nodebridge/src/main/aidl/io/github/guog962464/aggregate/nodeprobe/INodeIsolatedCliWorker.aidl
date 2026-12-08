@@ -6,7 +6,7 @@ import android.os.ParcelFileDescriptor;
 // reply leaves the caller without an exit code.
 interface INodeIsolatedCliWorker {
     int[] workerIdentity();
-    int run(in ParcelFileDescriptor script, in String[] arguments,
+    int run(in ParcelFileDescriptor script, in ParcelFileDescriptor modules, in String[] arguments,
             in ParcelFileDescriptor input, in ParcelFileDescriptor output,
             in ParcelFileDescriptor diagnostic);
 }

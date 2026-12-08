@@ -194,7 +194,7 @@ static int run_node_environment(const std::vector<std::string>& args,
   return exit_code;
 }
 
-static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
+static int run_isolated_cli(JNIEnv* env, int script, int modules, jobjectArray arguments) {
   constexpr size_t max_script_bytes = 512 * 1024;
   struct stat info{};
   const int flags = fcntl(script, F_GETFL);
@@ -215,6 +215,31 @@ static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
   if (offset != static_cast<size_t>(info.st_size)) return -1;
   source.resize(offset);
   if (source.find('\0') != std::string::npos) return -1;
+  if (modules != -1) {
+    constexpr uint64_t max_module_bytes = 16 * 1024 * 1024;
+    struct stat module_info{};
+    const int module_flags = fcntl(modules, F_GETFL);
+    if (modules <= STDERR_FILENO || module_flags < 0 || (module_flags & O_ACCMODE) != O_RDONLY ||
+        fstat(modules, &module_info) != 0 || !S_ISREG(module_info.st_mode) ||
+        module_info.st_size <= 0 || static_cast<uint64_t>(module_info.st_size) > max_module_bytes ||
+        (module_info.st_dev == info.st_dev && module_info.st_ino == info.st_ino)) {
+      return -1;
+    }
+    source.insert(0, "function readSnapshotModules() {\n"
+        "  const fs = require('node:fs');\n"
+        "  const fd = " + std::to_string(modules) + ";\n"
+        "  const expected = " + std::to_string(module_info.st_size) + ";\n"
+        "  const bytes = Buffer.alloc(expected + 1);\n"
+        "  let size = 0;\n"
+        "  while (size < bytes.length) {\n"
+        "    const count = fs.readSync(fd, bytes, size, bytes.length - size, size);\n"
+        "    if (count === 0) break;\n"
+        "    size += count;\n"
+        "  }\n"
+        "  if (size !== expected) throw new Error('Snapshot module data changed size');\n"
+        "  return JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes.subarray(0, size)));\n"
+        "}\n");
+  }
   std::vector<std::string> args{"node", "aggregate-isolated-cli"};
   if (!append_argv(env, arguments, args)) return -1;
   return run_node_environment(args, source);
@@ -222,8 +247,8 @@ static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
 
 extern "C" JNIEXPORT jint JNICALL
 Java_io_github_guog962464_aggregate_nodeprobe_NodeIsolatedCliService_nativeRun(
-    JNIEnv* env, jclass, jint script, jobjectArray arguments) {
-  const int code = run_isolated_cli(env, script, arguments);
+    JNIEnv* env, jclass, jint script, jint modules, jobjectArray arguments) {
+  const int code = run_isolated_cli(env, script, modules, arguments);
   close(STDIN_FILENO);
   close(STDOUT_FILENO);
   close(STDERR_FILENO);

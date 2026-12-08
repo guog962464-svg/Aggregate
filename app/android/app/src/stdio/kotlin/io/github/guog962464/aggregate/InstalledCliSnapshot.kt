@@ -1,6 +1,7 @@
 package io.github.guog962464.aggregate
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import android.system.Os
 import android.system.OsConstants
 import org.json.JSONArray
@@ -43,7 +44,26 @@ internal object InstalledCliSnapshot {
         return seal(metadata)?.optJSONObject("bins")?.has(bin) == true
     }
 
-    fun read(app: Context, packageId: String, bin: String): String {
+    data class Program(val script: String, val modules: String? = null) {
+        fun <T> withDescriptors(app: Context, run: (ParcelFileDescriptor, ParcelFileDescriptor?) -> T): T =
+            withTemporaryDescriptor(app, script) { scriptFd ->
+                val data = modules
+                if (data == null) run(scriptFd, null)
+                else withTemporaryDescriptor(app, data) { dataFd -> run(scriptFd, dataFd) }
+            }
+
+        private fun <T> withTemporaryDescriptor(app: Context, text: String, use: (ParcelFileDescriptor) -> T): T {
+            val file = File.createTempFile("a4-worker-", ".tmp", app.cacheDir)
+            try {
+                file.writeText(text)
+                return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use(use)
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    fun read(app: Context, packageId: String, bin: String): Program {
         val (version, metadata) = lookup(app, packageId, bin)
         val seal = requireNotNull(seal(metadata))
         val name = metadata.getString("packageName")
@@ -127,11 +147,11 @@ internal object InstalledCliSnapshot {
         require(declared != null && !File(declared).isAbsolute &&
             File(root, declared).canonicalFile == File(root, entry))
         val loader = app.assets.open("a4-isolated-cli-loader.js").bufferedReader().use { it.readText() }
-        val program = "const fixtureFiles = $modules;\n" +
+        val program = "const fixtureFiles = readSnapshotModules();\n" +
             "const graphPackages = ${JSONArray(packageRoots.values.toList())};\n" +
             "const entryPath = ${JSONObject.quote(prefix + entry)};\n$loader"
         require(program.toByteArray().size <= 512 * 1024)
-        return program
+        return Program(program, modules.toString())
     }
 
     private fun readObject(file: File): JSONObject =

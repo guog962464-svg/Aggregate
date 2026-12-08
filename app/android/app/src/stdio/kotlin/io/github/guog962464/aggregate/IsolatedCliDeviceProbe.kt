@@ -11,7 +11,6 @@ import android.os.ParcelFileDescriptor
 import io.github.guog962464.aggregate.nodeprobe.INodeIsolatedCliWorker
 import io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService
 import org.json.JSONObject
-import java.io.File
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
@@ -62,6 +61,14 @@ internal object IsolatedCliDeviceProbe {
     """
 
     fun run(app: Context, mode: String, execution: Execution): Map<String, Any?> {
+        if (mode == "snapshot-data") {
+            val modules = JSONObject().put("fixture", "x".repeat(768 * 1024)).toString()
+            val program = InstalledCliSnapshot.Program(
+                "console.log(readSnapshotModules().fixture.length);",
+                modules,
+            )
+            return execute(app, program, emptyArray(), "", execution)
+        }
         val program = when (mode) {
             "normal" -> script
             "exit" -> """
@@ -80,7 +87,7 @@ internal object IsolatedCliDeviceProbe {
             """
             else -> throw IllegalArgumentException("Unknown isolated CLI probe mode")
         }
-        return execute(app, program, arrayOf("中文", "😀", "--help"), "input", execution)
+        return execute(app, InstalledCliSnapshot.Program(program), arrayOf("中文", "😀", "--help"), "input", execution)
     }
 
     class InvalidInstalledPackage : IllegalArgumentException("Installed CLI did not match its snapshot")
@@ -110,8 +117,8 @@ internal object IsolatedCliDeviceProbe {
         )
     }
 
-    private fun execute(app: Context, program: String, args: Array<String>, stdin: String,
-            execution: Execution): Map<String, Any?> {
+    private fun execute(app: Context, program: InstalledCliSnapshot.Program, args: Array<String>, stdin: String,
+            execution: Execution): Map<String, Any?> = program.withDescriptors(app) { scriptFd, modulesFd ->
         val ready = CompletableFuture<INodeIsolatedCliWorker>()
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -125,14 +132,10 @@ internal object IsolatedCliDeviceProbe {
             }
         }
 
-        val source = File.createTempFile("a4-isolated-cli-", ".js", app.cacheDir)
         val executor = Executors.newFixedThreadPool(3)
         val owned = mutableListOf<ParcelFileDescriptor>()
         fun pipe() = ParcelFileDescriptor.createPipe().also { owned.addAll(it) }
         try {
-            source.writeText(program)
-            val scriptFd = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY)
-            owned.add(scriptFd)
             val intent = Intent(app, NodeIsolatedCliService::class.java)
             execution.requireActive()
             val bound = if (Build.VERSION.SDK_INT >= 29) {
@@ -163,14 +166,14 @@ internal object IsolatedCliDeviceProbe {
             val transaction = executor.submit<Int> {
                 try {
                     execution.requireActive()
-                    worker.run(scriptFd, args, input[0], output[1], diagnostic[1])
+                    worker.run(scriptFd, modulesFd, args, input[0], output[1], diagnostic[1])
                 } finally {
                     output[1].close()
                     diagnostic[1].close()
                 }
             }
             val exit = runCatching { transaction.get(10, TimeUnit.SECONDS) }
-            return mapOf(
+            mapOf(
                 "exitCode" to exit.getOrNull(),
                 "error" to exit.exceptionOrNull()?.let { it.cause?.javaClass?.simpleName ?: it.javaClass.simpleName },
                 "appUid" to app.applicationInfo.uid,
@@ -184,7 +187,6 @@ internal object IsolatedCliDeviceProbe {
             execution.release()
             for (fd in owned) runCatching { fd.close() }
             executor.shutdownNow()
-            source.delete()
         }
     }
 
