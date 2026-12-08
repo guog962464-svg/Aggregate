@@ -454,3 +454,5 @@ Flutter runner 的该目标用例通过，其他未开启的探针用例跳过�
 ### 2026-12-08 本机 CLI 运行耗时
 
 实机结果页曾显示“耗时 ? ms”：Android 本机 npm CLI 的结果块未提供 `durationMs`。现在从发起 NodeProbe 调用至收到回执使用单调计时器记录毫秒数，并在有效回执的结果块中提供该字段；它包含通道与服务开销，不是单独测量 JavaScript 执行时间。定向 RuntimePort 回归先确认字段缺失，再验证非负整数；RuntimePort 和操作记录恢复两个测试文件 41/41 通过，定向分析无问题。本轮未重建或实机复验耗时，历史 SIGABRT、正式 Release 和 16 KB 真机门槛仍开放。
+
+2026-12-08 后续在 `b0ba422` 的隔离 Debug Node 26 真机用例中增加耗时断言，LGE-AN10 / Android 15 / 4 KB 上重新执行受保护 npm 用例：RuntimePort 的 `semver@7.8.6` 成功回执包含退出码 0 和非负整数 `durationMs`；固定包安装、调用及清理用例通过，同一标记窗口的 crash audit 未发现隔离应用崩溃。隔离测试 APK SHA-256 `9ab683b7175366a7459c08b5107ad1142f62088b726a30f023144c7678fc2dbb`。结束后测试包和普通包均未安装，Launcher 前台。本次验证不确认 UI 显示数值、历史 SIGABRT 根因、正式 Release 或 16 KB 设备行为。

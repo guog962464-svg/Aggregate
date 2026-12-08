@@ -394,6 +394,10 @@ void main() {
             reason: terminal.failure?.message,
           );
           expect(terminal.blocks.first.value, '7.8.6\n');
+          final metadata = terminal.blocks.last.value as Map;
+          expect(metadata['exitCode'], 0);
+          expect(metadata['durationMs'], isA<int>());
+          expect(metadata['durationMs'], greaterThanOrEqualTo(0));
 
           final references = await reopened.listNpmPackageConnections(
             installed.id,
