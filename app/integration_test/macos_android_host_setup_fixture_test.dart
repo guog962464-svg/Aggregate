@@ -38,6 +38,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     const verifyProductMcpUi = bool.fromEnvironment(
       'aggregateHostSetupFixtureVerifyProductMcpUi',
     );
+    const verifyProductRestart = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductRestart',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -112,7 +115,7 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
     await plainCliExecutable.writeAsString(r'''#!/bin/sh
 case "$2" in
-  idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission|product-remote-cli)
+  idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission|product-remote-cli|product-cli-after-restart)
     printf '%s\n' "$2" >> "$0.checked-cli-executions" || exit 1 ;;
 esac
 if [ "$2" = hold-until-revoked ]; then
@@ -420,7 +423,10 @@ exec /usr/bin/printf "$@"
         final executions = File(
           '${plainCliExecutable.path}.checked-cli-executions',
         );
-        expect(await executions.readAsLines(), ['product-remote-cli']);
+        expect(await executions.readAsLines(), [
+          'product-remote-cli',
+          if (verifyProductRestart) 'product-cli-after-restart',
+        ]);
         return;
       }
       expect(rejectedAuthenticatedPosts, greaterThan(0));

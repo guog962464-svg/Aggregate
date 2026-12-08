@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 final class AndroidHostTcpTunnelProxy {
@@ -73,6 +74,12 @@ final class _AndroidHostTcpTunnel {
   final Socket _upstream;
 
   void forward() {
+    for (final socket in [_downstream, _upstream]) {
+      // A pending write can fail when the Android process dies mid-session.
+      unawaited(
+        socket.done.then<void>((_) {}, onError: (Object _) => destroy()),
+      );
+    }
     _pipe(_downstream, _upstream);
     _pipe(_upstream, _downstream);
   }

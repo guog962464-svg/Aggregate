@@ -936,3 +936,11 @@ python3 -u app/tool/run_android_release_cold_start.py --device AEMN022427001360 
 ```
 
 运行前重新核对留存 SHA-256（APK `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2`、AAB `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`，四片匹配原 `device-split-parity.json`）。LGE-AN10 现场 4096 字节页。通过安装前清单身份、签名、静态对齐及载荷校验，四片安装后哈希回读一致。MainActivity 报告 `LaunchState: COLD`、1964 ms，观察时 PID 19294 存活，标记窗口未见隔离包崩溃，runner 退出 0。测试包清理后确认不存在，普通包路径前后一致，HONOR Launcher 恢复前台。日志 `/private/tmp/aggregate-split-identity-cold.DzZtWR/cold-start.log` SHA-256 `36a407ac8463d119044a0333c47d40033049bf9777b6e91f1a2ba398eb92f1a9`。范围为同批隔离包冷启动，未复跑业务、正式签名或 16 KiB 实机。
+
+### 2026-12-09 · 普通候选冷启后恢复已保存 Mac Host
+
+沿用 c5f4b71 测试签名普通包名四片。LGE-AN10 现场 4096 字节页、四片安装回读一致。通过产品 UI 配对 Wi-Fi 测试 Mac Host，先调用远程 CLI，随后强停并冷启动 Android 应用（PID 10439 → 12023）。设置仍列出原 Host，从「Host 操作」点「连接 Mac Host」后恢复在线，无需邀请或再次批准。工作台恢复远程工具，显示「配对 Mac」、运行成功和 `plain-cli:product-cli-after-restart`。Mac 夹具验证冷启前后两个独立执行标记各一次、顺序正确。标记窗口内无目标包崩溃，测试包卸载且 Launcher 回到前台。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-restart.py，退出 0，夹具定向 analyze 通过。日志 `product-remote-restart.log` SHA-256 `b9b60f50d7603243bfe8fd5df9fedfe89743a7cf554df0c501520a942ef9f434`，同目录结果截图 `product-restart-cli-result.png` SHA-256 `9c0787f966f8b5a960a8e5bcd1d77df6ffd73f1e58f28807bd0f4f7b5777edd1`。
+
+保留早期失败：等待自动上线未达到预期，显式重连首轮遇到夹具 TCP reset；单独处理监听器错误未让夹具通过，预先手动断开试验停在 UI 定位。最终夹具处理转发 socket 写入侧的异步终止错误并回收两端，复验通过。结论限冷启后手动重连测试 Host。生产身份、自动冷启连接、生产发现、正式签名和 16 KiB 真机仍未由本轮验收。
