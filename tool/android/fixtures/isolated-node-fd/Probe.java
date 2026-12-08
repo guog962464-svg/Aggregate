@@ -54,14 +54,15 @@ public class Probe extends Activity {
  public void onCreate(Bundle b) {
   super.onCreate(b);
   try {
+   boolean semver = getIntent().getBooleanExtra("semver", false);
    boolean npm = getIntent().getBooleanExtra("npm", false);
    boolean mcp = npm || getIntent().getBooleanExtra("mcp", false);
    File f=new File(getFilesDir(),"sentinel");
    String program = mcp ? MCP_SCRIPT
        : "const n = require('node:fs').readFileSync(0)[0]; process.stdout.write(Buffer.from([n + 1])); process.stderr.write('E'); process.exitCode = process.version === 'v26.14.0' ? 23 : 24;";
    try (FileOutputStream o = new FileOutputStream(f)) {
-    if (npm) {
-     try (InputStream source = getAssets().open("server-bundle.js")) {
+    if (npm || semver) {
+     try (InputStream source = getAssets().open(semver ? "semver-bundle.js" : "server-bundle.js")) {
       byte[] chunk = new byte[8192];
       for (int count; (count = source.read(chunk)) != -1;) o.write(chunk, 0, count);
      }
@@ -113,6 +114,13 @@ public class Probe extends Activity {
         throw new IOException("MCP fixture boundary check failed");
        }
        Log.i("AggregateUidProbe", (npm ? "npm Echo: " : "") + "MCP sequential responses before EOF; stderr separate; nodeExit=23");
+      } else if (semver) {
+       String stdout = readAvailable(reader);
+       if (!"1.2.3\n".equals(stdout) || errors.available() != 0
+           || uid == android.os.Process.myUid() || direct != -1 || passed != 0) {
+        throw new IOException("semver module fixture result mismatch");
+       }
+       Log.i("AggregateUidProbe", "semver original bin resolved modules; stdout=1.2.3; nodeExit=0");
       } else {
        outputByte = reader.available() == 1 ? reader.read() : -1;
        error = errors.available() == 1 ? errors.read() : -1;
