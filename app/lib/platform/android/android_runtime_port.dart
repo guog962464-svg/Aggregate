@@ -1304,9 +1304,32 @@ final class AndroidRuntimePort
   Future<RunSummary?> lookupRunActivity(RunId id) async {
     final run = _runs[id.value];
     final activityId = run == null ? id : _activityRunId(run);
-    return (await listRecentRuns())
+    final cached = _activity
         .where((summary) => summary.id.value == activityId.value)
         .firstOrNull;
+    final observed = (await listRecentRuns())
+        .where((summary) => summary.id.value == activityId.value)
+        .firstOrNull;
+    if (cached == null ||
+        cached.latest.state != RunState.outcomeUnknown ||
+        observed == null ||
+        identical(observed, cached)) {
+      return observed;
+    }
+    await _mutate(() async {
+      // A query can complete after the user clears activity. Update only the
+      // original cached row, never recreate a removed or replaced record.
+      final index = _activity.indexOf(cached);
+      if (index < 0) return;
+      _activity[index] = observed;
+      try {
+        await _persistActivity();
+      } on Object {
+        _notices.add('已确认 Mac Host 的运行结果，但未能保存到本机活动记录。');
+      }
+      if (!_changes.isClosed) _changes.add(null);
+    });
+    return observed;
   }
 
   String _remoteRunKey(String hostId, String remoteRunId) =>

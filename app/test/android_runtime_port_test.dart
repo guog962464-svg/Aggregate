@@ -1980,6 +1980,18 @@ void main() {
         ),
         hasLength(1),
       );
+      final offlineManager = _FakeRemoteHostManager()..connected = false;
+      final reopened = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        hostManager: offlineManager,
+      );
+      addTearDown(reopened.dispose);
+      final offlineActivity = await reopened.listRecentRuns();
+      expect(offlineActivity, hasLength(1));
+      expect(offlineActivity.single.id.value, resolved?.id.value);
+      expect(offlineActivity.single.latest.state, RunState.succeeded);
+      expect(offlineActivity.single.latest.blocks, isEmpty);
+      expect(offlineManager.methods, isEmpty);
       expect(
         manager.methods.where((method) => method == 'run.invoke'),
         hasLength(1),

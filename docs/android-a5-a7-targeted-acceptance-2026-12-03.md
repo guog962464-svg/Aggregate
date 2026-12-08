@@ -294,3 +294,13 @@ Android 运行页的「检查活动状态」在已收到 Mac 运行编号时，�
 以 2a1d648 加本次产品修改重建测试候选。原始 APK SHA-256 `3f91046abef55299efad62137d306fe4ff3e738eb3fabc90403c69afbb1e9dad`，AAB `c5c059e57f9fe3443fcfd89ba1b7b893838792edc853599086f1f9b1e5724630`；四片身份、测试签名、1788 项载荷、16 KiB 静态与 AAB 对齐配置通过。对照报告 `dd8d5c96a1266c941fbc0f45f9e0f4ce96fe1ae4e7c53a782bb492aa83c1a301`。
 
 LGE-AN10 现场 4 KiB，四个候选分包回读匹配。经 Wi-Fi WSS 配对测试 Mac Host，收到 CLI 已启动（PID 53107）后切断本次测试隧道，手机显示「结果待确认」。Host 的 30 秒命令期限结束后，在原结果页点击「检查活动状态」，显示「已超时」和「配对 Mac」，Mac 只记录一次启动。标记窗口审计与清理通过。从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 -u /private/tmp/aggregate-remote-activity-recovery.L83KxQ/product-remote-activity.py，退出 0。日志 `product-remote-activity.log` SHA-256 `8ed28df6543bdf11152634efb91714ad54888de6e3985d6d27eca8cc59fdb3bd`，截图 `product-recovered-cli-result.png` SHA-256 `c2df70536d7a899c88e26f191e9cf6b4bead663fbb726dcd9f4ba6dbe0123b6e`。首次回执丢失、生产 Host 和 16 KiB 实体仍待验收。
+
+### 2026-12-09 · 已确认远程终态在手机离线冷启动后保留
+
+显式检查活动取得同一次 Mac 运行的最终结果后，Android 更新既有本机活动行，只存状态、时间和诊断，不保留结果正文。旧活动行已删除或被替换时，不通过迟到的查询结果重新创建。61 项定向 Flutter 测试通过，含检查后另开离线 RuntimePort 仍读到原运行编号和已确认状态，定向分析通过。
+
+以 77d0b92 加本次修改构建普通候选，APK SHA-256 `9c5afc263bd3ee514a1a6babf8aaa11474acd68ced2532113959ed2ecd5c6d87`、AAB `7e71edf3b40069ed29ed741f18884ba78ad5bb59fb4847ae38b2dfc518497e43`。四片清单身份、测试证书、1788 项载荷、16 KiB 静态对齐及 AAB 配置通过，`split-parity.json` SHA-256 `1593d45c196cbeada08cc7ef6ba9cbbeac2666ecd2abc9a592b3143c8ef2c8db`。
+
+LGE-AN10 现场 4 KiB，安装四片回读一致。测试 Mac 启动命令后切断测试 WSS，手机先显示「结果待确认」，检查活动后得到「已超时」。Mac 夹具确认等待命令只启动一次并随后退出。保持 Host 停止，强停并冷启动手机应用（PID 7601 → 10349），活动页仍读取到「超时」的远程记录。目标包审计通过，测试包卸载、Launcher 前台。首轮已见超时行，但脚本误把筛选标签认作记录，保留首轮 XML 和日志。复验仅匹配活动行，退出 0。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 -u /private/tmp/aggregate-remote-activity-offline.PzKDo1/product-remote-activity-offline.py。日志 `product-remote-activity-offline.log` SHA-256 `f967f1dc8c124e8c64f3eba5556aac8a0a228435f1b409ed96b1f09530aa75e4`，同目录截图 `product-offline-recovered-activity.png` SHA-256 `c06de40e9456fa22215634a5eea151ecc6d6767fb0a6a19256ce2b2b75f83906`。范围限已确认运行编号和此测试 Host；首次回执缺失、生产 Host、正式签名和 16 KiB 实体仍开放。
