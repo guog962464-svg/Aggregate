@@ -242,6 +242,9 @@ final class AndroidNodeProbeClient {
           argument.length > 2048) {
         throw const FormatException('每个 CLI 参数须为字符串，长度不超过 2048，且不能包含空字符');
       }
+      if (utf8.decode(utf8.encode(argument)) != argument) {
+        throw const FormatException('CLI 参数包含无效的 Unicode 字符');
+      }
       totalLength += argument.length;
       if (totalLength > 8192) {
         throw const FormatException('CLI 参数总长度不能超过 8192');

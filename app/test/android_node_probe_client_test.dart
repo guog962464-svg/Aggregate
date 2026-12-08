@@ -6,6 +6,24 @@ import 'package:flutter_test/flutter_test.dart';
 const _channel = MethodChannel('aggregate/node_probe');
 
 void main() {
+  test(
+    'CLI arguments preserve valid Unicode and reject unpaired surrogates',
+    () {
+      expect(AndroidNodeProbeClient.checkedCliArguments(['中文', '😀']), [
+        '中文',
+        '😀',
+      ]);
+      for (final codeUnit in [0xd800, 0xdc00]) {
+        expect(
+          () => AndroidNodeProbeClient.checkedCliArguments([
+            String.fromCharCode(codeUnit),
+          ]),
+          throwsFormatException,
+        );
+      }
+    },
+  );
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

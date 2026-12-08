@@ -20,13 +20,8 @@ final class AndroidNodeStdioClient {
     }
   }
 
-  static List<String> validateArguments(List<String> input) {
-    final args = AndroidNodeProbeClient.checkedCliArguments(input);
-    if (args.any((arg) => utf8.decode(utf8.encode(arg)) != arg)) {
-      throw const FormatException('启动参数包含无效的 Unicode 字符');
-    }
-    return args;
-  }
+  static List<String> validateArguments(List<String> input) =>
+      AndroidNodeProbeClient.checkedCliArguments(input);
 
   Future<AndroidNodeTerminal> openTerminal(
     NpmCliReference reference, {

@@ -514,8 +514,9 @@ public final class NodeProbeService extends Service {
         }
         int totalLength = 0;
         for (int index = 0; index < arguments.length(); index++) {
-            String argument = arguments.getString(index);
-            if (argument.length() > 2048 || argument.indexOf('\u0000') >= 0) {
+            if (!(arguments.get(index) instanceof String argument)
+                    || argument.length() > 2048 || argument.indexOf('\u0000') >= 0
+                    || !StandardCharsets.UTF_8.newEncoder().canEncode(argument)) {
                 throw new JSONException("argument is invalid");
             }
             totalLength += argument.length();

@@ -195,7 +195,10 @@ internal class NodeProbeChannel(
                             rawArguments == null || arguments == null ||
                             arguments.size != rawArguments.size ||
                             arguments.size > 32 ||
-                            arguments.any { it.length > 2048 || it.contains('\u0000') } ||
+                            arguments.any {
+                                it.length > 2048 || it.contains('\u0000') ||
+                                    !Charsets.UTF_8.newEncoder().canEncode(it)
+                            } ||
                             arguments.sumOf { it.length } > 8192
                         ) {
                             result.error("invalidArgument", "CLI command or arguments are invalid", null)
