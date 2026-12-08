@@ -1733,7 +1733,7 @@ final class MacRuntime
           RunState.outcomeUnknown,
           failure: RuntimeFailure(
             RuntimeErrorCode.outcomeUnknown,
-            'MCP 调用中断，结果待确认：${_safeDiagnostic(cause)}',
+            _mcpCallFailure(cause),
             phase: 'call',
           ),
         );
@@ -2165,6 +2165,20 @@ final class _Terminal {
     sync: true,
   );
   StreamSubscription<String>? subscription;
+}
+
+String _mcpCallFailure(Object cause) {
+  // Match the transport-generated status prefix only. Never surface the HTTP
+  // body, which may contain credentials or remote implementation details.
+  if (cause is mcp.McpError && cause.code == 0) {
+    if (cause.message.startsWith('Error POSTing to endpoint (HTTP 401):')) {
+      return 'MCP 认证已失效。调用结果待确认，请检查执行端状态，再更新连接凭据。';
+    }
+    if (cause.message.startsWith('Error POSTing to endpoint (HTTP 403):')) {
+      return 'MCP 服务拒绝访问。调用结果待确认，请检查执行端状态和账号权限。';
+    }
+  }
+  return 'MCP 调用中断，结果待确认：${_safeDiagnostic(cause)}';
 }
 
 String _safeDiagnostic(Object cause) => switch (cause) {

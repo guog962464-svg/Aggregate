@@ -145,3 +145,12 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 - On integrated commit `62a97db`, the workspace-root `pubspec.lock` SHA-256 remained `7f704955c1899793bc2f3bc5a5a71c6d27b8756e19b62e61f650a43e0bf05e87` before and after `PUB_HOSTED_URL=https://pub.dev flutter pub get --offline --enforce-lockfile`.
 - `nice -n 19 flutter test --no-pub --reporter expanded test/android_workspace_short_pane_test.dart` passed 5/5. The new `short pane HTTP setup with simulated IME insets` case models a 180dp `viewInsets`, scrolls form content into view, and checks that the test/save controls remain reachable above the simulated inset with a fake runtime.
 - **Boundary:** this is Flutter Widget coverage, not a system keyboard or physical split-pane result. The planned device IME follow-up stopped after the ordinary-package startup warning above; no form was opened and no data was entered or saved. A7.6 system-IME and production Host matrix acceptance remain open.
+
+
+## 2026-12-08 MCP 调用期间认证和权限失败
+
+离线回环用例先通过实际 MacRuntime 连接带临时凭据的 HTTP MCP 服务，再由 AndroidRuntimePort 经配对 WSS 查询真实工具名称和 schema 并成功调用。随后测试服务分别在 tools/call 返回 401 和 403。手机端收到 outcomeUnknown，提示检查执行端状态，并分别提示更新凭据或检查账号权限。服务端总计只收到两次工具调用，没有自动重试。错误事件不包含测试 Token 或服务端响应正文。
+
+实现依据当前锁定 mcp_dart 2.4.3 的传输错误格式识别 HTTP 状态。该错误格式是依赖版本的实现细节，升级依赖时需重新验证。识别失败时保留通用的结果待确认提示。调用已经派发，不能根据认证提示判断是否产生副作用，也不能自动重跑。
+
+运行 android_host_setup_wss_e2e_test.dart、mac_runtime_test.dart、host_runtime_rpc_dispatcher_test.dart、capability_run_page_test.dart 共 57/57 通过，定向静态分析通过。证书、身份、HTTP 服务、授权和凭据均为本机临时测试数据；没有连接生产 Host 或操作手机。A5.5 与 A7.6 的生产 Host 错误矩阵和实机截图仍未完成。历史 NodeProbe SIGABRT 与真机取消进程验证仍待处理。

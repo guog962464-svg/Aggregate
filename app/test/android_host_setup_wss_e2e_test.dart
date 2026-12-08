@@ -19,8 +19,11 @@ import 'package:aggregate/platform/macos/host/host_setup_coordinator.dart';
 import 'package:aggregate/platform/macos/host/host_setup_rpc_dispatcher.dart';
 import 'package:aggregate/platform/macos/host/host_tls_identity.dart';
 import 'package:aggregate/platform/macos/host/host_wss_transport.dart';
+import 'package:aggregate/platform/macos/mac_runtime.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/revocable_http_mcp.dart';
 
 void main() {
   const hostId = 'host-0123456789abcdef0123456789abcdef';
@@ -31,6 +34,8 @@ void main() {
   late HostWssTransport transport;
   late HostWssServices services;
   late _SandboxSetupPort setupPort;
+  late HostSetupRpcDispatcher setupDispatcher;
+  late FileHostOperationLedger ledger;
   late _NodeUnavailableRuntime nodeRuntime;
   late _FixtureAndroidIdentity fixtureIdentity;
   late AndroidHostPairingClient client;
@@ -70,10 +75,10 @@ void main() {
       random: Random(23),
       sessionIdleTimeout: const Duration(seconds: 30),
     );
-    final ledger = await FileHostOperationLedger.open(
+    ledger = await FileHostOperationLedger.open(
       File('${directory.path}/operations.json'),
     );
-    final setupDispatcher = HostSetupRpcDispatcher(
+    setupDispatcher = HostSetupRpcDispatcher(
       setup: coordinator,
       ledger: ledger,
       authorization: pairing,
@@ -371,6 +376,102 @@ void main() {
       }
     },
   );
+
+  for (final status in [HttpStatus.unauthorized, HttpStatus.forbidden]) {
+    test(
+      'Mac HTTP MCP $status after a successful call reaches Android over WSS',
+      () async {
+        final mcp = await RevocableHttpMcp.start();
+        addTearDown(() => mcp.server.close(force: true));
+        final mac = await MacRuntime.open(
+          dataDirectory: Directory('${directory.path}/mac'),
+          credentialStore: TestMcpCredentials(),
+        );
+        addTearDown(mac.dispose);
+        final conn = await mac.addConnection(
+          ConnectionSpec(
+            kind: ConnectionKind.mcpHttp,
+            label: '本机天气测试',
+            url: mcp.url,
+            authToken: RevocableHttpMcp.token,
+          ),
+        );
+        expect(conn.status, ConnectionStatus.ready, reason: conn.diagnostic);
+        await transport.stop();
+        services = HostWssServices(
+          identity: services.identity,
+          pairing: services.pairing,
+          dispatcher: HostRuntimeRpcDispatcher(
+            runtime: mac,
+            accounts: mac,
+            setupDispatcher: setupDispatcher,
+            ledger: ledger,
+            authorization: services.pairing,
+          ),
+        );
+        transport = _createTransport(services, 0);
+        await transport.start();
+        final paired = await _pairAndroidRuntime(
+          directory: directory,
+          transport: transport,
+          client: client,
+          services: services,
+          deviceId: deviceId,
+          displayName: 'MCP auth fixture',
+          connectionPermissions: {
+            conn.id.value: {
+              PermissionLevel.read,
+              PermissionLevel.externalWrite,
+            },
+          },
+        );
+        addTearDown(paired.runtime.dispose);
+        final android = paired.runtime;
+        expect((await android.listConnections()).single.label, '本机天气测试');
+        final tool = (await android.searchCapabilities(
+          const SearchQuery('weather_echo'),
+        )).single;
+        expect(tool.inputSchema['required'], ['city']);
+        Future<RunEvent> invoke() async {
+          final handle = await android.invoke(tool.id, {
+            'city': '杭州',
+          }, permissionGranted: true);
+          return android
+              .watchRun(handle.id)
+              .firstWhere(
+                (e) => e.state == RunState.succeeded || e.failure != null,
+              )
+              .timeout(const Duration(seconds: 6));
+        }
+
+        final success = await invoke();
+        expect(
+          success.state,
+          RunState.succeeded,
+          reason: success.failure?.message,
+        );
+        expect(jsonEncode(success.toJson()), contains('杭州'));
+        mcp.callStatus = status;
+        final rejected = await invoke();
+        expect(rejected.state, RunState.outcomeUnknown);
+        expect(rejected.failure?.code, RuntimeErrorCode.outcomeUnknown);
+        expect(rejected.failure?.phase, 'call');
+        expect(
+          rejected.failure?.message,
+          contains(status == HttpStatus.unauthorized ? '认证' : '权限'),
+        );
+        expect(
+          jsonEncode(rejected.toJson()),
+          isNot(contains(RevocableHttpMcp.privateBody)),
+        );
+        expect(
+          jsonEncode(rejected.toJson()),
+          isNot(contains(RevocableHttpMcp.token)),
+        );
+        expect(mcp.toolCalls, 2);
+      },
+    );
+  }
 
   test('maps a Node-unavailable run.event through loopback WSS', () async {
     final paired = await _pairAndroidRuntime(
@@ -738,6 +839,7 @@ _pairAndroidRuntime({
   required String deviceId,
   required String displayName,
   bool disableReconnect = false,
+  Map<String, Set<PermissionLevel>> connectionPermissions = const {},
 }) async {
   final androidDirectory = Directory('${directory.path}/android-runtime')
     ..createSync();
@@ -771,6 +873,7 @@ _pairAndroidRuntime({
   await services.pairing.approvePending(
     deviceId,
     scopes: const {HostGrantScope.readConnections},
+    connectionPermissions: connectionPermissions,
   );
   await manager.completePairing(
     invitation: invitation,
