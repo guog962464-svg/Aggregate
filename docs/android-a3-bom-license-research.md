@@ -344,3 +344,9 @@ Worker UID 99042，与应用 UID 11393 不同；Node 26.14.0、脚本退出 23�
 为 4423f35 新候选在原构建目录用相同 Node 和 arm64 参数重新导出 `releaseRuntimeClasspath`。通过 Flutter ABI 门禁，图仍为 95 个组件、347 条运行依赖和 96 条约束，只有绑定的 APK 摘要改变。与 8e743cc 的 1788 项 base-module 载荷比较中，唯一改变的条目是 `lib/arm64-v8a/libapp.so`。重新读取两份新制品的包内证据；39 条静态链接边继续限定在同哈希的 libnode.so，旧加载观测未移绑。
 
 证据目录 `/private/tmp/aggregate-terminal-denied.AdQykr/`。Gradle 图 `gradle-runtime-arm64.json` SHA-256 `e0945430943c7095401060b845c86b1b299715aa18a285da5ea6ae1c5e776eec`。APK SBOM `product-apk.cdx.json`（483 组件、294 条依赖记录）SHA-256 `604709ee538236ea951dfb137bda3216adcdb998434c95d7b2a0517cdddc2d67`；AAB SBOM `product-aab.cdx.json`（385 组件、198 条依赖记录）SHA-256 `26658633349658a1b079ebc06b23f8554e530c0df35471de0d3435129881af62`。Gradle 图只用于 APK。CycloneDX 1.6 schema、引用、容器和通知摘要验证通过，30 项生成器测试通过，组成仍为 `incomplete`。
+
+### 2026-12-09 · 运行恢复提示候选 SBOM
+
+为 `ba6f047` 构建的普通包名候选重新导出 arm64 `releaseRuntimeClasspath`，包含 95 个组件、347 条运行依赖及 96 条约束，其 APK 摘要与 98904b9 的制品记录一致。仅 APK 清单使用此图。APK 和 AAB 各自读取包内依赖与通知；39 条静态链接边的复用仅绑定字节相同的 `libnode.so`，未移绑旧候选的动态加载观测。
+
+证据目录为 `/private/tmp/aggregate-a7-recovery-release.mNtQey`。Gradle 图 SHA-256 `d1e32e22a860517589a1f9585800ea7800fbef9c800425cf196010cbc9c0341c`。APK 清单为 483 个组件、294 条依赖记录，SHA-256 `96a96ea37d3bd4bb858ddeca6ecf224702f9da49f9a24a10c0d625f4d211cc5b`；AAB 为 385 个组件、198 条依赖记录，SHA-256 `7a9a9ba9bd3ccea01c20e6dc8bf42fb2196521a8e46701ac31a6edda64ff1ffd`。两份清单通过本地 CycloneDX 1.6 schema、引用、容器哈希和包内通知摘要核对，组成仍标记 `incomplete`。平台来源与发行许可仍开放。
