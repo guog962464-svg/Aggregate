@@ -232,3 +232,9 @@ Flutter embedding 的类归属补核：先将 `flutter_embedding_release` JAR �
 使用 `generate_nodeprobe_sbom.py` 和 `--gradle-runtime-manifest` 读取当前 APK，并通过 `--reuse-node26-static-link-by-library-hash` 仅复用相同 `libnode.so` 的静态链接证据。CycloneDX 1.6 Draft 7 格式校验、组件引用唯一性和依赖引用检查通过。清单含 483 个组件、294 条依赖记录，包含 39 条直接 `libnode.so` 静态归档边及 40 条未随包分发的系统库依赖。
 
 证据目录 `/private/tmp/aggregate-node-product-assets.TE0my5`。Gradle 图 `product-gradle-runtime.json` SHA-256 `f8d155e4ca5aa8725ae84334c7a6e071a8b98e4fa26bfe996d08902e13b19762`。BOM `product-release.cdx.json` SHA-256 `dbf97f737784289c7e034744d60c0c6aa3ca5c24d5d55418d2d8d8681ba8d132`。组成状态仍为 `incomplete`。运行后从 registry 安装的包在此容器清单范围外。实际平台链接闭包、许可证与 NOTICE 审查、正式签名及 16 KiB 真机保持开放。本轮使用留存 APK，无新构建或设备操作。
+
+### 2026-12-08 · 普通包名 AAB 的容器清单
+
+对 `d0b67f1` 的留存未签名 AAB（SHA-256 `703cff9d8a589a5543109a6beecb80ddb4c3ae26302cc0e49da71472faa0b3c3`）运行 `generate_nodeprobe_sbom.py AAB OUTPUT --artifact-version a4-node26-product-android-bundle --node-version 26.14.0`。输出 `/private/tmp/aggregate-node-product-assets.TE0my5/product-bundle.cdx.json` 的 SHA-256 为 `995eba135afaa3971a6fcf57047450ff83f9b6b92b9144fc7fde411f638ad1c2`。CycloneDX 1.6 Draft 7 格式、组件引用唯一性和依赖引用检查通过，共 317 个组件和 158 条依赖记录，组成状态为 `incomplete`。
+
+按归一化容器路径逐项比对 SHA-256，AAB、同一候选 APK 及已完成 4 KiB 更新验收的四片分包共用同样的 10 个原生库。AAB 清单仅描述直接读取的容器内容。生成器拒绝将 APK 绑定的 Gradle 图与静态链接清单直接用于 AAB，10 个原生库的跨容器比对此处单独存证。正式签名、许可证和 NOTICE 审查、运行时系统依赖与 16 KiB 真机仍开放。本轮未重新构建或操作设备。
