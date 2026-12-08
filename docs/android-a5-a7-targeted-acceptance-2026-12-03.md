@@ -332,3 +332,7 @@ LGE-AN10 实测页大小 4096，安装四片回读匹配，MainActivity 冷启�
 在同一 4 KiB LGE-AN10 及 98904b9 普通候选四分包上，回环 HTTP 夹具正常握手并发现工具，收到一次 `tools/call` 后以 HTTP 200 返回协议层 `isError: true` 和固定诊断。产品结果页显示「运行失败」、夹具诊断和「刷新连接或能力列表」，未出现「结果待确认」。四分包安装回读一致，目标包标记窗口崩溃审计通过，测试包及临时转发清理完成，Launcher 前台。
 
 仓库根执行 `PYTHONDONTWRITEBYTECODE=1 python3 -u /private/tmp/aggregate-a7-current-http-error.Yc3lrG/check.py`，退出 0。日志 SHA-256 `dfefbdd8ef5e42c795d4fd96363f6c9a85ebf516e99a9284c0143fa6d8bb6cec`；同目录截图 `http-tool-error-result.png` SHA-256 `aa83701ad7cc02ea227072a8be1d45303183b34b578fc37c1540200deea5d3bb`。限收到明确 MCP 工具错误结果；独立的连接断线、HTTP 鉴权失败、生产 WSS 与 16 KiB 不由本轮验收。
+
+### 2026-12-09 · HTTP 调用被拒后的凭据边界
+
+新增 Android RuntimePort 回环测试，正常握手并保存连接后才拒绝工具 POST。无 OAuth 元数据的服务夹具实际走 403，确认收到一次带合成 Bearer Token 的 POST。客户端保留「结果待确认」与权限诊断，活动记录及捕获的 MCP 日志不含该 Token 或合成工具输入。17 项 HTTP 定向回归及静态分析通过，日志 `/private/tmp/aggregate-a7-http-call-auth.log`。本轮只补测试，未验证生产 Host 或真机。
