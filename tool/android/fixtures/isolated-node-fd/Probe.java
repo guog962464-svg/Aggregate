@@ -54,11 +54,19 @@ public class Probe extends Activity {
  public void onCreate(Bundle b) {
   super.onCreate(b);
   try {
-   boolean mcp = getIntent().getBooleanExtra("mcp", false);
+   boolean npm = getIntent().getBooleanExtra("npm", false);
+   boolean mcp = npm || getIntent().getBooleanExtra("mcp", false);
    File f=new File(getFilesDir(),"sentinel");
    String program = mcp ? MCP_SCRIPT
        : "const n = require('node:fs').readFileSync(0)[0]; process.stdout.write(Buffer.from([n + 1])); process.stderr.write('E'); process.exitCode = process.version === 'v26.14.0' ? 23 : 24;";
-   try (FileOutputStream o = new FileOutputStream(f)) { o.write(program.getBytes(StandardCharsets.UTF_8)); }
+   try (FileOutputStream o = new FileOutputStream(f)) {
+    if (npm) {
+     try (InputStream source = getAssets().open("server-bundle.js")) {
+      byte[] chunk = new byte[8192];
+      for (int count; (count = source.read(chunk)) != -1;) o.write(chunk, 0, count);
+     }
+    } else o.write(program.getBytes(StandardCharsets.UTF_8));
+   }
    ParcelFileDescriptor fd=ParcelFileDescriptor.open(f,ParcelFileDescriptor.MODE_READ_ONLY);
    if (!bindService(new Intent(this,Worker.class),new ServiceConnection(){
     public void onServiceDisconnected(ComponentName n){}
@@ -89,7 +97,7 @@ public class Probe extends Activity {
       if (mcp) {
        exchange = new FutureTask<>(() -> {
         try (OutputStream writer = new ParcelFileDescriptor.AutoCloseOutputStream(input[1])) {
-         exchangeMcp(writer, reader);
+         exchangeMcp(writer, reader, npm);
         }
         return null;
        });
@@ -104,7 +112,7 @@ public class Probe extends Activity {
            || uid == android.os.Process.myUid() || direct != -1 || passed != 23) {
         throw new IOException("MCP fixture boundary check failed");
        }
-       Log.i("AggregateUidProbe", "MCP sequential responses before EOF; stderr separate; nodeExit=23");
+       Log.i("AggregateUidProbe", (npm ? "npm Echo: " : "") + "MCP sequential responses before EOF; stderr separate; nodeExit=23");
       } else {
        outputByte = reader.available() == 1 ? reader.read() : -1;
        error = errors.available() == 1 ? errors.read() : -1;
@@ -118,10 +126,13 @@ public class Probe extends Activity {
   }catch(Exception e){Log.e("AggregateUidProbe","failure",e);}
  }
 
- private static void exchangeMcp(OutputStream writer, InputStream reader) throws Exception {
+ private static void exchangeMcp(OutputStream writer, InputStream reader, boolean npm) throws Exception {
   String[] requests = MCP_INPUT.trim().split("\n");
   send(writer, requests[0]);
   JSONObject init = mcpResult(readLine(reader), 1);
+  if (npm && !"isolated-everything-echo".equals(init.getJSONObject("serverInfo").getString("name"))) {
+   throw new IOException("Unexpected npm server identity");
+  }
   send(writer, requests[1]);
   send(writer, requests[2]);
   JSONObject list = mcpResult(readLine(reader), 2);
