@@ -1341,6 +1341,43 @@ void main() {
     },
   );
 
+  testWidgets(
+    'selected version and installation ID can be checked before removal',
+    (tester) async {
+      const spec = NpmPackageSpec(name: 'semver', version: '7.8.6');
+      final setup = _NpmSetupFixture()
+        ..installedPackages = const [
+          InstalledNpmPackage(
+            id: NpmPackageId('first-copy'),
+            spec: NpmPackageSpec(name: 'semver', version: '7.8.5'),
+            bins: ['semver'],
+          ),
+          InstalledNpmPackage(
+            id: NpmPackageId('second-copy'),
+            spec: spec,
+            bins: ['semver'],
+          ),
+        ];
+      await _openAndroidNpmSetupDialog(tester, setup);
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byKey(const Key('npm-cli-package')));
+      await tap(find.text('semver@7.8.6').last);
+      expect(find.text('安装 ID：second-copy'), findsOneWidget);
+      await tap(find.byKey(const Key('npm-cli-remove-package')));
+      expect(find.textContaining('安装 ID：second-copy'), findsWidgets);
+      expect(
+        find.text('将从此设备移除 semver@7.8.6。\n安装 ID：second-copy'),
+        findsOneWidget,
+      );
+      expect(setup.lastRemovedPackageId, isNull);
+    },
+  );
+
   testWidgets('Android npm setup confirms removal of an unreferenced package', (
     tester,
   ) async {

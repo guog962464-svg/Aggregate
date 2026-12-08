@@ -360,7 +360,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       context: context,
       builder: (dialogContext) => GlassAlertDialog(
         title: const Text('移除 npm 包？'),
-        content: Text('将从此设备移除 ${package.spec.name}@${package.spec.version}。'),
+        content: Text(
+          '将从此设备移除 ${package.spec.name}@${package.spec.version}。\n安装 ID：${package.id.value}',
+        ),
         actions: [
           AggregateActionButton(
             label: '取消',
@@ -1056,6 +1058,8 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
       else ...[
         DropdownButtonFormField<String>(
           key: const Key('npm-cli-package'),
+          isExpanded: true,
+          itemHeight: null,
           initialValue: selectedNpmPackageId,
           decoration: const InputDecoration(labelText: '已安装的 npm 包'),
           items: [
@@ -1086,6 +1090,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   _changed();
                 },
         ),
+        if (selected != null) SelectableText('安装 ID：${selected.id.value}'),
         if (selected?.bins.isNotEmpty == true)
           DropdownButtonFormField<String>(
             key: const Key('npm-cli-bin'),

@@ -419,6 +419,33 @@ test('installs a pinned package without scripts, promotes atomically, and runs i
   assert.equal(invalidActivePackage.result.bin, 'fixture-cli');
 });
 
+test('a stale removal cannot remove a reinstallation of the same version', (t) => {
+  const fixture = createFixture();
+  t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));
+  const spec = '@fixture/esm-cli@2.0.0';
+  const install = () => runProbe(fixture, {action: 'install', packageSpec: spec, cliArgs: []});
+  const remove = (packageId) => runProbe(fixture, {action: 'remove', packageId, cliArgs: []});
+  const ids = () => JSON.parse(fs.readFileSync(path.join(fixture.packageStore, 'packages.json'), 'utf8')).packageIds;
+  const first = install();
+  assert.equal(first.status, 0, JSON.stringify(first.result));
+  assert.notEqual(install().status, 0);
+  assert.deepEqual(ids(), [first.result.packageId]);
+  assert.equal(remove(first.result.packageId).status, 0);
+
+  const replacement = install();
+  assert.equal(replacement.status, 0, JSON.stringify(replacement.result));
+  assert.notEqual(first.result.packageId, replacement.result.packageId);
+  const stale = remove(first.result.packageId);
+  assert.notEqual(stale.status, 0, JSON.stringify(stale.result));
+  assert.equal(stale.result.removed, false);
+  assert.deepEqual(ids(), [replacement.result.packageId]);
+  const run = runProbe(fixture, {
+    action: 'run-cli', packageId: replacement.result.packageId, packageCliBin: 'fixture-cli', cliArgs: ['--version'],
+  });
+  assert.equal(run.status, 0, JSON.stringify(run.result));
+  assert.equal(run.result.packageSpec, spec);
+});
+
 test('keeps multiple exact packages addressable and removes only the selected package', (t) => {
   const fixture = createFixture();
   t.after(() => fs.rmSync(fixture.root, {recursive: true, force: true}));

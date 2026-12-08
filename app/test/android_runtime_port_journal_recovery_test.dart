@@ -111,12 +111,72 @@ void main() {
         recoveredHistory.last.failure?.code,
         RuntimeErrorCode.outcomeUnknown,
       );
-      expect(reopened.startupNotices, contains(contains('结果未知')));
+      expect(
+        reopened.startupNotices,
+        contains(contains('移除安装 ID semver-package')),
+      );
+      expect(recoveredHistory.last.failure?.message, contains(packageId.value));
       expect(probeCalls.where((method) => method == 'runAllowlistedAction'), [
         'runAllowlistedAction',
       ]);
     },
   );
+  test('invalid optional target does not hide another interrupted operation or expose paths', () async {
+    final directory = await Directory.systemTemp.createTemp('npm-target-hint-');
+    addTearDown(() => directory.delete(recursive: true));
+    final journal = File('${directory.path}/npm-package-operations.json');
+    Map<String, Object?> start(
+      String id,
+      NpmPackageOperationKind kind,
+      Object target,
+    ) => {
+      ...NpmPackageOperationEvent(
+        id: NpmPackageOperationId(id),
+        kind: kind,
+        sequence: 0,
+        state: NpmPackageOperationState.running,
+        occurredAt: DateTime.utc(2026),
+      ).toJson(),
+      'target': target,
+    };
+    await journal.writeAsString(
+      jsonEncode({
+        'schemaVersion': 1,
+        'operations': [
+          [
+            start('broken', NpmPackageOperationKind.remove, {
+              'value': '/data/private/secret',
+            }),
+          ],
+          [
+            start(
+              'valid',
+              NpmPackageOperationKind.install,
+              const NpmPackageSpec(
+                name: '@scope/tool',
+                version: '1.2.3',
+              ).toJson(),
+            ),
+          ],
+        ],
+      }),
+    );
+    final runtime = await AndroidRuntimePort.open(
+      dataDirectory: directory,
+      credentialStore: _MemoryCredentialStore(),
+    );
+    addTearDown(runtime.dispose);
+    for (final id in ['broken', 'valid']) {
+      final result = await runtime
+          .watchNpmPackageOperation(NpmPackageOperationId(id))
+          .last;
+      expect(result.state, NpmPackageOperationState.outcomeUnknown);
+    }
+    expect(runtime.startupNotices, contains(contains('npm 移除')));
+    expect(runtime.startupNotices, contains(contains('安装 @scope/tool@1.2.3')));
+    expect(runtime.startupNotices.join(), isNot(contains('/data/private')));
+    expect(await journal.readAsString(), isNot(contains('/data/private')));
+  });
 }
 
 final class _MemoryCredentialStore implements AndroidCredentialStore {

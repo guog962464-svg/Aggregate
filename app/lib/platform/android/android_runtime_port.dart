@@ -431,7 +431,10 @@ final class AndroidRuntimePort
       throw UnsupportedError('当前 Android 构建未包含本地 npm 运行时');
     }
     _ensureNpmOperationIdle();
-    final operation = await _startNpmOperation(NpmPackageOperationKind.install);
+    final operation = await _startNpmOperation(
+      NpmPackageOperationKind.install,
+      spec: spec,
+    );
     unawaited(_finishNpmInstall(operation, spec));
     return operation.id;
   }
@@ -456,6 +459,7 @@ final class AndroidRuntimePort
       try {
         final operation = await _startNpmOperation(
           NpmPackageOperationKind.remove,
+          packageId: packageId,
         );
         unawaited(_finishNpmRemove(operation, packageId));
         return operation.id;
@@ -522,13 +526,20 @@ final class AndroidRuntimePort
   }
 
   Future<_AndroidNpmPackageOperation> _startNpmOperation(
-    NpmPackageOperationKind kind,
-  ) async {
+    NpmPackageOperationKind kind, {
+    NpmPackageSpec? spec,
+    NpmPackageId? packageId,
+  }) async {
     final previousOperations = Map<String, _AndroidNpmPackageOperation>.of(
       _npmOperations,
     );
     final id = NpmPackageOperationId(_newId('npm-op'))..validate();
-    final operation = _AndroidNpmPackageOperation(id, kind);
+    final operation = _AndroidNpmPackageOperation(
+      id,
+      kind,
+      spec: spec,
+      packageId: packageId,
+    );
     _npmOperations[id.value] = operation;
     _activeNpmOperationId = id.value;
     operation.emit(
@@ -577,7 +588,10 @@ final class AndroidRuntimePort
             restored.containsKey(first.id.value)) {
           throw const FormatException('invalid npm operation start');
         }
-        final operation = _AndroidNpmPackageOperation(first.id, first.kind);
+        final operation = _AndroidNpmPackageOperation.restore(
+          first,
+          jsonObject(history.first, 'npm operation start')['target'],
+        );
         if (history.length == 2) {
           final terminal = NpmPackageOperationEvent.fromJson(history.last);
           if (terminal.id.value != first.id.value ||
@@ -600,15 +614,13 @@ final class AndroidRuntimePort
     _npmOperations.addAll(restored);
     final interrupted = restored.values.where((item) => !item.isTerminal);
     if (interrupted.isEmpty) return;
-    _notices.add('上次有 npm 操作中断，结果未知。请先检查已安装包清单。');
     for (final operation in interrupted.toList()) {
+      final message = operation.interruptedMessage;
+      _notices.add(message);
       operation.emit(
         operation.terminalEvent(
           state: NpmPackageOperationState.outcomeUnknown,
-          failure: const RuntimeFailure(
-            RuntimeErrorCode.outcomeUnknown,
-            '应用重启前未记录操作结果。请检查已安装包清单。',
-          ),
+          failure: RuntimeFailure(RuntimeErrorCode.outcomeUnknown, message),
         ),
       );
     }
@@ -625,7 +637,11 @@ final class AndroidRuntimePort
         'operations': [
           for (final operation in _npmOperations.values)
             [
-              for (final event in operation.history) event.toJson(),
+              for (final event in operation.history)
+                {
+                  ...event.toJson(),
+                  if (event.sequence == 0) 'target': ?operation.targetJson,
+                },
               if (terminal != null && terminal.id.value == operation.id.value)
                 terminal.toJson(),
             ],
@@ -2910,7 +2926,45 @@ final class AndroidRuntimePort
 }
 
 final class _AndroidNpmPackageOperation {
-  _AndroidNpmPackageOperation(this.id, this.kind);
+  _AndroidNpmPackageOperation(this.id, this.kind, {this.spec, this.packageId});
+
+  factory _AndroidNpmPackageOperation.restore(
+    NpmPackageOperationEvent first,
+    Object? target,
+  ) {
+    if (target != null) {
+      try {
+        return switch (first.kind) {
+          NpmPackageOperationKind.install => _AndroidNpmPackageOperation(
+            first.id,
+            first.kind,
+            spec: NpmPackageSpec.fromJson(target),
+          ),
+          NpmPackageOperationKind.remove => _AndroidNpmPackageOperation(
+            first.id,
+            first.kind,
+            packageId: NpmPackageId.fromJson(target),
+          ),
+        };
+      } on FormatException {
+        // The optional target is only a recovery hint. Preserve the journaled outcome.
+      }
+    }
+    return _AndroidNpmPackageOperation(first.id, first.kind);
+  }
+
+  final NpmPackageSpec? spec;
+  final NpmPackageId? packageId;
+  JsonMap? get targetJson => spec?.toJson() ?? packageId?.toJson();
+  String get interruptedMessage {
+    final target = switch (kind) {
+      NpmPackageOperationKind.install =>
+        spec == null ? 'npm 安装' : '安装 ${spec!.name}@${spec!.version}',
+      NpmPackageOperationKind.remove =>
+        packageId == null ? 'npm 移除' : '移除安装 ID ${packageId!.value}',
+    };
+    return '上次$target时未记录完成回执，结果未知。请先刷新已安装包列表，再决定是否重试。';
+  }
 
   final NpmPackageOperationId id;
   final NpmPackageOperationKind kind;

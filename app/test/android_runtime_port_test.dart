@@ -385,6 +385,8 @@ void main() {
         NpmPackageOperationState.running,
         NpmPackageOperationState.outcomeUnknown,
       ]);
+      expect(reopened.startupNotices, contains(contains('安装 semver@7.8.6')));
+      expect(recoveredHistory.last.failure?.message, contains('semver@7.8.6'));
       expect(probeCalls.where((method) => method == 'runAllowlistedAction'), [
         'runAllowlistedAction',
       ]);
