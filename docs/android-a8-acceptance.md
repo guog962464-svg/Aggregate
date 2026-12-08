@@ -1009,3 +1009,7 @@ python3 app/tool/verify_android_release_payload.py "$apk" "$aab" "$splits" \
 Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告。此失败路径已加入离线回归。
 
 同时传入 `--bundletool` 和 `--aapt` 时，工具还读取 AAB 基础模块清单，要求包名和 `versionCode` 与普通 APK 一致。报告将两项值记录在 AAB 摘要旁。25 项离线测试通过，包含包名和版本错配拒绝。留存候选的 AAB、APK 和四分包均为 `io.github.guog962464.aggregate`、`versionCode=8`，复核报告 SHA-256 为 `5317eb3f73aa35fc61f7fb1295fccfd20e628cb7aeffd72409e772dc97ac2bf0`。本次未重建或安装。
+
+### 2026-12-09 · b752a44 全量离线回归
+
+在 `app/` 运行 `flutter test --no-pub --reporter expanded`，退出 0，506 项通过，含运行页、Android RuntimePort 与 macOS 玻璃对比度。日志 `/private/tmp/aggregate-a7-target-full.gWdc3g` SHA-256 `cd07344c8164c8b1d03c00f6bfdbc6f238a39ee7dc7d28a17909dee785ca68cf`。分别在 `app/tool` 与 `tool/android` 执行 `python3 -m unittest discover`，92 项和 64 项通过。此次为当前源码的离线回归，未重新构建或运行设备。
