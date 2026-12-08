@@ -654,3 +654,11 @@ LGE-AN10 / Android 15 API 35 / 4 KiB 用受保护 npm 场景，先在隔离包�
 分包冷启动工具现要求现场页大小匹配 `--page-size`（默认 4096）。在 LGE-AN10 以 `--page-size 16384` 运行，预检读到 4096 并拒绝安装，隔离包仍未安装。改用 `--page-size 4096` 后，四个安装分包哈希一致，MainActivity 冷启动成功（PID 19407，1204 ms），隔离包已清理。16 KiB 设备分支仍需实际设备验收。
 
 冷启动工具在安装前和启动后均要求 crash buffer 查询成功。一次性模拟分别令两次查询返回非零：安装前失败阻止安装，启动后失败进入隔离包卸载，不返回通过。原单测 2/2 通过。同一组分包在 LGE-AN10 实际查询成功并冷启动通过，四片哈希一致，PID 20769，系统报告 1322 ms，隔离包已卸载。
+
+### 2026-12-08 本机 npm 的独立 UID 文件接入验证
+
+现有 NodeProbeService 和 NodeStdioService 均为非导出服务，但使用应用 UID。前者通过 `getFilesDir()` 访问注册表、包目录及回执；后者校验调用 UID 等于自身 UID，读取同一包目录并把入口路径交给 JNI。因此仅给现有服务加 `isolatedProcess` 会破坏文件访问及调用校验。[Android 服务文档](https://developer.android.com/guide/topics/manifest/service-element#isolated)
+
+用 SDK 36 的 javac、d8 和 Build Tools 36.0.0 生成单独测试签名 APK，包名 `io.github.guog962464.aggregate.uidprobe`，SHA-256 `65e5f7404094ea392f1ea20264bb967e60ef22630ff52c8b0684b5c02bafc2ed`。LGE-AN10 4 KiB 上，非导出的 `isolatedProcess=true` 服务与绑定应用 UID 不同，按路径打开应用私有哨兵文件失败，通过 Binder 传入的只读 ParcelFileDescriptor 读取同一文件成功（字节 65）。临时包安装前不存在，验证后已卸载。源码及日志位于 `/private/tmp/aggregate-uid-probe.FCMGWd/`。该验证未启动 Node。
+
+后续接入边界：应用侧保留 registry、包目录及回执提交，worker 接收当前操作所需的只读输入和专用输出通道。先验证固定单文件 JS 经描述符启动并返回 stdin/stdout/stderr，再验证多文件模块解析和 npm 下载/安装由有明确权限的宿主管理。执行 worker 不应接收应用私有目录句柄、凭证或通用文件代理；两端需重新绑定调用身份及会话所有权。普通 Release 接线、Node 模块加载、网络和数据权限及安全验收仍开放。
