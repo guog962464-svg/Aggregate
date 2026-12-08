@@ -991,3 +991,7 @@ LGE-AN10 4 KiB 上四个分包逐片回读匹配。同证书 instrumentation 从
 使用 RuntimePort 公开接口构造已就绪、能走独立 UID 单次执行的本机 npm CLI。断言能力不显示交互入口，直接请求打开终端也不会调用 Worker。旧拒绝提示未告知可单次运行；新提示指向运行页。stdio 与运行页两个测试文件共 24 项通过，定向 analyze 通过。日志 `/private/tmp/aggregate-a4-pty-policy-green.log`。此改动不增加 PTY 支持，本轮无构建或设备操作。
 
 Android 运行页在确认目标为本机 CLI 且无交互终端时，直接提示仍可点「运行」执行单次命令。新增手机布局 Widget 用例，断言提示存在、终端按钮隐藏、确认单次执行后仅派发一次且未打开终端。运行页与 stdio 共 25 项测试、定向 analyze 通过，日志 `/private/tmp/aggregate-a7-single-run-hint.log`。尚未重建或实机验证此界面改动。
+
+以 `8dd16f8` 重建 arm64 严格隔离普通候选 APK/AAB，1788 项载荷对照、AAB 清单及 16 KiB 配置、ELF/ZIP 检查和四分包测试签名通过。APK SHA-256 `7cf8384ad3aa12b9ec4a46f61dec11bf4213014a4e34eeac4317c93034fa5f13`，AAB `9167abc26e3af629a0e3245c268801c8acd72da37f1e854da3c1a0715faeeff8`，分包报告 `4c31506a02bae57afcf9e4233cde3eb9d988ba856c3ad4dae16d5b82278a7068`。
+
+LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3，运行页显示单次运行提示且未提供交互终端按钮；确认执行 `--version` 后显示 2.2.3 与退出码 0。标记窗口崩溃审计通过，卸载测试包并确认桌面恢复。验证日志 `/private/tmp/aggregate-a4-single-run-release.MG9gxb/check.log` SHA-256 `3115f7fb5358167b01ccac359f45c7202a854bb607d1f073528b0f826016880f`，同目录提示截图 `cli-single-run-hint.png` SHA-256 `e8fae66e8e71695a0a94f5a2ac90c359aa9f280cceb30481b5c910ea1e4968b6`。此轮只复验本机 CLI 提示和所测命令，独立 UID PTY 与正式发布门槛仍待验收。
