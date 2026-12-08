@@ -1013,3 +1013,17 @@ LGE-AN10 现场 4 KiB，四片安装回读一致。产品 UI 实装 json5@2.2.3�
 固定到 AOSP `android-15.0.0_r1`。应用隔离服务由 `seapp_contexts` 分入 `isolated_app`，普通第三方应用的策略通过 `create_pty(untrusted_app_all)` 为自身从端赋予专用类型和打开权限。通用策略允许域搜索 devpts 目录及操作 ptmx 主端；通用应用域对默认 devpts 字符设备的规则含 getattr/read/write/ioctl，但不含 open。核对的隔离进程策略没有对应的 `create_pty` 声明。[普通应用政策](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/untrusted_app_all.te) · [隔离应用政策](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/isolated_app.te) · [应用域规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/app.te) · [域通用规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/domain.te) · [宏与进程标签规则](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/public/te_macros) · [seapp_contexts](https://android.googlesource.com/platform/system/sepolicy/+/android-15.0.0_r1/private/seapp_contexts)。
 
 这与留存 LGE-AN10 日志中主端成功、从端所有者与独立 UID 一致且 mode 0600、open 返回 EACCES 的现象一致。设备日志没有记录命中的 AVC 或完整厂商策略，不能据此定位具体生效规则。跨 Binder 传递从端失败也继续作为单独的设备观察。严格候选继续提供独立 UID 单次 CLI 与普通管道 stdio，交互终端保持未支持。本轮只读上游源码和留存日志，未访问设备或改变隔离策略。
+
+### 2026-12-09 · 本机交互终端架构评估
+
+当前 Android RuntimePort 已提供会话打开、输入输出、尺寸更新、中断和关闭接口。若支持第二种终端实现，连接、参数校验、输出上限与退出确认继续留在同一接口之后。能力查询仅在目标连接确实能建立对应隔离级别的会话时才公开终端入口。独立 UID 单次执行及 MCP 管道走既有接口，与终端生命周期分别验证。
+
+| 路线 | 本机 TTY 与隔离 | 当前判断 |
+| --- | --- | --- |
+| 单 APK 的 `isolatedProcess` | 隔离进程无应用自身权限。现有设备从端打开与传递均未成立。 | 保留现有严格行为。普通管道可支持 stdio，无法提供真实 TTY、尺寸更新及前台进程组语义。 |
+| 单 APK 内同 UID 终端进程 | 已有非严格实现能用实际 PTY，与 Aggregate 分享应用权限及私有数据访问边界。 | 仅适用于现有允许同 UID 的构建。严格构建不得自动回退。 |
+| 单独安装的最小权限终端 APK | Android 给予不同应用独立 UID。受控命令在终端 APK 的常规应用域创建自己的 PTY，主应用只通过受保护的绑定接口传递已批准的输入和接收输出。 | 概念可行性待验证。它更换了部署和信任模型，需接受第二 APK、双包升级与签名策略，不能直接计入当前单包严格目标。 |
+
+若产品选择允许第二 APK，最小纵切以固定随包脚本验证 PTY，终端 APK 不申请网络、共享存储或运行时权限。绑定需签名权限并核对预期应用身份与会话所有者；不共享 UID、数据目录或凭据。固定场景须检查真实 TTY、回显、尺寸更新、退出状态和关闭回收，另验证错误签名、其他调用方与重复关闭。实际 npm 入口、数据导入范围和发行来源仍需单独设计并验收。现阶段只完成架构核对，未实现或安装第二 APK。
+
+平台依据：[Android 应用沙箱](https://source.android.com/docs/security/app-sandbox) · [Service 的 isolatedProcess 和 permission](https://developer.android.com/guide/topics/manifest/service-element) · [签名权限](https://developer.android.com/guide/topics/manifest/permission-element)。
