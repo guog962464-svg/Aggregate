@@ -32,6 +32,9 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
       'aggregateHostSetupFixtureDirectory',
     );
     expect(fixtureDirectoryPath, isNotEmpty);
+    const verifyProductUi = bool.fromEnvironment(
+      'aggregateHostSetupFixtureVerifyProductUi',
+    );
     const tcpBindAddressValue = String.fromEnvironment(
       'aggregateHostSetupFixtureTcpBindAddress',
     );
@@ -106,7 +109,7 @@ void registerHostSetupFixture(HostDeviceSignatureVerifier signatureVerifier) {
     final plainCliExecutable = File('${fixtureDirectory.path}/fixture-printf');
     await plainCliExecutable.writeAsString(r'''#!/bin/sh
 case "$2" in
-  idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission)
+  idempotency-original|idempotency-conflicting|ungranted|unconfirmed|false-read-permission|product-remote-cli)
     printf '%s\n' "$2" >> "$0.checked-cli-executions" || exit 1 ;;
 esac
 if [ "$2" = hold-until-revoked ]; then
@@ -286,21 +289,24 @@ exec /usr/bin/printf "$@"
                     },
               connectionPermissions: mcpToolsPairing
                   ? {
-                      ncmFixtureConnection.id.value: const {
-                        PermissionLevel.read,
-                      },
+                      if (!verifyProductUi)
+                        ncmFixtureConnection.id.value: const {
+                          PermissionLevel.read,
+                        },
                       cliFixtureConnection.id.value: const {
                         PermissionLevel.read,
                         PermissionLevel.externalWrite,
                       },
-                      httpMcpConnection.id.value: const {
-                        PermissionLevel.read,
-                        PermissionLevel.externalWrite,
-                      },
-                      stdioMcpConnection.id.value: const {
-                        PermissionLevel.read,
-                        PermissionLevel.externalWrite,
-                      },
+                      if (!verifyProductUi)
+                        httpMcpConnection.id.value: const {
+                          PermissionLevel.read,
+                          PermissionLevel.externalWrite,
+                        },
+                      if (!verifyProductUi)
+                        stdioMcpConnection.id.value: const {
+                          PermissionLevel.read,
+                          PermissionLevel.externalWrite,
+                        },
                     }
                   : const {},
             );
@@ -406,6 +412,14 @@ exec /usr/bin/printf "$@"
       final androidResult = await _waitForAndroidResult(androidResultFile);
       expect(androidResult, 'passed', reason: 'Android setup flow failed');
       expect(approvalError, isNull);
+      if (verifyProductUi) {
+        expect(approvedMcpDeviceId, isNotNull);
+        final executions = File(
+          '${plainCliExecutable.path}.checked-cli-executions',
+        );
+        expect(await executions.readAsLines(), ['product-remote-cli']);
+        return;
+      }
       expect(rejectedAuthenticatedPosts, greaterThan(0));
       final checkedCliExecutions = File(
         '${plainCliExecutable.path}.checked-cli-executions',

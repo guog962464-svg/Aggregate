@@ -891,3 +891,9 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 同一普通包名四片测试签名候选在 LGE-AN10 4 KiB 安装，逐片回读哈希一致。产品设置从 npm registry 实际安装 @modelcontextprotocol/server-everything@2.4.1，经原始 mcp-server-everything bin 和 ["stdio"] 完成握手、发现并保存。冷启动后无需重新安装即恢复功能目录。设备应用用户保持 u0_a1448，PID 19696 变为 21956；独立 Worker 从 PID 21844 / u0_i9092 变为 PID 22066 / u0_i9093。重启后通过产品页运行 Echo，返回 Echo: host-auth-candidate-4k；读取 architecture.md，验证 URI、text/markdown 和正文标题。实时审计无目标包崩溃，测试包卸载并恢复桌面。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，执行 python3 -u /private/tmp/aggregate-release-host-auth.BAIG9S/product-npm-mcp.py，退出 0。日志 product-npm-mcp.log SHA-256 fe7f8f6fa79cd66f67a6ffc2ac453933d29e9dac20f5cc97e8c1ef1e39d9106a；同目录 mcp-echo.png 与 mcp-resource.png SHA-256 分别为 e116b04f0987b3d7caf237f8246b67981a671daf910ad769a0d4e93936c2ca5c 和 191812804add577cfa28570d48259f963b83563967689b19ebb937316a977d16。首轮恢复功能和 Worker 成功，但 Echo 结果未进入视口，保留 product-npm-mcp-first-viewport.log；复验收起输入法并滚动后确认结果。范围限所测 registry 包、冷启与两项业务结果；生产 Host、正式签名和 16 KiB 真机仍待验收。
+
+### 2026-12-09 · 普通候选产品界面配对和 Wi-Fi 远程 CLI
+
+使用 c5f4b71 的普通包名测试签名四片。在 LGE-AN10 4 KiB 安装并逐片回读，普通包冷启动后走产品设置页面输入邀请、请求配对和批准后连接，界面显示在线。通过产品工作台选择远程 CLI，确认执行页标明配对 Mac，结果显示 plain-cli:product-remote-cli 和退出码 0。Mac 独立检查真实进程只写入一次执行记录。WSS 走手机 wlan0 到 Mac en0，未创建 ADB reverse；无窗口 Mac 夹具用测试 TLS、独立 CryptoKit 和临时数据。此次只给测试设备的 CLI 连接授予业务权限。
+
+从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-host.py，退出 0。同目录 product-remote-host.log SHA-256 5f990aff64283d422a421c9407e7c762d91d72588696a95c605ac40d757df5e9，结果截图 product-host-cli-result.png SHA-256 8f47a302a51f42a0e588fc2029b0a7bd12e87efd5d0ab89e06e51b119bde7908。实时崩溃审计和清理通过，Mac 夹具 Dart 分析通过。前两轮分别因在线状态定位和功能目录视口断言提前退出，单独保留日志。此次覆盖普通包名产品 UI 与测试 Host 的远程 CLI；生产 Mac 身份、真实音乐、正式签名以及 16 KiB 实机仍开放。
