@@ -275,3 +275,9 @@ LGE-AN10（Android 15，4 KB 页）运行基线 `c40ffd3` 的隔离 Debug APK �
 卸载记录通过 RuntimePort 的公开接口单独验证。开始记录写盘失败时没有派发卸载，可以重新发起。原生返回成功但终态写盘失败时，本次会话显示成功并提示无法持久保存；重新打开后显示结果未知，没有再次卸载。安装记录写盘失败及重启回读的既有用例也随本轮运行通过。
 
 四个 Flutter 测试文件合计 52/52 通过，两个改动的 Dart 文件定向分析通过。重新构建 Node 26 隔离 Debug APK，SHA-256 `324176ab0adb2af256f68ccb9a9b5db8fedaa8308b7c0c7e3ed2e5269354edd4`，通过受保护脚本的 build-only 检查。本轮未访问设备。此复现只针对多连接并发读取，无法确定此前真机单连接建连失败的原因。
+
+#### 12 月 8 日 Android 包清单目录别名复核
+
+在宿主 JVM 上直接运行 NodeProbeService 的清单读取方法。基线 `7dbf3fb` 的路径检查遇到指向同一应用数据目录的别名时，会把已有清单拒绝为 `package store root is not canonical`。修复后以 Android Context 提供的数据根目录的规范路径为基准，正常路径和该根目录的别名可读出同一份清单。应用根目录之下仍执行规范路径检查；测试确认重定向的 files 目录、包存储目录和旧版 active.json 指针均被拒绝，正常旧版指针仍可读取。
+
+`:nodebridge:testDebugUnitTest --tests '*NodeProbePackageInventoryTest'` 的四个 JVM 测试均通过。此次 Gradle 离线解析未命中测试专用 org.json 仓库元数据，通过临时 init 脚本使用本机缓存的同版本 JAR，仅用于宿主测试。Node 26 隔离 Debug APK 构建及静态检查通过，SHA-256 `c0862e608f2d6c42a8cf9db5a3a0e543239c15e207dd6c99f453b32b675fa8c7`。未操作手机，没有原设备的数据路径或当时的原生异常证据，不能将此复现认定为此前实机建连失败的原因。

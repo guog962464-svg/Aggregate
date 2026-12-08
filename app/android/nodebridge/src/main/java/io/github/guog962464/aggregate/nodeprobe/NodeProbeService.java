@@ -105,7 +105,7 @@ public final class NodeProbeService extends Service {
                                 .put("nodeVersion").put("npmVersion").put("json5CliVersion")
                                 .put("npmInstallFixture").put("npmInstallPackage")
                                 .put("npmRemovePackage").put("runInstalledCli"));
-                JSONArray installedPackages = readInstalledPackagesCapability();
+                JSONArray installedPackages = readInstalledPackagesCapability(getDataDir(), getFilesDir());
                 detail.put("installedPackages", installedPackages);
                 if (installedPackages.length() > 0) {
                     JSONObject installedPackage = installedPackages.getJSONObject(installedPackages.length() - 1);
@@ -505,21 +505,27 @@ public final class NodeProbeService extends Service {
         return arguments.toString();
     }
 
-    private boolean isPinnedPackageSpec(String value) {
+    private static boolean isPinnedPackageSpec(String value) {
         return value != null && value.length() <= 256
                 && value.matches("(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?");
     }
 
-    private boolean isValidPackageBin(String value) {
+    private static boolean isValidPackageBin(String value) {
         return value != null && value.matches("[a-z0-9][a-z0-9._-]{0,127}");
     }
 
-    private boolean isValidPackageId(String value) {
+    private static boolean isValidPackageId(String value) {
         return value != null && value.matches("[0-9]+-[a-f0-9]{8}");
     }
 
-    private JSONArray readInstalledPackagesCapability() throws Exception {
-        File packageStore = new File(getFilesDir(), "a4-user-packages");
+    static JSONArray readInstalledPackagesCapability(File dataDir, File filesDir) throws Exception {
+        // Android supplies the data root. Its ancestors can have aliases; every
+        // path below it, including the files directory, must stay in place.
+        File rootedFiles = new File(dataDir.getCanonicalFile(), filesDir.getName());
+        if (!rootedFiles.equals(filesDir.getCanonicalFile())) {
+            throw new IllegalStateException("package files root is not canonical");
+        }
+        File packageStore = new File(rootedFiles, "a4-user-packages");
         File versions = new File(packageStore, "versions");
         JSONArray result = new JSONArray();
         if (!packageStore.exists()) return result;
@@ -547,6 +553,9 @@ public final class NodeProbeService extends Service {
         } else {
             File legacyPointer = new File(packageStore, "active.json");
             if (!legacyPointer.isFile()) return result;
+            if (!legacyPointer.getCanonicalFile().equals(legacyPointer.getAbsoluteFile())) {
+                throw new IllegalStateException("legacy package pointer is not canonical");
+            }
             String payload = readFileBounded(legacyPointer, MAX_PACKAGE_METADATA_BYTES);
             if (payload == null) throw new IllegalStateException("legacy package pointer is invalid");
             JSONObject pointer = new JSONObject(payload);
@@ -819,7 +828,7 @@ public final class NodeProbeService extends Service {
         return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
     }
 
-    private String readFileBounded(File file, int maximumBytes) throws Exception {
+    private static String readFileBounded(File file, int maximumBytes) throws Exception {
         if (maximumBytes < 0 || file.length() > maximumBytes) return null;
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(Math.min(maximumBytes, 8192));
         try (InputStream source = new FileInputStream(file)) {
