@@ -75,6 +75,14 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   String? selectedNpmPackageId;
   String? selectedNpmBin;
   bool loadingNpmPackages = false;
+  bool npmInventoryUnavailable = false;
+  bool hasLoadedNpmInventory = false;
+  bool get _npmSelectionUnavailable =>
+      _usesManagedBin(adapter) &&
+      (loadingNpmPackages ||
+          npmInventoryUnavailable ||
+          selectedNpmBin == null ||
+          _selectedNpmPackage == null);
   bool loadingNpmPackageConnections = false;
   bool npmPackageConnectionsUnavailable = false;
   bool installingNpmPackage = false;
@@ -148,9 +156,11 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     final port = _npmPackagePort;
     if (port == null) return;
     final request = ++npmPackageListRequest;
+    _discardTestReport();
     npmPackageConnectionRequest++;
     setState(() {
       loadingNpmPackages = true;
+      npmInventoryUnavailable = false;
       loadingNpmPackageConnections = false;
       selectedNpmPackageConnections = const [];
       npmPackageConnectionsUnavailable = false;
@@ -164,13 +174,20 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                 item.id.value == (preferredPackageId ?? selectedNpmPackageId),
           )
           .firstOrNull;
-      final selectedId = selected?.id.value ?? packages.firstOrNull?.id.value;
+      final next =
+          selected ??
+          (!hasLoadedNpmInventory && preferredPackageId == null
+              ? packages.firstOrNull
+              : null);
+      final selectedId = next?.id.value;
+      final samePackage = selectedId == selectedNpmPackageId;
       setState(() {
+        hasLoadedNpmInventory = true;
         installedNpmPackages = packages;
         selectedNpmPackageId = selectedId;
-        final bins = selected?.bins ?? packages.firstOrNull?.bins ?? const [];
-        selectedNpmBin = bins.contains(selectedNpmBin)
-            ? selectedNpmBin
+        final bins = next?.bins ?? const <String>[];
+        selectedNpmBin = samePackage
+            ? (bins.contains(selectedNpmBin) ? selectedNpmBin : null)
             : bins.firstOrNull;
         selectedNpmPackageConnections = const [];
         npmPackageConnectionsUnavailable = false;
@@ -187,7 +204,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           selectedNpmPackageConnections = const [];
           npmPackageConnectionsUnavailable = true;
           loadingNpmPackageConnections = false;
-          error = '无法读取已安装的 npm 包，请稍后重试。';
+          npmInventoryUnavailable = true;
         });
       }
     } finally {
@@ -449,14 +466,18 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     }
   }
 
-  void _changed() {
+  void _discardTestReport() {
     generation++;
     final old = report;
     report = null;
-    error = null;
     if (old?.canSave == true) {
       unawaited(widget.setup.discardConnectionSetup(old!.draftId));
     }
+  }
+
+  void _changed() {
+    _discardTestReport();
+    error = null;
     if (mounted) setState(() {});
   }
 
@@ -731,7 +752,12 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
   }
 
   Future<void> _test() async {
-    if (busy || installingNpmPackage || removingNpmPackage) return;
+    if (busy ||
+        installingNpmPackage ||
+        removingNpmPackage ||
+        _npmSelectionUnavailable) {
+      return;
+    }
     setState(() => validationAttempted = true);
     if (formKey.currentState?.validate() != true) return;
     final current = ++generation;
@@ -776,6 +802,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
     if (busy ||
         installingNpmPackage ||
         removingNpmPackage ||
+        _npmSelectionUnavailable ||
         current?.canSave != true) {
       return;
     }
@@ -1002,8 +1029,25 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('npm-cli-refresh-inventory'),
+          onPressed:
+              busy ||
+                  installingNpmPackage ||
+                  removingNpmPackage ||
+                  loadingNpmPackages
+              ? null
+              : () => _loadNpmPackages(),
+          icon: const Icon(Icons.refresh),
+          label: const Text('刷新包列表'),
+        ),
+      ),
       if (loadingNpmPackages)
         const LinearProgressIndicator()
+      else if (npmInventoryUnavailable)
+        const Text('无法读取已安装的 npm 包，请刷新包列表重试。')
       else if (!packagesReady)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
@@ -1046,6 +1090,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           DropdownButtonFormField<String>(
             key: const Key('npm-cli-bin'),
             initialValue: selectedNpmBin,
+            hint: const Text('请选择命令入口'),
             decoration: const InputDecoration(labelText: '命令入口'),
             items: [
               for (final bin in selected!.bins)
@@ -1064,9 +1109,9 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                   },
           )
         else
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('此包没有可运行的 bin 命令。'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(selected == null ? '请选择要连接的已安装包。' : '此包没有可运行的 bin 命令。'),
           ),
         if (loadingNpmPackageConnections)
           const LinearProgressIndicator()
@@ -1121,6 +1166,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
                       !installingNpmPackage &&
                       !loadingNpmPackages &&
                       !loadingNpmPackageConnections &&
+                      selected != null &&
                       !npmPackageConnectionsUnavailable &&
                       selectedNpmPackageConnections.isEmpty,
                 ),
@@ -1711,14 +1757,16 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           busy ||
               installingNpmPackage ||
               removingNpmPackage ||
-              detectingExecutable
+              detectingExecutable ||
+              _npmSelectionUnavailable
           ? null
           : _test,
       enabled:
           !busy &&
           !installingNpmPackage &&
           !removingNpmPackage &&
-          !detectingExecutable,
+          !detectingExecutable &&
+          !_npmSelectionUnavailable,
       busy: busy && !saving,
       busyLabel: '正在测试…',
       size: macDesign
@@ -1733,6 +1781,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           busy ||
               installingNpmPackage ||
               removingNpmPackage ||
+              _npmSelectionUnavailable ||
               report?.canSave != true
           ? null
           : _save,
@@ -1740,6 +1789,7 @@ class _ConnectionSetupDialogState extends State<ConnectionSetupDialog> {
           !busy &&
           !installingNpmPackage &&
           !removingNpmPackage &&
+          !_npmSelectionUnavailable &&
           report?.canSave == true,
       busy: saving,
       busyLabel: '正在保存…',

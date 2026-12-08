@@ -1574,9 +1574,12 @@ final class AndroidRuntimePort
         final installed = capabilities.installedPackages
             .where((item) => item.id.value == reference.packageId.value)
             .firstOrNull;
+        entry.npmPackageSpec = installed?.spec;
         if (installed == null || !installed.bins.contains(reference.bin)) {
           entry.status = ConnectionStatus.unavailable;
-          entry.diagnostic = '已安装的 npm CLI 不存在，请重新安装包或删除此连接。';
+          entry.diagnostic = installed == null
+              ? '此连接引用的包已不在设备上。请用已安装的包新建连接，确认可用后再删除旧连接。'
+              : '当前包没有命令入口 ${reference.bin}。请选用可用的入口新建连接。';
           return;
         }
         if (_disposing || entry.retired) return;
@@ -2953,6 +2956,7 @@ final class _AndroidEntry {
   final String id;
   final ConnectionSpec spec;
   AndroidMcpSession? session;
+  NpmPackageSpec? npmPackageSpec;
   Future<void>? refreshing;
   bool retired = false;
   List<Capability> capabilities = const [];
@@ -2964,7 +2968,13 @@ final class _AndroidEntry {
     id: ConnectionId(id),
     kind: spec.kind,
     label: spec.label,
-    location: spec.npmCli == null ? spec.url! : '本机 npm · ${spec.npmCli!.bin}',
+    location: spec.npmCli == null
+        ? spec.url!
+        : [
+            '本机 npm',
+            if (npmPackageSpec case final pkg?) '${pkg.name}@${pkg.version}',
+            spec.npmCli!.bin,
+          ].join(' · '),
     status: status,
     protocolVersion: version,
     diagnostic: diagnostic,

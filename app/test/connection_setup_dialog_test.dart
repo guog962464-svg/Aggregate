@@ -196,6 +196,8 @@ final class _NpmSetupFixture
   List<InstalledNpmPackage> installedPackages = const [];
   List<NpmPackageConnectionReference> packageConnections = const [];
   bool failPackageConnectionLookup = false;
+  bool failInventory = false;
+  final discardedNpmDrafts = <String>[];
   bool removePackageOnRequest = true;
   NpmPackageOperationState removeTerminalState =
       NpmPackageOperationState.succeeded;
@@ -240,14 +242,18 @@ final class _NpmSetupFixture
       );
 
   @override
-  Future<void> discardConnectionSetup(String draftId) async {}
+  Future<void> discardConnectionSetup(String draftId) async {
+    discardedNpmDrafts.add(draftId);
+  }
 
   @override
   Future<bool> isLocalNpmPackageManagementAvailable() async => true;
 
   @override
-  Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async =>
-      installedPackages;
+  Future<List<InstalledNpmPackage>> listInstalledNpmPackages() async {
+    if (failInventory) throw StateError('inventory busy');
+    return installedPackages;
+  }
 
   @override
   Future<List<NpmPackageConnectionReference>> listNpmPackageConnections(
@@ -1186,6 +1192,102 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'npm inventory retry never reuses a tested draft for a replacement package',
+    (tester) async {
+      const old = InstalledNpmPackage(
+        id: NpmPackageId('old-id'),
+        spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        bins: ['semver'],
+      );
+      const replacement = InstalledNpmPackage(
+        id: NpmPackageId('new-id'),
+        spec: NpmPackageSpec(name: 'semver', version: '7.8.6'),
+        bins: ['semver'],
+      );
+      final setup = _NpmSetupFixture()
+        ..installedPackages = [old]
+        ..failInventory = true;
+      await _openAndroidNpmSetupDialog(tester, setup);
+      final refresh = find.byKey(const Key('npm-cli-refresh-inventory'));
+      Future<void> tap(Finder item) async {
+        await tester.ensureVisible(item);
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.textContaining('尚无已安装包'), findsNothing);
+      expect(find.textContaining('无法读取已安装的 npm 包'), findsOneWidget);
+      setup.failInventory = false;
+      await tap(refresh);
+      await tap(find.text('测试连接'));
+      expect(setup.latest?.spec.npmCli?.packageId.value, 'old-id');
+      final save = find.widgetWithText(AggregateActionButton, '保存连接');
+      expect(tester.widget<AggregateActionButton>(save).enabled, isTrue);
+      setup.failInventory = true;
+      await tap(refresh);
+      expect(setup.discardedNpmDrafts, ['npm-cli-draft']);
+      expect(tester.widget<AggregateActionButton>(save).enabled, isFalse);
+      expect(find.byKey(const Key('npm-cli-remove-package')), findsNothing);
+      setup.failInventory = false;
+      setup.installedPackages = [replacement];
+      await tap(refresh);
+      expect(find.text('请选择要连接的已安装包。'), findsOneWidget);
+      await tap(find.byKey(const Key('npm-cli-package')));
+      await tap(find.text('semver@7.8.6').last);
+      await tap(find.text('测试连接'));
+      expect(setup.latest?.spec.npmCli?.packageId.value, 'new-id');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('refreshing a package never substitutes another bin', (
+    tester,
+  ) async {
+    InstalledNpmPackage package(List<String> bins) => InstalledNpmPackage(
+      id: const NpmPackageId('same-id'),
+      spec: const NpmPackageSpec(name: 'example', version: '1.0.0'),
+      bins: bins,
+    );
+    final setup = _NpmSetupFixture()
+      ..installedPackages = [
+        package(['before']),
+      ];
+    await _openAndroidNpmSetupDialog(tester, setup);
+    setup.installedPackages = [
+      package(['after']),
+    ];
+    final refresh = find.byKey(const Key('npm-cli-refresh-inventory'));
+    for (var i = 0; i < 2; i++) {
+      await tester.ensureVisible(refresh);
+      await tester.tap(refresh);
+      await tester.pumpAndSettle();
+      expect(find.text('请选择命令入口'), findsOneWidget);
+      expect(
+        tester
+            .widget<AggregateActionButton>(
+              find.widgetWithText(AggregateActionButton, '测试连接'),
+            )
+            .enabled,
+        isFalse,
+      );
+    }
+    final bin = find.byKey(const Key('npm-cli-bin'));
+    await tester.ensureVisible(bin);
+    await tester.tap(bin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('after').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<AggregateActionButton>(
+            find.widgetWithText(AggregateActionButton, '测试连接'),
+          )
+          .enabled,
+      isTrue,
+    );
+  });
 
   testWidgets('Android npm package removal shows and protects references', (
     tester,

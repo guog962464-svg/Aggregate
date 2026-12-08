@@ -681,6 +681,80 @@ void main() {
   );
 
   test(
+    'saved npm connections remain pinned across versions and reinstallations',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('a4-npm-version-');
+      addTearDown(() => dir.delete(recursive: true));
+      const one = NpmPackageId('old-install');
+      const two = NpmPackageId('second-install');
+      const replacement = NpmPackageId('replacement-install');
+      InstalledNpmPackage installed(NpmPackageId id, String version) =>
+          InstalledNpmPackage(
+            id: id,
+            spec: NpmPackageSpec(name: 'example', version: version),
+            bins: const ['tool'],
+          );
+      var inventory = [installed(one, '1.0.0'), installed(two, '2.0.0')];
+      await AndroidRuntimeStore(dir).saveConnections([
+        for (final id in [one, two])
+          (
+            id: id.value,
+            spec: ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Example',
+              npmCli: NpmCliReference(packageId: id, bin: 'tool'),
+            ),
+          ),
+      ]);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        expect(call.method, 'capabilities');
+        return {
+          'packaged': true,
+          'probeActions': [
+            'npmInstallPackage',
+            'npmRemovePackage',
+            'runInstalledCli',
+          ],
+          'installedPackages': [for (final p in inventory) p.toJson()],
+        };
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: dir,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(runtime.dispose);
+      final original = await runtime.listConnections();
+      expect(
+        original.map((c) => c.location),
+        unorderedEquals([
+          '本机 npm · example@1.0.0 · tool',
+          '本机 npm · example@2.0.0 · tool',
+        ]),
+      );
+      inventory = [installed(replacement, '1.0.0'), installed(two, '2.0.0')];
+      final missing = await runtime.refreshConnection(ConnectionId(one.value));
+      expect(missing.status, ConnectionStatus.unavailable);
+      expect(missing.diagnostic, contains('新建连接'));
+      expect(missing.location, isNot(contains('1.0.0')));
+      final caps = await runtime.searchCapabilities(const SearchQuery('tool'));
+      expect(caps.map((c) => c.id.connection.value), [two.value]);
+      expect(await runtime.listNpmPackageConnections(replacement), isEmpty);
+      expect(
+        (await runtime.listNpmPackageConnections(one))
+            .single
+            .connectionId
+            .value,
+        one.value,
+      );
+    },
+  );
+
+  test(
     'restoring saved npm connections shares one in-flight inventory',
     () async {
       final directory = await Directory.systemTemp.createTemp(
