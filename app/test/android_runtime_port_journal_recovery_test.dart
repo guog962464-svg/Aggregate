@@ -438,85 +438,98 @@ void main() {
     },
   );
 
-  test('remove cleanup warning survives restart', () async {
-    final directory = await Directory.systemTemp.createTemp('npm-cleanup-');
-    addTearDown(() => directory.delete(recursive: true));
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    var cleanupCalls = 0;
-    messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
-      if (call.method == 'capabilities') {
-        return {
-          'packaged': true,
-          'probeActions': [
-            'npmInstallPackage',
-            'npmRemovePackage',
-            'runInstalledCli',
-          ],
-          'installedPackages': <Object>[],
-        };
-      }
-      if (call.method == 'runAllowlistedAction') {
-        final args = call.arguments as Map;
-        if (args['action'] == 'npmCleanupRemovedPackage') {
-          cleanupCalls++;
-          expect(args['packageId'], 'test-pkg');
+  test(
+    'cleanup survives restart and only a matching receipt clears it',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('npm-cleanup-');
+      addTearDown(() => directory.delete(recursive: true));
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var cleanupCalls = 0;
+      messenger.setMockMethodCallHandler(_nodeProbeChannel, (call) async {
+        if (call.method == 'capabilities') {
+          return {
+            'packaged': true,
+            'probeActions': [
+              'npmInstallPackage',
+              'npmRemovePackage',
+              'runInstalledCli',
+            ],
+            'installedPackages': <Object>[],
+          };
+        }
+        if (call.method == 'runAllowlistedAction') {
+          final args = call.arguments as Map;
+          if (args['action'] == 'npmCleanupRemovedPackage') {
+            cleanupCalls++;
+            expect(args['packageId'], 'test-pkg');
+            return {
+              'kind': 3,
+              'exitCode': 0,
+              'detail': jsonEncode({
+                'cleaned': true,
+                'packageId': cleanupCalls == 1 ? 'different-pkg' : 'test-pkg',
+              }),
+            };
+          }
           return {
             'kind': 3,
             'exitCode': 0,
-            'detail': jsonEncode({'cleaned': true, 'packageId': 'test-pkg'}),
+            'detail': jsonEncode({
+              'removed': true,
+              'packageId': 'test-pkg',
+              'cleanupPending': true,
+            }),
           };
         }
-        return {
-          'kind': 3,
-          'exitCode': 0,
-          'detail': jsonEncode({
-            'removed': true,
-            'packageId': 'test-pkg',
-            'cleanupPending': true,
-          }),
-        };
-      }
-      throw MissingPluginException();
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
-    );
-    final runtime = await AndroidRuntimePort.open(
-      dataDirectory: directory,
-      credentialStore: _MemoryCredentialStore(),
-    );
-    final id = await runtime.removeNpmPackage(const NpmPackageId('test-pkg'));
-    final last = await runtime.watchNpmPackageOperation(id).last;
-    expect(last.state, NpmPackageOperationState.succeeded);
-    expect(last.toJson()['cleanupPending'], true);
-    await runtime.dispose();
-    final reopened = await AndroidRuntimePort.open(
-      dataDirectory: directory,
-      credentialStore: _MemoryCredentialStore(),
-    );
-    addTearDown(reopened.dispose);
-    expect(reopened.startupNotices, contains(contains('test-pkg')));
-    expect(reopened.startupNotices, contains(contains('文件清理未完成')));
-    final cleanup = reopened as LocalNpmCleanupPort;
-    final pending = await cleanup.listPendingNpmCleanups();
-    expect(pending.single.operationId.value, id.value);
-    expect(pending.single.packageId.value, 'test-pkg');
-    await expectLater(
-      cleanup.retryNpmCleanup(const NpmPackageOperationId('other')),
-      throwsStateError,
-    );
-    expect(cleanupCalls, 0);
-    await cleanup.retryNpmCleanup(id);
-    expect(cleanupCalls, 1);
-    expect(await cleanup.listPendingNpmCleanups(), isEmpty);
-    expect(reopened.startupNotices, isNot(contains(contains('文件清理未完成'))));
+        throw MissingPluginException();
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(_nodeProbeChannel, null),
+      );
+      final runtime = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      final id = await runtime.removeNpmPackage(const NpmPackageId('test-pkg'));
+      final last = await runtime.watchNpmPackageOperation(id).last;
+      expect(last.state, NpmPackageOperationState.succeeded);
+      expect(last.toJson()['cleanupPending'], true);
+      await runtime.dispose();
+      final reopened = await AndroidRuntimePort.open(
+        dataDirectory: directory,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      addTearDown(reopened.dispose);
+      expect(reopened.startupNotices, contains(contains('test-pkg')));
+      expect(reopened.startupNotices, contains(contains('文件清理未完成')));
+      final cleanup = reopened as LocalNpmCleanupPort;
+      final pending = await cleanup.listPendingNpmCleanups();
+      expect(pending.single.operationId.value, id.value);
+      expect(pending.single.packageId.value, 'test-pkg');
+      await expectLater(
+        cleanup.retryNpmCleanup(const NpmPackageOperationId('other')),
+        throwsStateError,
+      );
+      expect(cleanupCalls, 0);
+      final journal = File('${directory.path}/npm-package-operations.json');
+      final pendingJournal = await journal.readAsString();
+      await expectLater(cleanup.retryNpmCleanup(id), throwsStateError);
+      expect(cleanupCalls, 1);
+      expect(await cleanup.listPendingNpmCleanups(), hasLength(1));
+      expect(await journal.readAsString(), pendingJournal);
 
-    expect(
-      (await reopened.watchNpmPackageOperation(id).last).cleanupPending,
-      false,
-    );
-  });
+      await cleanup.retryNpmCleanup(id);
+      expect(cleanupCalls, 2);
+      expect(await cleanup.listPendingNpmCleanups(), isEmpty);
+      expect(reopened.startupNotices, isNot(contains(contains('文件清理未完成'))));
+
+      expect(
+        (await reopened.watchNpmPackageOperation(id).last).cleanupPending,
+        false,
+      );
+    },
+  );
 
   test(
     'failed remove journal completion is recovered as unknown without replay',
