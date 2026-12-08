@@ -1239,7 +1239,7 @@ nativeLibraryDir 中的 Bionic PIE 执行、Node execPath self-spawn 和通过 n
 
 离线从 24425ac 候选 APK 提取实际 arm64 库。NDK r30 `llvm-readelf -Wr --dyn-syms` 确认固定 `libnode.so`（SHA-256 `c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5`）有 `sigaction@LIBC`、`sigprocmask@LIBC`、`pthread_sigmask@LIBC`、`sigaltstack@LIBC` 和 `raise@LIBC` 等 JUMP_SLOT。普通候选 JNI 桥接库没有这些导入，Flutter 主进程库则有部分同名导入。此检查确定了 Node 绑定的观测点，实际提供者需要在独立 Worker 读取。输出见 `/private/tmp/aggregate-worker-sigchain-design.bJYo7I/`。
 
-1. **掩码和阶段。** 复用私有 Binder 入口与同签 instrumentation 驱动真实 `:isolated_cli`。诊断构建在库加载后、同一 Worker 线程进入 `node::Start` 前，以及 Node 运行时各读一次 SIGSEGV／SIGBUS。记录查询返回码、处理器、flags、逐信号规范化的 `sa_mask` 以及另列的线程屏蔽集。绑定两阶段的 APK/DSO 摘要、PID、UID、TID、测试请求编号及实测页大小。诊断 JNI 会产生新桥接库及 APK，记录新摘要，验证 Node 库和服务路由与候选保持一致。
+1. **掩码和阶段。** 复用私有 Binder 入口与同签 instrumentation 驱动真实 `:isolated_cli`。当前独立 Worker 经 `run_node_environment` 嵌入 Node，使用带 `kNoDefaultSignalHandling` 的 `InitializeOncePerProcess`，再创建环境并调用 `LoadEnvironment`。诊断构建在库加载后、同一 Worker 线程进入 `InitializeOncePerProcess` 前，以及 `LoadEnvironment` 完成后各读一次 SIGSEGV／SIGBUS。记录查询返回码、处理器、flags、逐信号规范化的 `sa_mask` 以及另列的线程屏蔽集。绑定两阶段的 APK/DSO 摘要、PID、UID、TID、测试请求编号及实测页大小。诊断 JNI 会产生新桥接库及 APK，记录新摘要，验证 Node 库和服务路由与候选保持一致。
 2. **符号绑定。** 在本进程用 ELF load bias 和实际重定位表定位 `libnode.so` 的预定 JUMP_SLOT，确认槽已解析后对目标地址调用 `dladdr`，只记录归一化对象名与模块内偏移。不写槽、不改变加载顺序。槽仍指向 resolver 或无法归属时记未确认。`dlsym` 或映射表可作为单独的对照。
 3. **分派。** 先执行不触发崩溃的 Wasm 越界控制组，要求捕获预期 RuntimeError 且 Worker 正常退出。独立的一次性 Worker 才可执行原生故障子项。若要验证链上传递，在该测试进程装带固定标记的处理器，查询回读后用同线程触发已知故障，要求标记与预期 PID/TID 对应。另起未安装测试处理器的 Worker 验证默认 debuggerd 路径，按 PID、TID、信号、si_code、地址及时间窗匹配。没有链上标记时，即使观察到 tombstone，也只记录默认诊断结果。
 
