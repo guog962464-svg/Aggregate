@@ -748,3 +748,11 @@ APK 包名为 `io.github.guog962464.aggregate`，通过 Build Tools 36.0.0 的 `
 - A4 Node 26 stdio 隔离 APK build-only 通过，10 个 arm64 库和 APK ZIP 对齐通过，SHA-256 d8abebe77ccf21a2c18d977ea70c55c35e5efd5e60e2d7433d0173cb2da99713
 
 新增检查器回归 4/4，A4 runner 单测 41/41。此轮只构建和检查工件。正式签名、普通 Release 接入本机 Node 以及实体 16 KB 运行仍待验收。
+
+### 2026-12-08 隔离 Release 冷启动前置校验
+
+冷启动 runner 在调用 ADB 前校验隔离 applicationId、非 debuggable、签名以及 16 KB ELF 和 APK ZIP 对齐；支持 --validate-only。真机阶段确认桌面处于前台再安装，并检查测试包卸载结果。现有 Node 26 隔离 Debug APK 作为负例，在 ADB 前被拒绝。
+
+从 c8ecdcc 以 flutter build apk --release --no-pub --target-platform android-arm64 --android-project-arg=aggregateIsolatedIntegration=true 构建隔离 APK。SHA-256 b765fe486f74b0eea9be0a0bd9008315232a3049d0118c88bc32ee7463a24b30；测试证书 SHA-256 55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832。Build Tools 36.0.0 签名和 ZIP 对齐检查通过，7 个 arm64 库 ELF 对齐通过。Android 工具相关宿主测试 60/60。
+
+LGE-AN10 在线且页面大小 4096 字节，但唤醒后仍显示锁屏。运行器在安装前拒绝继续，隔离包未安装。此轮冷启动尚未执行，待设备解锁并留在桌面。

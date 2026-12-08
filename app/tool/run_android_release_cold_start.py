@@ -9,6 +9,10 @@ import re
 import subprocess
 import sys
 import time
+from zipfile import BadZipFile
+
+from run_android_a4_user_package_test import PreflightError, parse_aapt_package, resolve_aapt
+from verify_android_native_alignment import verify_native_alignment
 
 
 PACKAGE = "io.github.guog962464.aggregate.integration"
@@ -33,14 +37,44 @@ def epoch_lines(output: str) -> list[tuple[float, str]]:
     return result
 
 
+def validate_release_apk(apk: Path) -> int:
+    aapt = resolve_aapt()
+    badging = subprocess.run(
+        [aapt, "dump", "badging", str(apk)],
+        check=True, capture_output=True, text=True, timeout=30,
+    ).stdout
+    if parse_aapt_package(badging) != PACKAGE:
+        raise PreflightError(f"cold start requires the isolated APK for {PACKAGE}")
+    if re.search(r"^application-debuggable(?:\s|$)", badging, re.MULTILINE):
+        raise PreflightError("cold start requires a non-debuggable Release APK")
+
+    count = verify_native_alignment(apk)
+    build_tools = Path(aapt).parent
+    for tool, args in [
+        ("apksigner", ["verify"]),
+        ("zipalign", ["-c", "-P", "16", "4"]),
+    ]:
+        subprocess.run(
+            [str(build_tools / tool), *args, str(apk)], check=True, timeout=60,
+        )
+    return count
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--device", required=True, help="ADB serial of physical hardware")
+    parser.add_argument("--device", help="ADB serial of physical hardware")
     parser.add_argument("--apk", required=True, type=Path, help="test-signed isolated Release APK")
+    parser.add_argument("--validate-only", action="store_true", help="verify the APK without using ADB")
     args = parser.parse_args()
     apk = args.apk.expanduser().resolve()
     if not apk.is_file():
         parser.error(f"APK does not exist: {apk}")
+    count = validate_release_apk(apk)
+    print(f"Verified signed isolated Release APK and 16 KiB alignment of {count} arm64 libraries.", flush=True)
+    if args.validate_only:
+        return 0
+    if not args.device:
+        parser.error("--device is required for the cold-start run")
 
     devices = subprocess.run(
         ["adb", "devices", "-l"], check=True, capture_output=True, text=True
@@ -54,6 +88,16 @@ def main() -> int:
         re.IGNORECASE,
     ):
         parser.error("this acceptance check requires physical Android hardware")
+
+    launcher = adb(
+        args.device, "shell", "cmd", "package", "resolve-activity", "--brief",
+        "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME",
+    ).stdout.splitlines()
+    activities = adb(args.device, "shell", "dumpsys", "activity", "activities").stdout
+    if not launcher or not re.search(
+        rf"topResumedActivity[^\n]*\s{re.escape(launcher[-1].strip())}\s", activities
+    ):
+        raise PreflightError("leave the unlocked physical device on its Home screen before running")
 
     installed = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
     if installed.returncode == 0 and installed.stdout.strip().startswith("package:"):
@@ -111,12 +155,15 @@ def main() -> int:
     finally:
         if installed_by_this_run:
             adb(args.device, "shell", "am", "force-stop", PACKAGE, check=False)
-            adb(args.device, "uninstall", PACKAGE, check=False)
+            removed = adb(args.device, "uninstall", PACKAGE, check=False)
+            after = adb(args.device, "shell", "pm", "path", PACKAGE, check=False)
+            if removed.returncode != 0 or removed.stdout.strip() != "Success" or "package:" in after.stdout:
+                raise RuntimeError("could not verify removal of the isolated Release package")
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
+    except (BadZipFile, OSError, subprocess.SubprocessError, RuntimeError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         raise SystemExit(1)
