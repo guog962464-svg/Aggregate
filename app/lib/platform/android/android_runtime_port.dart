@@ -612,6 +612,16 @@ final class AndroidRuntimePort
       return;
     }
     _npmOperations.addAll(restored);
+    for (final operation in restored.values) {
+      if (operation.isTerminal && operation.history.last.cleanupPending) {
+        final id = operation.packageId?.value;
+        _notices.add(
+          id == null
+              ? '此前移除 npm 包时文件清理未完成，可能仍占用空间。'
+              : '此前移除安装 ID $id 时文件清理未完成，可能仍占用空间。',
+        );
+      }
+    }
     final interrupted = restored.values.where((item) => !item.isTerminal);
     if (interrupted.isEmpty) return;
     for (final operation in interrupted.toList()) {

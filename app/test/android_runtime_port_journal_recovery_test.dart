@@ -60,6 +60,8 @@ void main() {
       credentialStore: _MemoryCredentialStore(),
     );
     addTearDown(reopened.dispose);
+    expect(reopened.startupNotices, contains(contains('test-pkg')));
+    expect(reopened.startupNotices, contains(contains('文件清理未完成')));
     expect(
       (await reopened.watchNpmPackageOperation(id).last)
           .toJson()['cleanupPending'],
