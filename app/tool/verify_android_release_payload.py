@@ -3,7 +3,9 @@
 Supply an APK, its AAB, and one or more directories returned by bundletool
 extract-apks. Android resources, manifests and APK signing metadata are
 outside this comparison. This covers the base module, including base/root.
-With --zipalign, also check ELF and APK ZIP alignment. No device or keys are used.
+With --zipalign, also check ELF and APK ZIP alignment. Use --apksigner and
+--split-signer-sha256 together to verify and pin the signer of every split.
+The standalone APK and AAB may be unsigned. No device or keys are used.
 """
 import argparse
 import hashlib
@@ -77,15 +79,39 @@ def check_zip_alignment(zipalign, apk):
         raise ValueError(f"{apk}: 16 KiB ZIP alignment failed: {detail}")
 
 
+def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
+    output = subprocess.run(
+        [str(apksigner), "verify", "--print-certs", str(apk)],
+        check=True, capture_output=True, text=True, timeout=60,
+    ).stdout
+    digests = re.findall(
+        r"^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$",
+        output, re.MULTILINE,
+    )
+    if not digests:
+        raise ValueError(f"could not verify signing certificate identity: {apk.name}")
+    return frozenset(digest.lower() for digest in digests)
+
+
 def archive_identity(path):
     with path.open("rb") as stream:
         return {"name": path.name, "sha256": stream_digest(stream).hex()}
 
 
-def verify(apk, aab, directories, *, zipalign=None, report=None):
+def verify(apk, aab, directories, *, zipalign=None, report=None,
+           apksigner=None, split_signer_sha256=None):
+    if (apksigner is None) != (split_signer_sha256 is None):
+        raise ValueError("provide both --apksigner and --split-signer-sha256")
+    if split_signer_sha256 is not None:
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", split_signer_sha256):
+            raise ValueError("expected split signer must be a 64-digit SHA-256 digest")
+        split_signer_sha256 = split_signer_sha256.lower()
     directories = list(directories)
     selections = [sorted(directory.glob("*.apk")) for directory in directories]
-    installable_apks = [apk, *(split for splits in selections for split in splits)]
+    split_apks = [split for splits in selections for split in splits]
+    if apksigner is not None and (not selections or any(not splits for splits in selections)):
+        raise ValueError("split signature verification requires nonempty selections")
+    installable_apks = [apk, *split_apks]
     containers = [*installable_apks, aab]
     if report is not None:
         identities = {path: archive_identity(path) for path in containers}
@@ -102,6 +128,10 @@ def verify(apk, aab, directories, *, zipalign=None, report=None):
         verify_native_alignment(apk)
         for installable in installable_apks:
             check_zip_alignment(zipalign, installable)
+    if apksigner is not None:
+        for split in split_apks:
+            if apk_signers(apksigner, split) != {split_signer_sha256}:
+                raise ValueError(f"{split}: signing certificate does not match expected split signer")
     if report is not None:
         if any(archive_identity(path) != identities[path] for path in containers):
             raise ValueError("an input archive changed during payload verification")
@@ -114,6 +144,8 @@ def verify(apk, aab, directories, *, zipalign=None, report=None):
             "alignment16KiBChecked": zipalign is not None,
             "entries": {name: digest.hex() for name, digest in sorted(expected.items())},
         }
+        if split_signer_sha256 is not None:
+            evidence["verifiedSplitSignerSha256"] = split_signer_sha256
         with report.open("x", encoding="utf-8") as stream:
             json.dump(evidence, stream, indent=2, ensure_ascii=False)
             stream.write("\n")
@@ -127,11 +159,16 @@ if __name__ == "__main__":
     parser.add_argument("split_dirs", type=Path, nargs="+")
     parser.add_argument("--zipalign", type=Path, help="Build Tools 35+ zipalign executable")
     parser.add_argument("--report", type=Path, help="write a new JSON report with archive and payload hashes")
+    parser.add_argument("--apksigner", type=Path, help="Android Build Tools apksigner executable")
+    parser.add_argument("--split-signer-sha256", help="expected SHA-256 certificate digest for every split")
     args = parser.parse_args()
     try:
-        count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign, report=args.report)
+        count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign, report=args.report,
+                       apksigner=args.apksigner, split_signer_sha256=args.split_signer_sha256)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"{count} payload files match in the APK, AAB and each of {len(args.split_dirs)} split selections")
     if args.zipalign is not None:
         print("16 KiB ELF and APK ZIP alignment checks passed")
+    if args.apksigner is not None:
+        print("All delivered splits match the expected signing certificate")

@@ -911,3 +911,9 @@ Bundletool 1.18.3 校验通过，报告 PAGE_ALIGNMENT_16K。沿用已存设备�
 沿用 c5f4b71 的四个普通包名测试签名分包，LGE-AN10 现场页大小为 4096 字节，安装后逐片回读哈希一致。产品工作台分别打开 HTTP 和 stdio 来源的 fixture_prompt，输入 product-prompt-http 和 product-prompt-stdio，点击「预览提示」。返回的文本包含各自夹具标记及提交值，执行端显示「配对 Mac」，状态为「运行成功」。Mac 夹具增加可选 value 参数，保留无参响应；同轮确认远程 CLI 由 Mac 实际执行一次。Mac 夹具和定向 Flutter analyze 通过，标记窗口无目标包崩溃，测试包卸载并确认桌面前台。
 
 从仓库根设置 ALLOW_DEVICE_TEST=1、PYTHONPATH=app/tool，运行 python3 /private/tmp/aggregate-release-host-auth.BAIG9S/product-remote-prompts.py，退出 0。同目录 product-remote-prompts.log SHA-256 ca7acc92466c639230ceaefa97ab7cbf36e9b77800399e9383ab22cd1e22ae4f，HTTP 与 stdio 截图 product-HTTP-prompt-result.png 和 product-stdio-prompt-result.png SHA-256 分别为 bea6813ddd72912d9e9f0ae4028165a57c3a8ee01a5e0ec5f501ee33cfacd03a、619462d6471c09f0d600cebb03256fd34a447c6955ccc471f4c4267ce5826136。范围限测试 Host、测试证书和两个单字符串参数场景；生产身份、真实音乐、正式签名及 16 KiB 真机仍开放。
+
+### 2026-12-09 · 分包签名绑定到静态载荷报告
+
+在 `verify_android_release_payload.py` 中同时使用 `--apksigner` 和 `--split-signer-sha256`，逐片验签并要求每片的签名证书集合只包含预期摘要。启用时，报告在每个分包归档哈希之外保存 `verifiedSplitSignerSha256`。普通 APK/AAB 仍可作为未签名载荷对照输入。
+
+对 c5f4b71 的留存普通候选，使用 Android Build Tools 的 `zipalign` 和 `apksigner`，传入已有 APK、AAB、`splits/` 及测试证书 SHA-256 `55057a5288c78c7e42492db9141df637c17c606179b78cbb50972a822be89832`，1788 项载荷、16 KiB 静态对齐及四片证书全部通过。报告 `/private/tmp/aggregate-release-host-auth.BAIG9S/product-split-signer-parity.json` SHA-256 `3ef37264d48c1e9656ef9eaf8006f4c90b3af95646423bfc0f36910f344382f5`。同批制品用全零预期摘要复验，首片即拒绝，退出 1，没有生成报告。对齐及载荷校验 13 项、冷启动 runner 6 项通过。本轮未重新签名、构建或安装，正式发布签名和 16 KiB 实机仍开放。

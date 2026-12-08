@@ -17,6 +17,7 @@ from run_android_a4_user_package_test import (
     parse_aapt_package, require_home_foreground, resolve_aapt,
 )
 from verify_android_native_alignment import verify_native_alignment
+from verify_android_release_payload import apk_signers as verified_apk_signers
 from verify_android_release_payload import verify as verify_release_payload
 
 
@@ -69,17 +70,10 @@ def validate_release_apk(apk: Path) -> int:
 
 
 def apk_signers(apksigner: Path, apk: Path) -> frozenset[str]:
-    output = subprocess.run(
-        [str(apksigner), "verify", "--print-certs", str(apk)],
-        check=True, capture_output=True, text=True, timeout=60,
-    ).stdout
-    digests = re.findall(
-        r"^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$",
-        output, re.MULTILINE,
-    )
-    if not digests:
-        raise PreflightError(f"could not verify signing certificate identity: {apk.name}")
-    return frozenset(digest.lower() for digest in digests)
+    try:
+        return verified_apk_signers(apksigner, apk)
+    except ValueError as error:
+        raise PreflightError(str(error)) from error
 
 
 def validate_split_selection(apk: Path, aab: Path, directory: Path) -> dict[Path, str]:

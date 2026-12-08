@@ -99,3 +99,44 @@ class ReleasePayloadTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed=.*NOTICE.md"):
             verify(self.apk, self.aab, [self.parts], report=failed)
         self.assertFalse(failed.exists())
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_verifies_each_split_and_binds_pinned_certificate_to_report(self, run):
+        signer = "a" * 64
+        run.return_value = SimpleNamespace(
+            stdout=f"Signer #1 certificate SHA-256 digest: {signer.upper()}\n",
+        )
+        apksigner = Path("/sdk/apksigner")
+        report = self.root / "signed-splits.json"
+        verify(self.apk, self.aab, [self.parts], report=report,
+               apksigner=apksigner, split_signer_sha256=signer)
+        self.assertEqual(json.loads(report.read_text())["verifiedSplitSignerSha256"], signer)
+        self.assertEqual(
+            [call.args[0] for call in run.call_args_list],
+            [[str(apksigner), "verify", "--print-certs", str(self.parts / name)]
+             for name in ("arm64.apk", "base.apk")],
+        )
+        self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
+
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_rejects_split_with_different_or_missing_certificate(self, run):
+        signer = "a" * 64
+        valid = SimpleNamespace(stdout=f"Signer #1 certificate SHA-256 digest: {signer}\n")
+        wrong = SimpleNamespace(stdout=f"Signer #1 certificate SHA-256 digest: {'b' * 64}\n")
+        for invalid in (wrong, SimpleNamespace(stdout="")):
+            with self.subTest(output=invalid.stdout):
+                run.side_effect = [valid, invalid]
+                report = self.root / "rejected.json"
+                with self.assertRaisesRegex(ValueError, "signing certificate"):
+                    verify(self.apk, self.aab, [self.parts], report=report,
+                           apksigner=Path("/sdk/apksigner"), split_signer_sha256=signer)
+                self.assertFalse(report.exists())
+
+    def test_rejects_incomplete_or_invalid_signer_pin(self):
+        for kwargs in (
+            {"apksigner": Path("/sdk/apksigner")},
+            {"split_signer_sha256": "a" * 64},
+            {"apksigner": Path("/sdk/apksigner"), "split_signer_sha256": "a" * 63},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                verify(self.apk, self.aab, [self.parts], **kwargs)
