@@ -113,7 +113,8 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         private val reader = Executors.newSingleThreadExecutor()
         private val writer = Executors.newSingleThreadExecutor()
         private var bound = false
-        private var disposed = false
+        private val closing = StdioWorkerClose()
+        private val disposed get() = closing.started
         private var reading = false
         private var writing = false
         private var remote: INodeStdioWorker? = null
@@ -299,8 +300,13 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
         }
 
         fun release(result: MethodChannel.Result?) {
-            if (disposed) { result?.success(null); return }
-            disposed = true
+            val reply = result?.let { pending ->
+                { exitUnconfirmed: Boolean ->
+                    if (exitUnconfirmed) pending.error("timeout", "Worker exit unconfirmed", null)
+                    else pending.success(null)
+                }
+            }
+            if (!closing.request(reply)) return
             main.removeCallbacks(deadline)
             opening?.error("unavailable", "Worker could not start", null)
             opening = null
@@ -309,10 +315,7 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
             stdin?.closeQuietly()
             // Binder transactions have no application-level timeout. Reclaim the
             // local endpoints even if the remote process stops answering.
-            var finished = false
-            fun finish(exitUnconfirmed: Boolean) {
-                if (finished) return
-                finished = true
+            fun finish(exitUnconfirmed: Boolean) = closing.finish(exitUnconfirmed) {
                 unbind()
                 stdout?.closeQuietly()
                 stderr?.closeQuietly()
@@ -321,8 +324,6 @@ internal class NodeStdioChannel(context: Context, messenger: BinaryMessenger) {
                 control.shutdown()
                 workers.remove(id)
                 slots.release(id)
-                if (exitUnconfirmed) result?.error("timeout", "Worker exit unconfirmed", null)
-                else result?.success(null)
             }
             val watchdog = Runnable { finish(true) }
             main.postDelayed(watchdog, 3000)

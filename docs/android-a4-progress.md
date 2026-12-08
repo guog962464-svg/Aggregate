@@ -712,3 +712,5 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 `build_android_isolated_node_fixture.py --installed-semver <package-dir>` 可从已安装的 semver 7.8.6 生成独立 Worker 探针脚本。构建器校验固定 npm 归档，再通过目录描述符逐级读取归档列出的 JS/JSON 文件，拒绝符号链接和非普通文件，并逐字节核对。脚本只包含这些已核验模块。
 
 宿主通过 `npm install --offline --ignore-scripts --no-audit --no-fund` 安装固定归档，生成脚本与直接使用归档生成的脚本逐字节一致，Node 输出 `1.2.3`。修改入口或以同内容的符号链接替换入口均拒绝生成。隔离 Worker 探针 APK 构建、测试签名及三份 arm64 ELF 对齐检查通过，APK SHA-256 `08e9860a45e32735f6fec6ff5dfd17fecf297ec5ec354b685a21e83a24d41975`。本轮未操作手机。该输入验证在宿主构建工具中运行，Android 应用仍需接入包 ID/bin 选择、内部 Binder、调用参数和退出回执。
+
+同一 Worker 的并发关闭请求现在共用终止结果。关闭尚未完成时，后续请求等待同一次资源回收和 Binder 终止结果；看门狗先完成时，迟到的结果不会重复释放资源或改写回执。Kotlin `StdioWorkerCloseTest` 2/2 通过，覆盖并发关闭超时和调用方加入服务断开时已开始的清理。隔离 Debug APK build-only 通过，SHA-256 `fe897ce002439c9103c1449ca7e665ae5306d86ae33d686d39c208f1a726a5f7`。本轮没有运行真机 Binder。
