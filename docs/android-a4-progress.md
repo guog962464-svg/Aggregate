@@ -598,3 +598,17 @@ Android 工具 70 项及独立准备器 2 项测试均通过。隔离 stdio APK 
 ### 2026-12-08 操作日志恢复与管道的宿主复验
 
 基线 `8a63790`。执行 `flutter test --no-pub --reporter expanded test/android_runtime_port_journal_recovery_test.dart test/android_runtime_port_test.dart` 共 41/41 通过。已提交的 RuntimePort 接缝覆盖安装和移除日志写入失败、重开后回读结果未知及不重放。用 `clang++ -std=c++17 -Wall -Wextra -Werror` 编译并运行现有 `stdio_pipes_test.cpp`，退出 0。已有断言覆盖重复 fd 别名、命名 FIFO 的读写端共用、stdout 提前关闭后仍可独立观察 stdin EOF。macOS 此轮未执行 Linux 专属匿名 pipe 分支；此前 Android shell 验证范围记录如上。本轮复用已有用例，未使用设备。
+
+### 2026-12-08 隔离 Release 验证本机 Node、npm 和 CLI
+
+新增 `a4IsolatedNodeRelease=true` 构建开关，必须同时选择 `a3Probe=true`、`a4Node26Probe=true` 和 `aggregateIsolatedIntegration=true`。隔离 Release 使用 `io.github.guog962464.aggregate.integration` 与测试签名，保留 Release AOT，Android 标记为非 debuggable。stdio worker 仍在非导出的独立服务进程中，并仅接受同 UID 客户端。NodeProbe 通道和服务均限制 Release 为已安装包的能力查询、包管理、运行和取消；实验入口及主动崩溃指令保持关闭。该模式的 Gradle 项目图排除独立 `:nodeprobe` App，避免未加隔离后缀的 standalone Release 获得此候选运行时。同 UID 的进程边界不构成独立权限沙箱。
+
+在 `app/` 中，用现有 `tool/run_android_a4_user_package_test.py` 的 `gradle_environment()` 先校验 Node v26.14.0 的归档、二进制、头文件和 NOTICE 输入。仅为验收构建向返回的环境加入 `ORG_GRADLE_PROJECT_a4IsolatedNodeRelease=true`，分别执行 `flutter build apk --release --no-pub --target-platform android-arm64` 和 `flutter build appbundle --release --no-pub --target-platform android-arm64`。候选 APK SHA-256 `d4c0d77d8a8bc0950300d8454f77ca1cc66678547e0646e718ba15c527217f40`，AAB SHA-256 `2d974d4a2e63c229c2ae192f767c550e8be3ed9410a5dc1ea9293be69d5e4b81`。10 个 arm64 库及三份许可原文在 APK 与 AAB 间逐字节相同。APK 签名、非 debuggable、包名、私有 Service、ZIP 对齐及两份产物的 16 KiB ELF 对齐均通过。Bundletool 1.18.3 验证通过并报告 `PAGE_ALIGNMENT_16K`。
+
+以 `6da1392` 加本节实现为构建输入，在 LGE-AN10 / Android 15 API 35 / 4 KiB 真机先经隔离应用页面安装 `semver@7.8.6`、测试包引用并保存。加上服务端门控后，重新构建并仅更新本次安装的隔离包，冷启动恢复同一连接。最终 APK 在实际运行页确认 `["1.2.3"]` 后显示 stdout `1.2.3` 和退出码 0；同一命令从终端页启动，PTY 显示 `1.2.3` 并结束，输出仍可查看；`["bogus"]` 显示运行失败和退出码 1。终端证据保留在 `/private/tmp/aggregate-a4-node-release.1QAF7Q/27-final-terminal.png`。本轮快速结束的终端场景未覆盖键入、输入法或作业控制。
+
+普通 Release 重建后仍使用普通包名，只有七个 arm64 库，无 NodeBridge 服务、库或 npm 资源。只给新开关但缺少其它前置开关、请求 Node 26 Release 但缺少新开关，以及试图构建 standalone `:nodeprobe:assembleRelease` 均被拒绝。Android runner 测试 52/52、Debug JVM 取消所属关系回归 5/5，Flutter 静态分析通过。另由候选 AAB 生成目标设备四个分包，签名与 ZIP 对齐通过，原生分包包含 10 个通过 ELF 检查的 arm64 库。APKS SHA-256 `50ab55db264a9b47ce23fb31eeea38a71e8345fe003127628f9c47ab1f711e48`。
+
+最终 APK 还在手机产品页面安装 `@modelcontextprotocol/server-everything@2.4.1`，使用 `["stdio"]` 进行本机握手、发现并保存连接。工作台列出 36 项能力（含先前的 CLI）；调用 Echo 返回 `Echo: aggregate_release_4k`。随后以四片 AAB 分包更新同一隔离包，逐片在设备端读回哈希，冷启动恢复连接，再调用得到 `Echo: split_release_4k`，对应本机 MCP worker 仍存活。最终 APK 和分包的核验时间窗内 crash buffer 无匹配；历史 SIGABRT 根因仍未确定。卸载本次隔离包后普通包仍未安装，Launcher 恢复前台。证据摘要 `/private/tmp/aggregate-a4-node-release.1QAF7Q/final-device-audit.txt` SHA-256 `19712e2caa26f09d96818f66b7026f4b30baee9e85a3789e4563e5d3881af163`。
+
+本轮适用范围是内部测试签名、固定 Node 候选、已验证的 npm 包及 4 KiB 实机。Release 的 MCP 资源和提示、长期压力、独立权限隔离、正式签名、分发许可、普通 Release 纳入 Node，以及 16 KiB 实体运行仍待验收。

@@ -11,14 +11,20 @@ android {
     val a3Probe = providers.gradleProperty("a3Probe").orNull == "true"
     val isolatedIntegration =
         providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
+    val isolatedNodeRelease =
+        providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
     require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
-        "The Node 26 candidate is restricted to the isolated A4 Debug integration build"
+        "The Node 26 candidate requires the isolated A4 integration build"
+    }
+    require(!isolatedNodeRelease || (a3Probe && isolatedIntegration && a4Node26Probe)) {
+        "a4IsolatedNodeRelease requires a3Probe, a4Node26Probe and aggregateIsolatedIntegration"
     }
     ndkVersion = if (a4Node26Probe) "30.0.16248370" else "28.2.13676358"
 
     sourceSets.configureEach {
         if (name in setOf("debug", "profile", "release")) {
-            val impl = if (name == "debug" && a3Probe) "stdio" else "noStdio"
+            val withStdio = (name == "debug" && a3Probe) || (name == "release" && isolatedNodeRelease)
+            val impl = if (withStdio) "stdio" else "noStdio"
             java.srcDir("src/$impl/kotlin")
         }
     }
@@ -28,7 +34,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
+        buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
         applicationId = "io.github.guog962464.aggregate"
         minSdk = 24
         targetSdk = 36
@@ -63,6 +74,7 @@ android {
             }
         }
         release {
+            buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
             if (providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true") {
                 // Sign only the isolated cold-start acceptance APK with the
                 // local debug key, and keep it separate from the installed app.
@@ -89,5 +101,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     if (providers.gradleProperty("a3Probe").orNull == "true") {
         add("debugImplementation", project(":nodebridge"))
+    }
+    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true") {
+        add("releaseImplementation", project(":nodebridge"))
     }
 }

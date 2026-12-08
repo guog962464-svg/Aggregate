@@ -11,6 +11,8 @@ import android.os.RemoteException;
 import android.system.Os;
 import android.util.Log;
 
+import io.github.guog962464.aggregate.nodebridge.BuildConfig;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -29,9 +31,11 @@ public class NodeStdioService extends Service {
     private static native void nativeRun(String entry, String id, String bin, byte[][] arguments);
 
     private void requireClient() {
-        if (Binder.getCallingUid() != Process.myUid() ||
-                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
-            throw new SecurityException("Local debug worker unavailable");
+        boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        boolean isolatedRelease = BuildConfig.A4_ISOLATED_NODE_RELEASE &&
+                "io.github.guog962464.aggregate.integration".equals(getPackageName());
+        if (Binder.getCallingUid() != Process.myUid() || !(debuggable || isolatedRelease)) {
+            throw new SecurityException("Local Node worker unavailable");
         }
     }
 

@@ -9,14 +9,16 @@
 | Streamable HTTP MCP | Android 手机 | A2.6 曾在 LGE AN10 / Android 15 / API 35 / arm64 / 4 KB 真机完成回环与外部 HTTPS 闭环；2026-11-20 又用公开只读 HTTPS MCP endpoint 验证当前 setup、发现及 `get_site_info` 调用。该 fixture 不代表用户生产服务，且本轮未切换 Wi-Fi。远程地址必须使用 HTTPS；不要把 Token 放进 URL。 |
 | Mac CLI、TUI、stdio MCP | 已配对的 Mac Host | Android 不在手机上启动这些命令。Mac 必须在线、Host 服务必须启动，且本次配对授权必须覆盖目标连接和操作。 |
 | 网易云 CLI 与音乐 | 配对 Mac Host | 账号配置、CLI 和播放由 Mac 持有；实际声音从 Mac 的音频输出设备播放。 |
-| Android 本机 Node/npm/任意 CLI | 正式 Release 不支持 | 显式 `-Pa3Probe=true` 的 Debug 构建可在连接设置中安装精确版本 npm 包，并把已安装 JS bin 作为一次性 `cliAction` 接到 AndroidRuntimePort。它仍是 Debug/实验能力，不是可分发产品功能，不具备独立 UID 沙箱。安装禁用 lifecycle scripts，依赖 `postinstall` 的包可能无法工作；运行 bin 会执行同一 app UID 下的 JS 代码。只使用审核过的可信包。本机 stdio MCP 的真机验证范围见下行。通用 CLI、TUI、原生 addon 和正式 Release 仍未覆盖。 |
-| Android 本机 stdio MCP | 含 NodeBridge 的内部 Debug 包 | 在“此 Android 设备”选择“已安装 npm MCP（stdio）”，再选择可信包及其 MCP bin。需要启动参数时，在 JSON 数组中逐项填写，例如 `["--mode", "read only"]`。每个字符串作为一个参数传给 bin，没有 shell 展开。参数随连接明文保存在应用私有目录，请勿填写密码或 Token。测试会启动该 bin、握手并读取功能目录；保存后打开应用会重新连接。最多可同时运行两个本机 stdio 会话，测试连接期间也会占用一个名额。两个名额均被占用时，新增测试会收到提示，已有会话继续运行。已在 LGE-AN10（Android 15，4 KB 页）的隔离 Debug 包上验证两个会话同时调用、重新打开运行时后恢复连接，以及删除其中一个后另一个仍可调用。 |
+| Android 本机 Node/npm/任意 CLI | 正式 Release 不支持 | 显式 `-Pa3Probe=true` 的 Debug 构建可在连接设置中安装精确版本 npm 包，并把已安装 JS bin 作为一次性 `cliAction` 接到 AndroidRuntimePort。这是内部验收能力，尚未进入可分发版本，不具备独立 UID 沙箱。安装禁用 lifecycle scripts，依赖 `postinstall` 的包可能无法工作；运行 bin 会执行同一 app UID 下的 JS 代码。只使用审核过的可信包。本机 stdio MCP 的真机验证范围见下行。通用 CLI、TUI、原生 addon 和正式 Release 仍未覆盖。 |
+| Android 本机 stdio MCP | 含 NodeBridge 的内部验收包 | 在“此 Android 设备”选择“已安装 npm MCP（stdio）”，再选择可信包及其 MCP bin。需要启动参数时，在 JSON 数组中逐项填写，例如 `["--mode", "read only"]`。每个字符串作为一个参数传给 bin，没有 shell 展开。参数随连接明文保存在应用私有目录，请勿填写密码或 Token。测试会启动该 bin、握手并读取功能目录；保存后打开应用会重新连接。最多可同时运行两个本机 stdio 会话，测试连接期间也会占用一个名额。两个名额均被占用时，新增测试会收到提示，已有会话继续运行。已在 LGE-AN10（Android 15，4 KB 页）的隔离 Debug 包上验证两个会话同时调用、重新打开运行时后恢复连接，以及删除其中一个后另一个仍可调用。 |
 
 手机界面按 Android 的连接、调用、活动和播放器场景组织；它和 macOS 共用 Flutter/Dart 产品代码、领域模型及运行契约。共享页面不代表两端具有相同的本机执行能力。
 
+开发人员可按 [A4 隔离 Release 验证](android-a4-progress.md#2026-12-08-隔离-release-验证本机-nodenpm-和-cli)构建使用测试签名的 `.integration` 验收包。LGE-AN10 已验证该包的本机 npm 安装、CLI、终端输出与 stdio MCP。普通 Release 仍不含 NodeBridge。
+
 ## 在手机终端运行 npm CLI
 
-包含本机 NodeBridge 终端的 Debug 包会在已就绪的 npm CLI 命令运行页显示「终端」。填写参数并确认后即可打开交互会话。可以输入文本、使用「中断程序」向当前命令发送 SIGINT，或返回运行页关闭会话。普通 Release 仍通过 Mac Host 使用交互终端。
+包含本机 NodeBridge 的内部验收包会在已就绪的 npm CLI 命令运行页显示「终端」。填写参数并确认后即可打开交互会话。可以输入文本、使用「中断程序」向当前命令发送 SIGINT，或返回运行页关闭会话。普通 Release 仍通过 Mac Host 使用交互终端。
 
 ## 更新或重装本机 npm 包
 
@@ -66,7 +68,7 @@ Release APK/AAB 现已可构建，AAB 通过 Bundletool 1.18.3 校验；APK/AAB 
 | 现象 | 处理 |
 | --- | --- |
 | 无法安装或系统提示安装来源 | 只在内部测试设备安装本地 Debug APK，并核对包来源。当前没有正式 Release 签名或 Play 发布包。 |
-| 普通 Release 没有手机 CLI/npm 适配器 | NodeBridge 仅包含在显式 opt-in Debug 构建。普通 CLI、TUI 或 stdio MCP 可配置在 Mac Host，再从手机选择 Mac 执行目标；Debug 本机 npm bin 的限制见下行和 [A4 实验记录](android-a4-progress.md)。 |
+| 普通 Release 没有手机 CLI/npm 适配器 | NodeBridge 只出现在显式启用的内部 Debug 或隔离 Release 验收包。普通 CLI、TUI 或 stdio MCP 可配置在 Mac Host，再从手机选择 Mac 执行目标；Debug 本机 npm bin 的限制见下行和 [A4 实验记录](android-a4-progress.md)。 |
 | HTTP MCP 握手失败 | 检查 URL、服务进程、网络、HTTPS 证书、Token 和 Streamable HTTP 支持；Token 单独填写，不放入 URL。远程服务不要使用明文 HTTP。 |
 | Mac Host 离线或找不到 | 确认 Mac 和 Host 服务仍运行、两端网络可达、邀请未过期且配对未撤销；需要时从 Mac 重新生成邀请并批准。 |
 | 功能显示无权限 | 检查 Mac 上本设备的授权范围及该连接的逐项权限。仅重新连接不会自动扩大授权。 |

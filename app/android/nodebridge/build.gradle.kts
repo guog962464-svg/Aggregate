@@ -9,8 +9,13 @@ android {
     val a3Probe = providers.gradleProperty("a3Probe").orNull == "true"
     val isolatedIntegration =
         providers.gradleProperty("aggregateIsolatedIntegration").orNull == "true"
+    val isolatedNodeRelease =
+        providers.gradleProperty("a4IsolatedNodeRelease").orNull == "true"
     require(!a4Node26Probe || (a3Probe && isolatedIntegration)) {
-        "The Node 26 candidate is restricted to the isolated A4 Debug integration build"
+        "The Node 26 candidate requires the isolated A4 integration build"
+    }
+    require(!isolatedNodeRelease || (a3Probe && isolatedIntegration && a4Node26Probe)) {
+        "a4IsolatedNodeRelease requires a3Probe, a4Node26Probe and aggregateIsolatedIntegration"
     }
     val node26InputRoot = providers.gradleProperty("a4Node26InputRoot").orNull
     require(!a4Node26Probe || !node26InputRoot.isNullOrBlank()) {
@@ -34,19 +39,20 @@ android {
     if (a4Node26Probe) {
         gradle.taskGraph.whenReady {
             val nodeRuntimeTasks = allTasks.filter {
-                it.path.startsWith(":app:") || it.path.startsWith(":nodebridge:")
+                it.path.startsWith(":app:") || it.path.startsWith(":nodebridge:") ||
+                    it.path.startsWith(":nodeprobe:")
             }
-            val nonDebugTasks = nodeRuntimeTasks.filter {
-                val isNonDebugVariant =
-                    it.name.contains("Release", ignoreCase = true) ||
-                        it.name.contains("Profile", ignoreCase = true)
-                isNonDebugVariant &&
-                    !it.name.contains("Debug", ignoreCase = true) &&
-                    it.name != "preProfileBuild"
+            val disallowedTasks = nodeRuntimeTasks.filter {
+                val release = it.name.contains("Release", ignoreCase = true)
+                // Release ART/Startup Profile tasks are part of assembleRelease.
+                val profile = !release && it.name.contains("Profile", ignoreCase = true)
+                val permittedRelease = isolatedNodeRelease && !it.path.startsWith(":nodeprobe:")
+                (profile || (release && !permittedRelease)) &&
+                    !it.name.contains("Debug", ignoreCase = true) && it.name != "preProfileBuild"
             }
-            require(nonDebugTasks.isEmpty()) {
-                "The Node 26 candidate can only be used by Debug Gradle tasks; " +
-                    "non-Debug tasks: ${nonDebugTasks.joinToString { it.path }}"
+            require(disallowedTasks.isEmpty()) {
+                "The Node 26 candidate requires Debug or an explicit isolated Release; " +
+                    "disallowed tasks: ${disallowedTasks.joinToString { it.path }}"
             }
         }
     }
@@ -72,6 +78,7 @@ android {
     defaultConfig {
         minSdk = 24
         buildConfigField("boolean", "A4_NODE26_PROBE", a4Node26Probe.toString())
+        buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", "false")
         ndk {
             abiFilters += if (allProbeAbis) {
                 listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -88,6 +95,12 @@ android {
                     )
                 }
             }
+        }
+    }
+
+    buildTypes {
+        release {
+            buildConfigField("boolean", "A4_ISOLATED_NODE_RELEASE", isolatedNodeRelease.toString())
         }
     }
 

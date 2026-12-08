@@ -28,6 +28,10 @@ include(":app")
 // The separate probe app and its JNI library are included only when explicitly
 // requested by a Node probe build or integration test.
 if (providers.gradleProperty("a3Probe").orNull == "true") {
-    include(":nodeprobe")
+    // Flutter invokes an unqualified assembleRelease. Exclude the standalone
+    // consumer entirely when building the isolated Node 26 Release application.
+    if (providers.gradleProperty("a4IsolatedNodeRelease").orNull != "true") {
+        include(":nodeprobe")
+    }
     include(":nodebridge")
 }

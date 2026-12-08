@@ -62,12 +62,25 @@ internal class NodeProbeChannel(
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
-            if (call.method == "capabilities") {
-                result.success(mapOf("packaged" to false, "entrypoints" to emptyList<String>()))
-            } else {
-                result.error("unavailable", "Node probe is debug-only", null)
+            if (!BuildConfig.A4_ISOLATED_NODE_RELEASE ||
+                context.packageName != "io.github.guog962464.aggregate.integration"
+            ) {
+                if (call.method == "capabilities") {
+                    result.success(mapOf("packaged" to false, "entrypoints" to emptyList<String>()))
+                } else {
+                    result.error("unavailable", "Local Node runtime is unavailable in this build", null)
+                }
+                return
             }
-            return
+            // Keep the lab entrypoints and deliberate crash hook out of Release.
+            val packageAction = call.method == "runAllowlistedAction" &&
+                call.argument<String>("action") in setOf(
+                    "npmInstallPackage", "npmRemovePackage", "npmCleanupRemovedPackage", "runInstalledCli",
+                )
+            if (call.method != "capabilities" && call.method != "cancel" && !packageAction) {
+                result.notImplemented()
+                return
+            }
         }
         if (call.method == "crash") {
             val service = remote

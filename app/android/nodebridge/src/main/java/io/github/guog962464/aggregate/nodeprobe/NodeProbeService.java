@@ -4,6 +4,7 @@ import io.github.guog962464.aggregate.nodebridge.BuildConfig;
 
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
@@ -66,6 +67,14 @@ public final class NodeProbeService extends Service {
     }
 
     private boolean handle(Message request) {
+        boolean node26Release = BuildConfig.A4_NODE26_PROBE &&
+                (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0;
+        if (node26Release && (!BuildConfig.A4_ISOLATED_NODE_RELEASE ||
+                !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
+                request.sendingUid != android.os.Process.myUid())) {
+            return true;
+        }
+        if (node26Release && request.what == CRASH) return true;
         if (request.what == CRASH || request.what == CANCEL) {
             if (isActiveControlRequest(request)) {
                 if (request.what == CRASH) {
@@ -91,20 +100,25 @@ public final class NodeProbeService extends Service {
             int id = request.arg1;
             try {
                 System.loadLibrary("aggregate_node_probe");
+                JSONArray entrypoints = new JSONArray();
+                JSONArray actions = new JSONArray();
+                if (!node26Release) {
+                    entrypoints.put("a3-fixed").put("a4-node-version");
+                    actions.put("nodeVersion").put("npmVersion").put("json5CliVersion").put("npmInstallFixture");
+                }
+                entrypoints.put("a4-user-package");
+                actions.put("npmInstallPackage").put("npmRemovePackage")
+                        .put("npmCleanupRemovedPackage").put("runInstalledCli");
                 JSONObject detail = new JSONObject()
                         .put("packaged", true)
                         .put("protocol", 1)
                         .put("applicationId", getPackageName())
-                        .put("entrypoints", new JSONArray()
-                                .put("a3-fixed").put("a4-node-version").put("a4-user-package"))
+                        .put("entrypoints", entrypoints)
                         .put("headerVersion", nativeHeaderVersion())
                         .put("npm", false)
                         .put("cli", false)
                         .put("profiles", false)
-                        .put("probeActions", new JSONArray()
-                                .put("nodeVersion").put("npmVersion").put("json5CliVersion")
-                                .put("npmInstallFixture").put("npmInstallPackage")
-                                .put("npmRemovePackage").put("npmCleanupRemovedPackage").put("runInstalledCli"));
+                        .put("probeActions", actions);
                 JSONArray installedPackages = readInstalledPackagesCapability(getDataDir(), getFilesDir());
                 detail.put("installedPackages", installedPackages);
                 if (installedPackages.length() > 0) {
@@ -132,6 +146,11 @@ public final class NodeProbeService extends Service {
         final int delayMs = request.getData().getInt("delayMs", 0);
         final boolean fail = request.getData().getBoolean("fail", false);
         final String entrypoint = request.getData().getString("entrypoint", "a3-fixed");
+        if (node26Release && (!"a4-user-package".equals(entrypoint) || delayMs != 0 || fail)) {
+            send(reply, ERROR, "Only package operations are available in isolated Release",
+                    -1, 0, requestId, "invalidEntrypoint", false);
+            return true;
+        }
         String cliArgsJson = request.getData().getString("cliArgsJson", "[\"--version\"]");
         final String npmAction = request.getData().getString("npmAction");
         final String packageSpec = request.getData().getString("packageSpec");
