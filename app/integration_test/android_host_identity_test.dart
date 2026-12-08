@@ -23,10 +23,8 @@ void main() {
       final message = Uint8List.fromList(
         utf8.encode('aggregate-host-pairing-v1'),
       );
-      expect(
-        (await identityStore.sign(message)).length,
-        inInclusiveRange(64, 80),
-      );
+      final firstSignature = await identityStore.sign(message);
+      expect(firstSignature.length, inInclusiveRange(64, 80));
 
       final rotated = await identityStore.rotate();
       expect(rotated.deviceId, isNot(first.deviceId));
@@ -34,10 +32,17 @@ void main() {
       final persisted = await identityStore.loadOrCreate();
       expect(persisted.deviceId, rotated.deviceId);
       expect(persisted.publicKeySpki, rotated.publicKeySpki);
-      expect(
-        (await identityStore.sign(message)).length,
-        inInclusiveRange(64, 80),
-      );
+      final rotatedSignature = await identityStore.sign(message);
+      expect(rotatedSignature.length, inInclusiveRange(64, 80));
+
+      // Only public test keys and signatures over the fixed fixture message.
+      final fixture = jsonEncode({
+        'originalPublicKey': base64Encode(first.publicKeySpki),
+        'originalSignature': base64Encode(firstSignature),
+        'rotatedPublicKey': base64Encode(rotated.publicKeySpki),
+        'rotatedSignature': base64Encode(rotatedSignature),
+      });
+      debugPrint('A5_HOST_IDENTITY_SIGNATURE_FIXTURE $fixture');
 
       debugPrint('A5_HOST_IDENTITY_TEST_COMPLETED');
     },
