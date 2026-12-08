@@ -776,3 +776,9 @@ LGE-AN10 4 KiB 通过实际 npm 安装的 `semver@7.5.4`、`lru-cache` 和 `yall
 宿主 14/14 测试包括受控模拟 npm 安装，把 `leaf@1` 与某依赖内的 `leaf@2` 封存为两个实例，用实际 loader 验证输出 `outer:inner`。LGE-AN10 4 KiB 将同样结构预置为 v3 测试快照，通过 RuntimePort 和独立 Binder Worker 验证相同输出和退出 0。同场景继续实际安装官方 registry 的 semver 7.5.4 平铺闭包，验证版本范围计算和传递依赖篡改拒绝。尚未用真实 registry 包在真机重现嵌套多版本的安装。
 
 首轮平铺回归在定位测试连接时因比较 ID 对象而失败，修正为比较 ID 值后通过。最终 runner `--run-device --scenario isolated-cli` 退出 0，标记窗口无崩溃；隔离包已卸载，桌面前台。APK SHA-256 `452d884537949ac117a43a2197560432459b7a68ca241777dedb91f0823f4894`，日志 `/private/tmp/aggregate-nested-graph-device.HPlZsb`。Python 52/52、Dart 定向分析和 standalone semver loader 通过。正式签名 Release、16 KiB 实机、独立 UID MCP/PTY 仍开放。
+
+### 2026-12-08：独立 CLI 的 CommonJS 条件导出和 Node shebang 入口
+
+封存快照支持根导出、精确子路径和按声明顺序匹配的嵌套 `node`、`require`、`default` 条件。导出目标必须是当前包内实际存在的快照文件。显式封闭或未声明的子路径拒绝访问，不会通过 `main` 改走其他入口。支持带精确 Node shebang 的无扩展名 CLI，且在快照读取时再次检查头部。当前仍不支持导出通配/数组、imports、ESM、`module-sync` 和原生附件。[Node 包与条件导出](https://nodejs.org/api/packages.html#conditional-exports)
+
+LGE-AN10 4 KiB 上，RuntimePort 从 registry 安装 `uuid@8.3.2` 并经独立 UID Worker 运行其无扩展名入口，得到符合 v4 的 UUID 和退出码 0。预置的嵌套依赖夹具另验证了 `require` 条件、精确公开子路径、显式封闭路径和同名多版本；UUID 的版本命令本身不验证其所有 exports。测试标记、runner 退出 0、标记窗口崩溃审计通过，隔离包已卸载、Launcher 前台。APK SHA-256 `46b6ad89b407f9b86c17ec39342159e3927afb83982bec916ddc6141a86a9a65`，日志 `/private/tmp/aggregate-isolated-exports.naSGgt`。宿主模拟安装夹具曾因生成脚本的换行转义失败，修正后 JS 14/14；Python runner 52/52、Dart 定向分析通过。独立 UID MCP/PTY、正式 Release 与 16 KiB 实机仍开放。

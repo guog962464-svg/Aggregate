@@ -178,6 +178,18 @@ function resolvePackageRoot(installRoot, packageName) {
   return expectedRoot;
 }
 
+function hasNodeShebang(file) {
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  try {
+    if (!fs.fstatSync(fd).isFile()) return false;
+    const head = Buffer.alloc(32);
+    const bytes = fs.readSync(fd, head, 0, head.length, 0);
+    return /^#!(?:\/usr\/bin\/env node|\/usr\/bin\/node)\r?\n/.test(head.toString('latin1', 0, bytes));
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function resolvePackageFile(packageRoot, target, expectedRoot) {
   if (typeof target !== 'string' || target.length === 0 || target.includes('\0')) return null;
   const root = fs.realpathSync(packageRoot);
@@ -194,7 +206,8 @@ function resolvePackageFile(packageRoot, target, expectedRoot) {
   const stat = fs.statSync(realFile);
   const extension = path.extname(realFile).toLowerCase();
   if (!stat.isFile() || stat.size > 8 * 1024 * 1024 ||
-      !['.js', '.cjs', '.mjs'].includes(extension)) return null;
+      (!['.js', '.cjs', '.mjs'].includes(extension) &&
+       (extension !== '' || !hasNodeShebang(realFile)))) return null;
   return {absolute: realFile, relative: path.relative(root, realFile).split(path.sep).join('/')};
 }
 
@@ -590,7 +603,7 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       const manifest = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
       if (manifest.name !== packageName || manifest.version !== locked.version ||
           (manifest.type !== undefined && manifest.type !== 'commonjs') ||
-          manifest.exports !== undefined || manifest.imports !== undefined ||
+          manifest.imports !== undefined ||
           Object.keys(manifest.optionalDependencies ?? {}).length !== 0 ||
           Object.keys(manifest.peerDependencies ?? {}).length !== 0) return null;
       candidates.set(key, {root, version: locked.version, dependencies: Object.keys(manifest.dependencies ?? {})});
@@ -618,7 +631,9 @@ function isolatedCliSeal(installRoot, packageRoot, name, version, binFiles) {
       pending.push(...item.dependencies.map(dependency => resolveDependency(current, dependency)));
     }
     if (reachable.size !== candidates.size || candidates.get(rootKey)?.root !== packageRoot) return null;
-    const bins = Object.entries(binFiles).filter(([, entry]) => /\.(?:cjs|js)$/.test(entry));
+    const bins = Object.entries(binFiles).filter(([, entry]) =>
+      /\.(?:cjs|js)$/.test(entry) ||
+      (path.extname(entry) === '' && hasNodeShebang(path.join(packageRoot, entry))));
     if (bins.length === 0) return null;
 
     let bytes = 0;

@@ -41,6 +41,53 @@ function moduleCandidate(name, floor) {
   return fileCandidate(directory + 'index');
 }
 
+// Support exact CommonJS exports. Unsupported forms never fall through
+// to package main or expose an undeclared subpath.
+function conditionalTarget(target, conditions) {
+  if (target === null || typeof target === 'string') return target;
+  if (!target || typeof target !== 'object' || Array.isArray(target)) {
+    throw new Error('Unsupported snapshot export target');
+  }
+  for (const [condition, value] of Object.entries(target)) {
+    if (condition.startsWith('.')) throw new Error('Invalid nested export condition');
+    if (!conditions.has(condition)) continue;
+    const match = conditionalTarget(value, conditions);
+    if (match !== undefined) return match;
+  }
+  return undefined;
+}
+
+function exportedModule(exports, subpath, floor, context) {
+  const key = subpath ? './' + subpath : '.';
+  let target = exports;
+  if (exports && typeof exports === 'object' && !Array.isArray(exports)) {
+    const keys = Object.keys(exports);
+    if (keys.some(name => name.startsWith('.'))) {
+      if (keys.some(name => !name.startsWith('.'))) throw new Error('Invalid snapshot export map');
+      target = Object.hasOwn(exports, key) ? exports[key] : undefined;
+    } else if (key !== '.') {
+      target = undefined;
+    }
+  } else if (key !== '.') {
+    target = undefined;
+  }
+  const conditions = new Set(['default']);
+  for (const name of ['node', 'require']) {
+    if (context.conditions.includes(name)) conditions.add(name);
+  }
+  const selected = target === undefined ? undefined : conditionalTarget(target, conditions);
+  if (typeof selected !== 'string' || !selected.startsWith('./') ||
+      selected.slice(2).split('/').some(part =>
+        !/^[a-zA-Z0-9._~-]+$/.test(part) || ['.', '..', 'node_modules'].includes(part))) {
+    throw new Error('Module is not exported by snapshot package');
+  }
+  const name = floor + selected.slice(2);
+  if (!hasModule(name) || packageRootOf(name) !== floor) {
+    throw new Error('Snapshot export target is unavailable');
+  }
+  return name;
+}
+
 registerHooks({
   resolve(specifier, context, next) {
     if (isBuiltin(specifier) || !context.parentURL?.startsWith(fixtureRoot)) {
@@ -49,6 +96,7 @@ registerHooks({
     const parent = context.parentURL.slice(fixtureRoot.length);
     let name;
     let floor;
+    let exported;
     if (specifier.startsWith('./') || specifier.startsWith('../')) {
       floor = packageRootOf(parent);
       const target = new URL(specifier, context.parentURL).href;
@@ -60,6 +108,10 @@ registerHooks({
       floor = dependencyRoot(parent, owner);
       if (!packageRoots.includes(floor)) throw new Error('Module absent from lock snapshot');
       const subpath = parts.slice(owner.split('/').length).join('/');
+      const manifest = JSON.parse(fixtureFiles[floor + 'package.json']);
+      if (manifest.exports != null) {
+        exported = exportedModule(manifest.exports, subpath, floor, context);
+      }
       const target = new URL(floor + subpath, fixtureRoot).href;
       if (target !== fixtureRoot + floor.slice(0, -1) && !target.startsWith(fixtureRoot + floor)) {
         throw new Error('Import escapes snapshot dependency');
@@ -67,7 +119,7 @@ registerHooks({
       name = target.slice(fixtureRoot.length);
       if (name === floor.slice(0, -1)) name = floor;
     }
-    const candidate = moduleCandidate(name, floor);
+    const candidate = exported ?? moduleCandidate(name, floor);
     if (!candidate || (floor && packageRootOf(candidate) !== floor)) {
       throw new Error('Module absent from snapshot package');
     }

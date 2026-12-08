@@ -66,12 +66,13 @@ internal object InstalledCliSnapshot {
                 })
         }
         require(name.matches(packageName) &&
-            (entry.endsWith(".js") || entry.endsWith(".cjs")) &&
+            (entry.endsWith(".js") || entry.endsWith(".cjs") || File(entry).extension.isEmpty()) &&
             metadata.getJSONObject("binFiles").optString(bin) == entry &&
             files in 1..maxFiles && bytes in 1..maxBytes)
         val root = File(version, "install/node_modules/$name")
         val modules = JSONObject()
         val rows = sortedMapOf<String, String>()
+        val prefix = if (packages == null) "" else "node_modules/$name/"
         var remaining = bytes
 
         fun visit(directory: File, relative: String, depth: Int) {
@@ -89,13 +90,16 @@ internal object InstalledCliSnapshot {
                 val content = readBounded(file, remaining)
                 remaining -= content.size
                 rows[path] = sha256(content)
-                if (path.endsWith(".js") || path.endsWith(".cjs") || path.endsWith(".json")) {
-                    modules.put(path, Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString())
+                if (path.endsWith(".js") || path.endsWith(".cjs") || path.endsWith(".json") || path == prefix + entry) {
+                    val source = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString()
+                    if (path == prefix + entry && File(entry).extension.isEmpty()) {
+                        require(source.lineSequence().first() in setOf("#!/usr/bin/env node", "#!/usr/bin/node"))
+                    }
+                    modules.put(path, source)
                 }
             }
         }
 
-        val prefix = if (packages == null) "" else "node_modules/$name/"
         if (packages == null) {
             visit(root, "", 1)
         } else {

@@ -318,8 +318,58 @@ void main() {
             RunState.succeeded,
             reason: nestedResult.failure?.message,
           );
-          expect(nestedResult.blocks.first.value, 'outer:inner\n');
+          expect(
+            nestedResult.blocks.first.value,
+            'outer:inner:outer\nblocked\n',
+          );
           expect((nestedResult.blocks.last.value as Map)['exitCode'], 0);
+          final uuidOperation = await runtime.installNpmPackage(
+            const NpmPackageSpec(name: 'uuid', version: '8.3.2'),
+          );
+          final uuidInstalled =
+              (await runtime
+                      .watchNpmPackageOperation(uuidOperation)
+                      .toList()
+                      .timeout(const Duration(minutes: 3)))
+                  .last;
+          expect(
+            uuidInstalled.state,
+            NpmPackageOperationState.succeeded,
+            reason: uuidInstalled.failure?.message,
+          );
+          final uuidId = uuidInstalled.installedPackage!.id;
+          expect(
+            await isolatedClient.supportsIsolatedCli(uuidId, 'uuid'),
+            isTrue,
+          );
+          final uuidConnection = await runtime.addConnection(
+            ConnectionSpec(
+              kind: ConnectionKind.cli,
+              label: 'Isolated UUID',
+              npmCli: NpmCliReference(packageId: uuidId, bin: 'uuid'),
+            ),
+          );
+          final uuid =
+              (await runtime.searchCapabilities(const SearchQuery('uuid')))
+                  .singleWhere(
+                    (item) =>
+                        item.id.connection.value == uuidConnection.id.value,
+                  );
+          final uuidResult = await invoke('v4', id: uuid.id);
+          expect(
+            uuidResult.state,
+            RunState.succeeded,
+            reason: uuidResult.failure?.message,
+          );
+          expect(
+            uuidResult.blocks.first.value,
+            matches(
+              RegExp(
+                r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n$',
+              ),
+            ),
+          );
+          expect((uuidResult.blocks.last.value as Map)['exitCode'], 0);
         } finally {
           await runtime.dispose();
         }
@@ -344,7 +394,9 @@ Future<NpmPackageId> stageNestedSnapshot(Directory files) async {
     'node_modules/nested-cli': (
       name: 'nested-cli',
       version: '1.0.0',
-      source: "console.log(require('leaf') + ':' + require('middle'));",
+      source:
+          "console.log(require('leaf') + ':' + require('middle') + ':' + require('leaf/public'));"
+          "try { require('leaf/index.js'); } catch { console.log('blocked'); }",
     ),
     'node_modules/leaf': (
       name: 'leaf',
@@ -372,6 +424,15 @@ Future<NpmPackageId> stageNestedSnapshot(Directory files) async {
         'name': item.name,
         'version': item.version,
         if (item.name == 'nested-cli') 'bin': bins,
+        if (package.key == 'node_modules/leaf')
+          'exports': {
+            '.': {
+              'node': {'import': './unused.mjs', 'require': './index.js'},
+              'default': './wrong.js',
+            },
+            './public': './index.js',
+            './index.js': null,
+          },
       }),
       'index.js': item.source,
     };

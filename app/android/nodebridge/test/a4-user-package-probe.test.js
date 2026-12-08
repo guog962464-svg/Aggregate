@@ -71,9 +71,20 @@ function createFixture() {
       const packages = {
         'node_modules/nested-cli': {
           name, version, bin: {'nested-cli': 'index.js'}, dependencies: {leaf: '1.0.0', middle: '1.0.0'},
-          source: "console.log(require('leaf') + ':' + require('middle'));",
+          source: [
+            "console.log(require('leaf') + ':' + require('middle') + ':' + require('leaf/public'));",
+            "try { require('leaf/index.js'); } catch { console.log('blocked'); }",
+          ].join(' '),
         },
-        'node_modules/leaf': {name: 'leaf', version: '1.0.0', source: "module.exports = 'outer';"},
+        'node_modules/leaf': {
+          name: 'leaf', version: '1.0.0',
+          exports: {
+            '.': {node: {import: './unused.mjs', require: './index.js'}, default: './wrong.js'},
+            './public': './index.js',
+            './index.js': null,
+          },
+          source: "module.exports = 'outer';",
+        },
         'node_modules/middle': {
           name: 'middle', version: '1.0.0', dependencies: {leaf: '2.0.0'}, source: "module.exports = require('leaf');",
         },
@@ -298,7 +309,7 @@ test('seals and resolves two locked copies of the same CommonJS package', (t) =>
      ${loader}`,
   ], {encoding: 'utf8', timeout: 10000});
   assert.equal(output.status, 0, output.stderr);
-  assert.equal(output.stdout, 'outer:inner\n');
+  assert.equal(output.stdout, 'outer:inner:outer\nblocked\n');
 });
 
 test('installs a pinned package without scripts, promotes atomically, and runs its JS bin', (t) => {
