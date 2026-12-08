@@ -797,3 +797,13 @@ LGE-AN10 恢复并留在桌面后，从 adc39d5 重新构建隔离 Release：flu
 - 隔离 APK 经 `python3 app/tool/run_android_release_cold_start.py --device AEMN022427001360 --page-size 4096 --apk "$out/integration.apk"` 退出 0。LGE-AN10 页大小现场为 4096，`LaunchState: COLD`，MainActivity 恢复且 PID 22909 存活，单次启动 TotalTime 2276 ms，runner 未见新匹配崩溃。确认测试包移除及 HONOR Launcher 前台。产物和日志在 `/private/tmp/aggregate-a8-b276563.wSXaay`。
 
 本轮未安装普通 APK 或 AAB，当前基线 AAB 分包未作设备复跑。正式签名、普通带 Node 产品 Release、生产 Host、历史 SIGABRT 根因及 16 KiB 物理设备运行仍待验收。
+
+### 2026-12-08 · 带独立 Node Worker 的隔离 Release AAB
+
+复用 `a481612` 的测试签名隔离 Release APK 和配对 AAB，SHA-256 分别为 `9de2d0aa667099fbdd755230102982ea38011b70aae0a7f24c9b67346c27e3a2` 与 `8a2daf9a2752d5b9d8bc2356707b3c5b1b7e99edc8cc3ec7185c6010d730ab99`。固定 Bundletool 1.18.3 从 LGE-AN10 获取 arm64 优先、API 35、560 dpi、zh-CN 设备规格，以测试证书依次执行 `build-apks --device-spec`、`extract-apks --device-spec`。四片 base、arm64、xxxhdpi、zh 均为 `io.github.guog962464.aggregate.integration`，版本号 8，使用相同测试证书，签名及 `zipalign -c -P 16 4` 通过。APKS SHA-256 `44f02cad07d9cb1e15a6fdce1f3240a8d5fb52c1d694744d35022e445dc8a2d6`。
+
+`verify_android_release_payload.py` 验证 APK、AAB 与所选分包的 1,794 项 base module 载荷一致，并通过 ELF/ZIP 对齐检查。结果 JSON 的 SHA-256 为 `efcf3b7c07c59aad857909c0bd577aef2011eee16ef17e2f6f3915635dd65906`。载荷比较范围为代码、资产、原生库及 Java 资源；Android 编译资源、清单和签名另行核对。
+
+真机 `run_android_release_cold_start.py --page-size 4096 --apk … --aab … --split-dir …` 退出 0，设备回读四片哈希一致，MainActivity 冷启动成功，PID 3800 存活，TotalTime 2772 ms。清理后再次安装同一组分包，回读哈希再度一致。临时同签 instrumentation 通过私有 Binder 获得应用 UID 11365、独立 Worker UID 99874、PID 6156、Node v26.14.0 与退出码 23。两个检查窗口未见新增匹配崩溃。隔离包、测试工具包均卸载，普通包安装状态一致、Launcher 前台。产物与两份运行日志在 `/private/tmp/aggregate-a4-release-uid-final.tBYi8L`。
+
+本轮证明当前隔离 Release 分包的 4 KiB 安装、冷启动和独立 Worker 固定脚本。真实 registry CLI/MCP 界面由同载荷的整包验收记录覆盖，分包上的 registry 界面流程未重复运行。普通产品 Release、生产签名、应用商店分发、16 KiB 设备和历史 SIGABRT 根因仍开放。
