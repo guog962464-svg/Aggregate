@@ -1,6 +1,7 @@
 from contextlib import redirect_stdout
 import hashlib
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -34,7 +35,47 @@ from run_android_a4_user_package_test import (
     preflight_device,
     validate_apk_identity,
     validate_node26_apk,
+    validate_node26_headers,
 )
+
+
+class Node26HeaderInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.source = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.header = self.source / "node-v26.14.0" / "src" / "node.h"
+        self.header.parent.mkdir(parents=True)
+        self.header.write_bytes(b"pinned header")
+        self.relative = self.header.relative_to(self.source).as_posix()
+        self.hashes = {self.relative: hashlib.sha256(self.header.read_bytes()).hexdigest()}
+        encoded = json.dumps(self.hashes, sort_keys=True, separators=(",", ":")).encode()
+        self.enterContext(patch(
+            "run_android_a4_user_package_test.NODE26_HEADER_INVENTORY_SHA256",
+            hashlib.sha256(encoded).hexdigest(),
+        ))
+
+    def test_accepts_exact_inventory_and_rejects_a_missing_file(self):
+        validate_node26_headers(self.source, self.hashes, 1)
+        self.header.unlink()
+        with self.assertRaisesRegex(PreflightError, "missing Node 26 source inputs"):
+            validate_node26_headers(self.source, self.hashes, 1)
+
+    def test_rejects_modified_header_with_a_matching_local_manifest(self):
+        self.header.write_bytes(b"edited header")
+        changed = {self.relative: hashlib.sha256(self.header.read_bytes()).hexdigest()}
+        with self.assertRaisesRegex(PreflightError, "differs from the pinned source archive"):
+            validate_node26_headers(self.source, changed, 1)
+        with self.assertRaisesRegex(PreflightError, "source input hash mismatch"):
+            validate_node26_headers(self.source, self.hashes, 1)
+
+    def test_rejects_extra_files_and_symlinks(self):
+        extra = self.header.with_name("unlisted.h")
+        extra.write_bytes(b"extra")
+        with self.assertRaisesRegex(PreflightError, "unexpected Node 26 source input"):
+            validate_node26_headers(self.source, self.hashes, 1)
+        extra.unlink()
+        extra.symlink_to(self.header)
+        with self.assertRaisesRegex(PreflightError, "unexpected symlink"):
+            validate_node26_headers(self.source, self.hashes, 1)
 
 
 class DevicePreflightTests(unittest.TestCase):

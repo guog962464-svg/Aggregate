@@ -56,6 +56,9 @@ NODE26_LIBRARIES = {
     "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
     "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
 }
+# SHA-256 of the sorted, compact JSON path-to-SHA map independently read
+# from the pinned Node source archive, using the preparer's source prefixes.
+NODE26_HEADER_INVENTORY_SHA256 = "5001ee90f45bbfe14205a3521e759eeb9a71bf3f5e8eaa36ef4bf584af9a8275"
 CRASH_AUDIT_TAG = "A4UserPackageRunner"
 CRASH_INDICATOR = re.compile(
     r"(?:pthread_mutex_lock called on a destroyed mutex|fatal signal|SIGABRT|"
@@ -243,27 +246,39 @@ def gradle_environment() -> dict[str, str]:
             != "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
         ):
             raise PreflightError("Node 26 source archive no longer matches its pinned SHA-256")
-        source_headers = input_root / "source" / "node-v26.14.0"
-        if not (source_headers / "src/node.h").is_file():
-            raise PreflightError("Node 26 source headers are missing")
-        header_hashes = manifest.get("headerFileSha256")
-        if not isinstance(header_hashes, dict) or len(header_hashes) != manifest.get(
-            "headerFilesExtracted"
-        ):
-            raise PreflightError("Node 26 extracted header hash inventory is incomplete")
-        for relative_path, expected_hash in header_hashes.items():
-            relative = Path(relative_path)
-            candidate = input_root / "source" / relative
-            if (
-                relative.is_absolute()
-                or ".." in relative.parts
-                or not candidate.is_file()
-                or _sha256_file(candidate) != expected_hash
-            ):
-                raise PreflightError(f"Node 26 extracted source input hash mismatch: {relative_path}")
+        validate_node26_headers(
+            input_root / "source",
+            manifest.get("headerFileSha256"),
+            manifest.get("headerFilesExtracted"),
+        )
         env["ORG_GRADLE_PROJECT_a4Node26Probe"] = "true"
         env["ORG_GRADLE_PROJECT_a4Node26InputRoot"] = str(input_root.resolve())
     return env
+
+
+def validate_node26_headers(source: Path, manifest_hashes: object, count: object) -> None:
+    if not isinstance(manifest_hashes, dict) or len(manifest_hashes) != count:
+        raise PreflightError("Node 26 extracted header hash inventory is incomplete")
+    encoded = json.dumps(manifest_hashes, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(encoded).hexdigest() != NODE26_HEADER_INVENTORY_SHA256:
+        raise PreflightError("Node 26 header inventory differs from the pinned source archive")
+    if not source.is_dir() or source.is_symlink():
+        raise PreflightError("Node 26 extracted source directory is missing or a symlink")
+    actual_files: set[str] = set()
+    for candidate in source.rglob("*"):
+        relative = candidate.relative_to(source).as_posix()
+        if candidate.is_symlink():
+            raise PreflightError(f"unexpected symlink in Node 26 source inputs: {relative}")
+        if candidate.is_dir():
+            continue
+        expected_hash = manifest_hashes.get(relative)
+        if expected_hash is None or not candidate.is_file():
+            raise PreflightError(f"unexpected Node 26 source input: {relative}")
+        if _sha256_file(candidate) != expected_hash:
+            raise PreflightError(f"Node 26 extracted source input hash mismatch: {relative}")
+        actual_files.add(relative)
+    if missing := manifest_hashes.keys() - actual_files:
+        raise PreflightError(f"missing Node 26 source inputs: {sorted(missing)}")
 
 
 def _sha256_stream(source: BinaryIO) -> str:

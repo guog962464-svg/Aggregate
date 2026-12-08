@@ -574,3 +574,9 @@ LGE-AN10 / Android 15 / 4 KB 隔离测试进入本机 npm CLI 终端页，使用
 Dart 订阅暂停时，终端和本机 stdio MCP 的共享读取端停止发出新的 Android 读取请求。允许已经派发的一次读取完成；订阅恢复后继续读取，关闭时也会唤醒等待中的读取循环，使暂停状态不会挡住清理。
 
 回归先在旧版观测到订阅暂停后仍发出 9 次读取，再验证改动后的暂停、恢复以及暂停期间关闭。相关宿主测试 46/46，定向分析通过。Node 26 隔离 stdio APK build-only 通过身份、签名及 10 个 arm64 库的 ELF/ZIP 对齐检查，SHA-256 2b1fdde5284abeb880a5ecc92bf7df32b1760eb3fe54266a788f67e607319870。本轮未执行实体机压力测试。
+
+### 2026-12-08 绑定 Node 26 头文件到固定源码归档
+
+从 SHA-256 已固定的 Node v26.14.0 tar.xz 独立枚举 src、V8 include 和 libuv include 三个前缀下的 617 个构建输入文件。逐个比对准备目录与归档完全一致。将按路径排序、无多余空白的 JSON 路径到 SHA-256 映射摘要固定为 5001ee90f45bbfe14205a3521e759eeb9a71bf3f5e8eaa36ef4bf584af9a8275。
+
+A4 runner 在启动构建前同时核对固定映射及实际文件。修改本地头后同时改写清单、缺失或额外输入、符号链接均被拒绝。Android 工具测试 69/69，Node 26 stdio APK build-only 通过，10 个 arm64 库 ELF 与 ZIP 对齐通过。APK SHA-256 仍为 2b1fdde5284abeb880a5ecc92bf7df32b1760eb3fe54266a788f67e607319870。该门禁核对实际编译输入，正式构建签名证明、最终 NOTICE 与发行法律审查仍待完成。
