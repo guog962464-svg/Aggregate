@@ -117,7 +117,7 @@ public class NodeStdioService extends Service {
         if (token != null && token.equals(owner.get())) Process.killProcess(Process.myPid());
     }
 
-    private static byte[][] encodeArguments(String[] args) {
+    static byte[][] encodeArguments(String[] args) {
         if (args == null || args.length > 32) throw new IllegalArgumentException("Invalid argv");
         byte[][] bytes = new byte[args.length][];
         int total = 0;

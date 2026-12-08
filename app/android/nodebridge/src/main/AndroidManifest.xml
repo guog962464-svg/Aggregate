@@ -13,5 +13,10 @@
             android:name="io.github.guog962464.aggregate.nodeprobe.SecondNodeStdioService"
             android:process=":mcp_node_2"
             android:exported="false" />
+        <service
+            android:name="io.github.guog962464.aggregate.nodeprobe.NodeIsolatedCliService"
+            android:process=":isolated_cli"
+            android:isolatedProcess="true"
+            android:exported="false" />
     </application>
 </manifest>

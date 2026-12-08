@@ -714,3 +714,9 @@ LGE-AN10 暂存 APK SHA-256 `1841927b4b79829c8900359c755743ec67f6a8d463c81d8b907
 宿主通过 `npm install --offline --ignore-scripts --no-audit --no-fund` 安装固定归档，生成脚本与直接使用归档生成的脚本逐字节一致，Node 输出 `1.2.3`。修改入口或以同内容的符号链接替换入口均拒绝生成。隔离 Worker 探针 APK 构建、测试签名及三份 arm64 ELF 对齐检查通过，APK SHA-256 `08e9860a45e32735f6fec6ff5dfd17fecf297ec5ec354b685a21e83a24d41975`。本轮未操作手机。该输入验证在宿主构建工具中运行，Android 应用仍需接入包 ID/bin 选择、内部 Binder、调用参数和退出回执。
 
 同一 Worker 的并发关闭请求现在共用终止结果。关闭尚未完成时，后续请求等待同一次资源回收和 Binder 终止结果；看门狗先完成时，迟到的结果不会重复释放资源或改写回执。Kotlin `StdioWorkerCloseTest` 2/2 通过，覆盖并发关闭超时和调用方加入服务断开时已开始的清理。隔离 Debug APK build-only 通过，SHA-256 `fe897ce002439c9103c1449ca7e665ae5306d86ae33d686d39c208f1a726a5f7`。本轮没有运行真机 Binder。
+
+### 2026-12-08：集成 APK 中的独立 UID CLI Worker
+
+隔离 Debug APK 现在声明非导出、独立 UID 的 `:isolated_cli` 服务。内部 AIDL 接受只读脚本描述符、argv 和三个独立标准流管道。Worker 不接收应用目录路径，并复用现有 UTF-8 参数校验。JNI 对脚本设 512 KiB 上限，拒绝可写描述符及非普通文件；每个进程只启动一次 Node。Node 自然返回时通过 Binder 传递退出码，描述符校验失败使用负值。若 Worker 在回复前退出或 Binder 断开，调用方没有退出回执，仍需按结果未知处理。
+
+隔离 Debug stdio runner build-only 退出 0，APK SHA-256 `327d1605c19504b4cf02c88275baedb54673589fb2900951c36f23945a3d2e9e`。合并后 manifest 实测 `exported=false`、`isolatedProcess=true`，APK ZIP 和 10 份 arm64 ELF 静态对齐检查通过。本轮未操作设备。此提交完成服务入口，应用端仍需选择并校验已安装包、绑定服务、并行收集管道输出、区分 Binder 退出回执与丢失，再从 RuntimePort 驱动真机用例。

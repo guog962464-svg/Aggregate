@@ -5,7 +5,10 @@
 
 #include <sys/ioctl.h>
 
+#include <cerrno>
+#include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 static int start_node(const std::vector<std::string>& arguments) {
@@ -27,6 +30,21 @@ static int start_node(const std::vector<std::string>& arguments) {
   argv.push_back(nullptr);
   const int result = node::Start(static_cast<int>(argv.size() - 1), argv.data());
   return result;
+}
+
+static bool append_argv(JNIEnv* env, jobjectArray arguments, std::vector<std::string>& args) {
+  // POSIX argv requires standard UTF-8, including four-byte characters.
+  const auto count = env->GetArrayLength(arguments);
+  for (jsize i = 0; i < count; ++i) {
+    auto bytes = static_cast<jbyteArray>(env->GetObjectArrayElement(arguments, i));
+    if (!bytes) return false;
+    const auto size = env->GetArrayLength(bytes);
+    auto& arg = args.emplace_back(size, '\0');
+    if (size) env->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte*>(arg.data()));
+    env->DeleteLocalRef(bytes);
+    if (env->ExceptionCheck()) return false;
+  }
+  return true;
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -128,16 +146,48 @@ Java_io_github_guog962464_aggregate_nodeprobe_NodeStdioService_nativeRun(
   if (!append_string(args, entry)) return;
   args.emplace_back("--aggregate-stdio");
   if (!append_string(args, id) || !append_string(args, bin)) return;
-  // POSIX argv requires standard UTF-8, including four-byte characters.
-  const auto count = env->GetArrayLength(arguments);
-  for (jsize i = 0; i < count; ++i) {
-    auto bytes = static_cast<jbyteArray>(env->GetObjectArrayElement(arguments, i));
-    if (!bytes) return;
-    const auto size = env->GetArrayLength(bytes);
-    auto& arg = args.emplace_back(size, '\0');
-    if (size) env->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte*>(arg.data()));
-    env->DeleteLocalRef(bytes);
-    if (env->ExceptionCheck()) return;
-  }
+  if (!append_argv(env, arguments, args)) return;
   _exit(start_node(args));
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeIsolatedCliService_nativeConnectStdio(
+    JNIEnv*, jclass, jint input, jint output, jint diagnostic) {
+  return aggregate_node::connect_stdio(input, output, diagnostic);
+}
+
+static int run_isolated_cli(JNIEnv* env, int script, jobjectArray arguments) {
+  constexpr size_t max_script_bytes = 512 * 1024;
+  struct stat info{};
+  const int flags = fcntl(script, F_GETFL);
+  if (script <= STDERR_FILENO || flags < 0 || (flags & O_ACCMODE) != O_RDONLY ||
+      fstat(script, &info) != 0 || !S_ISREG(info.st_mode) ||
+      info.st_size <= 0 || static_cast<uint64_t>(info.st_size) > max_script_bytes) {
+    return -1;
+  }
+  std::string source(static_cast<size_t>(info.st_size) + 1, '\0');
+  size_t offset = 0;
+  while (offset < source.size()) {
+    const ssize_t count = pread(script, source.data() + offset, source.size() - offset, offset);
+    if (count < 0 && errno == EINTR) continue;
+    if (count < 0) return -1;
+    if (count == 0) break;
+    offset += static_cast<size_t>(count);
+  }
+  if (offset != static_cast<size_t>(info.st_size)) return -1;
+  source.resize(offset);
+  if (source.find('\0') != std::string::npos) return -1;
+  std::vector<std::string> args{"node", "-e", std::move(source), "--"};
+  if (!append_argv(env, arguments, args)) return -1;
+  return start_node(args);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_github_guog962464_aggregate_nodeprobe_NodeIsolatedCliService_nativeRun(
+    JNIEnv* env, jclass, jint script, jobjectArray arguments) {
+  const int code = run_isolated_cli(env, script, arguments);
+  close(STDIN_FILENO);
+  close(STDOUT_FILENO);
+  close(STDERR_FILENO);
+  return code;
 }

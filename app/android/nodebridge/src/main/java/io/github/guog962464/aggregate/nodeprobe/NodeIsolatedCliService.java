@@ -1,0 +1,56 @@
+package io.github.guog962464.aggregate.nodeprobe;
+
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.os.Binder;
+import android.os.IBinder;
+import android.os.ParcelFileDescriptor;
+import android.os.Process;
+
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** One-shot CLI process. The app supplies a verified script snapshot through Binder. */
+public final class NodeIsolatedCliService extends Service {
+    private static final AtomicBoolean used = new AtomicBoolean();
+
+    private static native boolean nativeConnectStdio(int input, int output, int diagnostic);
+    private static native int nativeRun(int script, byte[][] arguments);
+
+    private final INodeIsolatedCliWorker.Stub worker = new INodeIsolatedCliWorker.Stub() {
+        @Override public int run(ParcelFileDescriptor script, String[] arguments,
+                ParcelFileDescriptor input, ParcelFileDescriptor output,
+                ParcelFileDescriptor diagnostic) {
+            try (script; input; output; diagnostic) {
+                int applicationUid = getApplicationInfo().uid;
+                if (Binder.getCallingUid() != applicationUid || Process.myUid() == applicationUid ||
+                        !"io.github.guog962464.aggregate.integration".equals(getPackageName()) ||
+                        (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+                    throw new SecurityException("Isolated CLI worker unavailable");
+                }
+                if (script == null || input == null || output == null || diagnostic == null) {
+                    throw new IllegalArgumentException("Missing worker descriptors");
+                }
+                byte[][] argv = NodeStdioService.encodeArguments(arguments);
+                if (!used.compareAndSet(false, true)) {
+                    throw new IllegalStateException("Worker already used");
+                }
+                System.loadLibrary("aggregate_node_probe");
+                if (!nativeConnectStdio(input.getFd(), output.getFd(), diagnostic.getFd())) {
+                    throw new IllegalArgumentException("Invalid worker descriptors");
+                }
+                input.close();
+                output.close();
+                diagnostic.close();
+                return nativeRun(script.getFd(), argv);
+            } catch (IOException failure) {
+                throw new IllegalStateException("Could not close worker descriptors", failure);
+            }
+        }
+    };
+
+    @Override public IBinder onBind(Intent intent) {
+        return worker;
+    }
+}
