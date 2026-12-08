@@ -161,6 +161,24 @@ A4 npm 运行器以 build-only 重建了 APK，SHA-256 与 LGE-AN10 已验工件
 
 POM 读取只接受 Maven `project` 根及标准或空命名空间，忽略其他命名空间中的同名元素。无直接 `name` 或 `url` 的 10 项单独标记；其余 94 项声明内容、104 项 POM 哈希及父坐标与上轮一致。CycloneDX 保留查询结果和来源，不据此填充 `licenses`。组件仍为 500，composition 仍为 `incomplete`。
 
-离线 Gradle 导出、26 个生成器单测及 XML 定向夹具通过。XML 夹具覆盖前缀 Maven 命名空间、忽略外来命名空间声明、仅有注释的许可条目以及拒绝错误根。Gradle 图 `/private/tmp/aggregate-a4-gradle-pom-query-1208.json` SHA-256 `99a202a86aa3a61fb0328877c04a5de37ab68fab958156b1b6fe0e004e214403`；CycloneDX `/private/tmp/aggregate-a4-node26-pom-query-1208.cdx.json` SHA-256 `9e8523daf0e1920e729588af3a178a660e434590feb2de03d2d8277ec5761c40`。发行许可、完整 NOTICE 与构建来源证明仍待复核。
+离线 Gradle 导出与 26 个生成器单测通过。一次性 XML 检查用临时脚本运行当时的解析代码片段，覆盖前缀 Maven 命名空间、忽略外来命名空间声明、仅有注释的许可条目以及拒绝错误根。Gradle 图 `/private/tmp/aggregate-a4-gradle-pom-query-1208.json` SHA-256 `99a202a86aa3a61fb0328877c04a5de37ab68fab958156b1b6fe0e004e214403`；CycloneDX `/private/tmp/aggregate-a4-node26-pom-query-1208.cdx.json` SHA-256 `9e8523daf0e1920e729588af3a178a660e434590feb2de03d2d8277ec5761c40`。发行许可、完整 NOTICE 与构建来源证明仍待复核。
 
 后续用同一提交输入和配置在线查询一次（移除 `--offline`），Gradle 退出 0，104/104 均通过 `MavenPomArtifact` 查询取得。104 个 POM 的哈希、声明和父坐标与离线记录相同，APK 哈希、运行时图和已解析 AAR/JAR 哈希也一致。在线成果 `/private/tmp/aggregate-a4-gradle-pom-online-1208.json` SHA-256 `a7dd3f5708939b4f3bd6d7594317a5b4e41243ad77349af6f45e93611b126b0d`，对应 `/private/tmp/aggregate-a4-node26-pom-online-1208.cdx.json` SHA-256 `812b970e44f0a43a1634ae691a2a02eda9f4da13341eb6435ece06cbd9e0f141`。本次可直接引用同配置下 Gradle 查询返回的 POM 原文。查询与运行时制品解析分别执行，尚无逐个组件的仓库源证明。
+
+### 2026-12-08 Node 26 隔离 Release 的 SBOM 与实际交付分包
+
+从 `16043ab` 以相同的四个隔离构建参数重建 Release APK，输出 SHA-256 与 LGE-AN10 真机使用的 `d4c0d77d8a8bc0950300d8454f77ca1cc66678547e0646e718ba15c527217f40` 一致。运行 `tool/android/export_gradle_runtime.init.gradle` 的 `:app:exportAggregateRuntimeGraph`，显式令 `aggregateGraphConfiguration=releaseRuntimeClasspath`。得到 95 个 Gradle 节点（89 Maven、6 个工程）、347 条运行时边与另外 96 条约束边。离线有 3 项仅能读取同坐标缓存；同配置联网查询返回全部 89 个 POM，原文字节、声明和制品哈希均与离线记录一致。
+
+用该 APK 与 Release 图生成 SBOM，Node 静态链接复用仍显式选 `--reuse-node26-static-link-by-library-hash`，只对同哈希的 `libnode.so` 继承链接清单。产物有 483 个组件及 294 条依赖记录，引用均可解，使用官方 [CycloneDX 1.6 JSON 格式](https://cyclonedx.org/docs/1.6/json/) 的 Draft 7 架构和格式检查为零错误；`compositions.aggregate` 仍为 `incomplete`。Gradle 部分描述解析输入，不推定每个类均被打入或保留。设备后来安装的 npm 包不属于发布容器内容。
+
+`app/tool/verify_android_release_payload.py` 现比较 AAB 的 `base/root/` 与 APK 根目录中对应的 Java 资源，并可用 `--report` 生成各容器及逐文件 SHA-256 的 JSON。APK、AAB 和设备 Bundletool 选出的四个 split 合集共 1,793 个文件逐字节一致，其中 77 个为新增覆盖的 Java 资源，包括 `META-INF/NOTICE.md` 和 AndroidX Annotation 的 `LICENSE.txt`。Android manifest、资源表、`res/` 与签名元数据独立于此载荷比较。原生 ELF 及每个可安装 APK 的 16 KiB ZIP 对齐检查通过。同一报告重复生成字节一致，相关比对与 ELF 检查单测 10/10 通过。本轮没有新设备操作。
+
+以下产物位于 `/private/tmp/aggregate-a4-node-release.1QAF7Q/`：
+
+| 文件 | SHA-256 |
+| --- | --- |
+| `release-gradle-runtime-online.json` | `40001910577256a6ee1a9efcdd18e4da8c3a2693eef71c5e6a76cb9ea64afb4c` |
+| `node-release-final.apk-online.cdx.json` | `35897a3da3af9d9912ee7f30494e598a16f27d333030d8a498ace29950509815` |
+| `release-base-payload.json` | `9ff9ed6c8db3eab90aefcce5fbedf5aa8f96efe7a5ed58e5a2693a11bb6c4d54` |
+
+该记录将 License/NOTICE 文件是否随交付可验证地绑定到本次产物。完整法律义务、构建证明、正式签名、16 KiB 实体运行仍未验收。

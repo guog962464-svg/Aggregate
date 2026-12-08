@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -74,3 +76,26 @@ class ReleasePayloadTest(unittest.TestCase):
     def test_rejects_overlapping_payload_even_if_identical(self):
         with self.assertRaisesRegex(ValueError, "duplicate payload"):
             inventory([self.apk, self.apk])
+
+    def test_report_binds_java_notice_to_all_delivery_archives(self):
+        notice = "META-INF/NOTICE.md"
+        data = b"packaged Java notice"
+        with ZipFile(self.apk, "a") as apk, ZipFile(self.aab, "a") as aab:
+            apk.writestr(notice, data)
+            apk.writestr("META-INF/APK.SF", b"container signature metadata")
+            aab.writestr("base/root/" + notice, data)
+        part = self.parts / "base.apk"
+        self.write(part, {**self.base, notice: data})
+        report = self.root / "verified.json"
+        self.assertEqual(verify(self.apk, self.aab, [self.parts], report=report), 6)
+        evidence = json.loads(report.read_text())
+        self.assertEqual(evidence["entries"][notice], hashlib.sha256(data).hexdigest())
+        self.assertNotIn("META-INF/APK.SF", evidence["entries"])
+        self.assertEqual(evidence["aab"]["sha256"], hashlib.sha256(self.aab.read_bytes()).hexdigest())
+        self.assertEqual(evidence["splitSelections"][0][1]["sha256"], hashlib.sha256(part.read_bytes()).hexdigest())
+        self.assertFalse(evidence["alignment16KiBChecked"])
+        self.write(part, {**self.base, notice: b"incorrect notice"})
+        failed = self.root / "failed.json"
+        with self.assertRaisesRegex(ValueError, "changed=.*NOTICE.md"):
+            verify(self.apk, self.aab, [self.parts], report=failed)
+        self.assertFalse(failed.exists())

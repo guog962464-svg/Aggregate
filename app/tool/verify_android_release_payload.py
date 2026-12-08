@@ -1,12 +1,13 @@
-"""Compare Aggregate's base-module arm64 code and assets across delivery formats.
+"""Compare Aggregate's base-module code, assets and Java resources across formats.
 
-Supply the ordinary APK, its AAB, and one or more directories returned by
-bundletool extract-apks. Resource tables and manifests are rewritten by
-bundletool and are outside this byte comparison. With --zipalign, also check
-ELF alignment and the ZIP alignment of each selected APK. No device or keys are used.
+Supply an APK, its AAB, and one or more directories returned by bundletool
+extract-apks. Android resources, manifests and APK signing metadata are
+outside this comparison. This covers the base module, including base/root.
+With --zipalign, also check ELF and APK ZIP alignment. No device or keys are used.
 """
 import argparse
 import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -23,12 +24,24 @@ def logical_name(name, bundle):
         if not name.startswith("base/"):
             return None
         name = name.removeprefix("base/")
+        if name.startswith("root/"):
+            return name.removeprefix("root/")
         if not name.startswith(("lib/", "assets/")):
             dex = re.fullmatch(r"dex/(classes(?:[0-9]+)?\.dex)", name)
             return dex[1] if dex else None
-    if name.startswith(("lib/", "assets/")) or re.fullmatch(r"classes(?:[0-9]+)?\.dex", name):
-        return name
-    return None
+    if name in {"AndroidManifest.xml", "resources.arsc", "stamp-cert-sha256"} or name.startswith("res/"):
+        return None
+    if re.fullmatch(r"META-INF/(MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC)|SIG-[^/]+)",
+                    name, re.IGNORECASE):
+        return None
+    return name
+
+
+def stream_digest(stream):
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1 << 20), b""):
+        digest.update(chunk)
+    return digest.digest()
 
 
 def inventory(paths, *, bundle=False):
@@ -41,11 +54,8 @@ def inventory(paths, *, bundle=False):
                     continue
                 if name in files:
                     raise ValueError(f"{path}: duplicate payload {name}")
-                digest = hashlib.sha256()
                 with archive.open(entry) as stream:
-                    for chunk in iter(lambda: stream.read(1 << 20), b""):
-                        digest.update(chunk)
-                files[name] = digest.digest()
+                    files[name] = stream_digest(stream)
     return files
 
 
@@ -67,23 +77,46 @@ def check_zip_alignment(zipalign, apk):
         raise ValueError(f"{apk}: 16 KiB ZIP alignment failed: {detail}")
 
 
-def verify(apk, aab, directories, *, zipalign=None):
+def archive_identity(path):
+    with path.open("rb") as stream:
+        return {"name": path.name, "sha256": stream_digest(stream).hex()}
+
+
+def verify(apk, aab, directories, *, zipalign=None, report=None):
+    directories = list(directories)
+    selections = [sorted(directory.glob("*.apk")) for directory in directories]
+    installable_apks = [apk, *(split for splits in selections for split in splits)]
+    containers = [*installable_apks, aab]
+    if report is not None:
+        identities = {path: archive_identity(path) for path in containers}
     expected = inventory([apk])
     required = {"classes.dex", "lib/arm64-v8a/libapp.so", "lib/arm64-v8a/libflutter.so",
                 "assets/flutter_assets/AssetManifest.bin"}
     if not required.issubset(expected):
-        raise ValueError(f"ordinary APK missing {sorted(required - expected.keys())}")
+        raise ValueError(f"APK missing {sorted(required - expected.keys())}")
     compare(expected, inventory([aab], bundle=True), aab)
-    installable_apks = [apk]
-    for directory in directories:
-        splits = sorted(directory.glob("*.apk"))
+    for directory, splits in zip(directories, selections):
         compare(expected, inventory(splits), directory)
-        installable_apks.extend(splits)
     if zipalign is not None:
         # The byte comparison proves the same ELF files are in every selection.
         verify_native_alignment(apk)
         for installable in installable_apks:
             check_zip_alignment(zipalign, installable)
+    if report is not None:
+        if any(archive_identity(path) != identities[path] for path in containers):
+            raise ValueError("an input archive changed during payload verification")
+        evidence = {
+            "format": "aggregate-android-base-payload-v1",
+            "scope": "base-module DEX, native libraries, assets and Java resources",
+            "apk": identities[apk],
+            "aab": identities[aab],
+            "splitSelections": [[identities[split] for split in splits] for splits in selections],
+            "alignment16KiBChecked": zipalign is not None,
+            "entries": {name: digest.hex() for name, digest in sorted(expected.items())},
+        }
+        with report.open("x", encoding="utf-8") as stream:
+            json.dump(evidence, stream, indent=2, ensure_ascii=False)
+            stream.write("\n")
     return len(expected)
 
 
@@ -93,9 +126,10 @@ if __name__ == "__main__":
     parser.add_argument("aab", type=Path)
     parser.add_argument("split_dirs", type=Path, nargs="+")
     parser.add_argument("--zipalign", type=Path, help="Build Tools 35+ zipalign executable")
+    parser.add_argument("--report", type=Path, help="write a new JSON report with archive and payload hashes")
     args = parser.parse_args()
     try:
-        count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign)
+        count = verify(args.apk, args.aab, args.split_dirs, zipalign=args.zipalign, report=args.report)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")
     print(f"{count} payload files match in the APK, AAB and each of {len(args.split_dirs)} split selections")
