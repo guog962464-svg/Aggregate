@@ -313,3 +313,11 @@ NodeBridge 增加了未导出的 NodeStdioService。绑定接口只接受已保�
 六个 Flutter 文件 61/61 通过，五个 Dart 文件分析通过。连接设置 Widget 用例覆盖安装/选 bin、启动提示和保存。RuntimePort 测试用宿主 Node 子进程替代 Android Binder，实际收发 MCP 消息，验证测试和保存、拒绝未经确认的调用、跨分块的中文回包、重新打开后发现同一工具以及删除释放。POSIX 子进程另验同一 FIFO 的别名、输入输出共用 FIFO 被拒，以及子进程仍运行时关闭 stdout 即可观察 EOF。Android Binder 的实际解绑竞态、退出码和真机交互仍待实测。
 
 从同一源码构建的隔离 Node 26 Debug APK SHA-256 为 `fd14baf249322d1a0d9d5562c797df4ee0e4858cbad152ae4ae6fafe5c7d2765`。普通 unsigned Release APK SHA-256 为 `d959ef250f4818a834052e8762597c76a9ae28da56cf8f29dfc14af71fbe504f`。从两个 APK 回读确认只有 Debug 含 Node 服务、JS 入口和 libnode，Debug 的 10 个及 Release 的 7 个 arm64 库通过 16 KiB ELF 和 APK ZIP 对齐检查。本轮未访问设备；4 KB 真机上的 stdio 会话、16 KB 实体设备、正式签名及发布许可仍未验收。
+
+#### 12 月 8 日 stdio MCP 隔离实机测试包
+
+受保护的运行器新增 `--scenario stdio`。在已配置且校验通过的 Node 26 输入环境中，运行 `python3 app/tool/run_android_a4_user_package_test.py --scenario stdio` 只构建和核验 APK。原 npm 安装场景仍是默认选项。stdio 场景单独核对 APK 的应用 ID、私有 `:mcp_node` 服务和 Dart 测试入口，沿用已有的签名、对齐、设备前置检查、崩溃日志及清理流程。两个场景各有完成标记，互不通用。
+
+用例仅在隔离应用的空包目录中准备固定的 JS 包，不访问 registry，也不覆盖已有注册表。实机执行时将从 RuntimePort 测试和保存连接，检查第二会话被拒、未经授权的调用被拦截、长中文回包与 stderr 分离、服务报告 Node v26.14.0 且 PID 与 Flutter 进程不同。重新打开 RuntimePort 后须由新的 worker 实例完成调用，再删除连接。这项用例针对已保存 bin 的 Binder 运行路径，npm 在线安装仍由 semver 用例验证。
+
+本轮完成宿主 Flutter 相关用例 8/8、Python 运行器用例 37/37，三个 Dart 文件定向分析通过。宿主 Node 使用正式 JS 启动入口读取同一测试包并完成双向通信。隔离测试 APK SHA-256 为 `c337950a67a1c42e52a17413c77696a6f44b1cbde2495d3d90e292bd9b78fb6d`。已读回测试入口与服务声明，未执行 ADB 或设备测试。Binder 实机的通过条件是对应的完成标记、测试成功退出、崩溃检查和设备清理均通过。

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build, verify, and optionally run the isolated A4 npm/bin device test."""
+"""Build, verify, and optionally run an isolated A4 Android acceptance case."""
 from __future__ import annotations
 
 import argparse
 from contextlib import redirect_stdout
+from dataclasses import dataclass
 import hashlib
 from io import StringIO
 import json
@@ -35,6 +36,20 @@ DART_DEFINES = (
     "--dart-define=A4_LIVE_NPM_TEST=true",
 )
 LIVE_TEST_MARKER = "A4_LIVE_NPM_TEST_COMPLETED"
+
+
+@dataclass(frozen=True)
+class Scenario:
+    target: str
+    marker: str
+    defines: tuple[str, ...]
+
+
+NPM = Scenario(INTEGRATION_TEST, LIVE_TEST_MARKER, DART_DEFINES)
+STDIO = Scenario("integration_test/android_node_stdio_test.dart", "A4_STDIO_BINDER_TEST_COMPLETED",
+                 ("--dart-define=A4_STDIO_BINDER_TEST=true",))
+SCENARIOS = {"npm": NPM, "stdio": STDIO}
+
 NODE26_LIBRARIES = {
     "libnode.so": "c5635305e151db5e7bf215782a9d934325e5dbeff681a9bb8820ec49e13615a5",
     "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
@@ -97,15 +112,15 @@ def validate_apk_identity(
         raise PreflightError("APK does not expose the expected Aggregate MainActivity")
 
 
-def build_flutter_drive_command(flutter: str, serial: str) -> list[str]:
+def build_flutter_drive_command(flutter: str, serial: str, scenario: Scenario = NPM) -> list[str]:
     return [
         flutter,
         "drive",
         "--driver=test_driver/integration_test.dart",
-        f"--target={INTEGRATION_TEST}",
+        f"--target={scenario.target}",
         f"--use-application-binary={APK_PATH}",
         "--no-pub",
-        *dart_defines(),
+        *dart_defines(scenario),
         "-d",
         serial,
     ]
@@ -185,15 +200,15 @@ def _sha256_file(path: Path) -> str:
         return _sha256_stream(source)
 
 
-def dart_defines() -> tuple[str, ...]:
-    defines = list(DART_DEFINES)
+def dart_defines(scenario: Scenario = NPM) -> tuple[str, ...]:
+    defines = list(scenario.defines)
     expected_version = os.environ.get("A4_EXPECTED_NODE_VERSION")
     if expected_version:
         defines.append(f"--dart-define=A4_EXPECTED_NODE_VERSION={expected_version}")
     return tuple(defines)
 
 
-def flutter_build_command(flutter: str) -> list[str]:
+def flutter_build_command(flutter: str, scenario: Scenario = NPM) -> list[str]:
     return [
         flutter,
         "build",
@@ -203,8 +218,8 @@ def flutter_build_command(flutter: str) -> list[str]:
         "--target-platform",
         "android-arm64",
         "--target",
-        INTEGRATION_TEST,
-        *dart_defines(),
+        scenario.target,
+        *dart_defines(scenario),
     ]
 
 
@@ -285,9 +300,24 @@ def validate_node26_apk(apk: Path) -> None:
         raise PreflightError(f"Node 26 APK ZIP could not be read: {error}") from error
 
 
-def build_and_validate_apk(flutter: str, aapt: str) -> dict[str, str]:
+def validate_stdio_artifact(manifest_dump: str, apk: Path) -> None:
+    services = [block for block in re.split(r"(?m)^\s*E: ", manifest_dump)
+                if block.startswith("service ") and
+                re.search(r'android:name\([^)]*\)="io\.github\.guog962464\.aggregate\.nodeprobe\.NodeStdioService"', block)]
+    if (len(services) != 1 or not re.search(r'android:process\([^)]*\)=":mcp_node"', services[0]) or
+            not re.search(r"android:exported\([^)]*\)=\(type 0x12\)0x0\s", services[0])):
+        raise PreflightError("missing private MCP worker service in isolated APK")
+    with zipfile.ZipFile(apk) as package:
+        kernel = "assets/flutter_assets/kernel_blob.bin"
+        if kernel not in package.namelist() or STDIO.marker.encode() not in package.read(kernel):
+            raise PreflightError("isolated APK lacks the stdio integration test entrypoint")
+
+
+def build_and_validate_apk(flutter: str, aapt: str, scenario: Scenario = NPM) -> dict[str, str]:
     env = gradle_environment()
-    command = flutter_build_command(flutter)
+    if scenario == STDIO and env.get("A4_NODE26_PROBE") != "1":
+        raise PreflightError("the stdio Binder case requires verified Node 26 inputs")
+    command = flutter_build_command(flutter, scenario)
     print("Building the exact Flutter integration-test APK without installing it.", flush=True)
     subprocess.run(command, cwd=APP_DIR, env=env, check=True, timeout=900)
 
@@ -306,6 +336,8 @@ def build_and_validate_apk(flutter: str, aapt: str) -> dict[str, str]:
         timeout=30,
     )
     validate_apk_identity(metadata, badging, manifest)
+    if scenario == STDIO:
+        validate_stdio_artifact(manifest, APK_PATH)
     package_id = parse_aapt_package(badging)
     build_tools = Path(aapt).parent
     _run([str(build_tools / "apksigner"), "verify", str(APK_PATH)],
@@ -440,11 +472,11 @@ def _terminate_process_group(process: subprocess.Popen[str]) -> None:
         process.wait(timeout=8)
 
 
-def _forward_flutter_output(stream: TextIO, marker_seen: threading.Event) -> None:
+def _forward_flutter_output(stream: TextIO, marker_seen: threading.Event, marker: str = LIVE_TEST_MARKER) -> None:
     for line in stream:
         sys.stdout.write(line)
         sys.stdout.flush()
-        if re.search(rf"(?:^|\s){LIVE_TEST_MARKER}$", line.rstrip()):
+        if re.search(rf"(?:^|\s){re.escape(marker)}$", line.rstrip()):
             marker_seen.set()
     stream.close()
 
@@ -681,11 +713,11 @@ def _finish_device_test(serial: str, before: dict[str, object]) -> list[str]:
     return errors
 
 
-def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int:
+def run_device_test(flutter: str, serial: str, before: dict[str, object], scenario: Scenario = NPM) -> int:
     if os.environ.get("ALLOW_DEVICE_TEST") != "1":
         raise PreflightError("set ALLOW_DEVICE_TEST=1 to opt into the isolated physical-device test")
 
-    command = build_flutter_drive_command(flutter, serial)
+    command = build_flutter_drive_command(flutter, serial, scenario)
     env = gradle_environment()
     capture = _start_crash_audit(serial)
     process: subprocess.Popen[str] | None = None
@@ -708,7 +740,7 @@ def run_device_test(flutter: str, serial: str, before: dict[str, object]) -> int
         assert process.stdout is not None
         output_thread = threading.Thread(
             target=_forward_flutter_output,
-            args=(process.stdout, marker_seen),
+            args=(process.stdout, marker_seen, scenario.marker),
             name="a4-flutter-drive-output",
             daemon=True,
         )
@@ -772,12 +804,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-device", action="store_true", help="run only after static and device preflight")
     parser.add_argument("--device", default=EXPECTED_SERIAL)
+    parser.add_argument("--scenario", choices=SCENARIOS, default="npm",
+                        help="npm uses the pinned registry package; stdio uses an offline saved-bin fixture")
     args = parser.parse_args()
+    scenario = SCENARIOS[args.scenario]
 
     try:
         flutter = resolve_flutter()
         aapt = resolve_aapt()
-        artifact = build_and_validate_apk(flutter, aapt)
+        artifact = build_and_validate_apk(flutter, aapt, scenario)
         if not args.run_device:
             print("Build-only mode: no ADB commands or device mutations were performed.")
             return 0
@@ -791,10 +826,10 @@ def main() -> int:
             "ordinary package state captured read-only.",
             flush=True,
         )
-        print(f"Running the isolated live npm test for {artifact['applicationId']}.", flush=True)
+        print(f"Running the isolated {args.scenario} test for {artifact['applicationId']}.", flush=True)
         if _sha256_file(APK_PATH) != artifact["sha256"]:
             raise PreflightError("The verified APK changed during device preflight")
-        return run_device_test(flutter, args.device, before)
+        return run_device_test(flutter, args.device, before, scenario)
     except (PreflightError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
         print(f"A4 runner failed closed or the device test failed: {error}", file=sys.stderr)
         return 2

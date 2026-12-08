@@ -13,6 +13,9 @@ import zipfile
 from run_android_a4_user_package_test import (
     APK_PATH,
     EXPECTED_APPLICATION_ID,
+    NPM,
+    STDIO,
+    validate_stdio_artifact,
     PreflightError,
     _CrashLogCapture,
     _start_crash_audit,
@@ -30,6 +33,46 @@ from run_android_a4_user_package_test import (
     validate_apk_identity,
     validate_node26_apk,
 )
+
+
+class StdioCaseTests(unittest.TestCase):
+    def test_case_selects_matching_entrypoint_and_defines_for_build_and_drive(self):
+        build = flutter_build_command("/flutter", STDIO)
+        drive = build_flutter_drive_command("/flutter", "serial", STDIO)
+        self.assertIn(STDIO.target, build)
+        self.assertIn("--target=" + STDIO.target, drive)
+        for command in (build, drive):
+            self.assertIn("--dart-define=A4_STDIO_BINDER_TEST=true", command)
+            self.assertNotIn("--dart-define=A4_LIVE_NPM_TEST=true", command)
+        self.assertIn(NPM.target, flutter_build_command("/flutter"))
+
+    def test_only_selected_completion_marker_counts(self):
+        seen = threading.Event()
+        with redirect_stdout(StringIO()):
+            _forward_flutter_output(StringIO(NPM.marker + "\nAll tests passed\n"), seen, STDIO.marker)
+            self.assertFalse(seen.is_set())
+            _forward_flutter_output(StringIO(STDIO.marker + "\n"), seen, STDIO.marker)
+            self.assertTrue(seen.is_set())
+
+    def test_apk_must_contain_both_private_worker_and_stdio_kernel(self):
+        good = ('E: service (line=93)\n'
+                '  A: android:name(0x01010003)="io.github.guog962464.aggregate.nodeprobe.NodeStdioService"\n'
+                '  A: android:exported(0x01010010)=(type 0x12)0x0\n'
+                '  A: android:process(0x01010011)=":mcp_node"\n')
+        with tempfile.TemporaryDirectory() as temp:
+            apk = Path(temp) / "test.apk"
+            def write_kernel(value):
+                with zipfile.ZipFile(apk, "w") as out:
+                    out.writestr("assets/flutter_assets/kernel_blob.bin", value)
+            write_kernel(STDIO.marker)
+            validate_stdio_artifact(good, apk)
+            for bad in (good.replace(":mcp_node", ":node"), good.replace("0x12)0x0", "0x12)0xffffffff"),
+                        good.replace("NodeStdioService", "OtherService")):
+                with self.assertRaises(PreflightError):
+                    validate_stdio_artifact(bad, apk)
+            write_kernel(NPM.marker)
+            with self.assertRaises(PreflightError):
+                validate_stdio_artifact(good, apk)
 
 
 class ApkIdentityTests(unittest.TestCase):
