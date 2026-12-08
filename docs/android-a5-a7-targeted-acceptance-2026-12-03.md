@@ -168,3 +168,5 @@ Therefore the existing fixtures should be counted as HTTP setup/refresh authenti
 为受保护的隔离 runner 新增 `http-status` 场景。使用不带 NodeBridge 的 `.integration` Debug 包，手机内回环服务返回 500、401、403 三类响应，正文均故意含合成 Token 与误导状态文本。测试从真实 RuntimePort 验证三类设置提示、禁止保存失败草稿、没有保留连接，以及三次 SDK 初始化日志均无合成 Token 或正文。
 
 在 LGE-AN10 执行 `ALLOW_DEVICE_TEST=1 python3 -u app/tool/run_android_a4_user_package_test.py --run-device --scenario http-status`，现场 PAGE_SIZE=4096，runner 退出 0。APK SHA-256 `024b00e7f5b15391b1da615bfa3bf1fe4164ed9d0a47fa2e4e97614a89988692`。业务用例与 tearDown 计数 2/2，完成标记和标记窗口崩溃审计均通过。隔离包已清理，user 0 无普通或隔离 Aggregate 包，桌面恢复。日志 `/private/tmp/aggregate-a7-http-device.nPWawR/runner.log` SHA-256 `695e1eef0f55ab380567cc537dc8b1d13fc169b030410b878c0e4a92f342479c`。59 项 Python runner 测试和 Dart 定向分析通过。本轮未连接生产 Host，也未验证生产 WSS 错误矩阵。
+
+同一 `http-status` 真机场景进一步改为通过产品 `ConnectionSetupDialog` 输入连接信息和测试。LGE-AN10 现场 4 KiB，实际回环 500、401、403 对应诊断分别显示，保存控件均为 disabled 且无回调，点击不会保存，列表仍为空。日志继续验证无合成 Token 或正文。runner 退出 0，完成标记和崩溃审计通过，测试包已卸载，设备恢复桌面。Dart 定向分析通过。日志及 APK 哈希见 `/private/tmp/aggregate-a7-http-ui.fbyckp/runner.log`。这次覆盖 Android 设置页的本机 HTTP 反馈，生产 Host WSS、真实密钥及分屏输入法未验。
