@@ -429,3 +429,7 @@ LGE-AN10 当前仅见 Launcher 前台，系统分屏容器为空，未发设备�
 仅在 Aggregate 上窗打开本机 HTTP MCP 配置。将焦点放到 HTTP URL，系统报告 HONOR 百度输入法和 `mInputShown=true`。用 ADB 输入合成值 `invalid-url`，在键盘显示时向上滚动，底部「测试连接」仍可点击。点击后在同一短窗显示本地名称和 URL 校验，保存仍禁用，输入法仍显示。关闭表单后 `mInputShown=false`，连接列表仍为空，恢复工作台并保留分屏。未输入凭据、保存连接或发起网络请求。覆盖系统键盘显示下的字段输入、滚动、校验和关闭，未验证候选文字选择或有效连接保存。
 
 证据目录 `/private/tmp/aggregate-24425ac-shortpane.oRdgii/`。IME 状态 SHA-256 `3271ccdfb8039b2736f16624cd9fa98f94c3b97f65c624fe13c4739d2ba95624`，校验语义摘要 `214d0a3a8404c9c19713b6f95de01bf5dff34ae52b273dc24239084c93046f98`。设备保持分屏，测试包留在设备。
+
+同一次分屏验收补测有效连接。在 24425ac 上窗打开系统键盘填写临时回环地址，点击测试，夹具收到 `initialize`、`notifications/initialized` 和 `tools/list`。保存按钮在握手前禁用，成功后启用并可在短窗点击。保存后工作台出现夹具功能，连接页标注「HTTP MCP · 本机 · 就绪」。精确删除本轮测试连接后，空列表恢复，已回到工作台并保留原分屏。移除唯一临时 ADB 转发并停止夹具。此次未运行工具或复验生产 Host。
+
+同目录 `loopback.log` SHA-256 `d7022f9dd553d5ddbb4f1356be302a09b9d0e0aef75d32379b45e80da46dbbb5`，`success-save.txt` 为 `aaedde582fa1cb8bac373d81535284a7345fea41cffd43f2ec71989eb9ace105`，`success-empty.txt` 为 `782585cd86a75b52c0a05269aff5455083a640a6cd5d93ebd5743fc0e1707ace`。
