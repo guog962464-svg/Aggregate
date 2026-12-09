@@ -1044,3 +1044,5 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 在同一制品与设置下记录冷启动、关键 npm CLI 和 stdio MCP 操作、崩溃审计及清理。静态对齐、4 KiB 真机与原生 16 KiB 结果独立归档。本轮只核对官方说明和已有工具，未操作手机或运行模拟器。
 
 对 `24425ac` 留存普通 APK 和 base-master split 使用 Build Tools 36.0.0 的 `aapt2 dump xmltree <APK> --file AndroidManifest.xml`，对 AAB 使用 Bundletool 1.18.3 的 `dump manifest --module=base`。三份最终应用清单均未声明 `android:pageSizeCompat`，均声明 `android:extractNativeLibs=true`。APK 和包含 arm64 库的 split 各有 10 项 `.so`，均以 DEFLATE 压缩。该候选的 ZIP 检查通过只说明通过容器检查，原生库走提取路径。ELF LOAD 对齐和未来的实体运行仍分别验收。清单输出与摘要见 `/private/tmp/aggregate-24425ac-manifest.zK5NXF/`，AAB 清单输出 SHA-256 为 `1fd6a6149df83b0db74e209f64087b4ca757a69047fa3f10e6822519c75f622d`。
+
+以 `7464ede` 工作树为基线，对 `app/android` 和 `app/tool` 中 Git 跟踪的 7 个 C/C++ 源及头文件核对页大小假设。使用 `git ls-files` 确定范围，再以 `rg` 查找 `mmap|mprotect|munmap|madvise|sysconf|getpagesize|PAGE_SIZE|4096|0x1000`。匹配的内存映射和保护调用均位于信号诊断夹具 `app/tool/android_node26_sigchain_probe_addon.c`，长度取自运行时 `sysconf(_SC_PAGESIZE)`。仓库自有的桥接、stdio 和启动器代码在该范围内未命中。此项覆盖显式源码假设，预编译依赖、其他实现语言、间接调用及实体 16 KiB 运行另计。
