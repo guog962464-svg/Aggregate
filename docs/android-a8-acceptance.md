@@ -1064,3 +1064,5 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 首轮退出 1。冷启动后「最近使用」与「全部功能」同时出现相同项目，脚本在点选之前因匹配两项中止。首次替换与工作台数据恢复已观察到，替换后 CLI 重跑尚未验证。仅测试包被卸载，桌面前台，标记窗口未匹配目标包崩溃。正式签名、版本递增和 16 KiB 设备仍待验。
 
 日志 `/private/tmp/aggregate-24425ac-replacement.PJhrC8/check.log` SHA-256 `138fd26ed1cc5afba81cdc4d6a7b94ef69d4feb2e56b5c21c9ce6a57f3546e3e`，冷启动 UI `restored.xml` SHA-256 `e2ec8fdb85a8f248359833d9374b8d57aff92b2acbe15e6f1f2994b782957437`。
+
+后续尝试按设备交接暂停，退出 130。仅安装并冷启动了旧候选，未执行替换。清理确认本轮测试包已卸载并回到桌面。由于采集流在结束标记前停止，该轮崩溃审计状态为未知。修正选取「最近使用」组中的 JSON5 项，用首轮 `restored.xml` 离线回放确认只生成一次点击。回放未连接设备，替换后实际运行仍开放。证据目录 `/private/tmp/aggregate-24425ac-replacement-retry.eQa0H3/`，中止日志 SHA-256 `bb55ccc0ed37ba2ec4ff918235de65d9a4ed6b3bcce204d2a3f1b08b4843e51c`，定位回放摘要 `a641b6178b135ba7e1f22cb42c324bb1fd0670330fe3292a741d2c84f52e33b2`。
