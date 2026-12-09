@@ -1056,3 +1056,11 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 用 `a64619a` 上节的联合参数重跑 `ba6f047` 留存 APK/AAB 和四分包，并和 `24425ac` 完整报告逐字段比较。两批的四片均匹配同一测试证书，包名、版本号 8、版本名 0.3.7、非 debuggable/base 和 split 身份一致。1788 项逻辑载荷路径相同，两批之间仅 `lib/arm64-v8a/libapp.so` 摘要变化。静态证据支持以这两批制品准备同版本测试签名替换，仍缺该配对实际安装与保留数据的结果。正式版本递增、生产签名和商店升级分别待验。未操作设备。
 
 制品与完整报告绑定见 `/private/tmp/aggregate-a8-upgrade-evidence.kQSz9w/evidence.json`，SHA-256 `3339c482509ff2940adbdbe7dd8bcb4b2f687c759dafeea14c875658cf501e0b`。
+
+### 2026-12-09 · 普通候选同版本替换真机首轮
+
+用户释放分屏后，先校验当前安装的 24425ac 测试四片，回桌面并仅卸载该测试包。LGE-AN10 实测 4096 字节页。以 ba6f047 四片无覆盖安装，安装并保存 `json5@2.2.3` 本机 CLI，版本命令退出 0。然后使用 `install-multiple -r --user 0` 替换为 24425ac，四片回读摘要匹配，`firstInstallTime` 保持一致，冷启动后工作台仍显示此前保存的 json5 功能。
+
+首轮退出 1。冷启动后「最近使用」与「全部功能」同时出现相同项目，脚本在点选之前因匹配两项中止。首次替换与工作台数据恢复已观察到，替换后 CLI 重跑尚未验证。仅测试包被卸载，桌面前台，标记窗口未匹配目标包崩溃。正式签名、版本递增和 16 KiB 设备仍待验。
+
+日志 `/private/tmp/aggregate-24425ac-replacement.PJhrC8/check.log` SHA-256 `138fd26ed1cc5afba81cdc4d6a7b94ef69d4feb2e56b5c21c9ce6a57f3546e3e`，冷启动 UI `restored.xml` SHA-256 `e2ec8fdb85a8f248359833d9374b8d57aff92b2acbe15e6f1f2994b782957437`。
