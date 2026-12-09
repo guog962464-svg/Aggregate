@@ -421,3 +421,11 @@ flowchart LR
 基线 4484ead，在 app 目录运行 flutter test --no-pub test/android_workspace_short_pane_test.dart test/connection_setup_dialog_test.dart test/android_mobile_navigation_test.dart --reporter expanded，33 项通过。覆盖短窗滚动、模拟键盘遮挡下的表单操作、紧凑导航及 npm 设置。日志 /private/tmp/aggregate-a7-current-short-pane.log，SHA-256 8a8ff00444f9a1728cbff47cb09ca649572d3d2231d89d51720e0ccc3517ee69。
 
 LGE-AN10 当前仅见 Launcher 前台，系统分屏容器为空，未发设备输入。短窗真实系统键盘与正式候选的分屏表单联动仍待稳定上下分屏后验证。Widget 的模拟 viewInsets 不能作为该实机结果。
+
+### 2026-12-09 · 普通候选分屏短窗与真实系统键盘
+
+用户建立上下分屏后，在 LGE-AN10 实测 4096 字节页。Aggregate 上窗 [0,0–1312,1417]，另一应用下窗 [0,1431–1312,2848]。设备回读的四个分包摘要均匹配 `24425ac` 测试签名候选。
+
+仅在 Aggregate 上窗打开本机 HTTP MCP 配置。将焦点放到 HTTP URL，系统报告 HONOR 百度输入法和 `mInputShown=true`。用 ADB 输入合成值 `invalid-url`，在键盘显示时向上滚动，底部「测试连接」仍可点击。点击后在同一短窗显示本地名称和 URL 校验，保存仍禁用，输入法仍显示。关闭表单后 `mInputShown=false`，连接列表仍为空，恢复工作台并保留分屏。未输入凭据、保存连接或发起网络请求。覆盖系统键盘显示下的字段输入、滚动、校验和关闭，未验证候选文字选择或有效连接保存。
+
+证据目录 `/private/tmp/aggregate-24425ac-shortpane.oRdgii/`。IME 状态 SHA-256 `3271ccdfb8039b2736f16624cd9fa98f94c3b97f65c624fe13c4739d2ba95624`，校验语义摘要 `214d0a3a8404c9c19713b6f95de01bf5dff34ae52b273dc24239084c93046f98`。设备保持分屏，测试包留在设备。
