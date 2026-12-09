@@ -1066,3 +1066,7 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 日志 `/private/tmp/aggregate-24425ac-replacement.PJhrC8/check.log` SHA-256 `138fd26ed1cc5afba81cdc4d6a7b94ef69d4feb2e56b5c21c9ce6a57f3546e3e`，冷启动 UI `restored.xml` SHA-256 `e2ec8fdb85a8f248359833d9374b8d57aff92b2acbe15e6f1f2994b782957437`。
 
 后续尝试按设备交接暂停，退出 130。仅安装并冷启动了旧候选，未执行替换。清理确认本轮测试包已卸载并回到桌面。由于采集流在结束标记前停止，该轮崩溃审计状态为未知。修正选取「最近使用」组中的 JSON5 项，用首轮 `restored.xml` 离线回放确认只生成一次点击。回放未连接设备，替换后实际运行仍开放。证据目录 `/private/tmp/aggregate-24425ac-replacement-retry.eQa0H3/`，中止日志 SHA-256 `bb55ccc0ed37ba2ec4ff918235de65d9a4ed6b3bcce204d2a3f1b08b4843e51c`，定位回放摘要 `a641b6178b135ba7e1f22cb42c324bb1fd0670330fe3292a741d2c84f52e33b2`。
+
+复跑在用户明确移交手机后完成。LGE-AN10 实测 4096 字节页，从桌面且同名包不存在开始。以 ba6f047 四片安装并执行 json5 版本命令，然后使用同测试证书的 24425ac 四片原位替换。四片读回摘要匹配，`firstInstallTime` 保持，冷启动后从「最近使用」打开保留的功能，无需重新安装 npm 包。界面显示 json5 2.2.3、运行成功、退出码 0。运行器退出 0，标记窗口崩溃审计通过，仅卸载此测试包，恢复桌面。此轮验证同版本替换与指定 CLI 数据保留，正式签名、版本递增与 16 KiB 实体运行仍开放。
+
+证据目录 `/private/tmp/aggregate-24425ac-replacement-final.buBQba/`。日志 SHA-256 `f654e47d6aa965a10214e60d491d3102470e18ae33b6f9638b687a6f8ec9cc28`，替换后结果 XML `a32196462acbdb9fca2eb4779d5a9dbf5fc5a3876757be1de467be8ab99bbcbf`。
