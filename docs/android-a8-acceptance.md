@@ -1070,3 +1070,11 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 复跑在用户明确移交手机后完成。LGE-AN10 实测 4096 字节页，从桌面且同名包不存在开始。以 ba6f047 四片安装并执行 json5 版本命令，然后使用同测试证书的 24425ac 四片原位替换。四片读回摘要匹配，`firstInstallTime` 保持，冷启动后从「最近使用」打开保留的功能，无需重新安装 npm 包。界面显示 json5 2.2.3、运行成功、退出码 0。运行器退出 0，标记窗口崩溃审计通过，仅卸载此测试包，恢复桌面。此轮验证同版本替换与指定 CLI 数据保留，正式签名、版本递增与 16 KiB 实体运行仍开放。
 
 证据目录 `/private/tmp/aggregate-24425ac-replacement-final.buBQba/`。日志 SHA-256 `f654e47d6aa965a10214e60d491d3102470e18ae33b6f9638b687a6f8ec9cc28`，替换后结果 XML `a32196462acbdb9fca2eb4779d5a9dbf5fc5a3876757be1de467be8ab99bbcbf`。
+
+### 2026-12-09 · 普通候选版本号 8 → 9 的测试签名升级
+
+源码基线 `bb40cad`，沿用严格隔离 Node 26 产品候选配置及固定 Node 输入，以 `flutter build apk --release --no-pub --target-platform android-arm64 --build-number=9 --dart-define=A4_REQUIRE_ISOLATED_NPM=true` 临时构建。普通包名与 versionName 0.3.7 保持，未修改项目版本设置。未签名 APK SHA-256 `cf75d12989402beea66e96e7ede96bba9393b46e75719e840cc7c8fb96fd60f1`；原测试证书签名后为 `adaf6a036b8ceee829f2caf1ef7f506f4f2d7324c57fc42f4de579625a2598bd`，验签、ZIP 对齐及 10 个 arm64 ELF 检查通过。与 24425ac 标准候选 APK 对照，验证器覆盖的 1788 项载荷逐字节一致。
+
+4 KiB LGE-AN10 从同名包不存在、桌面起步。先装 ba6f047 版本 8 四片，安装并运行 json5 2.2.3。然后用 `adb install -r --user 0` 装版本 9 单 APK。现场回读版本号 9、APK SHA-256、首次安装时间保持；冷启动后未重装 npm 包，从保留入口再次运行 json5 2.2.3，退出 0。运行器退出 0、标记窗口崩溃审计通过，仅清理测试包并恢复桌面。首轮用整段 stdout 比较 `Success` 被中止，未核对安装终态；通过轮记录完整 `Performing Streamed Install\nSuccess` 并核对设备状态。正式签名、商店分发及 16 KiB 实体运行仍开放。
+
+构建与首轮 /private/tmp/aggregate-a8-version9.mCMZsH/，首轮日志 SHA-256 `3307d685bf6d83f2daedac976390a352d17bd5a6ad0e6443e5631a38600be07f`。复跑 /private/tmp/aggregate-a8-version9-retry.jJvfsy/，日志 `26c2890b4b3a226456e76e0a5337924de304d998a256a0d3e1f1c044783cbe0b`，结果 XML `afacc66822fb9ff35d2e676003e060b14338d3a0f74f7392f158beab49c33ded`。
