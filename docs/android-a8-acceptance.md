@@ -1050,3 +1050,9 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 载荷验证器在同时传入 `--zipalign` 和 `--report` 时，现为 APK 与各分包报告 `nativeZipStorage.stored` 和 `nativeZipStorage.compressed` 路径。该字段随同归档哈希核对，原有 ELF、ZIP 检查与载荷匹配要求不变。16 项定向工具测试通过。对 24425ac 留存 APK/AAB 与四片重跑，1788 项同字节，ELF/ZIP 检查通过。APK 与 arm64 split 各有 10 项压缩库、0 项存储库，其余分包无库。新报告为 `/private/tmp/aggregate-a8-native-zip-report.hANfdi/report.json`，SHA-256 `96d3ea381f2a049349394979495491d30b6988c09799f43eb0521100f895cd49`。未替换旧验收报告或制品，未操作设备。
 
 基线 `10eb5b3` 的 Android 工具全量回归共 157 项通过，分别在 `app/tool`（93 项）和 `tool/android`（64 项）运行 `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover`。对 24425ac 留存制品同时启用 `--zipalign`、`--aapt`、`--bundletool`、`--apksigner`、`--split-signer-sha256` 和 `--report` 复核，1788 项载荷、16 KiB ELF/ZIP、四片测试证书、APK/AAB 身份及 AAB `PAGE_ALIGNMENT_16K` 均通过。仅去掉新报告的五个 `nativeZipStorage` 字段后，JSON 对象与旧报告完全一致。完整报告 `/private/tmp/aggregate-a8-full-preflight.UtC7wr/report.json` SHA-256 `b10b993e26b43245612777b446314c98884f41e7a869353792747e3013946f5f`。本轮未重签、重建或操作设备。
+
+### 2026-12-09 · 普通候选跨制品替换的静态前置
+
+用 `a64619a` 上节的联合参数重跑 `ba6f047` 留存 APK/AAB 和四分包，并和 `24425ac` 完整报告逐字段比较。两批的四片均匹配同一测试证书，包名、版本号 8、版本名 0.3.7、非 debuggable/base 和 split 身份一致。1788 项逻辑载荷路径相同，两批之间仅 `lib/arm64-v8a/libapp.so` 摘要变化。静态证据支持以这两批制品准备同版本测试签名替换，仍缺该配对实际安装与保留数据的结果。正式版本递增、生产签名和商店升级分别待验。未操作设备。
+
+制品与完整报告绑定见 `/private/tmp/aggregate-a8-upgrade-evidence.kQSz9w/evidence.json`，SHA-256 `3339c482509ff2940adbdbe7dd8bcb4b2f687c759dafeea14c875658cf501e0b`。
