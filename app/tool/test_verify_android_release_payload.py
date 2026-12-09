@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from verify_android_release_payload import inventory, verify
 
@@ -57,6 +57,24 @@ class ReleasePayloadTest(unittest.TestCase):
                 [str(zipalign), "-c", "-P", "16", "4", str(self.parts / "arm64.apk")],
             ],
         )
+
+    @patch("verify_android_release_payload.verify_native_alignment")
+    @patch("verify_android_release_payload.subprocess.run")
+    def test_report_distinguishes_stored_and_compressed_native_entries(self, run, elf):
+        run.return_value = SimpleNamespace(returncode=0, stdout="", stderr="")
+        with ZipFile(self.parts / "arm64.apk", "w", compression=ZIP_DEFLATED) as archive:
+            for name, content in self.libs.items():
+                archive.writestr(name, content)
+        report = self.root / "storage.json"
+        verify(self.apk, self.aab, [self.parts], zipalign=Path("zipalign"), report=report)
+        evidence = json.loads(report.read_text())
+        self.assertEqual(evidence["apk"]["nativeZipStorage"],
+                         {"stored": sorted(self.libs), "compressed": []})
+        arm64, base = evidence["splitSelections"][0]
+        self.assertEqual(arm64["nativeZipStorage"],
+                         {"stored": [], "compressed": sorted(self.libs)})
+        self.assertEqual(base["nativeZipStorage"], {"stored": [], "compressed": []})
+        elf.assert_called_once_with(self.apk)
 
     @patch("verify_android_release_payload.subprocess.run")
     def test_bundle_alignment_is_validated_and_bound_to_aab_report(self, run):

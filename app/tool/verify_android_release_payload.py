@@ -16,7 +16,7 @@ import re
 import subprocess
 from pathlib import Path
 from xml.etree import ElementTree
-from zipfile import ZipFile
+from zipfile import ZIP_STORED, ZipFile
 
 from verify_android_native_alignment import verify_native_alignment
 
@@ -70,6 +70,19 @@ def compare(expected, actual, label):
     changed = {k for k in expected.keys() & actual.keys() if expected[k] != actual[k]}
     if missing or extra or changed:
         raise ValueError(f"{label}: missing={sorted(missing)}, extra={sorted(extra)}, changed={sorted(changed)}")
+
+
+def native_zip_storage(apk):
+    """Record which native entries can be checked for in-place alignment."""
+    with ZipFile(apk) as archive:
+        entries = [
+            entry for entry in archive.infolist()
+            if re.fullmatch(r"lib/[^/]+/[^/]+\.so", entry.filename)
+        ]
+    return {
+        "stored": sorted(entry.filename for entry in entries if entry.compress_type == ZIP_STORED),
+        "compressed": sorted(entry.filename for entry in entries if entry.compress_type != ZIP_STORED),
+    }
 
 
 def check_zip_alignment(zipalign, apk):
@@ -225,8 +238,11 @@ def verify(apk, aab, directories, *, zipalign=None, report=None,
         if bundletool is not None:
             bundle_manifest = verify_bundle_manifest(bundletool, aab, manifests[apk])
     if report is not None:
+        storage = {path: native_zip_storage(path) for path in installable_apks} if zipalign else {}
         if any(archive_identity(path) != identities[path] for path in containers):
             raise ValueError("an input archive changed during payload verification")
+        for path, members in storage.items():
+            identities[path]["nativeZipStorage"] = members
         evidence = {
             "format": "aggregate-android-base-payload-v1",
             "scope": "base-module DEX, native libraries, assets and Java resources",
