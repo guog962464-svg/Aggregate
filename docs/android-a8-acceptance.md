@@ -1034,3 +1034,11 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 `run_android_release_cold_start.py` 接受 `--bundletool` 与既有 `--aab`、`--split-dir` 合用。在任何 ADB 操作前校验 AAB 基础清单身份及 `PAGE_ALIGNMENT_16K`。运行器仍只接受测试用 `.integration` 包，普通候选不适用。21 项定向工具测试通过；对 5742c19 记录的留存同组隔离制品用 Bundletool 1.18.3 和 `--validate-only` 运行，退出 0，10 个 arm64 库静态对齐与 AAB 配置通过。日志 `/private/tmp/aggregate-cold-aab-preflight.2GGzN5` SHA-256 `a39ae7c068d5d4bac28d0154e01f38f9d0184fa3616bbb4922d50ad6bc0974ed`，本轮无设备操作。
 
 随后使用 `8fdd734` runner 和同一留存制品执行真机复验，将 `--validate-only` 替换为 `--device <LGE-AN10 序列号> --page-size 4096`。预检先校验 AAB 身份和 `PAGE_ALIGNMENT_16K`，真机现场读到 4096 字节页。四片安装回读一致，MainActivity 冷启动 1243 ms，PID 19585 在观察结束时仍存活，标记窗口无隔离包崩溃记录，runner 退出 0。清理后普通包和隔离包均不存在，Launcher 前台。日志 `/private/tmp/aggregate-cold-aab-live.9LqD9o` SHA-256 `41f5574ea626c0884b190817d72908bdb66fa42096169e12d086e9d8a1d5d89f`。范围限该组隔离测试签名分包冷启动，不覆盖新版普通候选业务。
+
+### 2026-12-09 · 16 KiB 真机兼容模式取证
+
+现有工具检查 AAB 的 `PAGE_ALIGNMENT_16K`、ELF、各交付 APK 的 ZIP 对齐，以及设备的 `getconf PAGE_SIZE`。Android 还可能在 16 KiB 内核上以页大小兼容模式运行应用。系统指南说明显式设置 manifest 的 `android:pageSizeCompat` 可使启动警告不出现。发布验收须分开记录内核页大小和被测包的实际兼容模式状态。[Android 官方指南](https://developer.android.com/guide/practices/page-sizes#backcompat)
+
+取得实体设备后，先按制品摘要核对待测 APK 或四个分包，并记录 `getconf PAGE_SIZE=16384`。在设备支持该开关时，通过被测包的应用信息页面确认「Run app with page size compat mode」关闭，并保存有效状态证据。若使用专用验收设备的官方全局关闭设置，记录适用系统版本和回读状态。现有 runner 不改设备兼容设置。状态无法确认时，冷启动和业务结果注明「16 KiB 内核，兼容模式未确认」，原生 16 KiB 运行门槛仍开放。
+
+在同一制品与设置下记录冷启动、关键 npm CLI 和 stdio MCP 操作、崩溃审计及清理。静态对齐、4 KiB 真机与原生 16 KiB 结果独立归档。本轮只核对官方说明和已有工具，未操作手机或运行模拟器。
