@@ -1042,3 +1042,5 @@ Bundletool 拒绝 AAB 时，核验退出失败，不读取配置或生成报告�
 取得实体设备后，先按制品摘要核对待测 APK 或四个分包，并记录 `getconf PAGE_SIZE=16384`。在设备支持该开关时，通过被测包的应用信息页面确认「Run app with page size compat mode」关闭，并保存有效状态证据。若使用专用验收设备的官方全局关闭设置，记录适用系统版本和回读状态。现有 runner 不改设备兼容设置。状态无法确认时，冷启动和业务结果注明「16 KiB 内核，兼容模式未确认」，原生 16 KiB 运行门槛仍开放。
 
 在同一制品与设置下记录冷启动、关键 npm CLI 和 stdio MCP 操作、崩溃审计及清理。静态对齐、4 KiB 真机与原生 16 KiB 结果独立归档。本轮只核对官方说明和已有工具，未操作手机或运行模拟器。
+
+对 `24425ac` 留存普通 APK 和 base-master split 使用 Build Tools 36.0.0 的 `aapt2 dump xmltree <APK> --file AndroidManifest.xml`，对 AAB 使用 Bundletool 1.18.3 的 `dump manifest --module=base`。三份最终应用清单均未声明 `android:pageSizeCompat`，均声明 `android:extractNativeLibs=true`。APK 和包含 arm64 库的 split 各有 10 项 `.so`，均以 DEFLATE 压缩。该候选的 ZIP 检查通过只说明通过容器检查，原生库走提取路径。ELF LOAD 对齐和未来的实体运行仍分别验收。清单输出与摘要见 `/private/tmp/aggregate-24425ac-manifest.zK5NXF/`，AAB 清单输出 SHA-256 为 `1fd6a6149df83b0db74e209f64087b4ca757a69047fa3f10e6822519c75f622d`。
